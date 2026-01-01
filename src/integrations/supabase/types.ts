@@ -1074,6 +1074,7 @@ export type Database = {
           sale_ends_at: string | null
           sale_price: number | null
           stock: number
+          stripe_enabled: boolean | null
           updated_at: string
         }
         Insert: {
@@ -1089,6 +1090,7 @@ export type Database = {
           sale_ends_at?: string | null
           sale_price?: number | null
           stock?: number
+          stripe_enabled?: boolean | null
           updated_at?: string
         }
         Update: {
@@ -1104,6 +1106,7 @@ export type Database = {
           sale_ends_at?: string | null
           sale_price?: number | null
           stock?: number
+          stripe_enabled?: boolean | null
           updated_at?: string
         }
         Relationships: []
@@ -1263,6 +1266,81 @@ export type Database = {
           review_text?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      sale_banners: {
+        Row: {
+          active: boolean | null
+          badge: string | null
+          bg_gradient: string | null
+          created_at: string | null
+          cta_link: string | null
+          cta_text: string | null
+          icon_type: string | null
+          id: string
+          position: number | null
+          subtitle: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          badge?: string | null
+          bg_gradient?: string | null
+          created_at?: string | null
+          cta_link?: string | null
+          cta_text?: string | null
+          icon_type?: string | null
+          id?: string
+          position?: number | null
+          subtitle?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          badge?: string | null
+          bg_gradient?: string | null
+          created_at?: string | null
+          cta_link?: string | null
+          cta_text?: string | null
+          icon_type?: string | null
+          id?: string
+          position?: number | null
+          subtitle?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      sale_settings: {
+        Row: {
+          created_at: string | null
+          id: string
+          sale_active: boolean | null
+          sale_navbar_visible: boolean | null
+          sale_subtitle: string | null
+          sale_title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          sale_active?: boolean | null
+          sale_navbar_visible?: boolean | null
+          sale_subtitle?: string | null
+          sale_title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          sale_active?: boolean | null
+          sale_navbar_visible?: boolean | null
+          sale_subtitle?: string | null
+          sale_title?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
