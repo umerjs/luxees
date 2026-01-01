@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { 
   Menu, LogOut, X, Settings, Shield, LayoutDashboard, Sparkles,
   Package, ShoppingCart, Users, Tag, RotateCcw, Percent, ShoppingBag,
-  Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap
+  Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap, Image
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -86,6 +86,7 @@ export function AdminNavigation() {
     { to: "/admin/products", label: "Products", icon: Package },
     { to: "/admin/categories", label: "Categories", icon: Tag },
     { to: "/admin/sale", label: "Sale", icon: Zap },
+    { to: "/admin/advertisements", label: "Ads", icon: Image },
     { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrders },
     { to: "/admin/customers", label: "Customers", icon: Users },
     { to: "/admin/returns", label: "Returns", icon: RotateCcw },

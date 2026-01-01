@@ -35,6 +35,7 @@ const AdminReturns = lazy(() => import("./pages/AdminReturns"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 const AdminAbandonedCarts = lazy(() => import("./pages/AdminAbandonedCarts"));
 const AdminSale = lazy(() => import("./pages/AdminSale"));
+const AdminAdvertisements = lazy(() => import("./pages/AdminAdvertisements"));
 const NewArrivals = lazy(() => import("./pages/NewArrivals"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const FAQ = lazy(() => import("./pages/FAQ"));
@@ -111,6 +112,7 @@ const AppContent = () => {
             <Route path="/admin/analytics" element={<ProtectedAdminRoute><AdminAnalytics /></ProtectedAdminRoute>} />
             <Route path="/admin/abandoned-carts" element={<ProtectedAdminRoute><AdminAbandonedCarts /></ProtectedAdminRoute>} />
             <Route path="/admin/sale" element={<ProtectedAdminRoute><AdminSale /></ProtectedAdminRoute>} />
+            <Route path="/admin/advertisements" element={<ProtectedAdminRoute><AdminAdvertisements /></ProtectedAdminRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
     </Suspense>
