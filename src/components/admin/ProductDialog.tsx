@@ -20,6 +20,7 @@ type Product = {
   image_url?: string;
   is_featured?: boolean;
   is_new_arrival?: boolean;
+  stripe_enabled?: boolean;
 };
 
 type ProductImage = {
@@ -49,6 +50,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     image_url: "",
     is_featured: false,
     is_new_arrival: false,
+    stripe_enabled: false,
   });
   const [productImages, setProductImages] = useState<ProductImage[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -91,6 +93,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         image_url: "",
         is_featured: false,
         is_new_arrival: false,
+        stripe_enabled: false,
       });
       setProductImages([]);
     }
@@ -120,6 +123,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         image_url: "",
         is_featured: false,
         is_new_arrival: false,
+        stripe_enabled: false,
       });
       setProductImages([]);
       if (fileInputRef.current) {
@@ -537,6 +541,16 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               />
               <Label htmlFor="is_new_arrival" className="font-normal cursor-pointer">
                 New Arrival
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="stripe_enabled"
+                checked={formData.stripe_enabled}
+                onCheckedChange={(checked) => setFormData({ ...formData, stripe_enabled: checked === true })}
+              />
+              <Label htmlFor="stripe_enabled" className="font-normal cursor-pointer">
+                Enable Stripe Payments
               </Label>
             </div>
           </div>
