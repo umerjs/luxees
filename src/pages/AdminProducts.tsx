@@ -26,6 +26,7 @@ type Product = {
   name: string;
   description: string;
   price: number;
+  sale_price?: number | null;
   category: string;
   stock: number;
   image_url?: string;
@@ -384,7 +385,24 @@ const AdminProducts = () => {
                             {product.category}
                           </span>
                         </td>
-                        <td className="py-4 px-4 font-semibold text-emerald-600 dark:text-emerald-400">PKR {product.price.toLocaleString()}</td>
+                        <td className="py-4 px-4">
+                          <div className="flex flex-col">
+                            {product.sale_price ? (
+                              <>
+                                <span className="text-sm text-muted-foreground line-through">
+                                  PKR {product.price.toLocaleString()}
+                                </span>
+                                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                  PKR {product.sale_price.toLocaleString()}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                PKR {product.price.toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                        </td>
                         <td className="py-4 px-4">
                           <span className={`font-medium ${
                             product.stock > 100 ? "text-emerald-600 dark:text-emerald-400" :

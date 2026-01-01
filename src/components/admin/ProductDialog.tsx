@@ -14,6 +14,7 @@ type Product = {
   name: string;
   description: string;
   price: number;
+  sale_price?: number | null;
   category: string;
   stock: number;
   image_url?: string;
@@ -42,6 +43,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     name: "",
     description: "",
     price: 0,
+    sale_price: null,
     category: "",
     stock: 0,
     image_url: "",
@@ -83,6 +85,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         name: "",
         description: "",
         price: 0,
+        sale_price: null,
         category: "",
         stock: 0,
         image_url: "",
@@ -111,6 +114,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         name: "",
         description: "",
         price: 0,
+        sale_price: null,
         category: "",
         stock: 0,
         image_url: "",
@@ -370,7 +374,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="price">Price ($) *</Label>
+              <Label htmlFor="price">Original Price (PKR) *</Label>
               <Input
                 id="price"
                 type="number"
@@ -378,21 +382,43 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 min="0.01"
                 value={formData.price || ''}
                 onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) })}
+                placeholder="e.g., 2500"
                 required
               />
+              <p className="text-xs text-muted-foreground">
+                This will be shown as the strikethrough price if sale price is set
+              </p>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="stock">Stock *</Label>
-            <Input
-              id="stock"
-              type="number"
-              min="0"
-              value={formData.stock || ''}
-              onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value) })}
-              required
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="sale_price">Sale Price (PKR)</Label>
+              <Input
+                id="sale_price"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.sale_price || ''}
+                onChange={(e) => setFormData({ ...formData, sale_price: e.target.value ? parseFloat(e.target.value) : null })}
+                placeholder="Leave empty if not on sale"
+              />
+              <p className="text-xs text-muted-foreground">
+                The actual selling price (leave empty if not on sale)
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="stock">Stock *</Label>
+              <Input
+                id="stock"
+                type="number"
+                min="0"
+                value={formData.stock || ''}
+                onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value) })}
+                required
+              />
+            </div>
           </div>
 
           <div className="space-y-4 mt-6">
