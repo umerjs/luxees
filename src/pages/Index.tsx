@@ -11,6 +11,7 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { TrustBadges } from "@/components/TrustBadges";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
+import { AdvertisementPopup } from "@/components/AdvertisementPopup";
 import { MemoizedProductCard } from "@/components/MemoizedProductCard";
 import { OrganizationSchema } from "@/components/OrganizationSchema";
 import { AccessibilityNav } from "@/components/AccessibilityNav";
@@ -88,6 +89,7 @@ const Index = () => {
       <Navigation />
       <PromoBannerSlider />
       <NewsletterPopup />
+      <AdvertisementPopup />
       <main id="main-content" className="flex-grow" role="main">
         {/* HERO SECTION – Full screen with elegant design */}
         <section className="relative min-h-[90vh] overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">

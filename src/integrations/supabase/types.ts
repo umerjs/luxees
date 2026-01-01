@@ -38,6 +38,48 @@ export type Database = {
         }
         Relationships: []
       }
+      advertisements: {
+        Row: {
+          active: boolean | null
+          created_at: string | null
+          display_frequency: string | null
+          end_date: string | null
+          id: string
+          image_url: string
+          link_url: string | null
+          priority: number | null
+          start_date: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          created_at?: string | null
+          display_frequency?: string | null
+          end_date?: string | null
+          id?: string
+          image_url: string
+          link_url?: string | null
+          priority?: number | null
+          start_date?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          created_at?: string | null
+          display_frequency?: string | null
+          end_date?: string | null
+          id?: string
+          image_url?: string
+          link_url?: string | null
+          priority?: number | null
+          start_date?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           author: string
