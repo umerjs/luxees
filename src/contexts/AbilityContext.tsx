@@ -27,13 +27,16 @@ export const AbilityProvider = ({ children }: AbilityProviderProps) => {
           .from('user_roles')
           .select('role')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
-        if (error) {
+        // maybeSingle returns null without error if no row exists
+        // Only log actual errors, not "no rows found" which is expected for regular users
+        if (error && error.code !== 'PGRST116') {
           console.error('Error fetching user role:', error);
-          setAbility(defineAbilitiesFor('user'));
-          return;
         }
+        
+        // Default to 'user' role if no role found (expected for non-admin users)
+        setAbility(defineAbilitiesFor(userRoles?.role || 'user'));
 
         setAbility(defineAbilitiesFor(userRoles?.role || 'user'));
       } catch (error) {
