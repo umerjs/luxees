@@ -41,6 +41,29 @@ const Products = () => {
   const pagination = usePagination({ initialPageSize: 12 });
   const { addToCart } = useCart();
 
+  // Fetch categories from database
+  const { data: categoriesData } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("name, slug")
+        .eq("active", true)
+        .order("name");
+
+      if (error) throw error;
+      return data || [];
+    },
+    staleTime: 30 * 60 * 1000, // 30 minutes
+    gcTime: 60 * 60 * 1000, // 60 minutes
+  });
+
+  // Build categories list with "All" option
+  const categories = useMemo(() => {
+    const dbCategories = categoriesData?.map(c => c.name) || [];
+    return ["All", ...dbCategories];
+  }, [categoriesData]);
+
   // Use React Query for products with aggressive caching
   const { data: productsData, isLoading: loading, error } = useQuery({
     queryKey: ['products', pagination.currentPage, pagination.pageSize],
@@ -253,7 +276,6 @@ const Products = () => {
     return filtered;
   }, [products, searchQuery, selectedCategories, selectedPriceRanges, priceRange, availabilityFilter, sortBy]);
 
-  const categories = ["All", "mens", "women", "Basics", "Outerwear", "Denim", "Bottoms", "Knitwear", "Footwear", "Dresses"];
   const priceRanges = ["Under $50", "$50 - $100", "$100 - $200", "$200 - $500", "Over $500"];
   const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
 
