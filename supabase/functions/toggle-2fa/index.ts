@@ -3,12 +3,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import {
+  checkCombinedRateLimit,
+  rateLimitExceededResponse,
+  RATE_LIMITS
+} from "../_shared/rateLimit.ts";
 
 const logger = createLogger('toggle-2fa');
 
 const Toggle2FASchema = z.object({
   userId: z.string().uuid({ message: "Invalid user ID format" }),
-  email: z.string().email({ message: "Invalid email format" }).max(255),
+  email: z.string().email({ message: "Invalid email format" }).max(255, "Email too long"),
   enabled: z.boolean()
 });
 
@@ -21,18 +26,32 @@ serve(async (req) => {
   }
 
   try {
+    // Rate limit check
+    const rateLimitResult = await checkCombinedRateLimit(req, 'toggle-2fa', RATE_LIMITS.AUTH_STRICT);
+    if (!rateLimitResult.allowed) {
+      logger.warn('Rate limit exceeded for toggle-2fa');
+      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+    }
+
     // Verify user is authenticated
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
       {
         global: {
-          headers: { Authorization: req.headers.get('Authorization')! },
+          headers: { Authorization: authHeader },
         },
       }
     );
 
-    const authHeader = req.headers.get('Authorization') || '';
     const token = authHeader.replace('Bearer ', '');
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
 
@@ -133,7 +152,7 @@ serve(async (req) => {
     logger.error('Unhandled error in toggle-2fa', error);
     return new Response(
       JSON.stringify({ 
-        error: error.message || 'Failed to update 2FA settings'
+        error: 'Failed to update 2FA settings'
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
