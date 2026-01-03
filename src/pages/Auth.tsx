@@ -388,22 +388,30 @@ export default function Auth() {
     setLoading(true);
 
     try {
-      // Send OTP verification code first
-      const { data, error } = await supabase.functions.invoke('send-email-verification', {
-        body: { email: validation.data.email }
+      // Create account directly (email verification skipped for testing)
+      const redirectUrl = `${window.location.origin}/`;
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        email: validation.data.email,
+        password: validation.data.password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            full_name: validation.data.fullName,
+          },
+        },
       });
 
-      if (error) {
-        toast.error(error.message || "Failed to send verification code");
+      if (signUpError) {
+        if (signUpError.message.includes("User already registered")) {
+          toast.error("An account with this email already exists. Please sign in.");
+        } else {
+          toast.error(signUpError.message);
+        }
         return;
       }
 
-      // Store data for verification step
-      setVerificationEmail(validation.data.email);
-      setVerificationPassword(validation.data.password);
-      setVerificationFullName(validation.data.fullName);
-      setShowVerification(true);
-      toast.success("Verification code sent! Please check your email.");
+      toast.success("Account created successfully! Welcome to Cozy Threads!");
+      navigate("/", { replace: true });
     } catch (error: any) {
       toast.error("An error occurred during sign up");
     } finally {
