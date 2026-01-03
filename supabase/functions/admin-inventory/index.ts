@@ -2,6 +2,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3"
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts"
 import { getCorsHeaders } from '../_shared/cors.ts'
+import {
+  checkCombinedRateLimit,
+  rateLimitExceededResponse,
+  RATE_LIMITS
+} from "../_shared/rateLimit.ts"
 
 /* ---------------------------- Shared Configuration ---------------------------- */
 
@@ -22,7 +27,7 @@ const fail = (message: string, corsHeaders: any, status = 400, details?: unknown
 const AdjustInventorySchema = z.object({
   product_id: z.string().uuid(),
   variant_id: z.string().uuid().optional(),
-  quantity_change: z.number().int(),
+  quantity_change: z.number().int().min(-10000).max(10000),
   reason: z.enum(["restock", "damage", "sale", "return", "adjustment", "other"]),
   notes: z.string().max(500).optional(),
 })
@@ -32,9 +37,9 @@ const BulkUpdateSchema = z.object({
     z.object({
       product_id: z.string().uuid(),
       variant_id: z.string().uuid().optional(),
-      new_stock: z.number().int().nonnegative(),
+      new_stock: z.number().int().nonnegative().max(1000000),
     }),
-  ),
+  ).max(100, "Maximum 100 updates per request"),
 })
 
 /* ----------------------------- Utility Functions ------------------------------ */
@@ -90,22 +95,27 @@ async function getSupabaseClient(req: Request) {
 /* ------------------------------- Route Handlers ------------------------------- */
 
 async function handleViewInventory(supabase: any, corsHeaders: any, threshold = 10) {
+  // Validate threshold
+  const validThreshold = Math.min(Math.max(1, threshold), 1000);
+  
   const { data: products, error: productsError } = await supabase
     .from("products")
     .select("id, name, stock, category")
-    .lte("stock", threshold)
+    .lte("stock", validThreshold)
     .order("stock", { ascending: true })
+    .limit(100)
 
   const { data: variants, error: variantsError } = await supabase
     .from("product_variants")
     .select("id, product_id, stock, size, color")
-    .lte("stock", threshold)
+    .lte("stock", validThreshold)
     .order("stock", { ascending: true })
+    .limit(100)
 
   if (productsError || variantsError) throw productsError || variantsError
 
   return success({
-    threshold,
+    threshold: validThreshold,
     low_stock_products: products || [],
     low_stock_variants: variants || [],
   }, corsHeaders)
@@ -151,6 +161,8 @@ async function handleAdjustInventory(supabase: any, user: any, body: unknown, co
 
   if (updateError) throw updateError
 
+  console.log(`[ADMIN-INVENTORY] Stock adjusted for ${targetTable}:${targetId} by ${data.quantity_change} to ${newStock}`)
+
   return success({
     message: `${targetTable === "products" ? "Product" : "Variant"} stock updated.`,
     newStock,
@@ -189,6 +201,8 @@ async function handleBulkUpdate(supabase: any, user: any, body: unknown, corsHea
     }
   }
 
+  console.log(`[ADMIN-INVENTORY] Bulk update completed: ${results.filter(r => r.success).length}/${results.length} successful`)
+
   return success({
     message: "Bulk inventory update complete",
     results,
@@ -197,9 +211,14 @@ async function handleBulkUpdate(supabase: any, user: any, body: unknown, corsHea
 
 async function handleHistory(supabase: any, search: URLSearchParams, corsHeaders: any) {
   const productId = search.get("product_id")
-  const page = parseInt(search.get("page") || "1")
-  const limit = parseInt(search.get("limit") || "50")
+  const page = Math.max(1, Math.min(100, parseInt(search.get("page") || "1")))
+  const limit = Math.max(1, Math.min(100, parseInt(search.get("limit") || "50")))
   const offset = (page - 1) * limit
+
+  // Validate product_id if provided
+  if (productId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) {
+    throw new Error("Invalid product_id format")
+  }
 
   let query = supabase
     .from("inventory_adjustments")
@@ -235,6 +254,13 @@ serve(async (req) => {
   const action = url.searchParams.get("action")
 
   try {
+    // Rate limit check for admin endpoints
+    const rateLimitResult = await checkCombinedRateLimit(req, 'admin-inventory', RATE_LIMITS.AUTH_NORMAL);
+    if (!rateLimitResult.allowed) {
+      console.log('[ADMIN-INVENTORY] Rate limit exceeded');
+      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+    }
+
     const { supabase, user } = await getSupabaseClient(req)
 
     switch (true) {
@@ -255,7 +281,7 @@ serve(async (req) => {
     }
   } catch (error: any) {
     const errorId = crypto.randomUUID();
-    console.error(`[${errorId}] ❌ Admin Inventory Error:`, error)
+    console.error(`[${errorId}] Admin Inventory Error:`, error)
 
     if (error instanceof z.ZodError)
       return fail("Invalid adjustment data", corsHeaders, 400)

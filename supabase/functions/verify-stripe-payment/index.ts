@@ -1,7 +1,18 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { corsHeaders } from '../_shared/cors.ts';
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { getCorsHeaders } from '../_shared/cors.ts';
+import {
+  checkCombinedRateLimit,
+  rateLimitExceededResponse,
+  RATE_LIMITS
+} from "../_shared/rateLimit.ts";
+
+// Validation schema
+const VerifyPaymentSchema = z.object({
+  sessionId: z.string().min(1, "Session ID is required").max(500, "Session ID too long"),
+});
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -9,6 +20,9 @@ const logStep = (step: string, details?: any) => {
 };
 
 serve(async (req) => {
+  const origin = req.headers.get('origin');
+  const corsHeaders = getCorsHeaders(origin);
+
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -17,19 +31,37 @@ serve(async (req) => {
   try {
     logStep("Function started");
 
+    // Rate limit check
+    const rateLimitResult = await checkCombinedRateLimit(req, 'verify-stripe-payment', RATE_LIMITS.CHECKOUT);
+    if (!rateLimitResult.allowed) {
+      logStep("Rate limit exceeded");
+      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+    }
+
     // Verify Stripe key exists
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) {
       throw new Error("STRIPE_SECRET_KEY is not configured");
     }
 
-    // Parse request body
-    const { sessionId } = await req.json();
-    if (!sessionId) {
-      throw new Error("Session ID is required");
+    // Parse and validate request body
+    const body = await req.json();
+    const validationResult = VerifyPaymentSchema.safeParse(body);
+    
+    if (!validationResult.success) {
+      logStep("Validation failed", { errors: validationResult.error.errors });
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: "Invalid request data" 
+        }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
-    logStep("Session ID received", { sessionId });
+    const { sessionId } = validationResult.data;
+
+    logStep("Session ID received", { sessionId: sessionId.substring(0, 20) + "..." });
 
     // Create Supabase client with service role for admin operations
     const supabaseAdmin = createClient(

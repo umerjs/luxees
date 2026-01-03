@@ -1,10 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createLogger } from '../_shared/logger.ts';
+import {
+  checkCombinedRateLimit,
+  rateLimitExceededResponse,
+  RATE_LIMITS
+} from "../_shared/rateLimit.ts";
 
 const logger = createLogger('verify-admin');
-
-logger.info('verify-admin function started');
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
@@ -15,6 +18,13 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Rate limit check
+    const rateLimitResult = await checkCombinedRateLimit(req, 'verify-admin', RATE_LIMITS.AUTH_NORMAL);
+    if (!rateLimitResult.allowed) {
+      logger.warn('Rate limit exceeded for verify-admin');
+      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+    }
+
     const authHeader = req.headers.get('Authorization');
     
     if (!authHeader) {
@@ -25,7 +35,24 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (!authHeader.startsWith('Bearer ')) {
+      logger.warn('Invalid Authorization header format');
+      return new Response(
+        JSON.stringify({ error: 'Invalid authorization format', isAdmin: false }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const token = authHeader.replace('Bearer ', '');
+    
+    // Validate token length
+    if (token.length < 10 || token.length > 5000) {
+      logger.warn('Invalid token length');
+      return new Response(
+        JSON.stringify({ error: 'Invalid token', isAdmin: false }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
