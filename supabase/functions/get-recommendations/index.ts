@@ -31,7 +31,18 @@ const handler = async (req: Request): Promise<Response> => {
       return rateLimitExceededResponse(rateLimitResult, corsHeaders);
     }
 
-    const { user_id, session_id, product_id, limit = 6 }: RecommendationRequest = await req.json();
+    // Safely parse request body - handle empty/missing body gracefully
+    let requestData: RecommendationRequest = {};
+    try {
+      const body = await req.text();
+      if (body && body.trim()) {
+        requestData = JSON.parse(body);
+      }
+    } catch (parseError) {
+      console.log("No valid JSON body provided, using defaults");
+    }
+    
+    const { user_id, session_id, product_id, limit = 6 } = requestData;
 
     console.log("Getting recommendations for:", { user_id, session_id, product_id, limit });
 
