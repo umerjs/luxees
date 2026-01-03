@@ -1,47 +1,102 @@
 project_id = "kgybyezbeeivbqwqaijg"
 
-# Disable JWT verification for public-facing functions
-[functions.get-recommendations]
-verify_jwt = false
+# ============================
+# PUBLIC FUNCTIONS (No JWT required)
+# ============================
 
+# Product browsing - public access
 [functions.get-products-cached]
 verify_jwt = false
 
+[functions.get-recommendations]
+verify_jwt = false
+
+# Newsletter - public access
 [functions.newsletter-subscribe]
 verify_jwt = false
 
 [functions.newsletter-unsubscribe]
 verify_jwt = false
 
+# Contact form - public access
 [functions.send-contact-email]
 verify_jwt = false
 
+# Job applications - public access
 [functions.submit-job-application]
 verify_jwt = false
 
+# Email verification - public access (user not logged in yet)
 [functions.send-email-verification]
 verify_jwt = false
 
 [functions.verify-email-code]
 verify_jwt = false
 
+# Rate limiting - public access
 [functions.check-rate-limit]
 verify_jwt = false
 
 [functions.check-otp-rate-limit]
 verify_jwt = false
 
-[functions.check-2fa-status]
+# Lockout notifications - public access
+[functions.send-lockout-notification]
 verify_jwt = false
+
+# ============================
+# AUTHENTICATED FUNCTIONS (JWT required)
+# ============================
+
+# 2FA functions - require authentication
+[functions.check-2fa-status]
+verify_jwt = true
 
 [functions.send-2fa-code]
-verify_jwt = false
+verify_jwt = true
 
 [functions.verify-2fa-code]
-verify_jwt = false
+verify_jwt = true
 
 [functions.toggle-2fa]
-verify_jwt = false
+verify_jwt = true
 
+# Admin functions - require authentication
 [functions.admin-products]
-verify_jwt = false
+verify_jwt = true
+
+[functions.admin-inventory]
+verify_jwt = true
+
+[functions.get-admin-users]
+verify_jwt = true
+
+[functions.remove-admin-role]
+verify_jwt = true
+
+[functions.send-bulk-email]
+verify_jwt = true
+
+[functions.verify-admin]
+verify_jwt = true
+
+# Checkout/Payment - require authentication
+[functions.checkout]
+verify_jwt = true
+
+[functions.stripe-checkout]
+verify_jwt = true
+
+[functions.verify-stripe-payment]
+verify_jwt = true
+
+# Order emails - require authentication
+[functions.send-order-confirmation]
+verify_jwt = true
+
+[functions.abandoned-cart-reminder]
+verify_jwt = true
+
+# AI search - require authentication
+[functions.ai-search]
+verify_jwt = true
