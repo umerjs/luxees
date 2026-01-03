@@ -30,3 +30,15 @@ verify_jwt = false
 
 [functions.check-otp-rate-limit]
 verify_jwt = false
+
+[functions.check-2fa-status]
+verify_jwt = false
+
+[functions.send-2fa-code]
+verify_jwt = false
+
+[functions.verify-2fa-code]
+verify_jwt = false
+
+[functions.toggle-2fa]
+verify_jwt = false
