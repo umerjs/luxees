@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- Homepage -->
   <url>
-    <loc>https://luxury-store.lovable.app</loc>
+    <loc>https://luxury-store.lovable.app/</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -11,42 +11,42 @@
   
   <!-- Main Pages -->
   <url>
-    <loc>https://luxury-store.lovable.appproducts</loc>
+    <loc>https://luxury-store.lovable.app/products</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appnew-arrivals</loc>
+    <loc>https://luxury-store.lovable.app/new-arrivals</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appabout</loc>
+    <loc>https://luxury-store.lovable.app/about</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appcontact</loc>
+    <loc>https://luxury-store.lovable.app/contact</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appcareers</loc>
+    <loc>https://luxury-store.lovable.app/careers</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appblog</loc>
+    <loc>https://luxury-store.lovable.app/blog</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -54,21 +54,21 @@
   
   <!-- Category Pages -->
   <url>
-    <loc>https://luxury-store.lovable.appproducts?category=men</loc>
+    <loc>https://luxury-store.lovable.app/products?category=men</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appproducts?category=women</loc>
+    <loc>https://luxury-store.lovable.app/products?category=women</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appproducts?category=accessories</loc>
+    <loc>https://luxury-store.lovable.app/products?category=accessories</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -76,42 +76,42 @@
   
   <!-- Policy Pages -->
   <url>
-    <loc>https://luxury-store.lovable.appprivacy</loc>
+    <loc>https://luxury-store.lovable.app/privacy</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appterms</loc>
+    <loc>https://luxury-store.lovable.app/terms</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appshipping</loc>
+    <loc>https://luxury-store.lovable.app/shipping</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appreturns</loc>
+    <loc>https://luxury-store.lovable.app/returns</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appfaq</loc>
+    <loc>https://luxury-store.lovable.app/faq</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.appsize-guide</loc>
+    <loc>https://luxury-store.lovable.app/size-guide</loc>
     <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
