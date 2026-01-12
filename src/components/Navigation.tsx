@@ -110,8 +110,7 @@ export const Navigation = () => {
   const navLinks = [
     { to: "/products", label: "Shop" },
     { to: "/sale", label: "Sale", highlight: true },
-    { to: "/products?category=men", label: "Men" },
-    { to: "/products?category=women", label: "Women" },
+    { to: "/products?category=accessories", label: "Accessories", icon: "✨" },
     { to: "/new-arrivals", label: "New Arrivals" },
   ];
 
