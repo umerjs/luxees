@@ -2,12 +2,12 @@ import { ShoppingCart, User, Menu, Search, X, Heart, LogOut, Sparkles } from "lu
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
-import { Input } from "./ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/useCart";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import { SearchBar } from "./SearchBar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +21,7 @@ export const Navigation = () => {
   const { cartCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  
   const [scrolled, setScrolled] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
   const navigate = useNavigate();
@@ -98,13 +98,8 @@ export const Navigation = () => {
     navigate("/");
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchOpen(false);
-      setSearchQuery("");
-    }
+  const handleCloseSearch = () => {
+    setSearchOpen(false);
   };
 
   const navLinks = [
@@ -328,30 +323,10 @@ export const Navigation = () => {
           </div>
         </div>
 
-        {/* Animated Search Bar */}
+        {/* Enhanced Search Bar */}
         <AnimatePresence>
           {searchOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden"
-            >
-              <form onSubmit={handleSearch} className="pb-4">
-                <div className="relative">
-                  <Input
-                    type="search"
-                    placeholder="Search products..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 pr-4 py-3 rounded-full border-border/50 bg-background/50 focus:ring-amber-500"
-                    autoFocus
-                  />
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                </div>
-              </form>
-            </motion.div>
+            <SearchBar isOpen={searchOpen} onClose={handleCloseSearch} />
           )}
         </AnimatePresence>
 
@@ -367,18 +342,7 @@ export const Navigation = () => {
             >
               <div className="py-4 space-y-2">
                 {/* Mobile Search */}
-                <form onSubmit={handleSearch} className="px-2 pb-4">
-                  <div className="relative">
-                    <Input
-                      type="search"
-                      placeholder="Search products..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 pr-4 py-3 rounded-full border-border/50 bg-background/50"
-                    />
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  </div>
-                </form>
+                <SearchBar isOpen={true} onClose={() => setMobileMenuOpen(false)} isMobile />
 
                 {navLinks.map((link, index) => (
                   <motion.div
