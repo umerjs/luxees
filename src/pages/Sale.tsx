@@ -19,7 +19,7 @@ import {
   Copy,
   Check
 } from "lucide-react";
-import { Helmet } from "react-helmet";
+
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -172,11 +172,6 @@ export default function Sale() {
 
   return (
     <>
-      <Helmet>
-        <title>Sale - Flash Deals & Exclusive Discounts | LUXE</title>
-        <meta name="description" content="Shop our exclusive sale with real discounts. Save up to 70% on premium fashion items with active promo codes." />
-      </Helmet>
-      
       <Navigation />
       
       <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
