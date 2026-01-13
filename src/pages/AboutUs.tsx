@@ -2,6 +2,7 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Heart, Award, Users, Globe } from "lucide-react";
+import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 const AboutUs = () => {
   const values = [
@@ -29,6 +30,17 @@ const AboutUs = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="About Us | LUXE Premium Fashion"
+        description="Learn about LUXE's story, our passion for quality fashion, and commitment to timeless design. Redefining modern fashion with elegance since 2020."
+        keywords="about luxe, fashion brand story, luxury fashion company, sustainable fashion"
+        canonicalUrl="/about"
+        structuredData={generateWebPageSchema({
+          name: "About LUXE Premium Fashion",
+          description: "Redefining modern fashion with timeless elegance and uncompromising quality since 2020.",
+          url: "https://luxurious-store.vercel.app/about",
+        })}
+      />
       <Navigation />
       
       {/* Hero Section */}

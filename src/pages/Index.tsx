@@ -22,6 +22,7 @@ import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { PromoBannerSlider } from "@/components/PromoBannerSlider";
 import { useImagePreload } from "@/hooks/useImagePreload";
+import { SEOHead, generateLocalBusinessSchema } from "@/components/SEOHead";
 
 // Define types outside component
 type DBProduct = {
@@ -84,6 +85,13 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEOHead
+        title="LUXE - Premium Fashion Store | Shop Luxury Clothing & Accessories"
+        description="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at LUXE. Free shipping on orders over $100."
+        keywords="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals, cozy style, online fashion store"
+        canonicalUrl="/"
+        structuredData={generateLocalBusinessSchema()}
+      />
       <OrganizationSchema />
       <AccessibilityNav />
       <Navigation />

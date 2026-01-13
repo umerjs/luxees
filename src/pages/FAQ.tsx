@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { SEOHead, generateFAQSchema } from "@/components/SEOHead";
 
 const FAQ = () => {
   const faqs = [
@@ -90,8 +92,23 @@ const FAQ = () => {
     }
   ];
 
+  // Generate FAQ structured data for SEO
+  const faqStructuredData = useMemo(() => {
+    const allFaqs = faqs.flatMap(section => 
+      section.questions.map(q => ({ question: q.q, answer: q.a }))
+    );
+    return generateFAQSchema(allFaqs);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="FAQ - Frequently Asked Questions | LUXE"
+        description="Find answers to common questions about LUXE orders, shipping, returns, sizing, and more. Get help with your fashion shopping experience."
+        keywords="faq, frequently asked questions, shipping info, return policy, sizing help, customer support"
+        canonicalUrl="/faq"
+        structuredData={faqStructuredData}
+      />
       <Navigation />
       
       {/* Hero Section */}

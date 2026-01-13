@@ -3,10 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LUXE - Premium Fashion Store</title>
-    <meta name="description" content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at LUXE." />
-    <meta name="keywords" content="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals, cozy style" />
-    <meta name="author" content="LUXE" />
+    <title>LUXE - Premium Fashion Store | Shop Luxury Clothing & Accessories</title>
+    <meta name="description" content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at LUXE. Free shipping on orders over $100." />
+    <meta name="keywords" content="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals, cozy style, online fashion store, shop online" />
+    <meta name="author" content="LUXE Premium Fashion" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
     <link rel="canonical" href="https://luxurious-store.vercel.app/" />
     
     <!-- Security Headers -->
@@ -14,27 +16,34 @@
     <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
 
-    <!-- Preload hero image for LCP optimization -->
+    <!-- Preload critical assets for LCP optimization -->
     <link rel="preload" as="image" href="/assets/hero-banner-BXWkFNj9.jpg" fetchpriority="high" />
-
-    <!-- Preconnect to Supabase for faster API calls -->
-    <link rel="preconnect" href="https://cibgydtzyvtwsyhqkzcr.supabase.co" />
     
-    <!-- Google Fonts - Inter for 2025 typography -->
+    <!-- DNS Prefetch for external resources -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    
+    <!-- Preconnect to critical origins -->
+    <link rel="preconnect" href="https://kgybyezbeeivbqwqaijg.supabase.co" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
     <!-- Preload font file to reduce render blocking -->
     <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
     
-    <!-- Google Analytics - Replace with your ID -->
+    <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-LP8WFRK0X2"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-LP8WFRK0X2');
+      gtag('config', 'G-LP8WFRK0X2', {
+        'anonymize_ip': true,
+        'cookie_flags': 'SameSite=None;Secure'
+      });
     </script>
     
     <!-- Sitemap -->
@@ -46,17 +55,77 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="LUXE" />
+    <meta name="theme-color" content="#f59e0b" />
 
-    <meta property="og:title" content="LUXE - Premium Fashion Store" />
-    <meta property="og:description" content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at LUXE." />
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LUXE Premium Fashion" />
+    <meta property="og:title" content="LUXE - Premium Fashion Store | Shop Luxury Clothing" />
+    <meta property="og:description" content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at LUXE. Free shipping on orders over $100." />
     <meta property="og:url" content="https://luxurious-store.vercel.app/" />
     <meta property="og:image" content="https://luxurious-store.vercel.app/assets/hero-banner-BXWkFNj9.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
 
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@luxefashion" />
+    <meta name="twitter:creator" content="@luxefashion" />
     <meta name="twitter:title" content="LUXE - Premium Fashion Store" />
     <meta name="twitter:description" content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at LUXE." />
     <meta name="twitter:image" content="https://luxurious-store.vercel.app/assets/hero-banner-BXWkFNj9.jpg" />
+
+    <!-- Structured Data - Organization -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ClothingStore",
+      "name": "LUXE Premium Fashion",
+      "description": "Discover timeless pieces that define modern elegance. Premium fashion clothing and accessories.",
+      "url": "https://luxurious-store.vercel.app",
+      "logo": "https://luxurious-store.vercel.app/assets/hero-banner-BXWkFNj9.jpg",
+      "image": "https://luxurious-store.vercel.app/assets/hero-banner-BXWkFNj9.jpg",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "123 Fashion Avenue",
+        "addressLocality": "New York",
+        "addressRegion": "NY",
+        "postalCode": "10001",
+        "addressCountry": "US"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+1-555-LUXE-SHOP",
+        "contactType": "customer service",
+        "email": "contact@luxefashion.com"
+      },
+      "sameAs": [
+        "https://facebook.com/luxefashion",
+        "https://instagram.com/luxefashion",
+        "https://twitter.com/luxefashion"
+      ]
+    }
+    </script>
+
+    <!-- Structured Data - WebSite with SearchAction -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "LUXE Premium Fashion",
+      "url": "https://luxurious-store.vercel.app",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://luxurious-store.vercel.app/products?search={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
   </head>
 
   <body>

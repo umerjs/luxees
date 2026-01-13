@@ -3,117 +3,153 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- Homepage -->
   <url>
-    <loc>https://luxury-store.lovable.app/</loc>
-    <lastmod>2025-11-25</lastmod>
+    <loc>https://luxurious-store.vercel.app/</loc>
+    <lastmod>2026-01-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://luxurious-store.vercel.app/assets/hero-banner-BXWkFNj9.jpg</image:loc>
+      <image:title>LUXE Premium Fashion - Hero Banner</image:title>
+    </image:image>
   </url>
   
-  <!-- Main Pages -->
+  <!-- Main Shopping Pages -->
   <url>
-    <loc>https://luxury-store.lovable.app/products</loc>
-    <lastmod>2025-11-25</lastmod>
+    <loc>https://luxurious-store.vercel.app/products</loc>
+    <lastmod>2026-01-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.app/new-arrivals</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://luxurious-store.vercel.app/new-arrivals</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.app/about</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/contact</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/careers</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/blog</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://luxurious-store.vercel.app/sale</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   
   <!-- Category Pages -->
   <url>
-    <loc>https://luxury-store.lovable.app/products?category=men</loc>
-    <lastmod>2025-11-25</lastmod>
+    <loc>https://luxurious-store.vercel.app/products?category=men</loc>
+    <lastmod>2026-01-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.app/products?category=women</loc>
-    <lastmod>2025-11-25</lastmod>
+    <loc>https://luxurious-store.vercel.app/products?category=women</loc>
+    <lastmod>2026-01-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
-    <loc>https://luxury-store.lovable.app/products?category=accessories</loc>
-    <lastmod>2025-11-25</lastmod>
+    <loc>https://luxurious-store.vercel.app/products?category=accessories</loc>
+    <lastmod>2026-01-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   
-  <!-- Policy Pages -->
+  <!-- Content Pages -->
   <url>
-    <loc>https://luxury-store.lovable.app/privacy</loc>
-    <lastmod>2025-11-25</lastmod>
+    <loc>https://luxurious-store.vercel.app/about</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/contact</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/blog</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/careers</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <!-- Customer Support Pages -->
+  <url>
+    <loc>https://luxurious-store.vercel.app/faq</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/shipping</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/returns</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/size-guide</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/track-order</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  
+  <!-- Legal Pages -->
+  <url>
+    <loc>https://luxurious-store.vercel.app/privacy</loc>
+    <lastmod>2026-01-13</lastmod>
     <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  
+  <url>
+    <loc>https://luxurious-store.vercel.app/terms</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  
+  <!-- Authentication -->
+  <url>
+    <loc>https://luxurious-store.vercel.app/auth</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   
+  <!-- Cart & Checkout -->
   <url>
-    <loc>https://luxury-store.lovable.app/terms</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/shipping</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/returns</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/faq</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  
-  <url>
-    <loc>https://luxury-store.lovable.app/size-guide</loc>
-    <lastmod>2025-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://luxurious-store.vercel.app/cart</loc>
+    <lastmod>2026-01-13</lastmod>
+    <changefreq>always</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

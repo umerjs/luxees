@@ -15,6 +15,7 @@ import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useCart } from "@/hooks/useCart";
 import { useQuery } from "@tanstack/react-query";
 import { useImagePreload, queueImagePreload } from "@/hooks/useImagePreload";
+import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 interface Product {
   id: string;
@@ -281,8 +282,32 @@ const Products = () => {
 
   const activeFiltersCount = selectedCategories.length + selectedPriceRanges.length + selectedSizes.length + selectedRatings.length + (availabilityFilter !== "all" ? 1 : 0) + ((priceRange[0] !== 0 || priceRange[1] !== 1000) ? 1 : 0);
 
+  // Generate SEO title based on filters
+  const seoTitle = useMemo(() => {
+    if (searchQuery) return `Search: ${searchQuery} | LUXE Products`;
+    if (selectedCategories.length === 1) return `${selectedCategories[0]} Fashion | LUXE Premium Collection`;
+    return "Shop All Products | LUXE Premium Fashion Store";
+  }, [searchQuery, selectedCategories]);
+
+  const seoDescription = useMemo(() => {
+    if (searchQuery) return `Find ${searchQuery} at LUXE. Browse our premium fashion collection with ${filteredAndSortedProducts.length} items available.`;
+    if (selectedCategories.length === 1) return `Shop ${selectedCategories[0]} fashion at LUXE. Discover premium ${selectedCategories[0].toLowerCase()} clothing and accessories.`;
+    return "Browse our complete collection of premium fashion clothing and accessories. Filter by category, price, and availability. Free shipping on orders over $100.";
+  }, [searchQuery, selectedCategories, filteredAndSortedProducts.length]);
+
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-pink-50">
+      <SEOHead
+        title={seoTitle}
+        description={seoDescription}
+        keywords="shop fashion, buy clothing online, premium fashion, designer clothes, fashion store"
+        canonicalUrl="/products"
+        structuredData={generateWebPageSchema({
+          name: seoTitle,
+          description: seoDescription,
+          url: "https://luxurious-store.vercel.app/products",
+        })}
+      />
       <Navigation />
 
       <main className="container mx-auto px-4 py-12 flex-1">

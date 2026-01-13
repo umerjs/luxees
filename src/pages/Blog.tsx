@@ -7,6 +7,7 @@ import { Calendar, User, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 const Blog = () => {
   const { data: posts, isLoading } = useQuery({
@@ -25,6 +26,17 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Fashion Blog - Style Tips & Trends | LUXE"
+        description="Discover the latest fashion trends, style tips, and fashion news on the LUXE blog. Expert advice for men's and women's fashion."
+        keywords="fashion blog, style tips, fashion trends, fashion news, styling advice"
+        canonicalUrl="/blog"
+        structuredData={generateWebPageSchema({
+          name: "Fashion Blog | LUXE Premium Fashion",
+          description: "Style tips, trends, and fashion news.",
+          url: "https://luxurious-store.vercel.app/blog",
+        })}
+      />
       <Navigation />
       <main className="flex-grow container mx-auto px-4 py-12">
         <div className="mb-8">

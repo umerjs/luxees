@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DbProductCard } from "@/components/DbProductCard";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { toast } from "sonner";
+import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 type DBProduct = {
   id: string;
@@ -50,6 +51,17 @@ const NewArrivals = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="New Arrivals | LUXE Premium Fashion"
+        description="Discover the latest additions to our collection. Fresh styles, timeless elegance. Shop new arrivals in men's, women's, and accessories fashion."
+        keywords="new arrivals, new fashion, latest clothing, new collection, fresh styles"
+        canonicalUrl="/new-arrivals"
+        structuredData={generateWebPageSchema({
+          name: "New Arrivals | LUXE Premium Fashion",
+          description: "Discover the latest additions to our collection. Fresh styles, timeless elegance.",
+          url: "https://luxurious-store.vercel.app/new-arrivals",
+        })}
+      />
       <Navigation />
       
       {/* Hero Section */}

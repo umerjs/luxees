@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobApplicationDialog } from "@/components/JobApplicationDialog";
 import { useState } from "react";
+import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 const Careers = () => {
   const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
@@ -45,6 +46,17 @@ const Careers = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Careers at LUXE | Join Our Fashion Team"
+        description="Join the LUXE team! Explore exciting career opportunities in fashion retail, design, and more. Competitive benefits and growth opportunities."
+        keywords="fashion jobs, retail careers, luxe careers, fashion industry jobs"
+        canonicalUrl="/careers"
+        structuredData={generateWebPageSchema({
+          name: "Careers at LUXE",
+          description: "Join our team and be part of redefining modern fashion.",
+          url: "https://luxurious-store.vercel.app/careers",
+        })}
+      />
       <Navigation />
       
       {/* Hero Section */}
