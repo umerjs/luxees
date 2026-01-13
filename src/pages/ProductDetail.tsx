@@ -24,6 +24,7 @@ import {
   generateBreadcrumbSchema,
   createStructuredDataScript 
 } from "@/lib/structuredData";
+import { SEOHead } from "@/components/SEOHead";
 import {
   Dialog,
   DialogContent,
@@ -309,8 +310,31 @@ const ProductDetail = () => {
   // Get display stock
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
 
+  // Generate product structured data
+  const productStructuredData = generateProductSchema(
+    {
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      price: displayPrice,
+      image_url: mainImage !== FALLBACK_IMAGE ? mainImage : null,
+      stock: displayStock,
+    },
+    productImages.slice(1),
+    aggregateRating
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title={`${product.name} | LUXE Premium Fashion`}
+        description={product.description || `Shop ${product.name} at LUXE. Premium ${product.category} fashion with free shipping on orders over $100.`}
+        keywords={`${product.name}, ${product.category}, luxury fashion, premium clothing, buy online`}
+        canonicalUrl={`/products/${product.id}`}
+        ogImage={mainImage !== FALLBACK_IMAGE ? mainImage : undefined}
+        ogType="product"
+        structuredData={productStructuredData}
+      />
       <Navigation />
       
       <div className="container mx-auto px-4 py-8">

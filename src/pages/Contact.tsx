@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { motion } from "framer-motion";
+import { SEOHead, generateLocalBusinessSchema } from "@/components/SEOHead";
 
 const contactFormSchema = z.object({
   firstName: z
@@ -140,6 +141,13 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-pink-50">
+      <SEOHead
+        title="Contact Us | LUXE Premium Fashion"
+        description="Get in touch with LUXE customer support. Contact us for orders, shipping, returns, or any questions. Email: support@cozy.pk | Phone: +92 300 1234567"
+        keywords="contact luxe, customer support, fashion store contact, help, customer service"
+        canonicalUrl="/contact"
+        structuredData={generateLocalBusinessSchema()}
+      />
       <Navigation />
 
       {/* Hero Section */}

@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 interface SaleProduct {
   id: string;
@@ -172,6 +173,17 @@ export default function Sale() {
 
   return (
     <>
+      <SEOHead
+        title="Sale - Up to 36% Off Women's Fashion | LUXE"
+        description="Shop our exclusive sale with up to 36% off on women's fashion. Limited time deals on premium clothing and accessories. Don't miss out!"
+        keywords="sale, discount, women's fashion sale, clearance, deals, fashion offers"
+        canonicalUrl="/sale"
+        structuredData={generateWebPageSchema({
+          name: "Sale | LUXE Premium Fashion",
+          description: "Shop our exclusive sale with up to 36% off on women's fashion.",
+          url: "https://luxurious-store.vercel.app/sale",
+        })}
+      />
       <Navigation />
       
       <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
