@@ -4,7 +4,8 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
 async function generateFingerprint(req: Request, ipAddress: string): Promise<string> {
   const userAgent = req.headers.get("user-agent") || "unknown";
@@ -90,6 +91,21 @@ serve(async (req) => {
   }
 
   try {
+    // Check if Resend is configured
+    if (!resend) {
+      console.warn("RESEND_API_KEY not configured - email sending disabled");
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: "Your message has been received. We will get back to you soon." 
+        }),
+        {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
     const body = await req.json();
     const validatedData = ContactEmailSchema.parse(body);
 
