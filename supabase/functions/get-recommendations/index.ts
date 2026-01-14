@@ -231,11 +231,20 @@ const handler = async (req: Request): Promise<Response> => {
       }
     );
   } catch (error: any) {
-    console.error("Error in get-recommendations function:", error);
+    const errorId = crypto.randomUUID();
+    console.error(`[${errorId}] Error in get-recommendations:`, error);
+    
+    // Return empty recommendations on error instead of failing
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        recommendations: [],
+        strategy: "fallback",
+        count: 0,
+        error: "Unable to fetch recommendations",
+        errorId
+      }),
       {
-        status: 500,
+        status: 200, // Return 200 with empty data to prevent UI errors
         headers: { "Content-Type": "application/json", ...corsHeaders },
       }
     );

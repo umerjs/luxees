@@ -177,14 +177,33 @@ serve(async (req) => {
     );
 
   } catch (error) {
+    const errorId = crypto.randomUUID();
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR", { message: errorMessage });
+    logStep(`[${errorId}] ERROR`, { message: errorMessage });
+    
+    // Map error messages to user-friendly responses
+    let userMessage = "Unable to process payment. Please try again.";
+    let statusCode = 500;
+    
+    if (errorMessage.includes("not authenticated") || errorMessage.includes("authorization")) {
+      userMessage = "Please log in to complete your purchase.";
+      statusCode = 401;
+    } else if (errorMessage.includes("Cart is empty")) {
+      userMessage = "Your cart is empty. Please add items before checkout.";
+      statusCode = 400;
+    } else if (errorMessage.includes("STRIPE_SECRET_KEY")) {
+      userMessage = "Payment system is currently unavailable. Please try again later.";
+      statusCode = 503;
+    }
     
     return new Response(
-      JSON.stringify({ error: errorMessage }), 
+      JSON.stringify({ 
+        error: userMessage,
+        errorId 
+      }), 
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 500,
+        status: statusCode,
       }
     );
   }

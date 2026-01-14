@@ -39,17 +39,58 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY") ?? ""
     );
 
-    // Fetch all products for context
+    // Fetch all products for context with error handling
     const { data: products, error: productsError } = await supabase
       .from("products")
-      .select("*")
+      .select("id, name, category, price, description, image_url")
+      .gt("stock", 0)
       .limit(100);
 
-    if (productsError) throw productsError;
+    if (productsError) {
+      console.error("Products fetch error:", productsError);
+      throw new Error("Unable to fetch products");
+    }
+    
+    if (!products || products.length === 0) {
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          data: action === "suggestions" ? [] : { matches: [], didYouMean: null },
+          originalQuery: query 
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+      console.error("LOVABLE_API_KEY not configured");
+      // Fallback to basic text search when AI is unavailable
+      const searchLower = query.toLowerCase();
+      const matchedProducts = products.filter(p => 
+        p.name.toLowerCase().includes(searchLower) || 
+        p.category.toLowerCase().includes(searchLower) ||
+        (p.description && p.description.toLowerCase().includes(searchLower))
+      );
+      
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: action === "suggestions" 
+            ? matchedProducts.slice(0, 5).map(p => p.name)
+            : { 
+                matches: matchedProducts.slice(0, 10).map(p => ({
+                  productId: p.id,
+                  matchScore: 80,
+                  matchReason: "Text match"
+                })),
+                didYouMean: null 
+              },
+          originalQuery: query,
+          fallback: true
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     let systemPrompt = "";

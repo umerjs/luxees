@@ -294,17 +294,37 @@ serve(async (req) => {
     );
 
   } catch (error) {
+    const errorId = crypto.randomUUID();
     const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("ERROR", { message: errorMessage });
+    logStep(`[${errorId}] ERROR`, { message: errorMessage });
+    
+    // Map errors to user-friendly messages
+    let userMessage = "Unable to verify payment. Please contact support.";
+    let statusCode = 500;
+    
+    if (errorMessage.includes("not authenticated")) {
+      userMessage = "Please log in to verify your payment.";
+      statusCode = 401;
+    } else if (errorMessage.includes("Cart items not found")) {
+      userMessage = "Order already processed or cart was cleared.";
+      statusCode = 400;
+    } else if (errorMessage.includes("Payment not completed")) {
+      userMessage = "Payment was not completed. Please try again.";
+      statusCode = 400;
+    } else if (errorMessage.includes("Shipping address not found")) {
+      userMessage = "Shipping information is missing. Please contact support.";
+      statusCode = 400;
+    }
     
     return new Response(
       JSON.stringify({ 
         success: false,
-        error: errorMessage 
+        error: userMessage,
+        errorId 
       }), 
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 500,
+        status: statusCode,
       }
     );
   }

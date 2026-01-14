@@ -1,11 +1,13 @@
 {
-  "name": "LUXE Premium Fashion",
-  "short_name": "LUXE",
-  "description": "Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories.",
+  "name": "LUXEES Premium Fashion",
+  "short_name": "LUXEES",
+  "description": "Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at LUXEES.",
   "start_url": "/",
+  "scope": "/",
+  "id": "/",
   "display": "standalone",
-  "background_color": "#fef3c7",
-  "theme_color": "#f97316",
+  "background_color": "#1a1a2e",
+  "theme_color": "#d4af37",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -14,7 +16,37 @@
       "type": "image/x-icon"
     }
   ],
-  "categories": ["shopping", "lifestyle"],
+  "categories": ["shopping", "lifestyle", "fashion"],
   "lang": "en-US",
-  "dir": "ltr"
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Shop All Products",
+      "short_name": "Products",
+      "description": "Browse all fashion products",
+      "url": "/products",
+      "icons": [{ "src": "/favicon.ico", "sizes": "96x96" }]
+    },
+    {
+      "name": "New Arrivals",
+      "short_name": "New",
+      "description": "Check out the latest arrivals",
+      "url": "/new-arrivals",
+      "icons": [{ "src": "/favicon.ico", "sizes": "96x96" }]
+    },
+    {
+      "name": "Sale Items",
+      "short_name": "Sale",
+      "description": "Shop sale items",
+      "url": "/sale",
+      "icons": [{ "src": "/favicon.ico", "sizes": "96x96" }]
+    }
+  ],
+  "screenshots": [],
+  "related_applications": [],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }
