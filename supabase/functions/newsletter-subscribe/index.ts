@@ -325,26 +325,30 @@ serve(async (req) => {
       );
     }
 
-    // Check if email already exists
-    const { data: existing, error: fetchError } = await supabase
+    // Check if email already exists (use service role to bypass RLS)
+    const { data: existing, error: fetchError } = await supabaseService
       .from("newsletter_subscribers")
       .select("email, subscribed")
       .eq("email", email)
       .maybeSingle();
 
     if (fetchError) {
+      console.error(`[${requestId}] Fetch error:`, fetchError);
       throw fetchError;
     }
 
     if (existing) {
       if (!existing.subscribed) {
         // Resubscribe
-        const { error: updateError } = await supabase
+        const { error: updateError } = await supabaseService
           .from("newsletter_subscribers")
           .update({ subscribed: true })
           .eq("email", email);
 
-        if (updateError) throw updateError;
+        if (updateError) {
+          console.error(`[${requestId}] Update error:`, updateError);
+          throw updateError;
+        }
 
         console.info(`[${requestId}] Resubscribed email: ${email}`);
         return new Response(
@@ -360,6 +364,7 @@ serve(async (req) => {
       }
       
       // Already subscribed
+      console.info(`[${requestId}] Already subscribed: ${email}`);
       return new Response(
         JSON.stringify({ 
           message: "You're already subscribed to our newsletter!",
@@ -372,15 +377,32 @@ serve(async (req) => {
       );
     }
 
-    // Insert new subscriber
-    const { error: insertError } = await supabase
+    // Insert new subscriber (use service role to bypass RLS)
+    const { error: insertError } = await supabaseService
       .from("newsletter_subscribers")
       .insert({ 
         email, 
         subscribed: true,
       });
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      // Handle duplicate key error gracefully
+      if (insertError.code === "23505") {
+        console.info(`[${requestId}] Duplicate detected during insert: ${email}`);
+        return new Response(
+          JSON.stringify({ 
+            message: "You're already subscribed to our newsletter!",
+            requestId 
+          }),
+          { 
+            status: 200, 
+            headers: { ...corsHeaders, "Content-Type": "application/json" } 
+          }
+        );
+      }
+      console.error(`[${requestId}] Insert error:`, insertError);
+      throw insertError;
+    }
 
     console.info(`[${requestId}] New subscription: ${email}`);
     return new Response(
