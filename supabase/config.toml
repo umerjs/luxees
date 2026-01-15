@@ -48,18 +48,18 @@ verify_jwt = false
 # AUTHENTICATED FUNCTIONS (JWT required)
 # ============================
 
-# 2FA functions - require authentication
+# 2FA functions - require authentication (JWT validated in code)
 [functions.check-2fa-status]
-verify_jwt = true
+verify_jwt = false
 
 [functions.send-2fa-code]
-verify_jwt = true
+verify_jwt = false
 
 [functions.verify-2fa-code]
-verify_jwt = true
+verify_jwt = false
 
 [functions.toggle-2fa]
-verify_jwt = true
+verify_jwt = false
 
 # Admin functions - require authentication
 [functions.admin-products]
@@ -77,8 +77,9 @@ verify_jwt = true
 [functions.send-bulk-email]
 verify_jwt = true
 
+# Admin verification (JWT validated in code)
 [functions.verify-admin]
-verify_jwt = true
+verify_jwt = false
 
 # Checkout/Payment - require authentication
 [functions.checkout]
