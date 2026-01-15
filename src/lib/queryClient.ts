@@ -35,22 +35,24 @@ export const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 30, // 30 minutes
+      staleTime: 1000 * 60 * 10, // 10 minutes - longer cache for better performance
+      gcTime: 1000 * 60 * 60, // 1 hour - keep data in cache longer
       retry: (failureCount, error) => {
-        // Don't retry on 4xx errors
-        if (error instanceof Error && error.message.includes('4')) {
-          return false;
+        // Don't retry on 4xx errors or abort errors
+        if (error instanceof Error) {
+          if (error.name === 'AbortError') return false;
+          if (error.message.includes('4')) return false;
         }
-        return failureCount < 2;
+        return failureCount < 1; // Faster failure, only 1 retry
       },
       refetchOnWindowFocus: false,
-      refetchOnMount: true,
-      refetchOnReconnect: true,
-      networkMode: 'online',
+      refetchOnMount: 'always',
+      refetchOnReconnect: 'always',
+      networkMode: 'offlineFirst', // Use cached data first
     },
     mutations: {
       retry: false,
+      networkMode: 'online',
     },
   },
 });
