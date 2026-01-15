@@ -1,6 +1,6 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createLogger } from '../_shared/logger.ts';
+import { validateAuth, authErrorResponse, checkAdminRole } from '../_shared/authHelper.ts';
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
@@ -25,75 +25,45 @@ Deno.serve(async (req) => {
       return rateLimitExceededResponse(rateLimitResult, corsHeaders);
     }
 
-    const authHeader = req.headers.get('Authorization');
+    // Validate authentication using shared helper
+    const authResult = await validateAuth(req);
     
-    if (!authHeader) {
-      logger.warn('Missing Authorization header');
+    if (authResult.error || !authResult.user) {
+      // For verify-admin, we want to return 200 with isAdmin: false for expired sessions
+      // This prevents infinite redirect loops on the client
+      if (authResult.isExpired) {
+        logger.info('Session expired, returning non-admin status');
+        return new Response(
+          JSON.stringify({ 
+            isAdmin: false, 
+            sessionExpired: true,
+            error: 'Session expired'
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
       return new Response(
-        JSON.stringify({ error: 'Missing authorization', isAdmin: false }),
+        JSON.stringify({ 
+          error: authResult.error || 'Authentication failed', 
+          isAdmin: false 
+        }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (!authHeader.startsWith('Bearer ')) {
-      logger.warn('Invalid Authorization header format');
-      return new Response(
-        JSON.stringify({ error: 'Invalid authorization format', isAdmin: false }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    logger.info('User authenticated successfully', { userId: authResult.user.id });
 
-    const token = authHeader.replace('Bearer ', '');
+    // Check admin role using service role key
+    const isAdmin = await checkAdminRole(authResult.user.id);
     
-    // Validate token length
-    if (token.length < 10 || token.length > 5000) {
-      logger.warn('Invalid token length');
-      return new Response(
-        JSON.stringify({ error: 'Invalid token', isAdmin: false }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-    
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    const { data: { user }, error: userError } = await supabaseAdmin.auth.getUser(token);
-    
-    if (userError || !user) {
-      logger.warn('User verification failed', { error: userError?.message });
-      return new Response(
-        JSON.stringify({ error: 'Authentication failed', isAdmin: false }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    logger.info('User authenticated successfully', { userId: user.id });
-
-    const { data: roleData, error: roleError } = await supabaseAdmin
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id)
-      .eq('role', 'admin')
-      .maybeSingle();
-
-    if (roleError) {
-      logger.error('Role check failed', roleError, { userId: user.id });
-      return new Response(
-        JSON.stringify({ error: 'Role check failed', isAdmin: false }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const isAdmin = !!roleData;
-    logger.info('Admin check completed', { userId: user.id, isAdmin });
+    logger.info('Admin check completed', { userId: authResult.user.id, isAdmin });
 
     return new Response(
       JSON.stringify({ 
         isAdmin,
-        userId: user.id,
-        email: user.email
+        userId: authResult.user.id,
+        email: authResult.user.email
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
