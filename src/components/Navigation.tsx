@@ -1,7 +1,7 @@
 import { ShoppingCart, User, Menu, Search, X, Heart, LogOut, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, memo, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/useCart";
@@ -83,31 +83,34 @@ export const Navigation = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
+      const isScrolled = window.scrollY > 10;
+      if (isScrolled !== scrolled) {
+        setScrolled(isScrolled);
+      }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [scrolled]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     await signOut();
     toast({
       title: "Logged out",
       description: "You have been successfully logged out",
     });
     navigate("/");
-  };
+  }, [signOut, toast, navigate]);
 
-  const handleCloseSearch = () => {
+  const handleCloseSearch = useCallback(() => {
     setSearchOpen(false);
-  };
+  }, []);
 
-  const navLinks = [
+  const navLinks = useMemo(() => [
     { to: "/products", label: "Shop" },
     { to: "/sale", label: "Sale", highlight: true },
     { to: "/products?category=accessories", label: "Accessories", icon: "✨" },
     { to: "/new-arrivals", label: "New Arrivals" },
-  ];
+  ], []);
 
   return (
     <motion.nav

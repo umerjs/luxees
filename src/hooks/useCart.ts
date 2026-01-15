@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { localStorage, STORAGE_KEYS } from "@/lib/storage";
@@ -472,13 +472,20 @@ export const useCart = () => {
     }
   }, [userId]);
 
-  // Computed values
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotal = cartItems.reduce((sum, item) => {
-    const price = item.product?.price || 0;
-    const adjustment = item.variant?.price_adjustment || 0;
-    return sum + (price + adjustment) * item.quantity;
-  }, 0);
+  // Memoized computed values for better performance
+  const cartCount = useMemo(() => 
+    cartItems.reduce((sum, item) => sum + item.quantity, 0), 
+    [cartItems]
+  );
+  
+  const cartTotal = useMemo(() => 
+    cartItems.reduce((sum, item) => {
+      const price = item.product?.price || 0;
+      const adjustment = item.variant?.price_adjustment || 0;
+      return sum + (price + adjustment) * item.quantity;
+    }, 0),
+    [cartItems]
+  );
 
   return {
     cartItems,
