@@ -32,15 +32,16 @@ serve(async (req) => {
       return rateLimitExceededResponse(rateLimitResult, corsHeaders);
     }
 
-    // Verify user is authenticated
+    // Check for authorization header
     const authHeader = req.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return new Response(
-        JSON.stringify({ error: 'Unauthorized', valid: false }),
+        JSON.stringify({ error: 'Unauthorized', valid: false, code: 'NO_AUTH' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    // Create a client with user's auth header
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
@@ -51,20 +52,56 @@ serve(async (req) => {
       }
     );
 
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
-
-    if (userError || !user) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized', valid: false }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const supabase = createClient(
+    // Service role client for database operations
+    const supabaseService = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
+
+    // Validate user token
+    const token = authHeader.replace('Bearer ', '');
+    let authUserId: string;
+
+    try {
+      const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
+      
+      if (userError) {
+        logger.warn('User verification failed', { error: userError.message });
+        
+        if (userError.message.includes('expired') || 
+            userError.message.includes('invalid') ||
+            userError.message.includes('JWT')) {
+          return new Response(
+            JSON.stringify({ 
+              error: 'Session expired. Please sign in again.',
+              valid: false,
+              code: 'SESSION_EXPIRED'
+            }),
+            { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized', valid: false }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!userData?.user) {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized', valid: false }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      authUserId = userData.user.id;
+    } catch (authError: any) {
+      logger.error('Auth error', authError);
+      return new Response(
+        JSON.stringify({ error: 'Authentication failed', valid: false }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     const body = await req.json();
     const validationResult = VerifyCodeSchema.safeParse(body);
@@ -82,7 +119,7 @@ serve(async (req) => {
     const { userId, code } = validationResult.data;
 
     // Verify the authenticated user matches the userId
-    if (user.id !== userId) {
+    if (authUserId !== userId) {
       return new Response(
         JSON.stringify({ error: 'Unauthorized: Cannot verify code for another user', valid: false }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -92,7 +129,7 @@ serve(async (req) => {
     logger.info('Verifying 2FA code', { userId });
 
     // Find the most recent valid code for this user
-    const { data: codeData, error: fetchError } = await supabase
+    const { data: codeData, error: fetchError } = await supabaseService
       .from('user_2fa_codes')
       .select('*')
       .eq('user_id', userId)
@@ -118,7 +155,7 @@ serve(async (req) => {
     }
 
     // Mark the code as verified
-    const { error: updateError } = await supabase
+    const { error: updateError } = await supabaseService
       .from('user_2fa_codes')
       .update({ verified: true })
       .eq('id', codeData.id);
@@ -129,7 +166,7 @@ serve(async (req) => {
     }
 
     // Delete all other codes for this user
-    await supabase
+    await supabaseService
       .from('user_2fa_codes')
       .delete()
       .eq('user_id', userId)
