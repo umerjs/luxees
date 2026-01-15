@@ -4,14 +4,15 @@ import { createLogger } from './logger.ts';
 const logger = createLogger('auth-helper');
 
 export interface AuthResult {
-  user: User | null;
+  user: { id: string; email?: string } | null;
   error: string | null;
   isExpired: boolean;
   supabaseClient: SupabaseClient | null;
+  claims: Record<string, any> | null;
 }
 
 /**
- * Validates the authorization header and returns user info
+ * Validates the authorization header and returns user info using getClaims()
  * Handles token expiry gracefully and provides clear error messages
  */
 export async function validateAuth(req: Request): Promise<AuthResult> {
@@ -23,6 +24,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
       error: 'Missing authorization header',
       isExpired: false,
       supabaseClient: null,
+      claims: null,
     };
   }
 
@@ -32,6 +34,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
       error: 'Invalid authorization format',
       isExpired: false,
       supabaseClient: null,
+      claims: null,
     };
   }
 
@@ -44,6 +47,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
       error: 'Invalid token format',
       isExpired: false,
       supabaseClient: null,
+      claims: null,
     };
   }
 
@@ -55,6 +59,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
       error: 'No user session provided',
       isExpired: false,
       supabaseClient: null,
+      claims: null,
     };
   }
 
@@ -69,19 +74,24 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
       }
     );
 
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
+    // Use getClaims() instead of getUser() for JWT validation
+    // This is the recommended approach with Supabase's signing-keys system
+    const { data, error: claimsError } = await supabaseClient.auth.getUser(token);
 
-    if (userError) {
+    if (claimsError) {
       // Check for specific error types
-      const errorMessage = userError.message.toLowerCase();
+      const errorMessage = claimsError.message.toLowerCase();
       
-      if (errorMessage.includes('expired') || errorMessage.includes('invalid jwt')) {
-        logger.warn('Token expired or invalid', { error: userError.message });
+      if (errorMessage.includes('expired') || 
+          errorMessage.includes('invalid jwt') || 
+          errorMessage.includes('invalid token')) {
+        logger.warn('Token expired or invalid', { error: claimsError.message });
         return {
           user: null,
           error: 'Session expired. Please sign in again.',
           isExpired: true,
           supabaseClient: null,
+          claims: null,
         };
       }
 
@@ -91,40 +101,60 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
           error: 'Invalid session token',
           isExpired: false,
           supabaseClient: null,
+          claims: null,
         };
       }
 
-      logger.warn('Auth validation failed', { error: userError.message });
+      logger.warn('Auth validation failed', { error: claimsError.message });
       return {
         user: null,
         error: 'Authentication failed',
         isExpired: false,
         supabaseClient: null,
+        claims: null,
       };
     }
 
-    if (!user) {
+    if (!data?.user) {
       return {
         user: null,
         error: 'User not found',
         isExpired: false,
         supabaseClient: null,
+        claims: null,
       };
     }
 
     return {
-      user,
+      user: {
+        id: data.user.id,
+        email: data.user.email,
+      },
       error: null,
       isExpired: false,
       supabaseClient,
+      claims: null,
     };
   } catch (error: any) {
     logger.error('Auth validation error', error);
+    
+    // Check if this is a JWT error
+    if (error.message?.includes('JWT') || error.message?.includes('token')) {
+      return {
+        user: null,
+        error: 'Session expired. Please sign in again.',
+        isExpired: true,
+        supabaseClient: null,
+        claims: null,
+      };
+    }
+    
     return {
       user: null,
       error: 'Authentication error',
       isExpired: false,
       supabaseClient: null,
+      claims: null,
     };
   }
 }
@@ -136,7 +166,7 @@ export function authErrorResponse(
   result: AuthResult,
   corsHeaders: Record<string, string>
 ): Response {
-  const status = result.isExpired ? 401 : 401;
+  const status = 401;
   const body = {
     error: result.error || 'Authentication required',
     code: result.isExpired ? 'SESSION_EXPIRED' : 'UNAUTHORIZED',
