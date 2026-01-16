@@ -8,6 +8,7 @@ import { queryClient } from "@/lib/queryClient";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
+import { usePageTracking } from "@/hooks/usePageTracking";
 import { PageLoader } from "@/components/PageLoader";
 
 // Lazy load all pages for code splitting
@@ -61,6 +62,7 @@ const Sale = lazy(() => import("./pages/Sale"));
 
 const AppContent = () => {
   useRoutePreload();
+  usePageTracking();
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
