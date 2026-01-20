@@ -43,7 +43,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Find cart items older than 24 hours that haven't been updated recently
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    
+
     console.log("Fetching abandoned carts older than:", twentyFourHoursAgo);
 
     const { data: abandonedCarts, error: cartsError } = await supabaseAdmin
@@ -95,7 +95,7 @@ const handler = async (req: Request): Promise<Response> => {
       try {
         // Check if we've already sent an email for this cart in the last 7 days
         const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-        
+
         const { data: recentEmail } = await supabaseAdmin
           .from("abandoned_cart_emails")
           .select("id")
@@ -171,15 +171,14 @@ const handler = async (req: Request): Promise<Response> => {
             (item) => `
           <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e1e8ed;">
             <p style="color: #333; font-size: 16px; font-weight: bold; margin: 0 0 8px 0;">${item.product_name}</p>
-            ${
-              item.size || item.color
+            ${item.size || item.color
                 ? `<p style="color: #666; font-size: 14px; margin: 4px 0;">
                 ${item.size ? `Size: ${item.size}` : ""}
                 ${item.size && item.color ? " • " : ""}
                 ${item.color ? `Color: ${item.color}` : ""}
               </p>`
                 : ""
-            }
+              }
             <p style="color: #666; font-size: 14px; margin: 4px 0;">
               Quantity: ${item.quantity} × $${item.price.toFixed(2)}
             </p>
@@ -245,7 +244,7 @@ const handler = async (req: Request): Promise<Response> => {
 
         // Send email via Resend
         const { error: emailError } = await resend.emails.send({
-          from: "Your Store <onboarding@resend.dev>",
+          from: "Luxee Store <hello@verification.luxee.store>",
           to: [profile.email],
           subject: "You left items in your cart! 🛒",
           html,

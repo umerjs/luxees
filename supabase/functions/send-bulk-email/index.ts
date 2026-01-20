@@ -38,7 +38,7 @@ serve(async (req) => {
   // Get origin for CORS
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
-  
+
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -62,7 +62,7 @@ serve(async (req) => {
     }
 
     const token = authHeader.substring(7);
-    
+
     if (!token || token.length < 10 || token.length > 5000) {
       return new Response(
         JSON.stringify({ error: 'Invalid token' }),
@@ -70,7 +70,7 @@ serve(async (req) => {
       );
     }
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
-    
+
     if (authError || !user) {
       throw new Error('Unauthorized');
     }
@@ -111,7 +111,7 @@ serve(async (req) => {
     if (!subscribers || subscribers.length === 0) {
       return new Response(
         JSON.stringify({ success: true, sent_count: 0, message: 'No subscribers found' }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           status: 200,
         }
@@ -122,7 +122,7 @@ serve(async (req) => {
 
     // Send emails (Resend allows batch sending to multiple recipients)
     const emailList = subscribers.map(s => s.email);
-    
+
     // Split into batches of 50 (Resend limit)
     const batchSize = 50;
     const batches = [];
@@ -136,20 +136,20 @@ serve(async (req) => {
     for (const batch of batches) {
       try {
         const emailResponse = await resend.emails.send({
-          from: 'Thread Boutique <onboarding@resend.dev>',
+          from: 'Luxee Store <hello@verification.luxee.store>',
           to: batch,
           subject: validatedData.subject,
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
               <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center;">
-                <h1 style="color: white; margin: 0;">Thread Boutique</h1>
+                <h1 style="color: white; margin: 0;">Luxee Store</h1>
               </div>
               <div style="padding: 40px 20px; background-color: #ffffff;">
                 <div style="white-space: pre-wrap;">${escapeHtml(validatedData.message)}</div>
               </div>
               <div style="padding: 20px; text-align: center; background-color: #f5f5f5; color: #666;">
                 <p style="margin: 0; font-size: 12px;">
-                  You're receiving this email because you subscribed to Thread Boutique newsletter.
+                  You're receiving this email because you subscribed to Luxee Store newsletter.
                 </p>
                 <p style="margin: 10px 0 0 0; font-size: 12px;">
                   <a href="${req.headers.get('origin')}/unsubscribe" style="color: #667eea;">Unsubscribe</a>
@@ -185,13 +185,13 @@ serve(async (req) => {
     console.log(`Campaign completed: ${sentCount}/${emailList.length} emails sent`);
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
+      JSON.stringify({
+        success: true,
         sent_count: sentCount,
         total_subscribers: emailList.length,
         errors: errors.length > 0 ? errors : undefined
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200,
       }
@@ -200,11 +200,11 @@ serve(async (req) => {
   } catch (error: any) {
     const errorId = crypto.randomUUID();
     console.error(`[${errorId}] Bulk email error:`, error);
-    
+
     // Send to Sentry
     await captureException(error, {
       tags: { function: 'send-bulk-email', errorId },
-      extra: { 
+      extra: {
         errorType: error.name,
         isUnauthorized: error.message?.includes('Unauthorized')
       }

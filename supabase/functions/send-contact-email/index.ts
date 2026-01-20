@@ -142,7 +142,7 @@ serve(async (req) => {
     // Send email to admin
     console.log("Sending admin notification email...");
     const adminEmail = await resend.emails.send({
-      from: "Luxurious Store <onboarding@resend.dev>",
+      from: "Luxee Store <hello@verification.luxee.store>",
       to: ["delivered@resend.dev"],
       subject: `Contact Form: ${validatedData.subject}`,
       html: `
@@ -154,7 +154,7 @@ serve(async (req) => {
         </head>
         <body style="font-family: 'Georgia', 'Times New Roman', serif; line-height: 1.6; color: #1a1a2e; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f6f3;">
           <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 40px 30px; text-align: center; border-radius: 12px 12px 0 0;">
-            <h1 style="color: #d4af37; margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 2px;">LUXURIOUS STORE</h1>
+            <h1 style="color: #d4af37; margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 2px;">Luxee Store</h1>
             <p style="color: #ffffff; margin: 15px 0 0; font-size: 16px; opacity: 0.9;">New Contact Form Submission</p>
           </div>
           <div style="background: #ffffff; padding: 35px; border: 1px solid #e8e4de; border-top: none; border-radius: 0 0 12px 12px;">
@@ -186,9 +186,9 @@ serve(async (req) => {
     // Send confirmation email to customer
     console.log("Sending customer confirmation email...");
     const customerEmail = await resend.emails.send({
-      from: "Luxurious Store <onboarding@resend.dev>",
+      from: "Luxee Store <hello@verification.luxee.store>",
       to: [validatedData.email],
-      subject: "We've received your message - Luxurious Store",
+      subject: "We've received your message - Luxee Store",
       html: `
         <!DOCTYPE html>
         <html>
@@ -198,22 +198,22 @@ serve(async (req) => {
         </head>
         <body style="font-family: 'Georgia', 'Times New Roman', serif; line-height: 1.6; color: #1a1a2e; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f6f3;">
           <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 40px 30px; text-align: center; border-radius: 12px 12px 0 0;">
-            <h1 style="color: #d4af37; margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 2px;">LUXURIOUS STORE</h1>
+            <h1 style="color: #d4af37; margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 2px;">Luxee Store</h1>
             <p style="color: #ffffff; margin: 15px 0 0; font-size: 18px; opacity: 0.9;">Thank You for Reaching Out</p>
           </div>
           <div style="background: #ffffff; padding: 35px; border: 1px solid #e8e4de; border-top: none; border-radius: 0 0 12px 12px;">
             <p style="font-size: 16px; color: #1a1a2e;">Dear ${escapeHtml(validatedData.name)},</p>
-            <p style="font-size: 15px; color: #4a4a5a; line-height: 1.7;">Thank you for contacting Luxurious Store. We have received your message and our dedicated team will get back to you as soon as possible.</p>
+            <p style="font-size: 15px; color: #4a4a5a; line-height: 1.7;">Thank you for contacting Luxee Store. We have received your message and our dedicated team will get back to you as soon as possible.</p>
             <div style="background: #faf9f7; border-left: 4px solid #d4af37; padding: 20px 25px; margin: 25px 0; border-radius: 0 8px 8px 0;">
               <p style="margin: 0 0 10px; font-weight: 600; color: #1a1a2e; font-size: 14px;">Your message:</p>
               <p style="margin: 0; white-space: pre-wrap; color: #4a4a5a; font-size: 14px; line-height: 1.6;">${escapeHtml(validatedData.message)}</p>
             </div>
             <p style="font-size: 15px; color: #4a4a5a; line-height: 1.7;">We typically respond within 24-48 hours during business days. We appreciate your patience and look forward to assisting you.</p>
             <p style="font-size: 15px; color: #4a4a5a; margin-top: 25px;">With warm regards,</p>
-            <p style="font-size: 16px; color: #1a1a2e; font-weight: 600; margin: 5px 0 0;">The Luxurious Store Team</p>
+            <p style="font-size: 16px; color: #1a1a2e; font-weight: 600; margin: 5px 0 0;">The Luxee Store Team</p>
             <div style="margin-top: 35px; padding-top: 25px; border-top: 1px solid #e8e4de; text-align: center;">
-              <p style="color: #d4af37; font-size: 12px; letter-spacing: 1px; margin: 0;">LUXURIOUS STORE</p>
-              <p style="color: #6a6a7a; font-size: 11px; margin: 10px 0 0;">© ${new Date().getFullYear()} Luxurious Store. All rights reserved.</p>
+              <p style="color: #d4af37; font-size: 12px; letter-spacing: 1px; margin: 0;">Luxee Store</p>
+              <p style="color: #6a6a7a; font-size: 11px; margin: 10px 0 0;">© ${new Date().getFullYear()} Luxee Store. All rights reserved.</p>
             </div>
           </div>
         </body>

@@ -28,17 +28,17 @@ serve(async (req) => {
   try {
     const body = await req.json();
     const validatedData = LockoutRequestSchema.parse(body);
-    
+
     const { email, reason, blockedUntil, ipAddress, attemptCount } = validatedData;
-    
+
     console.log(`Sending lockout notification to ${email} for reason: ${reason}`);
 
     const blockedDate = new Date(blockedUntil);
     const minutesBlocked = Math.ceil((blockedDate.getTime() - Date.now()) / 60000);
-    
+
     let reasonText = '';
     let securityTip = '';
-    
+
     switch (reason) {
       case 'email_blocked':
         reasonText = 'multiple failed login attempts with your email address';
@@ -55,7 +55,7 @@ serve(async (req) => {
     }
 
     const subject = '🔒 Security Alert: Account Temporarily Locked';
-    
+
     const html = `
       <!DOCTYPE html>
       <html>
@@ -98,10 +98,10 @@ serve(async (req) => {
                   <strong>Lockout Duration:</strong> ${minutesBlocked} minutes
                 </p>
                 <p style="color: #666; font-size: 14px; line-height: 24px; margin: 8px 0;">
-                  <strong>Access Restored At:</strong> ${blockedDate.toLocaleString('en-US', { 
-                    dateStyle: 'medium', 
-                    timeStyle: 'short' 
-                  })}
+                  <strong>Access Restored At:</strong> ${blockedDate.toLocaleString('en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    })}
                 </p>
               </div>
 
@@ -153,13 +153,13 @@ serve(async (req) => {
 
             <div style="border-top: 1px solid #e6ebf1; padding: 20px 30px; background-color: #f9fafb;">
               <p style="color: #6b7280; font-size: 12px; line-height: 18px; margin: 5px 0; text-align: center;">
-                This is an automated security notification from Thread Boutique
+                This is an automated security notification from Luxee Store
               </p>
               <p style="color: #6b7280; font-size: 12px; line-height: 18px; margin: 5px 0; text-align: center;">
                 Email sent to: ${email}
               </p>
               <p style="color: #9ca3af; font-size: 12px; line-height: 18px; margin: 5px 0; text-align: center;">
-                © ${new Date().getFullYear()} Thread Boutique. All rights reserved.
+                © ${new Date().getFullYear()} Luxee Store. All rights reserved.
               </p>
             </div>
           </div>
@@ -168,7 +168,7 @@ serve(async (req) => {
     `;
 
     const { data, error } = await resend.emails.send({
-      from: 'Thread Boutique Security <security@threadboutique.app>',
+      from: 'Luxee Security <security@verification.luxee.store>',
       to: [email],
       subject,
       html,
@@ -191,7 +191,7 @@ serve(async (req) => {
 
   } catch (error: any) {
     console.error('Error sending lockout notification:', error);
-    
+
     if (error instanceof z.ZodError) {
       return new Response(
         JSON.stringify({ error: "Invalid request data", details: error.errors }),
@@ -201,7 +201,7 @@ serve(async (req) => {
         }
       );
     }
-    
+
     return new Response(
       JSON.stringify({ error: error.message || 'Failed to send notification' }),
       {

@@ -29,13 +29,13 @@ serve(async (req) => {
 
     const body = await req.json();
     const validationResult = SendVerificationSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       return new Response(
         JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -57,20 +57,20 @@ serve(async (req) => {
       const blockedUntil = rateLimit[0].blocked_until;
       logger.warn('Rate limit exceeded for email verification', { email, blockedUntil });
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Too many verification requests. Please try again later.',
           blocked_until: blockedUntil
         }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 429 
+          status: 429
         }
       );
     }
 
     // Generate 6-digit OTP code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
-    
+
     // Set expiration time (10 minutes from now)
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
@@ -102,7 +102,7 @@ serve(async (req) => {
       .upsert({
         identifier: email,
         otp_type: 'email_verification',
-        request_count: (rateLimit?.[0]?.remaining_requests ?? 5) > 0 ? 
+        request_count: (rateLimit?.[0]?.remaining_requests ?? 5) > 0 ?
           (6 - (rateLimit?.[0]?.remaining_requests ?? 5)) : 5,
         first_request_at: new Date().toISOString(),
         last_request_at: new Date().toISOString()
@@ -112,13 +112,13 @@ serve(async (req) => {
 
     // Send email with the code
     const { error: emailError } = await resend.emails.send({
-      from: 'Cozy Threads <onboarding@resend.dev>',
+      from: 'Luxee Store <hello@verification.luxee.store>',
       to: [email],
       subject: 'Verify Your Email Address',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #d97706; margin: 0;">Cozy Threads Emporium</h1>
+            <h1 style="color: #d97706; margin: 0;">Luxee Store Emporium</h1>
           </div>
           <h2 style="color: #333; text-align: center;">Verify Your Email</h2>
           <p style="font-size: 16px; color: #555; text-align: center;">
@@ -136,7 +136,7 @@ serve(async (req) => {
           </p>
           <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
           <p style="font-size: 12px; color: #999; text-align: center;">
-            This is an automated message from Cozy Threads Emporium.
+            This is an automated message from Luxee Store Emporium.
           </p>
         </div>
       `,
@@ -150,25 +150,25 @@ serve(async (req) => {
     logger.info('Email verification code sent successfully', { email });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         message: 'Verification code sent to your email'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200
       }
     );
 
   } catch (error: any) {
     logger.error('Unhandled error in send-email-verification', error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: error.message || 'Failed to send verification code'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500
       }
     );
   }

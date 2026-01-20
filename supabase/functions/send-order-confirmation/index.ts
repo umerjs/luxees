@@ -96,7 +96,7 @@ serve(async (req) => {
         console.log('User has disabled marketing emails');
         return new Response(
           JSON.stringify({ success: true, skipped: true, reason: 'User preferences' }),
-          { 
+          {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             status: 200,
           }
@@ -104,7 +104,7 @@ serve(async (req) => {
       }
 
       toEmail = profile.email;
-      subject = 'Welcome to Luxurious Store!';
+      subject = 'Welcome to Luxee Store!';
 
       html = `
         <!DOCTYPE html>
@@ -117,12 +117,12 @@ serve(async (req) => {
             <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden;">
               <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); padding: 40px 30px; text-align: center;">
                 <div style="font-size: 48px; margin: 0 0 10px;">👋</div>
-                <h1 style="color: #d4af37; font-size: 28px; font-weight: 700; margin: 0;">Welcome to Luxurious Store!</h1>
+                <h1 style="color: #d4af37; font-size: 28px; font-weight: 700; margin: 0;">Welcome to Luxee Store!</h1>
               </div>
               <div style="padding: 30px;">
                 <p style="color: #333; font-size: 16px; line-height: 26px; margin: 15px 0;">Hi ${profile.full_name || 'Customer'},</p>
                 <p style="color: #333; font-size: 16px; line-height: 26px; margin: 15px 0;">
-                  Thank you for joining Luxurious Store! We're thrilled to have you as part of our fashion community.
+                  Thank you for joining Luxee Store! We're thrilled to have you as part of our fashion community.
                 </p>
                 <div style="background-color: #f8f5e6; border: 2px solid #d4af37; border-radius: 8px; padding: 25px; margin: 25px 0;">
                   <h2 style="color: #d4af37; font-size: 22px; font-weight: 700; margin: 0 0 15px; text-align: center;">What's Next?</h2>
@@ -163,15 +163,15 @@ serve(async (req) => {
                 </p>
                 <p style="color: #333; font-size: 16px; line-height: 26px; margin: 25px 0 15px; font-style: italic;">
                   Happy shopping!<br>
-                  The Luxurious Store Team
+                  The Luxee Store Team
                 </p>
               </div>
               <div style="border-top: 1px solid #e6ebf1; padding: 20px 30px; text-align: center;">
                 <p style="color: #8898aa; font-size: 12px; line-height: 16px; margin: 5px 0;">
-                  You're receiving this email because you created an account at Luxurious Store using ${profile.email}
+                  You're receiving this email because you created an account at Luxee Store using ${profile.email}
                 </p>
                 <p style="color: #8898aa; font-size: 12px; line-height: 16px; margin: 5px 0;">
-                  © ${new Date().getFullYear()} Luxurious Store. All rights reserved.
+                  © ${new Date().getFullYear()} Luxee Store. All rights reserved.
                 </p>
               </div>
             </div>
@@ -234,7 +234,7 @@ serve(async (req) => {
           console.log('User has disabled order confirmation emails');
           return new Response(
             JSON.stringify({ success: true, skipped: true, reason: 'User preferences' }),
-            { 
+            {
               headers: { ...corsHeaders, 'Content-Type': 'application/json' },
               status: 200,
             }
@@ -242,7 +242,7 @@ serve(async (req) => {
         }
 
         subject = `Order Confirmation - ${order.order_number}`;
-        
+
         const itemsHtml = orderItems.map(item => `
           <tr style="border-bottom: 1px solid #eee;">
             <td style="padding: 12px 8px;">
@@ -267,7 +267,7 @@ serve(async (req) => {
             <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, sans-serif; background-color: #f6f9fc; margin: 0; padding: 20px;">
               <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
                 <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
-                  <h1 style="color: #d4af37; font-size: 32px; font-weight: 700; margin: 0;">Luxurious Store</h1>
+                  <h1 style="color: #d4af37; font-size: 32px; font-weight: 700; margin: 0;">Luxee Store</h1>
                 </div>
                 <div style="padding: 30px;">
                   <h2 style="color: #333; font-size: 24px; font-weight: 700; margin: 0 0 20px;">Thank You for Your Order!</h2>
@@ -343,7 +343,7 @@ serve(async (req) => {
                     Questions? Contact us at support@luxuriousstore.com
                   </p>
                   <p style="color: #8898aa; font-size: 12px; line-height: 16px; margin: 5px 0;">
-                    © ${new Date().getFullYear()} Luxurious Store. All rights reserved.
+                    © ${new Date().getFullYear()} Luxee Store. All rights reserved.
                   </p>
                 </div>
               </div>
@@ -357,7 +357,7 @@ serve(async (req) => {
           console.log('User has disabled shipping notification emails');
           return new Response(
             JSON.stringify({ success: true, skipped: true, reason: 'User preferences' }),
-            { 
+            {
               headers: { ...corsHeaders, 'Content-Type': 'application/json' },
               status: 200,
             }
@@ -365,10 +365,10 @@ serve(async (req) => {
         }
 
         subject = `Your Order Has Shipped - ${order.order_number}`;
-        
+
         const trackingNum = validatedData.tracking_number || order.tracking_number || 'N/A';
         const trackingLink = validatedData.tracking_url ? `<a href="${validatedData.tracking_url}" style="color: #667eea; text-decoration: underline;">Track your shipment</a>` : 'Tracking information will be available soon';
-        
+
         html = `
           <!DOCTYPE html>
           <html>
@@ -381,7 +381,7 @@ serve(async (req) => {
                 <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); padding: 30px; text-align: center;">
                   <div style="font-size: 48px; margin: 0 0 10px;">📦</div>
                   <h1 style="color: #ffffff; font-size: 32px; font-weight: 700; margin: 0;">Your Order Has Shipped!</h1>
-                  <p style="color: #d4af37; font-size: 14px; margin: 10px 0 0;">Luxurious Store</p>
+                  <p style="color: #d4af37; font-size: 14px; margin: 10px 0 0;">Luxee Store</p>
                 </div>
                 <div style="padding: 30px;">
                   <p style="color: #333; font-size: 16px; line-height: 26px; margin: 10px 0;">Hi ${userName},</p>
@@ -402,7 +402,7 @@ serve(async (req) => {
                     </p>
                   </div>
                   <p style="color: #333; font-size: 16px; line-height: 26px; margin: 25px 0 15px;">
-                    Thank you for shopping with Luxurious Store!
+                    Thank you for shopping with Luxee Store!
                   </p>
                 </div>
                 <div style="border-top: 1px solid #e6ebf1; padding: 20px 30px; text-align: center;">
@@ -410,7 +410,7 @@ serve(async (req) => {
                     Questions? Contact us at support@luxuriousstore.com
                   </p>
                   <p style="color: #8898aa; font-size: 12px; line-height: 16px; margin: 5px 0;">
-                    © ${new Date().getFullYear()} Luxurious Store. All rights reserved.
+                    © ${new Date().getFullYear()} Luxee Store. All rights reserved.
                   </p>
                 </div>
               </div>
@@ -424,7 +424,7 @@ serve(async (req) => {
           console.log('User has disabled delivery notification emails');
           return new Response(
             JSON.stringify({ success: true, skipped: true, reason: 'User preferences' }),
-            { 
+            {
               headers: { ...corsHeaders, 'Content-Type': 'application/json' },
               status: 200,
             }
@@ -432,7 +432,7 @@ serve(async (req) => {
         }
 
         subject = `Your Order Has Been Delivered - ${order.order_number}`;
-        
+
         html = `
           <!DOCTYPE html>
           <html>
@@ -445,7 +445,7 @@ serve(async (req) => {
                 <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 30px; text-align: center;">
                   <div style="font-size: 48px; margin: 0 0 10px;">✅</div>
                   <h1 style="color: #ffffff; font-size: 32px; font-weight: 700; margin: 0;">Order Delivered!</h1>
-                  <p style="color: #dcfce7; font-size: 14px; margin: 10px 0 0;">Luxurious Store</p>
+                  <p style="color: #dcfce7; font-size: 14px; margin: 10px 0 0;">Luxee Store</p>
                 </div>
                 <div style="padding: 30px;">
                   <p style="color: #333; font-size: 16px; line-height: 26px; margin: 10px 0;">Hi ${userName},</p>
@@ -465,7 +465,7 @@ serve(async (req) => {
                     </a>
                   </div>
                   <p style="color: #333; font-size: 16px; line-height: 26px; margin: 25px 0 15px;">
-                    Thank you for choosing Luxurious Store. We look forward to serving you again!
+                    Thank you for choosing Luxee Store. We look forward to serving you again!
                   </p>
                 </div>
                 <div style="border-top: 1px solid #e6ebf1; padding: 20px 30px; text-align: center;">
@@ -473,7 +473,7 @@ serve(async (req) => {
                     Questions? Contact us at support@luxuriousstore.com
                   </p>
                   <p style="color: #8898aa; font-size: 12px; line-height: 16px; margin: 5px 0;">
-                    © ${new Date().getFullYear()} Luxurious Store. All rights reserved.
+                    © ${new Date().getFullYear()} Luxee Store. All rights reserved.
                   </p>
                 </div>
               </div>
@@ -486,7 +486,7 @@ serve(async (req) => {
     // Handle job application notifications to admins
     if (validatedData.type === 'job_application' && validatedData.adminEmails) {
       subject = `New Job Application: ${validatedData.jobTitle}`;
-      
+
       for (const adminEmail of validatedData.adminEmails) {
         html = `
           <!DOCTYPE html>
@@ -515,17 +515,17 @@ serve(async (req) => {
                 </div>
                 <div style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0;">
                   <p style="color: #64748b; font-size: 12px; margin: 0;">
-                    © ${new Date().getFullYear()} Thread Boutique Admin Portal
+                    © ${new Date().getFullYear()} Luxee Store Admin Portal
                   </p>
                 </div>
               </div>
             </body>
           </html>
         `;
-        
+
         try {
           await resend.emails.send({
-            from: 'Luxurious Store Admin <onboarding@resend.dev>',
+            from: 'Luxee Store Admin <hello@verification.luxee.store>',
             to: [adminEmail],
             subject,
             html,
@@ -535,10 +535,10 @@ serve(async (req) => {
           console.error(`Failed to send to ${adminEmail}:`, emailError);
         }
       }
-      
+
       return new Response(
         JSON.stringify({ success: true, sent: validatedData.adminEmails.length }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           status: 200,
         }
@@ -548,7 +548,7 @@ serve(async (req) => {
     // Handle admin order notifications
     if (validatedData.type === 'admin_order_notification' && validatedData.adminEmails) {
       subject = `New Order: ${validatedData.orderNumber}`;
-      
+
       for (const adminEmail of validatedData.adminEmails) {
         html = `
           <!DOCTYPE html>
@@ -577,17 +577,17 @@ serve(async (req) => {
                 </div>
                 <div style="background-color: #f0fdf4; padding: 20px; text-align: center; border-top: 1px solid #d1fae5;">
                   <p style="color: #64748b; font-size: 12px; margin: 0;">
-                    © ${new Date().getFullYear()} Thread Boutique Admin Portal
+                    © ${new Date().getFullYear()} Luxee Store Admin Portal
                   </p>
                 </div>
               </div>
             </body>
           </html>
         `;
-        
+
         try {
           await resend.emails.send({
-            from: 'Luxurious Store Admin <onboarding@resend.dev>',
+            from: 'Luxee Store Admin <hello@verification.luxee.store>',
             to: [adminEmail],
             subject,
             html,
@@ -597,10 +597,10 @@ serve(async (req) => {
           console.error(`Failed to send to ${adminEmail}:`, emailError);
         }
       }
-      
+
       return new Response(
         JSON.stringify({ success: true, sent: validatedData.adminEmails.length }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           status: 200,
         }
@@ -610,16 +610,16 @@ serve(async (req) => {
     // Send email
     console.log('Attempting to send email to:', toEmail);
     console.log('Email subject:', subject);
-    
+
     const emailResponse = await resend.emails.send({
-      from: 'Luxurious Store <onboarding@resend.dev>',
+      from: 'Luxee Store <hello@verification.luxee.store>',
       to: [toEmail],
       subject,
       html,
     });
 
     console.log('Email sent successfully:', emailResponse);
-    
+
     if (emailResponse.error) {
       console.error('Resend API error:', emailResponse.error);
       throw new Error(`Failed to send email: ${JSON.stringify(emailResponse.error)}`);
@@ -627,7 +627,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, id: emailResponse.data?.id }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200,
       }

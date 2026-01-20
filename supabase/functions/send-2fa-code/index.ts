@@ -56,23 +56,23 @@ serve(async (req) => {
 
     try {
       const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-      
+
       if (userError) {
         logger.warn('User verification failed', { error: userError.message });
-        
+
         // Check if it's an expired token error
-        if (userError.message.includes('expired') || 
-            userError.message.includes('invalid') ||
-            userError.message.includes('JWT')) {
+        if (userError.message.includes('expired') ||
+          userError.message.includes('invalid') ||
+          userError.message.includes('JWT')) {
           return new Response(
-            JSON.stringify({ 
+            JSON.stringify({
               error: 'Session expired. Please sign in again.',
               code: 'SESSION_EXPIRED'
             }),
             { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
-        
+
         return new Response(
           JSON.stringify({ error: 'Unauthorized', code: 'AUTH_FAILED' }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -91,7 +91,7 @@ serve(async (req) => {
     } catch (authError: any) {
       logger.error('Auth error', authError);
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Authentication failed',
           code: 'AUTH_ERROR'
         }),
@@ -102,13 +102,13 @@ serve(async (req) => {
     // Parse and validate request body
     const body = await req.json();
     const validationResult = SendCodeSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       return new Response(
         JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -131,7 +131,7 @@ serve(async (req) => {
     if (!resendApiKey) {
       logger.error('RESEND_API_KEY not configured');
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Email service not configured. Please contact support.',
           code: 'EMAIL_NOT_CONFIGURED'
         }),
@@ -143,7 +143,7 @@ serve(async (req) => {
 
     // Generate 6-digit OTP code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
-    
+
     // Set expiration time (10 minutes from now)
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
@@ -170,17 +170,17 @@ serve(async (req) => {
     }
 
     // Send email with the code
-    const subject = type === 'enable' 
-      ? 'Enable Two-Factor Authentication - Luxees' 
+    const subject = type === 'enable'
+      ? 'Enable Two-Factor Authentication - Luxees'
       : 'Your Login Verification Code - Luxees';
-    
+
     const message = type === 'enable'
       ? `Your verification code to enable two-factor authentication is:`
       : `Your login verification code is:`;
 
     try {
       const { error: emailError } = await resend.emails.send({
-        from: 'Luxees Security <onboarding@resend.dev>',
+        from: 'Luxee Security <security@verification.luxee.store>',
         to: [email],
         subject: subject,
         html: `
@@ -205,7 +205,7 @@ serve(async (req) => {
     } catch (emailErr: any) {
       logger.error('Email sending error', emailErr);
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Failed to send verification email. Please try again.',
           code: 'EMAIL_SEND_FAILED'
         }),
@@ -216,26 +216,26 @@ serve(async (req) => {
     logger.info('2FA code sent successfully', { userId, type });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         message: 'Verification code sent to your email'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200
       }
     );
 
   } catch (error: any) {
     logger.error('Unhandled error in send-2fa-code', error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: 'Failed to send verification code. Please try again.',
         code: 'INTERNAL_ERROR'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500
       }
     );
   }
