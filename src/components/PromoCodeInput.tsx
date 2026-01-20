@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tag } from "lucide-react";
+import { Tag, X, Check } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
@@ -43,7 +43,7 @@ export const PromoCodeInput = ({
       } else if (appliedDiscount.type === 'fixed') {
         newAmount = Math.min(appliedDiscount.value, subtotal);
       }
-      
+
       // Only update if amount changed
       if (Math.abs(newAmount - appliedDiscount.amount) > 0.01) {
         onDiscountApplied({
@@ -72,7 +72,7 @@ export const PromoCodeInput = ({
 
       if (data && data.length > 0) {
         const result = data[0];
-        
+
         if (result.error_message) {
           toast.error(result.error_message);
         } else {
@@ -102,20 +102,25 @@ export const PromoCodeInput = ({
 
   if (appliedDiscount) {
     return (
-      <div className="flex items-center justify-between p-4 bg-accent/10 rounded-lg border border-accent/20">
-        <div className="flex items-center gap-2">
-          <Tag className="w-4 h-4 text-accent" />
-          <span className="font-medium">{appliedDiscount.code}</span>
-          <span className="text-sm text-muted-foreground">
-            (-${appliedDiscount.amount.toFixed(2)})
-          </span>
+      <div className="flex items-center justify-between p-3 bg-green-50/80 backdrop-blur-sm rounded-xl border border-green-200/50 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+            <Tag className="w-4 h-4" />
+          </div>
+          <div>
+            <span className="font-semibold text-green-800 tracking-wide">{appliedDiscount.code}</span>
+            <div className="text-xs text-green-600 font-medium">
+              -${appliedDiscount.amount.toFixed(2)} savings
+            </div>
+          </div>
         </div>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onClick={handleRemoveDiscount}
+          className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-100 rounded-full"
         >
-          Remove
+          <X className="w-4 h-4" />
         </Button>
       </div>
     );
@@ -124,13 +129,13 @@ export const PromoCodeInput = ({
   return (
     <div className="flex gap-2">
       <div className="relative flex-1">
-        <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground/70" />
         <Input
           placeholder="Enter promo code"
           value={promoCode}
           onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
           onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
-          className="pl-10"
+          className="pl-9 bg-white/50 border-white/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all backdrop-blur-sm h-10 rounded-xl"
           disabled={isApplying}
         />
       </div>
@@ -138,8 +143,9 @@ export const PromoCodeInput = ({
         onClick={handleApplyPromo}
         disabled={isApplying || !promoCode.trim()}
         variant="outline"
+        className="bg-white/50 border-white/60 hover:bg-white hover:border-amber-200 hover:text-amber-700 transition-all rounded-xl shadow-sm"
       >
-        {isApplying ? "Applying..." : "Apply"}
+        {isApplying ? "..." : "Apply"}
       </Button>
     </div>
   );

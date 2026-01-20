@@ -13,15 +13,15 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  ShoppingCart, 
-  Heart, 
-  Minus, 
-  Plus, 
-  Ruler, 
-  ZoomIn, 
-  X, 
-  ChevronLeft, 
+import {
+  ShoppingCart,
+  Heart,
+  Minus,
+  Plus,
+  Ruler,
+  ZoomIn,
+  X,
+  ChevronLeft,
   ChevronRight,
   Truck,
   Shield,
@@ -38,10 +38,10 @@ import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
 import { useFavorites } from "@/hooks/useFavorites";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  generateProductSchema, 
+import {
+  generateProductSchema,
   generateBreadcrumbSchema,
-  createStructuredDataScript 
+  createStructuredDataScript
 } from "@/lib/structuredData";
 import { SEOHead } from "@/components/SEOHead";
 import {
@@ -77,7 +77,7 @@ const ProductDetail = () => {
   const [productImages, setProductImages] = useState<string[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [addedToCart, setAddedToCart] = useState(false);
-  
+
   useProductView(id);
 
   useEffect(() => {
@@ -95,31 +95,31 @@ const ProductDetail = () => {
           .maybeSingle();
 
         if (error) throw error;
-        
+
         if (!data) {
           toast.error("Product not found");
           setProduct(null);
         } else {
           setProduct(data);
-          
+
           const { data: imagesData, error: imagesError } = await supabase
             .from("product_images")
             .select("image_url")
             .eq("product_id", id)
             .order("position", { ascending: true });
-          
+
           if (!imagesError && imagesData && imagesData.length > 0) {
             const imageUrls = imagesData.map(img => img.image_url);
             setProductImages(imageUrls);
           } else {
             setProductImages(data.image_url ? [data.image_url] : []);
           }
-          
+
           const { data: variantsData, error: variantsError } = await supabase
             .from("product_variants")
             .select("*")
             .eq("product_id", id);
-          
+
           if (!variantsError && variantsData) {
             setVariants(variantsData);
             const defaultVariant = variantsData.find(v => v.stock > 0) || variantsData[0];
@@ -144,7 +144,7 @@ const ProductDetail = () => {
       const { data: { session } } = await supabase.auth.getSession();
       setIsAuthenticated(!!session);
     };
-    
+
     checkAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -180,13 +180,13 @@ const ProductDetail = () => {
     if (!product) return;
 
     const baseUrl = "https://luxees.lovable.app";
-    
+
     const productSchema = generateProductSchema(
       product,
       productImages,
       aggregateRating
     );
-    
+
     const breadcrumbSchema = generateBreadcrumbSchema([
       { name: "Home", url: baseUrl },
       { name: "Products", url: `${baseUrl}/products` },
@@ -196,7 +196,7 @@ const ProductDetail = () => {
 
     const productScript = createStructuredDataScript(productSchema, "product-schema");
     const breadcrumbScript = createStructuredDataScript(breadcrumbSchema, "breadcrumb-schema");
-    
+
     document.head.appendChild(productScript);
     document.head.appendChild(breadcrumbScript);
 
@@ -230,7 +230,7 @@ const ProductDetail = () => {
     }
 
     setAddingToCart(true);
-    
+
     try {
       await addToCartDb(product.id, selectedVariant?.id || null, quantity);
       setAddedToCart(true);
@@ -249,15 +249,15 @@ const ProductDetail = () => {
       setQuantity(1);
       return;
     }
-    
+
     const availableStock = selectedVariant ? selectedVariant.stock : product.stock;
-    
+
     if (product && newQuantity > availableStock) {
       toast.error(`Only ${availableStock} items available`);
       setQuantity(availableStock);
       return;
     }
-    
+
     setQuantity(newQuantity);
   };
 
@@ -267,7 +267,7 @@ const ProductDetail = () => {
     setSelectedVariant(matchingVariant || null);
   };
 
-  const availableSizes = variants.length > 0 
+  const availableSizes = variants.length > 0
     ? [...new Set(variants.map(v => v.size).filter(Boolean))]
     : ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -283,7 +283,7 @@ const ProductDetail = () => {
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-16 flex-1 flex items-center justify-center">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className="text-center space-y-4"
@@ -305,7 +305,7 @@ const ProductDetail = () => {
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-16 flex-1 flex items-center justify-center">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center space-y-6"
@@ -335,7 +335,7 @@ const ProductDetail = () => {
     : product.price;
 
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
-  
+
   const hasDiscount = product.sale_price && product.sale_price < product.price;
   const finalPrice = hasDiscount ? product.sale_price : displayPrice;
   const discountPercent = hasDiscount ? Math.round((1 - product.sale_price / product.price) * 100) : 0;
@@ -365,7 +365,7 @@ const ProductDetail = () => {
         structuredData={productStructuredData}
       />
       <Navigation />
-      
+
       <main className="flex-1">
         {/* Breadcrumbs */}
         <div className="container mx-auto px-4 pt-6">
@@ -375,16 +375,16 @@ const ProductDetail = () => {
         {/* Product Section */}
         <section className="container mx-auto px-4 py-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
-            
+
             {/* Image Gallery */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
               className="space-y-4"
             >
               {/* Main Image */}
-              <div 
+              <div
                 className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-muted group cursor-zoom-in shadow-lg"
                 onMouseMove={handleMouseMove}
                 onMouseEnter={() => setIsHovering(true)}
@@ -437,7 +437,7 @@ const ProductDetail = () => {
                   }}
                   loading="eager"
                 />
-                
+
                 {/* Zoom Hint */}
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/10">
                   <div className="bg-white/95 backdrop-blur-sm px-5 py-3 rounded-xl flex items-center gap-2 shadow-xl">
@@ -486,11 +486,10 @@ const ProductDetail = () => {
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => setSelectedImageIndex(index)}
-                      className={`flex-shrink-0 w-20 h-24 rounded-xl overflow-hidden border-2 transition-all ${
-                        selectedImageIndex === index 
-                          ? 'border-primary ring-2 ring-primary/30 ring-offset-2' 
+                      className={`flex-shrink-0 w-20 h-24 rounded-xl overflow-hidden border-2 transition-all ${selectedImageIndex === index
+                          ? 'border-primary ring-2 ring-primary/30 ring-offset-2'
                           : 'border-transparent hover:border-primary/50'
-                      }`}
+                        }`}
                       aria-label={`View image ${index + 1}`}
                     >
                       <img
@@ -521,7 +520,7 @@ const ProductDetail = () => {
                     >
                       <X className="h-6 w-6" />
                     </Button>
-                    
+
                     {productImages.length > 1 && (
                       <>
                         <Button
@@ -544,13 +543,13 @@ const ProductDetail = () => {
                         </Button>
                       </>
                     )}
-                    
+
                     <img
                       src={mainImage}
                       alt={`${product.name} - Zoomed view`}
                       className="h-full w-full object-contain"
                     />
-                    
+
                     {productImages.length > 1 && (
                       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-4 py-2 rounded-full text-sm">
                         {selectedImageIndex + 1} / {productImages.length}
@@ -562,7 +561,7 @@ const ProductDetail = () => {
             </motion.div>
 
             {/* Product Info */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
@@ -576,7 +575,7 @@ const ProductDetail = () => {
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight">
                   {product.name}
                 </h1>
-                
+
                 {/* Rating */}
                 {aggregateRating && (
                   <div className="flex items-center gap-3 mb-4">
@@ -584,11 +583,10 @@ const ProductDetail = () => {
                       {[1, 2, 3, 4, 5].map((star) => (
                         <Star
                           key={star}
-                          className={`w-5 h-5 ${
-                            star <= Math.round(aggregateRating.rating)
+                          className={`w-5 h-5 ${star <= Math.round(aggregateRating.rating)
                               ? 'fill-amber-400 text-amber-400'
                               : 'text-gray-300'
-                          }`}
+                            }`}
                         />
                       ))}
                     </div>
@@ -691,17 +689,16 @@ const ProductDetail = () => {
                       const sizeVariants = variants.filter(v => v.size === size);
                       const isOutOfStock = sizeVariants.length > 0 && sizeVariants.every(v => v.stock <= 0);
                       const isSelected = selectedSize === size;
-                      
+
                       return (
                         <Button
                           key={size}
                           variant={isSelected ? "default" : "outline"}
                           size="lg"
-                          className={`h-12 min-w-[60px] font-medium transition-all ${
-                            isSelected 
-                              ? 'gradient-primary shadow-lg scale-105' 
+                          className={`h-12 min-w-[60px] font-medium transition-all ${isSelected
+                              ? 'gradient-primary shadow-lg scale-105'
                               : 'hover:border-primary hover:text-primary'
-                          } ${isOutOfStock ? 'opacity-50 line-through' : ''}`}
+                            } ${isOutOfStock ? 'opacity-50 line-through' : ''}`}
                           onClick={() => handleSizeChange(size)}
                           disabled={isOutOfStock}
                           aria-pressed={isSelected}
@@ -744,7 +741,7 @@ const ProductDetail = () => {
                     </Button>
                   </div>
                   {displayStock < 10 && displayStock > 0 && (
-                    <span className="text-sm font-medium text-amber-600 bg-amber-50 px-3 py-1.5 rounded-full">
+                    <span className="text-sm font-medium text-red-600 bg-red-50 px-3 py-1.5 rounded-full">
                       Only {displayStock} left!
                     </span>
                   )}
@@ -753,20 +750,19 @@ const ProductDetail = () => {
 
               {/* Add to Cart Button */}
               <div className="space-y-4 pt-4">
-                <Button 
+                <Button
                   id="main-add-to-cart"
-                  size="lg" 
-                  className={`w-full h-14 text-lg font-semibold rounded-xl transition-all ${
-                    addedToCart 
-                      ? 'bg-emerald-500 hover:bg-emerald-600' 
+                  size="lg"
+                  className={`w-full h-14 text-lg font-semibold rounded-xl transition-all ${addedToCart
+                      ? 'bg-emerald-500 hover:bg-emerald-600'
                       : 'gradient-primary btn-glow hover:shadow-xl'
-                  }`}
+                    }`}
                   onClick={handleAddToCart}
                   disabled={addingToCart || displayStock <= 0}
                 >
                   <AnimatePresence mode="wait">
                     {addingToCart ? (
-                      <motion.div 
+                      <motion.div
                         key="loading"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -777,7 +773,7 @@ const ProductDetail = () => {
                         Adding...
                       </motion.div>
                     ) : addedToCart ? (
-                      <motion.div 
+                      <motion.div
                         key="success"
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -788,7 +784,7 @@ const ProductDetail = () => {
                         Added to Cart!
                       </motion.div>
                     ) : (
-                      <motion.div 
+                      <motion.div
                         key="default"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -838,7 +834,7 @@ const ProductDetail = () => {
                     <TabsTrigger value="shipping" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Shipping</TabsTrigger>
                     <TabsTrigger value="reviews" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Reviews</TabsTrigger>
                   </TabsList>
-                  
+
                   <TabsContent value="details" className="mt-6">
                     <div className="grid gap-3">
                       {['100% Organic Cotton', 'Classic crew neck', 'Regular fit', 'Machine washable', 'Imported'].map((item, i) => (
@@ -849,7 +845,7 @@ const ProductDetail = () => {
                       ))}
                     </div>
                   </TabsContent>
-                  
+
                   <TabsContent value="shipping" className="mt-6">
                     <div className="grid gap-3">
                       {[
@@ -865,20 +861,20 @@ const ProductDetail = () => {
                       ))}
                     </div>
                   </TabsContent>
-                  
+
                   <TabsContent value="reviews" className="mt-6 space-y-6">
                     {isAuthenticated ? (
                       <div className="space-y-6">
                         <div className="p-6 bg-muted/30 rounded-xl">
                           <h3 className="font-semibold mb-4">Write a Review</h3>
-                          <ReviewForm 
-                            productId={product.id} 
+                          <ReviewForm
+                            productId={product.id}
                             onReviewSubmitted={() => setReviewRefreshTrigger(prev => prev + 1)}
                           />
                         </div>
                         <div>
                           <h3 className="font-semibold mb-4">Customer Reviews</h3>
-                          <ReviewsList 
+                          <ReviewsList
                             productId={product.id}
                             refreshTrigger={reviewRefreshTrigger}
                           />
@@ -896,7 +892,7 @@ const ProductDetail = () => {
                         </div>
                         <div>
                           <h3 className="font-semibold mb-4">Customer Reviews</h3>
-                          <ReviewsList 
+                          <ReviewsList
                             productId={product.id}
                             refreshTrigger={reviewRefreshTrigger}
                           />
@@ -912,14 +908,14 @@ const ProductDetail = () => {
 
         <TrustBadges />
 
-        <ProductRecommendations 
+        <ProductRecommendations
           currentProductId={product.id}
           title="You May Also Like"
           limit={6}
         />
 
-        <RelatedProducts 
-          currentProductId={product.id} 
+        <RelatedProducts
+          currentProductId={product.id}
           category={product.category}
           price={product.price}
         />
@@ -927,7 +923,7 @@ const ProductDetail = () => {
         <RecentlyViewed />
       </main>
 
-      <StickyAddToCart 
+      <StickyAddToCart
         productName={product.name}
         price={finalPrice}
         onAddToCart={handleAddToCart}

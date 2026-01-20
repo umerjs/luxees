@@ -16,11 +16,11 @@ interface BreadcrumbItem {
 
 export const Breadcrumbs = ({ productName, category, loading = false }: BreadcrumbsProps) => {
   const location = useLocation();
-  
+
   // Generate breadcrumb items based on props or pathname
   const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
     const items: BreadcrumbItem[] = [];
-    
+
     // Always start with home
     items.push({
       label: "Home",
@@ -58,17 +58,17 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
     } else {
       // Fallback to auto-generating from pathname
       const pathnames = location.pathname.split('/').filter((x) => x);
-      
+
       pathnames.forEach((name, index) => {
         const routeTo = `/${pathnames.slice(0, index + 1).join('/')}`;
         const isLast = index === pathnames.length - 1;
-        
+
         // Format the name: capitalize and replace hyphens with spaces
         const formattedName = name
           .split('-')
           .map(word => word.charAt(0).toUpperCase() + word.slice(1))
           .join(' ');
-        
+
         items.push({
           label: formattedName,
           href: isLast ? undefined : routeTo,
@@ -83,7 +83,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
   // Generate JSON-LD structured data for SEO
   const structuredData = useMemo(() => {
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-    
+
     return {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -106,24 +106,24 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
       {/* JSON-LD Structured Data for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
 
       {/* Breadcrumb Navigation */}
-      <nav 
-        aria-label="Breadcrumb" 
+      <nav
+        aria-label="Breadcrumb"
         className="mb-6"
       >
         <ol className="flex items-center flex-wrap gap-2 text-sm text-muted-foreground">
           {breadcrumbItems.map((item, index) => (
-            <li 
+            <li
               key={`${item.label}-${index}`}
               className="flex items-center gap-2"
             >
               {/* Separator (skip for first item) */}
               {index > 0 && (
-                <ChevronRight 
-                  className="h-4 w-4 flex-shrink-0" 
+                <ChevronRight
+                  className="h-4 w-4 flex-shrink-0"
                   aria-hidden="true"
                 />
               )}
@@ -148,7 +148,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
                 </Link>
               ) : (
                 // Current page (non-clickable)
-                <span 
+                <span
                   className="text-foreground font-medium flex items-center gap-1.5 px-1"
                   aria-current="page"
                   title={item.label}

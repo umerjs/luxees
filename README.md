@@ -108,14 +108,26 @@ supabase/
 
 ## 🔐 Environment Variables
 
-The following environment variables are automatically configured:
+Create a `.env` file in the project root:
 
-| Variable | Description |
-|----------|-------------|
-| `VITE_SUPABASE_URL` | Backend API URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Public API key |
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `VITE_SUPABASE_URL` | Supabase Project URL | ✅ |
+| `VITE_SUPABASE_ANON_KEY` | Supabase Anon/Public Key | ✅ |
+| `VITE_SUPABASE_PROJECT_ID` | Supabase Project Reference ID | ✅ |
 
-Additional secrets (Stripe, Resend, etc.) are securely stored in the backend.
+> **Note**: Backend secrets (Stripe, Resend) are configured via `npx supabase secrets set`.
+
+## 🚀 Deployment
+
+For complete deployment instructions, see **[DEPLOYMENT.md](./DEPLOYMENT.md)**.
+
+### Quick Overview:
+1. **Database**: Create a Supabase project, push schema with `npx supabase db push`
+2. **Backend**: Deploy Edge Functions with `npx supabase functions deploy`
+3. **Frontend**: Deploy to Vercel, connect your GitHub repo
+
+Additional secrets (Stripe, Resend, etc.) are securely stored in Supabase.
 
 ## 🎨 Design System
 

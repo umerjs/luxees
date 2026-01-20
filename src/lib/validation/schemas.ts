@@ -47,6 +47,7 @@ export const signUpSchema = z.object({
   email: emailSchema.trim().toLowerCase(),
   password: passwordSchema,
   fullName: z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name too long').trim(),
+  phone: z.string().min(10, 'Phone number must be at least 10 characters').max(20, 'Phone number too long').trim(),
 });
 
 export const signInSchema = z.object({
@@ -133,11 +134,11 @@ export function validateInput<T>(schema: z.ZodSchema<T>, data: unknown): {
   errors?: string[];
 } {
   const result = schema.safeParse(data);
-  
+
   if (result.success) {
     return { success: true, data: result.data };
   }
-  
+
   const errors = result.error.issues.map(issue => issue.message);
   return { success: false, errors };
 }

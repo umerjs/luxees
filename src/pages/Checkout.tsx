@@ -9,8 +9,9 @@ import { useCart } from "@/hooks/useCart";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { AlertCircle, Truck, Zap } from "lucide-react";
+import { AlertCircle, Truck, Zap, CreditCard, Banknote, ShieldCheck, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { PromoCodeInput } from "@/components/PromoCodeInput";
+import { motion } from "framer-motion";
 
 interface ShippingMethod {
   id: string;
@@ -56,7 +57,7 @@ const Checkout = () => {
         .select('*')
         .eq('active', true)
         .order('base_cost', { ascending: true });
-      
+
       if (!error && data) {
         setShippingMethods(data);
         if (data.length > 0) {
@@ -64,7 +65,7 @@ const Checkout = () => {
         }
       }
     };
-    
+
     fetchShippingMethods();
   }, []);
 
@@ -73,7 +74,7 @@ const Checkout = () => {
     const fetchUserData = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        
+
         if (!session) return;
 
         // Fetch user profile
@@ -145,7 +146,7 @@ const Checkout = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFormData({ ...formData, [id]: value });
-    
+
     // Clear error when user starts typing
     if (errors[id]) {
       setErrors({ ...errors, [id]: "" });
@@ -184,12 +185,12 @@ const Checkout = () => {
   const validateForm = (): boolean => {
     const required = ["email", "firstName", "lastName", "address", "city", "state", "zip", "country"];
     const newErrors: Record<string, string> = {};
-    
+
     required.forEach(field => {
       const error = validateField(field, formData[field as keyof typeof formData]);
       if (error) newErrors[field] = error;
     });
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -286,12 +287,12 @@ const Checkout = () => {
 
       // Cash on Delivery - order is created, redirect to success
       toast.success("Order placed successfully! Pay on delivery.");
-      
+
       // Clear local guest cart
       localStorage.removeItem('guest_cart');
-      
+
       navigate(`/order-success?order=${data.order_number}`);
-      
+
     } catch (error: any) {
       toast.error(error.message || "Checkout failed. Please try again.");
     } finally {
@@ -301,69 +302,99 @@ const Checkout = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
 
+  const inputClasses = "bg-white/50 border-white/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all backdrop-blur-sm";
+  const labelClasses = "text-sm font-semibold text-gray-700 pl-1";
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
       <Navigation />
-      
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold mb-8">Checkout</h1>
+
+      <div className="container mx-auto px-4 py-12 flex-1">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-4 mb-8"
+        >
+          <Button variant="ghost" size="icon" className="rounded-full bg-white/40 hover:bg-white/60" onClick={() => navigate("/cart")}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-4xl font-display font-bold">Checkout</h1>
+        </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Checkout Form */}
           <div className="lg:col-span-2 space-y-8">
             {/* Contact Information */}
-            <div className="border rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-6">Contact Information</h2>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
+            >
+              <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">1</div>
+                Contact Information
+              </h2>
               <div className="space-y-4">
-                <div>
-                  <Label htmlFor="email">Email *</Label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className={errors.email ? "border-destructive" : ""}
-                    required
-                  />
-                  {errors.email && (
-                    <p className="text-sm text-destructive mt-1 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input 
-                    id="phone" 
-                    type="tel" 
-                    placeholder="+1 (555) 000-0000"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className={labelClasses}>Email *</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      className={errors.email ? `${inputClasses} border-destructive` : inputClasses}
+                      required
+                    />
+                    {errors.email && (
+                      <p className="text-sm text-destructive mt-1 flex items-center gap-1">
+                        <AlertCircle className="h-3 w-3" />
+                        {errors.email}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="phone" className={labelClasses}>Phone</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="+1 (555) 000-0000"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      className={inputClasses}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Shipping Address */}
-            <div className="border rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-6">Shipping Address</h2>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
+            >
+              <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">2</div>
+                Shipping Address
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="firstName">First Name *</Label>
-                  <Input 
-                    id="firstName" 
+                <div className="space-y-2">
+                  <Label htmlFor="firstName" className={labelClasses}>First Name *</Label>
+                  <Input
+                    id="firstName"
                     placeholder="John"
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    className={errors.firstName ? "border-destructive" : ""}
+                    className={errors.firstName ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.firstName && (
@@ -373,14 +404,14 @@ const Checkout = () => {
                     </p>
                   )}
                 </div>
-                <div>
-                  <Label htmlFor="lastName">Last Name *</Label>
-                  <Input 
-                    id="lastName" 
+                <div className="space-y-2">
+                  <Label htmlFor="lastName" className={labelClasses}>Last Name *</Label>
+                  <Input
+                    id="lastName"
                     placeholder="Doe"
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    className={errors.lastName ? "border-destructive" : ""}
+                    className={errors.lastName ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.lastName && (
@@ -390,14 +421,14 @@ const Checkout = () => {
                     </p>
                   )}
                 </div>
-                <div className="md:col-span-2">
-                  <Label htmlFor="address">Address *</Label>
-                  <Input 
-                    id="address" 
+                <div className="md:col-span-2 space-y-2">
+                  <Label htmlFor="address" className={labelClasses}>Address *</Label>
+                  <Input
+                    id="address"
                     placeholder="123 Main St"
                     value={formData.address}
                     onChange={handleInputChange}
-                    className={errors.address ? "border-destructive" : ""}
+                    className={errors.address ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.address && (
@@ -407,14 +438,14 @@ const Checkout = () => {
                     </p>
                   )}
                 </div>
-                <div>
-                  <Label htmlFor="city">City *</Label>
-                  <Input 
-                    id="city" 
+                <div className="space-y-2">
+                  <Label htmlFor="city" className={labelClasses}>City *</Label>
+                  <Input
+                    id="city"
                     placeholder="New York"
                     value={formData.city}
                     onChange={handleInputChange}
-                    className={errors.city ? "border-destructive" : ""}
+                    className={errors.city ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.city && (
@@ -424,14 +455,14 @@ const Checkout = () => {
                     </p>
                   )}
                 </div>
-                <div>
-                  <Label htmlFor="state">State *</Label>
-                  <Input 
-                    id="state" 
+                <div className="space-y-2">
+                  <Label htmlFor="state" className={labelClasses}>State *</Label>
+                  <Input
+                    id="state"
                     placeholder="NY"
                     value={formData.state}
                     onChange={handleInputChange}
-                    className={errors.state ? "border-destructive" : ""}
+                    className={errors.state ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.state && (
@@ -441,14 +472,14 @@ const Checkout = () => {
                     </p>
                   )}
                 </div>
-                <div>
-                  <Label htmlFor="zip">ZIP Code *</Label>
-                  <Input 
-                    id="zip" 
+                <div className="space-y-2">
+                  <Label htmlFor="zip" className={labelClasses}>ZIP Code *</Label>
+                  <Input
+                    id="zip"
                     placeholder="10001"
                     value={formData.zip}
                     onChange={handleInputChange}
-                    className={errors.zip ? "border-destructive" : ""}
+                    className={errors.zip ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.zip && (
@@ -458,14 +489,14 @@ const Checkout = () => {
                     </p>
                   )}
                 </div>
-                <div>
-                  <Label htmlFor="country">Country *</Label>
-                  <Input 
-                    id="country" 
+                <div className="space-y-2">
+                  <Label htmlFor="country" className={labelClasses}>Country *</Label>
+                  <Input
+                    id="country"
                     placeholder="United States"
                     value={formData.country}
                     onChange={handleInputChange}
-                    className={errors.country ? "border-destructive" : ""}
+                    className={errors.country ? `${inputClasses} border-destructive` : inputClasses}
                     required
                   />
                   {errors.country && (
@@ -476,44 +507,46 @@ const Checkout = () => {
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Delivery Method */}
-            <div className="border rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-6">Delivery Method</h2>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
+            >
+              <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">3</div>
+                Delivery Method
+              </h2>
               <div className="space-y-3">
                 {shippingMethods.map((method) => (
                   <div
                     key={method.id}
-                    className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
-                      selectedShippingMethod?.id === method.id
-                        ? "border-primary bg-primary/5"
-                        : "border-muted hover:border-muted-foreground/50"
-                    }`}
+                    className={`border rounded-xl p-4 cursor-pointer transition-all ${selectedShippingMethod?.id === method.id
+                        ? "border-primary bg-primary/5 shadow-sm"
+                        : "border-border/50 bg-white/40 hover:bg-white/60 hover:border-border"
+                      }`}
                     onClick={() => setSelectedShippingMethod(method)}
                   >
                     <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="shippingMethod"
-                        value={method.id}
-                        checked={selectedShippingMethod?.id === method.id}
-                        onChange={() => setSelectedShippingMethod(method)}
-                        className="w-4 h-4 text-primary cursor-pointer"
-                      />
+                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${selectedShippingMethod?.id === method.id ? "border-primary" : "border-gray-300"}`}>
+                        {selectedShippingMethod?.id === method.id && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                      </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           {method.name.toLowerCase().includes('express') ? (
-                            <Zap className="h-4 w-4 text-amber-500" />
+                            <Zap className="h-4 w-4 text-amber-500 fill-amber-500/20" />
                           ) : (
-                            <Truck className="h-4 w-4 text-blue-500" />
+                            <Truck className="h-4 w-4 text-blue-500 fill-blue-500/20" />
                           )}
                           <h3 className="font-semibold">{method.name}</h3>
                           <span className="ml-auto font-bold text-primary">
                             ${method.base_cost.toFixed(2)}
                           </span>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-1">
+                        <p className="text-sm text-muted-foreground mt-1 ml-6">
                           {method.description} ({method.estimated_days_min}-{method.estimated_days_max} business days)
                         </p>
                       </div>
@@ -521,60 +554,62 @@ const Checkout = () => {
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
             {/* Payment Method */}
-            <div className="border rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-6">Payment Method</h2>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
+            >
+              <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">4</div>
+                Payment Method
+              </h2>
               <div className="space-y-6">
                 {/* Payment Method Selection */}
                 <div className="space-y-3">
-                  <div 
-                    className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
-                      paymentMethod === "cod" 
-                        ? "border-primary bg-primary/5" 
-                        : "border-muted hover:border-muted-foreground/50"
-                    }`}
+                  <div
+                    className={`border rounded-xl p-5 cursor-pointer transition-all ${paymentMethod === "cod"
+                        ? "border-primary bg-primary/5 shadow-sm"
+                        : "border-border/50 bg-white/40 hover:bg-white/60 hover:border-border"
+                      }`}
                     onClick={() => setPaymentMethod("cod")}
                   >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="cod"
-                        checked={paymentMethod === "cod"}
-                        onChange={() => setPaymentMethod("cod")}
-                        className="w-4 h-4 text-primary cursor-pointer"
-                      />
+                    <div className="flex items-center gap-4">
+                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${paymentMethod === "cod" ? "border-primary" : "border-gray-300"}`}>
+                        {paymentMethod === "cod" && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                      </div>
+                      <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                        <Banknote className="h-5 w-5 text-green-600" />
+                      </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-lg">Cash on Delivery</h3>
-                        <p className="text-sm text-muted-foreground mt-1">
+                        <p className="text-sm text-muted-foreground">
                           Pay with cash when your order is delivered to your doorstep
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div 
-                    className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
-                      paymentMethod === "stripe" 
-                        ? "border-primary bg-primary/5" 
-                        : "border-muted hover:border-muted-foreground/50"
-                    }`}
+                  <div
+                    className={`border rounded-xl p-5 cursor-pointer transition-all ${paymentMethod === "stripe"
+                        ? "border-primary bg-primary/5 shadow-sm"
+                        : "border-border/50 bg-white/40 hover:bg-white/60 hover:border-border"
+                      }`}
                     onClick={() => setPaymentMethod("stripe")}
                   >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="stripe"
-                        checked={paymentMethod === "stripe"}
-                        onChange={() => setPaymentMethod("stripe")}
-                        className="w-4 h-4 text-primary cursor-pointer"
-                      />
+                    <div className="flex items-center gap-4">
+                      <div className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${paymentMethod === "stripe" ? "border-primary" : "border-gray-300"}`}>
+                        {paymentMethod === "stripe" && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                      </div>
+                      <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <CreditCard className="h-5 w-5 text-blue-600" />
+                      </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-lg">Credit/Debit Card</h3>
-                        <p className="text-sm text-muted-foreground mt-1">
+                        <p className="text-sm text-muted-foreground">
                           Secure online payment via Stripe (Credit Card, Debit Card)
                         </p>
                       </div>
@@ -584,55 +619,69 @@ const Checkout = () => {
 
                 {/* Payment Action Button */}
                 {paymentMethod === "cod" ? (
-                  <div className="space-y-3">
-                    <Button
-                      onClick={handlePlaceOrder}
-                      disabled={processing || cartItems.length === 0}
-                      className="w-full"
-                      size="lg"
-                    >
-                      {processing ? "Processing..." : "Place Order (Cash on Delivery)"}
-                    </Button>
-                    <Alert className="bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-800">
-                      <AlertCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
-                      <AlertDescription className="text-green-800 dark:text-green-200">
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    className="space-y-4"
+                  >
+                    <Alert className="bg-green-50/50 dark:bg-green-950/20 border-green-200 dark:border-green-800 rounded-xl">
+                      <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <AlertDescription className="text-green-800 dark:text-green-200 ml-2">
                         You will pay in cash when your order arrives. Please keep the exact amount ready.
                       </AlertDescription>
                     </Alert>
-                  </div>
+                    <Button
+                      onClick={handlePlaceOrder}
+                      disabled={processing || cartItems.length === 0}
+                      className="w-full h-12 text-lg gradient-primary btn-glow shadow-lg"
+                      size="lg"
+                    >
+                      {processing ? "Processing Order..." : "Place Order Now"}
+                    </Button>
+                  </motion.div>
                 ) : (
-                  <div className="space-y-3">
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    className="space-y-4"
+                  >
+                    <Alert className="bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800 rounded-xl">
+                      <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <AlertDescription className="text-blue-800 dark:text-blue-200 ml-2">
+                        You'll be securely redirected to Stripe to complete your payment with full 256-bit encryption.
+                      </AlertDescription>
+                    </Alert>
                     <Button
                       onClick={handleStripeCheckout}
                       disabled={processing || cartItems.length === 0}
-                      className="w-full"
+                      className="w-full h-12 text-lg gradient-primary btn-glow shadow-lg"
                       size="lg"
                     >
-                      {processing ? "Processing..." : "Proceed to Secure Payment"}
+                      {processing ? "Connecting to Secure Gateway..." : "Proceed to Secure Payment"}
                     </Button>
-                    <Alert className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
-                      <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                      <AlertDescription className="text-blue-800 dark:text-blue-200">
-                        You'll be securely redirected to Stripe to complete your payment. Your cart will be preserved.
-                      </AlertDescription>
-                    </Alert>
-                  </div>
+                  </motion.div>
                 )}
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="border rounded-lg p-6 sticky top-24">
-              <h2 className="text-xl font-bold mb-6">Order Summary</h2>
-              
-              <div className="space-y-2 mb-4">
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sticky top-24 shadow-lg shadow-amber-500/5"
+            >
+              <h2 className="text-2xl font-display font-bold mb-6">Order Summary</h2>
+
+              <div className="space-y-3 mb-6 bg-white/40 p-4 rounded-xl border border-white/40">
                 {cartItems.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span>
-                      {item.product?.name} x {item.quantity}
-                      {item.variant && ` (${item.variant.size || ""} ${item.variant.color || ""})`}
+                  <div key={item.id} className="flex justify-between text-sm py-2 border-b border-dashed border-gray-200 last:border-0">
+                    <span className="font-medium pr-2">
+                      {item.product?.name} <span className="text-muted-foreground text-xs">x{item.quantity}</span>
+                      <div className="text-xs text-muted-foreground truncate max-w-[150px]">
+                        {item.variant && `${item.variant.size || ""} ${item.variant.color || ""}`}
+                      </div>
                     </span>
                     <span>${((item.product?.price || 0) + (item.variant?.price_adjustment || 0)) * item.quantity}</span>
                   </div>
@@ -640,24 +689,24 @@ const Checkout = () => {
               </div>
 
               {/* Promo Code */}
-              <div className="mb-6 pb-4 border-b">
-                <label className="text-sm font-medium mb-2 block">Promo Code</label>
-                <PromoCodeInput 
-                  subtotal={subtotal} 
-                  onDiscountApplied={setAppliedDiscount} 
-                  onDiscountRemoved={() => setAppliedDiscount(undefined)} 
-                  appliedDiscount={appliedDiscount} 
+              <div className="mb-6 pb-6 border-b border-dashed border-gray-300">
+                <label className="text-sm font-semibold mb-2 block text-gray-700">Have a Promo Code?</label>
+                <PromoCodeInput
+                  subtotal={subtotal}
+                  onDiscountApplied={setAppliedDiscount}
+                  onDiscountRemoved={() => setAppliedDiscount(undefined)}
+                  appliedDiscount={appliedDiscount}
                 />
               </div>
 
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-semibold">${subtotal.toFixed(2)}</span>
+                  <span className="font-semibold text-foreground">${subtotal.toFixed(2)}</span>
                 </div>
                 {appliedDiscount && (
-                  <div className="flex justify-between text-accent">
-                    <span>Discount ({appliedDiscount.code})</span>
+                  <div className="flex justify-between text-amber-600 bg-amber-50 p-2 rounded-lg">
+                    <span className="font-medium flex items-center gap-1"><Zap className="h-3 w-3" /> Discount ({appliedDiscount.code})</span>
                     <span>-${discountAmount.toFixed(2)}</span>
                   </div>
                 )}
@@ -665,31 +714,35 @@ const Checkout = () => {
                   <span className="text-muted-foreground">
                     Shipping ({selectedShippingMethod?.name || 'Standard'})
                   </span>
-                  <span className="font-semibold">${shipping.toFixed(2)}</span>
+                  <span className="font-semibold text-foreground">${shipping.toFixed(2)}</span>
                 </div>
                 {selectedShippingMethod && (
-                  <div className="text-xs text-muted-foreground">
-                    Est. delivery: {selectedShippingMethod.estimated_days_min}-{selectedShippingMethod.estimated_days_max} business days
+                  <div className="text-xs text-muted-foreground text-right -mt-1">
+                    Est: {selectedShippingMethod.estimated_days_min}-{selectedShippingMethod.estimated_days_max} days
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax (8%)</span>
-                  <span className="font-semibold">${tax.toFixed(2)}</span>
+                  <span className="font-semibold text-foreground">${tax.toFixed(2)}</span>
                 </div>
-                <div className="border-t pt-3 flex justify-between text-lg">
-                  <span className="font-bold">Total</span>
-                  <span className="font-bold">${total.toFixed(2)}</span>
+                <div className="border-t border-gray-200 pt-4 mt-2 flex justify-between items-end">
+                  <span className="font-bold text-lg">Total</span>
+                  <span className="font-bold text-3xl bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent">
+                    ${total.toFixed(2)}
+                  </span>
                 </div>
               </div>
 
-              <div className="text-center text-sm text-muted-foreground">
-                Proceed to checkout to complete your purchase
+              <div className="text-center text-xs text-muted-foreground bg-gray-50 p-3 rounded-lg border border-gray-100">
+                <p>Proceed to checkout to complete your purchase.</p>
+                <p className="mt-1">By placing your order, you agree to our Terms & Conditions</p>
               </div>
-              
-              <p className="text-xs text-muted-foreground text-center mt-4">
-                By placing your order, you agree to our Terms & Conditions
-              </p>
-            </div>
+
+              <div className="mt-6 flex items-center justify-center gap-4 text-gray-400">
+                <CreditCard className="h-6 w-6" />
+                <ShieldCheck className="h-6 w-6" />
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>

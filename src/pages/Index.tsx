@@ -127,7 +127,7 @@ const Index = () => {
 
           {/* Hero Content */}
           <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 min-h-[90vh] flex items-center">
-            <motion.div 
+            <motion.div
               className="max-w-3xl py-20"
               initial="hidden"
               animate="visible"
@@ -146,7 +146,7 @@ const Index = () => {
               </motion.div>
 
               {/* Heading */}
-              <h1 className="mb-6 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.1]">
+              <h1 className="mb-6 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.1] tracking-tight">
                 <motion.span
                   className="block bg-gradient-to-r from-amber-300 via-orange-200 to-pink-300 bg-clip-text text-transparent drop-shadow-lg"
                   initial={{ x: -50, opacity: 0 }}
@@ -177,25 +177,25 @@ const Index = () => {
 
               {/* CTA Buttons */}
               <motion.div
-                className="flex flex-col sm:flex-row gap-4"
+                className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.9, duration: 0.6 }}
               >
-                <Link to="/products">
+                <Link to="/products" className="w-full sm:w-auto">
                   <Button
                     size="lg"
-                    className="bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white border-0 shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 text-base sm:text-lg px-8 py-6 rounded-xl font-bold group"
+                    className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white border-0 shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 text-base sm:text-lg px-8 py-6 rounded-xl font-bold group"
                   >
                     Explore Collection
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-                <Link to="/new-arrivals">
+                <Link to="/new-arrivals" className="w-full sm:w-auto">
                   <Button
                     size="lg"
                     variant="outline"
-                    className="bg-white/10 backdrop-blur-md border-2 border-white/40 text-white hover:bg-white/20 hover:border-white/60 transition-all duration-300 text-base sm:text-lg px-8 py-6 rounded-xl font-semibold"
+                    className="w-full sm:w-auto bg-white/10 backdrop-blur-md border-2 border-white/40 text-white hover:bg-white/20 hover:border-white/60 transition-all duration-300 text-base sm:text-lg px-8 py-6 rounded-xl font-semibold"
                   >
                     New Arrivals
                   </Button>
@@ -205,7 +205,7 @@ const Index = () => {
           </div>
 
           {/* Scroll Indicator */}
-          <motion.div 
+          <motion.div
             className="absolute bottom-8 left-1/2 -translate-x-1/2"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -224,7 +224,7 @@ const Index = () => {
         <TrustBadges />
 
         {/* Personalized Recommendations */}
-        <ProductRecommendations 
+        <ProductRecommendations
           title="Recommended for You"
           limit={6}
         />

@@ -20,21 +20,21 @@ interface ProductCardProps {
 // Fallback image
 const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='533' viewBox='0 0 400 533'%3E%3Crect fill='%23e5e7eb' width='400' height='533'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%239ca3af'%3ENo Image%3C/text%3E%3C/svg%3E";
 
-export const ProductCard = ({ 
-  id, 
-  name, 
-  price, 
-  image, 
-  category, 
+export const ProductCard = ({
+  id,
+  name,
+  price,
+  image,
+  category,
   stock = 10,
-  onAddToCart 
+  onAddToCart
 }: ProductCardProps) => {
   const { isFavorite, toggleFavorite, loading } = useFavorites();
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
-  
+
   // Ref to prevent race conditions
   const isMountedRef = useRef(true);
 
@@ -51,7 +51,7 @@ export const ProductCard = ({
   // Stock status
   const getStockStatus = () => {
     if (stock === 0) return { label: "Out of Stock", variant: "destructive" as const };
-    if (stock <= 5) return { label: "Low Stock", variant: "secondary" as const };
+    if (stock <= 10) return { label: "(Low Stock)", variant: "destructive" as const };
     return { label: "In Stock", variant: "default" as const };
   };
 
@@ -106,13 +106,13 @@ export const ProductCard = ({
   const displayImage = imageError ? FALLBACK_IMAGE : image;
 
   return (
-    <Card 
+    <Card
       className="card-modern border-0 overflow-hidden group gradient-card h-full flex flex-col"
       role="article"
       aria-label={`${name} product card`}
     >
       {/* Image Section */}
-      <Link 
+      <Link
         to={`/products/${id}`}
         className="block relative"
         aria-label={`View details for ${name}`}
@@ -128,23 +128,25 @@ export const ProductCard = ({
             src={displayImage}
             alt={`${name} - ${category}`}
             loading="lazy"
-            className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-110 ${
-              imageLoading ? 'opacity-0' : 'opacity-100'
-            }`}
+            className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-110 ${imageLoading ? 'opacity-0' : 'opacity-100'
+              }`}
             onLoad={handleImageLoad}
             onError={handleImageError}
           />
 
           {/* Hover overlay */}
-          <div 
+          <div
             className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
             aria-hidden="true"
           />
 
           {/* Stock Badge */}
-          <Badge 
+          <Badge
             variant={stockStatus.variant}
-            className="absolute top-3 right-3 backdrop-blur-md bg-background/80"
+            className={`absolute top-3 right-3 backdrop-blur-md ${stockStatus.variant === 'destructive'
+                ? 'bg-red-500 hover:bg-red-600 text-white border-none'
+                : 'bg-background/80'
+              }`}
             aria-label={`Stock status: ${stockStatus.label}`}
           >
             {stockStatus.label}
@@ -158,22 +160,21 @@ export const ProductCard = ({
             aria-label={isFavorite(String(id)) ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={isFavorite(String(id))}
           >
-            <Heart 
-              className={`h-5 w-5 transition-all ${
-                isFavorite(String(id)) ? "fill-primary text-primary scale-110" : "text-foreground"
-              } ${isTogglingFavorite ? "animate-pulse" : ""}`}
+            <Heart
+              className={`h-5 w-5 transition-all ${isFavorite(String(id)) ? "fill-primary text-primary scale-110" : "text-foreground"
+                } ${isTogglingFavorite ? "animate-pulse" : ""}`}
               aria-hidden="true"
             />
           </button>
 
           {/* Quick Add Button - Positioned outside Link to avoid nesting */}
           {stock > 0 && (
-            <div 
+            <div
               className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0"
               aria-hidden="true"
             >
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
                 className="w-full gradient-primary btn-glow"
                 onClick={handleQuickAdd}
                 disabled={isAddingToCart}
@@ -195,7 +196,7 @@ export const ProductCard = ({
 
           {/* Out of stock overlay */}
           {stock === 0 && (
-            <div 
+            <div
               className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center"
               aria-hidden="true"
             >
@@ -217,11 +218,11 @@ export const ProductCard = ({
             </p>
 
             {/* Product Name */}
-            <Link 
+            <Link
               to={`/products/${id}`}
               className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
             >
-              <h3 
+              <h3
                 className="font-semibold text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
                 title={name}
               >

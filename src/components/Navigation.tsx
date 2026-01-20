@@ -21,11 +21,11 @@ export const Navigation = () => {
   const { cartCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  
+
   const [scrolled, setScrolled] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
   const navigate = useNavigate();
-  
+
   // Use Supabase Auth
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
 
@@ -35,7 +35,7 @@ export const Navigation = () => {
     const initializeWishlist = async () => {
       if (isAuthenticated && user) {
         await fetchWishlistCount(user.id);
-        
+
         // Set up realtime subscription for wishlist changes
         channel = supabase
           .channel('nav-wishlist-changes')
@@ -74,7 +74,7 @@ export const Navigation = () => {
         .from("favorites")
         .select("*", { count: "exact", head: true })
         .eq("user_id", userId);
-      
+
       setWishlistCount(count || 0);
     } catch (error) {
       console.error("Error fetching wishlist count:", error);
@@ -117,11 +117,10 @@ export const Navigation = () => {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? "bg-background/95 backdrop-blur-xl border-b border-border shadow-lg"
-          : "bg-background/90 backdrop-blur-lg border-b border-border/50 shadow-sm"
-      }`}
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${scrolled
+          ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-md supports-[backdrop-filter]:bg-background/60"
+          : "bg-transparent backdrop-blur-none border-b border-transparent"
+        }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-20 items-center justify-between">
@@ -163,11 +162,10 @@ export const Navigation = () => {
               >
                 <Link
                   to={link.to}
-                  className={`relative text-sm font-semibold transition-colors group py-2 px-3 rounded-full ${
-                    link.highlight 
-                      ? "text-white bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 shadow-lg" 
+                  className={`relative text-sm font-semibold transition-colors group py-2 px-3 rounded-full ${link.highlight
+                      ? "text-white bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 shadow-lg"
                       : "text-foreground/80 hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   {link.highlight && (
                     <span className="absolute -top-1 -right-1 flex h-3 w-3">

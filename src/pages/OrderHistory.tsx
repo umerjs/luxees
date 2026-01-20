@@ -137,52 +137,75 @@ const OrderHistory = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background relative overflow-hidden">
+      {/* Background Gradients */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/5 blur-3xl animate-blob" />
+        <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] rounded-full bg-secondary/10 blur-3xl animate-blob animation-delay-2000" />
+        <div className="absolute bottom-[-10%] left-[20%] w-[35%] h-[35%] rounded-full bg-accent/5 blur-3xl animate-blob animation-delay-4000" />
+      </div>
+
       <Navigation />
-      
-      <div className="container mx-auto px-4 py-8 flex-1">
+
+      <div className="container mx-auto px-4 py-12 md:py-20 relative z-10 flex-1">
         <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-8">
-            <h1 className="text-4xl font-bold">Order History</h1>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-12">
+            <div>
+              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60">Order History</h1>
+              <p className="text-muted-foreground">Track and manage your recent purchases</p>
+            </div>
             <RealtimeIndicator isConnected={!!userId} />
           </div>
 
           {isLoading ? (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-muted-foreground">Loading your orders...</p>
+            <div className="glass-card rounded-2xl p-12 text-center">
+              <div className="relative w-16 h-16 mx-auto mb-4">
+                <div className="absolute inset-0 rounded-full border-4 border-primary/20"></div>
+                <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+              </div>
+              <p className="text-muted-foreground font-medium">Synced with server...</p>
             </div>
           ) : !orders || orders.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center">
-                <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No orders yet</h3>
-                <p className="text-muted-foreground mb-4">
-                  Start shopping to see your order history here
+            <Card className="glass-card border-dashed border-2 overflow-hidden">
+              <CardContent className="py-16 text-center">
+                <div className="w-20 h-20 mx-auto bg-primary/5 rounded-full flex items-center justify-center mb-6">
+                  <Package className="h-10 w-10 text-primary/50" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">No orders yet</h3>
+                <p className="text-muted-foreground mb-8 text-lg max-w-md mx-auto">
+                  Looks like you haven't made any purchases yet. Start shopping to fill your wardrobe with premium items.
                 </p>
-                <Button asChild>
-                  <Link to="/products">Browse Products</Link>
+                <Button asChild size="lg" className="gradient-primary btn-glow rounded-full px-8">
+                  <Link to="/products">Start Shopping</Link>
                 </Button>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-6">
-            {orders.map((order) => {
-              const statusDetails = getStatusDetails(order.status);
-              return (
-                <Card key={order.id} className="overflow-hidden">
-                  <CardHeader className="bg-muted/30">
-                    <div className="flex items-center justify-between">
+              {orders.map((order, index) => {
+                const statusDetails = getStatusDetails(order.status);
+                return (
+                  <div
+                    key={order.id}
+                    className="glass-card rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 animate-fade-in"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <div className="bg-white/40 backdrop-blur-sm p-6 border-b border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div>
-                        <CardTitle className="text-lg">{order.order_number}</CardTitle>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Ordered on {new Date(order.created_at).toLocaleDateString()}
+                        <div className="flex items-center gap-3 mb-1">
+                          <h3 className="text-lg font-bold font-mono text-primary">{order.order_number}</h3>
+                          <span className="text-xs text-muted-foreground bg-white/50 px-2 py-0.5 rounded">
+                            {new Date(order.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {order.order_items.length} {order.order_items.length === 1 ? 'Item' : 'Items'}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge
                           variant={statusDetails.variant}
-                          className={`flex items-center gap-1 ${statusDetails.className ? statusDetails.className : ''}`}
+                          className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm ${statusDetails.className ? statusDetails.className : ''}`}
                         >
                           {statusDetails.icon}
                           {statusDetails.label}
@@ -190,79 +213,92 @@ const OrderHistory = () => {
                         <OrderTrackingBadge status={order.status} />
                       </div>
                     </div>
-                  </CardHeader>
 
-                  <CardContent className="pt-6">
-                    <div className="space-y-3 mb-6">
-                      {order.order_items.map((item) => (
-                        <div key={item.id} className="flex justify-between items-center">
-                          <div className="flex-1">
-                            <span className="text-sm font-medium">{item.product_name}</span>
-                            {(item.size || item.color) && (
-                              <span className="text-xs text-muted-foreground ml-2">
-                                {[item.size, item.color].filter(Boolean).join(", ")}
+                    <div className="p-6">
+                      <div className="space-y-4 mb-6">
+                        {order.order_items.map((item) => (
+                          <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 rounded-xl hover:bg-white/40 transition-colors">
+                            <div className="flex items-center gap-4 flex-1">
+                              <div className="h-10 w-10 rounded-lg bg-gray-100 flex items-center justify-center border text-muted-foreground text-xs font-bold">
+                                {item.product_name.charAt(0)}
+                              </div>
+                              <div>
+                                <span className="font-semibold text-foreground block">{item.product_name}</span>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                  {(item.size || item.color) && (
+                                    <span>
+                                      {[item.size, item.color].filter(Boolean).join(" · ")}
+                                    </span>
+                                  )}
+                                  <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded">Qty: {item.quantity}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto mt-2 sm:mt-0 pl-14 sm:pl-0">
+                              <span className="font-bold text-sm">
+                                ${(item.price * item.quantity).toFixed(2)}
                               </span>
-                            )}
-                            <span className="text-xs text-muted-foreground ml-2">× {item.quantity}</span>
+                              {canReview(order.status) && (
+                                <Dialog open={reviewingProduct?.id === item.product_id} onOpenChange={(open) => {
+                                  if (!open) setReviewingProduct(null);
+                                }}>
+                                  <DialogTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="h-8 rounded-full glass-button hover:bg-primary hover:text-white"
+                                      onClick={() => setReviewingProduct({ id: item.product_id, name: item.product_name })}
+                                    >
+                                      <Star className="h-3 w-3 mr-1.5" />
+                                      Review
+                                    </Button>
+                                  </DialogTrigger>
+                                  <DialogContent className="glass-card">
+                                    <DialogHeader>
+                                      <DialogTitle>Review {item.product_name}</DialogTitle>
+                                      <DialogDescription>
+                                        Share your experience with this product
+                                      </DialogDescription>
+                                    </DialogHeader>
+                                    <ReviewForm
+                                      productId={item.product_id || ''}
+                                      onReviewSubmitted={() => {
+                                        setReviewingProduct(null);
+                                      }}
+                                    />
+                                  </DialogContent>
+                                </Dialog>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex items-center gap-3">
-                            <span className="font-semibold text-sm">
-                              ${(item.price * item.quantity).toFixed(2)}
-                            </span>
-                            {canReview(order.status) && (
-                              <Dialog open={reviewingProduct?.id === item.product_id} onOpenChange={(open) => {
-                                if (!open) setReviewingProduct(null);
-                              }}>
-                                <DialogTrigger asChild>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setReviewingProduct({ id: item.product_id, name: item.product_name })}
-                                  >
-                                    <Star className="h-4 w-4 mr-1" />
-                                    Review
-                                  </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                  <DialogHeader>
-                                    <DialogTitle>Review {item.product_name}</DialogTitle>
-                                    <DialogDescription>
-                                      Share your experience with this product
-                                    </DialogDescription>
-                                  </DialogHeader>
-                                  <ReviewForm
-                                    productId={item.product_id || ''}
-                                    onReviewSubmitted={() => {
-                                      setReviewingProduct(null);
-                                    }}
-                                  />
-                                </DialogContent>
-                              </Dialog>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
 
-                    <div className="border-t pt-4 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Total</p>
-                        <p className="text-2xl font-bold">
-                          ${order.total_amount.toFixed(2)}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" asChild>
-                          <Link to={`/track-order?order=${order.order_number}`}>
-                            Track Order
-                          </Link>
-                        </Button>
+                      <div className="border-t border-dashed border-gray-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground mb-1">Total Amount</p>
+                          <p className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/80">
+                            ${order.total_amount.toFixed(2)}
+                          </p>
+                        </div>
+                        <div className="flex gap-3 w-full sm:w-auto">
+                          <Button variant="outline" size="lg" className="flex-1 sm:flex-none glass-button rounded-xl" asChild>
+                            <Link to={`/track-order?order=${order.order_number}`}>
+                              Track Benefits
+                            </Link>
+                          </Button>
+                          <Button size="lg" className="flex-1 sm:flex-none gradient-primary btn-glow rounded-xl" asChild>
+                            <Link to={`/track-order?order=${order.order_number}`}>
+                              Track Order
+                            </Link>
+                          </Button>
+                        </div>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

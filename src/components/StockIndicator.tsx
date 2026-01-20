@@ -21,10 +21,10 @@ export const StockIndicator = ({ stock, showIcon = true, size = "default" }: Sto
         variant: "destructive" as const,
         icon: <AlertCircle className="h-3 w-3" />
       };
-    } else if (stock < 10) {
+    } else if (stock <= 10) {
       return {
-        label: "Low Stock",
-        variant: "secondary" as const,
+        label: "(Low Stock)",
+        variant: "destructive" as const,
         icon: <AlertCircle className="h-3 w-3" />
       };
     } else {
