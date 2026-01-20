@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { 
+import {
   Menu, LogOut, X, Settings, Shield, LayoutDashboard, Sparkles,
   Package, ShoppingCart, Users, Tag, RotateCcw, Percent, ShoppingBag,
   Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap, Image
@@ -34,7 +34,7 @@ export function AdminNavigation() {
     const getAdminData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) setAdminEmail(user.email || "");
-      
+
       // Fetch pending orders count
       const { count } = await supabase
         .from("orders")
@@ -43,7 +43,7 @@ export function AdminNavigation() {
       setPendingOrders(count || 0);
     };
     getAdminData();
-    
+
     // Set up realtime subscription for orders
     const channel = supabase
       .channel('admin-orders')
@@ -55,7 +55,7 @@ export function AdminNavigation() {
         setPendingOrders(count || 0);
       })
       .subscribe();
-      
+
     return () => { supabase.removeChannel(channel); };
   }, []);
 
@@ -95,6 +95,8 @@ export function AdminNavigation() {
     { to: "/admin/reviews", label: "Reviews", icon: Star },
     { to: "/admin/job-postings", label: "Job Postings", icon: Briefcase },
     { to: "/admin/job-applications", label: "Applications", icon: FileText },
+    { to: "/admin/emails", label: "Email Marketing", icon: Mail },
+    { to: "/admin/email-templates", label: "Email Templates", icon: FileText },
     { to: "/admin/employees", label: "Employees", icon: UserCheck },
   ];
 
@@ -109,11 +111,10 @@ export function AdminNavigation() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
+      className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
           ? "bg-card/95 backdrop-blur-xl border-b border-border shadow-lg"
           : "bg-card/80 backdrop-blur-md border-b border-border/50"
-      }`}
+        }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
@@ -200,7 +201,7 @@ export function AdminNavigation() {
                   </Tooltip>
                 );
               })}
-              
+
               {/* More dropdown for additional links */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -212,8 +213,8 @@ export function AdminNavigation() {
                   {navLinks.slice(6).map((link) => {
                     const LinkIcon = link.icon;
                     return (
-                      <DropdownMenuItem 
-                        key={link.to} 
+                      <DropdownMenuItem
+                        key={link.to}
                         onClick={() => navigate(link.to)}
                         className="cursor-pointer hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10"
                       >

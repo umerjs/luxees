@@ -12,6 +12,8 @@ import { Mail, Plus, Edit, Trash2, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Eye, Code, Send, Sparkles, Layout as LayoutIcon, Info } from "lucide-react";
 
 interface EmailTemplate {
   id: string;
@@ -19,8 +21,16 @@ interface EmailTemplate {
   subject: string;
   body: string;
   category: string | null;
+  layout_id: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface EmailLayout {
+  id: string;
+  name: string;
+  html_content: string;
+  is_default: boolean;
 }
 
 export default function AdminEmailTemplates() {
@@ -31,6 +41,7 @@ export default function AdminEmailTemplates() {
     subject: "",
     body: "",
     category: "",
+    layout_id: "",
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -47,6 +58,18 @@ export default function AdminEmailTemplates() {
     },
   });
 
+  const { data: layouts } = useQuery({
+    queryKey: ["email-layouts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("email_layouts")
+        .select("*")
+        .order("name");
+      if (error) throw error;
+      return data as EmailLayout[];
+    },
+  });
+
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       const { error } = await supabase.from("email_templates").insert([{
@@ -54,6 +77,7 @@ export default function AdminEmailTemplates() {
         subject: data.subject,
         body: data.body,
         category: data.category || null,
+        layout_id: data.layout_id || null,
       }]);
       if (error) throw error;
     },
@@ -76,6 +100,7 @@ export default function AdminEmailTemplates() {
           subject: data.subject,
           body: data.body,
           category: data.category || null,
+          layout_id: data.layout_id || null,
         })
         .eq("id", data.id);
       if (error) throw error;
@@ -105,7 +130,7 @@ export default function AdminEmailTemplates() {
   });
 
   const resetForm = () => {
-    setFormData({ name: "", subject: "", body: "", category: "" });
+    setFormData({ name: "", subject: "", body: "", category: "", layout_id: "" });
     setEditingTemplate(null);
     setOpen(false);
   };
@@ -117,8 +142,50 @@ export default function AdminEmailTemplates() {
       subject: template.subject,
       body: template.body,
       category: template.category || "",
+      layout_id: template.layout_id || "",
     });
     setOpen(true);
+  };
+
+  const sendTestMutation = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("send-order-confirmation", {
+        body: {
+          type: "welcome",
+          user_id: (await supabase.auth.getUser()).data.user?.id,
+          test_mode: true,
+          // Overriding content if possible for preview
+        }
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      toast({ title: "Test Sent", description: "Verification email sent to your inbox!" });
+    },
+    onError: (error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const getPreviewHtml = () => {
+    const layout = layouts?.find(l => l.id === formData.layout_id) || layouts?.find(l => l.is_default);
+    if (!layout) return formData.body;
+
+    let html = layout.html_content.replace("{{content}}", formData.body);
+    const variables = {
+      userName: "Alex Luxee",
+      orderNumber: "LX-9999",
+      orderAmount: "$1,299.00",
+      year: new Date().getFullYear().toString(),
+    };
+
+    Object.entries(variables).forEach(([key, value]) => {
+      const regex = new RegExp(`{{${key}}}`, "g");
+      html = html.replace(regex, value);
+    });
+
+    return html;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -134,7 +201,7 @@ export default function AdminEmailTemplates() {
     <ProtectedAdminRoute>
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
         <AdminNavigation />
-        
+
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="mb-8 flex items-center justify-between">
             <div>
@@ -144,83 +211,162 @@ export default function AdminEmailTemplates() {
               </h1>
               <p className="text-muted-foreground mt-2">Create and manage reusable email templates</p>
             </div>
-            
+
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button onClick={resetForm}>
+                <Button onClick={resetForm} className="shadow-premium hover:scale-105 transition-all">
                   <Plus className="h-4 w-4 mr-2" />
                   New Template
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>{editingTemplate ? "Edit Template" : "Create Template"}</DialogTitle>
-                  <DialogDescription>
-                    {editingTemplate ? "Update your email template" : "Create a new reusable email template"}
-                  </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Template Name</Label>
-                    <Input
-                      id="name"
-                      placeholder="e.g., Welcome Email"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                    />
+              <DialogContent className="max-w-6xl w-[95vw] h-[90vh] flex flex-col p-0">
+                <div className="flex flex-col h-full">
+                  <DialogHeader className="p-6 border-b">
+                    <div className="flex items-center justify-between pr-8">
+                      <div>
+                        <DialogTitle className="text-2xl">{editingTemplate ? "Edit Template" : "Create Template"}</DialogTitle>
+                        <DialogDescription>
+                          Design a premium email experience for your customers.
+                        </DialogDescription>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => sendTestMutation.mutate()} disabled={sendTestMutation.isPending}>
+                          <Send className="h-4 w-4 mr-2" /> Test
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogHeader>
+
+                  <div className="flex-1 flex overflow-hidden">
+                    {/* Editor Side */}
+                    <div className="w-1/2 flex flex-col border-r bg-muted/5">
+                      <form onSubmit={handleSubmit} id="template-form" className="flex-1 flex flex-col p-6 overflow-y-auto space-y-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="category">Category</Label>
+                            <Select
+                              value={formData.category}
+                              onValueChange={(value) => setFormData({ ...formData, category: value })}
+                            >
+                              <SelectTrigger id="category">
+                                <SelectValue placeholder="Select Category" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="marketing">Marketing</SelectItem>
+                                <SelectItem value="transactional">Transactional</SelectItem>
+                                <SelectItem value="notification">Notification</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="layout">Master Layout</Label>
+                            <Select
+                              value={formData.layout_id}
+                              onValueChange={(value) => setFormData({ ...formData, layout_id: value })}
+                            >
+                              <SelectTrigger id="layout">
+                                <SelectValue placeholder="Default Layout" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {layouts?.map(l => (
+                                  <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="name">Internal Name</Label>
+                          <Input
+                            id="name"
+                            placeholder="Welcome Email"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                            required
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="subject">Subject Line</Label>
+                          <Input
+                            id="subject"
+                            placeholder="Welcome to Luxee Store!"
+                            value={formData.subject}
+                            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                            required
+                          />
+                        </div>
+
+                        <div className="flex-1 flex flex-col space-y-2 min-h-[300px]">
+                          <div className="flex items-center justify-between">
+                            <Label htmlFor="body">Email Body (HTML)</Label>
+                            <div className="flex gap-2">
+                              <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded uppercase font-bold">HTML Supported</span>
+                            </div>
+                          </div>
+                          <Textarea
+                            id="body"
+                            placeholder="<h2>Hello {{userName}}!</h2>..."
+                            value={formData.body}
+                            onChange={(e) => setFormData({ ...formData, body: e.target.value })}
+                            className="flex-1 font-mono text-sm resize-none bg-background border-primary/20"
+                            required
+                          />
+                        </div>
+
+                        <div className="bg-primary/5 rounded-lg p-4 border border-primary/10">
+                          <h4 className="text-xs font-bold uppercase text-primary mb-2 flex items-center gap-2">
+                            <Info className="h-3 w-3" /> Available Variables
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {["userName", "orderNumber", "orderAmount", "itemsList", "trackingLink"].map(v => (
+                              <button
+                                key={v}
+                                type="button"
+                                onClick={() => setFormData({ ...formData, body: formData.body + ` {{${v}}}` })}
+                                className="text-[11px] px-2 py-1 bg-background border rounded hover:border-primary transition-colors"
+                              >
+                                {`{{${v}}}`}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+
+                    {/* Preview Side */}
+                    <div className="w-1/2 bg-white flex flex-col">
+                      <div className="p-2 border-b bg-muted/20 flex items-center justify-between px-4">
+                        <span className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+                          <Eye className="h-3 w-3" /> Live Preview
+                        </span>
+                        <Tabs defaultValue="desktop">
+                          <TabsList className="h-8">
+                            <TabsTrigger value="desktop" className="text-[10px] h-7 px-2">Desktop</TabsTrigger>
+                            <TabsTrigger value="mobile" className="text-[10px] h-7 px-2">Mobile</TabsTrigger>
+                          </TabsList>
+                        </Tabs>
+                      </div>
+                      <div className="flex-1 overflow-hidden p-4 bg-muted/10 relative">
+                        <div className="w-full h-full bg-white shadow-2xl rounded-lg overflow-hidden border">
+                          <iframe
+                            title="Preview"
+                            srcDoc={getPreviewHtml()}
+                            className="w-full h-full border-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="category">Category (Optional)</Label>
-                    <Select
-                      value={formData.category}
-                      onValueChange={(value) => setFormData({ ...formData, category: value })}
-                    >
-                      <SelectTrigger id="category">
-                        <SelectValue placeholder="Select category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="marketing">Marketing</SelectItem>
-                        <SelectItem value="transactional">Transactional</SelectItem>
-                        <SelectItem value="newsletter">Newsletter</SelectItem>
-                        <SelectItem value="notification">Notification</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="subject">Subject Line</Label>
-                    <Input
-                      id="subject"
-                      placeholder="Email subject"
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="body">Email Body</Label>
-                    <Textarea
-                      id="body"
-                      placeholder="Email content..."
-                      value={formData.body}
-                      onChange={(e) => setFormData({ ...formData, body: e.target.value })}
-                      rows={12}
-                      className="resize-none font-mono text-sm"
-                      required
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      You can use placeholders like {"{"}subscriber_name{"}"}, {"{"}company_name{"}"}, etc.
-                    </p>
-                  </div>
-                  <div className="flex gap-2 justify-end">
-                    <Button type="button" variant="outline" onClick={resetForm}>
-                      Cancel
+
+                  <div className="p-6 border-t bg-muted/5 flex justify-end gap-3">
+                    <Button type="button" variant="ghost" onClick={resetForm}>Cancel</Button>
+                    <Button type="submit" form="template-form" disabled={createMutation.isPending || updateMutation.isPending}>
+                      {editingTemplate ? "Save Changes" : "Create Template"}
                     </Button>
-                    <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                      {editingTemplate ? "Update" : "Create"} Template
-                    </Button>
                   </div>
-                </form>
+                </div>
               </DialogContent>
             </Dialog>
           </div>

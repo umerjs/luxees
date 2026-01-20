@@ -19,6 +19,18 @@ jobs:
         with:
           version: latest
 
+      - name: Validate Secrets
+        run: |
+          MISSING_SECRETS=()
+          [ -z "${{ secrets.SUPABASE_ACCESS_TOKEN }}" ] && MISSING_SECRETS+=("SUPABASE_ACCESS_TOKEN")
+          [ -z "${{ secrets.SUPABASE_PROJECT_ID }}" ] && MISSING_SECRETS+=("SUPABASE_PROJECT_ID")
+          [ -z "${{ secrets.RESEND_API_KEY }}" ] && MISSING_SECRETS+=("RESEND_API_KEY")
+          
+          if [ ${#MISSING_SECRETS[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${MISSING_SECRETS[*]}"
+            exit 1
+          fi
+
       - name: Set Secrets
         run: |
           supabase secrets set --project-ref ${{ secrets.SUPABASE_PROJECT_ID }} \
@@ -35,3 +47,4 @@ jobs:
         run: supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+

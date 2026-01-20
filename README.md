@@ -61,7 +61,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to view the app.
+Open [http://localhost:8080](http://localhost:8080) to view the app.
 
 ## 📁 Project Structure
 
@@ -175,4 +175,4 @@ This project is licensed under the MIT License.
 
 ---
 
-Built with ❤️ using [Lovable](https://lovable.dev)
+Built with ❤️ using [Lovable](https://lovable.dev) by [Umer Memon](https://github.com/umermemon1)

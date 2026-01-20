@@ -4,6 +4,7 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { renderEmail } from '../_shared/templates.ts';
 
 const logger = createLogger('send-email-verification');
 
@@ -111,35 +112,15 @@ serve(async (req) => {
       });
 
     // Send email with the code
+    const { subject: renderedSubject, html: renderedHtml } = await renderEmail(supabase, "Verification Code", {
+      code: code,
+    });
+
     const { error: emailError } = await resend.emails.send({
       from: 'Luxee Store <hello@verification.luxee.store>',
       to: [email],
-      subject: 'Verify Your Email Address',
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #d97706; margin: 0;">Luxee Store Emporium</h1>
-          </div>
-          <h2 style="color: #333; text-align: center;">Verify Your Email</h2>
-          <p style="font-size: 16px; color: #555; text-align: center;">
-            Thank you for signing up! Please use the verification code below to complete your registration.
-          </p>
-          <div style="background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%); padding: 30px; border-radius: 12px; text-align: center; margin: 30px 0;">
-            <p style="font-size: 14px; color: #666; margin: 0 0 10px 0;">Your verification code is:</p>
-            <h1 style="font-size: 48px; letter-spacing: 8px; color: #d97706; margin: 0; font-weight: bold;">${code}</h1>
-          </div>
-          <p style="font-size: 14px; color: #666; text-align: center;">
-            This code will expire in <strong>10 minutes</strong>.
-          </p>
-          <p style="font-size: 14px; color: #666; text-align: center;">
-            If you didn't create an account, you can safely ignore this email.
-          </p>
-          <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
-          <p style="font-size: 12px; color: #999; text-align: center;">
-            This is an automated message from Luxee Store Emporium.
-          </p>
-        </div>
-      `,
+      subject: renderedSubject,
+      html: renderedHtml,
     });
 
     if (emailError) {
