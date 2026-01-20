@@ -6,8 +6,8 @@
   "scope": "/",
   "id": "/",
   "display": "standalone",
-  "background_color": "#1a1a2e",
-  "theme_color": "#d4af37",
+  "background_color": "#0f172a",
+  "theme_color": "#f59e0b",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -16,7 +16,11 @@
       "type": "image/x-icon"
     }
   ],
-  "categories": ["shopping", "lifestyle", "fashion"],
+  "categories": [
+    "shopping",
+    "lifestyle",
+    "fashion"
+  ],
   "lang": "en-US",
   "dir": "ltr",
   "prefer_related_applications": false,
@@ -26,21 +30,36 @@
       "short_name": "Products",
       "description": "Browse all fashion products",
       "url": "/products",
-      "icons": [{ "src": "/favicon.ico", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "New Arrivals",
       "short_name": "New",
       "description": "Check out the latest arrivals",
       "url": "/new-arrivals",
-      "icons": [{ "src": "/favicon.ico", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "Sale Items",
       "short_name": "Sale",
       "description": "Shop sale items",
       "url": "/sale",
-      "icons": [{ "src": "/favicon.ico", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "96x96"
+        }
+      ]
     }
   ],
   "screenshots": [],
