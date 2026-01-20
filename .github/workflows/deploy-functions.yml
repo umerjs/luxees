@@ -19,6 +19,18 @@ jobs:
         with:
           version: latest
 
+      - name: Set Secrets
+        run: |
+          supabase secrets set --project-ref ${{ secrets.SUPABASE_PROJECT_ID }} \
+            STRIPE_SECRET_KEY=${{ secrets.STRIPE_SECRET_KEY }} \
+            STRIPE_WEBHOOK_SECRET=${{ secrets.STRIPE_WEBHOOK_SECRET }} \
+            RESEND_API_KEY=${{ secrets.RESEND_API_KEY }} \
+            UPSTASH_REDIS_REST_URL=${{ secrets.UPSTASH_REDIS_REST_URL }} \
+            UPSTASH_REDIS_REST_TOKEN=${{ secrets.UPSTASH_REDIS_REST_TOKEN }} \
+            ALLOWED_ORIGINS=${{ secrets.ALLOWED_ORIGINS }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
         env:
