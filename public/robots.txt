@@ -1,5 +1,5 @@
 # LUXEES Premium Fashion - robots.txt
-# https://luxees.lovable.app
+# https://luxee-store.vercel.app
 
 # Allow all search engine crawlers
 User-agent: *
@@ -84,4 +84,4 @@ User-agent: DotBot
 Disallow: /
 
 # Sitemap location
-Sitemap: https://luxees.lovable.app/sitemap.xml
+Sitemap: https://luxee-store.vercel.app/sitemap.xml

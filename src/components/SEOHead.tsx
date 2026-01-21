@@ -14,7 +14,7 @@ interface SEOHeadProps {
   modifiedTime?: string;
 }
 
-const BASE_URL = "https://luxees.lovable.app";
+const BASE_URL = "https://luxee-store.vercel.app";
 const DEFAULT_IMAGE = `${BASE_URL}/assets/hero-banner-BXWkFNj9.jpg`;
 const SITE_NAME = "LUXEES Premium Fashion";
 

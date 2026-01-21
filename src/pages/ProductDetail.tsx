@@ -179,7 +179,7 @@ const ProductDetail = () => {
   useEffect(() => {
     if (!product) return;
 
-    const baseUrl = "https://luxees.lovable.app";
+    const baseUrl = "https://luxee-store.vercel.app";
 
     const productSchema = generateProductSchema(
       product,

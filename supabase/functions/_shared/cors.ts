@@ -1,6 +1,6 @@
 // Allowed origins for CORS - restrict to your actual domains
 const allowedOrigins = [
-  'https://luxees.lovable.app', // Production domain
+  'https://luxee-store.vercel.app', // Production domain
   'https://luxurious-store.vercel.app', // Legacy production domain
   'http://localhost:5173', // Development
   'http://localhost:4173', // Preview
@@ -29,7 +29,7 @@ export const getCorsHeaders = (requestOrigin: string | null) => {
   const allowed = isAllowedOrigin(origin);
   
   return {
-    'Access-Control-Allow-Origin': allowed ? origin : 'https://luxees.lovable.app',
+    'Access-Control-Allow-Origin': allowed ? origin : 'https://luxee-store.vercel.app',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-request-id',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Credentials': 'true',
