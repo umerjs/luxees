@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Menu, LogOut, X, Settings, Shield, LayoutDashboard, Sparkles,
   Package, ShoppingCart, Users, Tag, RotateCcw, Percent, ShoppingBag,
-  Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap, Image
+  Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap, Image, Mail
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -112,8 +112,8 @@ export function AdminNavigation() {
       animate={{ y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
-          ? "bg-card/95 backdrop-blur-xl border-b border-border shadow-lg"
-          : "bg-card/80 backdrop-blur-md border-b border-border/50"
+        ? "bg-card/95 backdrop-blur-xl border-b border-border shadow-lg"
+        : "bg-card/80 backdrop-blur-md border-b border-border/50"
         }`}
     >
       <div className="container mx-auto px-4">
