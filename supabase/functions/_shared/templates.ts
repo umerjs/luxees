@@ -114,6 +114,34 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <a href="https://luxees.lovable.app/admin/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Order</a>
       </div>
     `
+  },
+  "Verification Code": {
+    subject: "Your Verification Code - Luxee Store",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Email Verification</h2>
+      <p style="color: #4a4a5a; line-height: 1.7;">Use the following code to verify your email address:</p>
+      <div style="background: #f8f6f3; padding: 30px; margin: 25px 0; text-align: center; border-radius: 8px; border: 2px solid #d4af37;">
+        <p style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #d4af37; margin: 0;">{{code}}</p>
+      </div>
+      <p style="color: #4a4a5a; line-height: 1.7;">This code will expire in 10 minutes.</p>
+      <p style="color: #6a6a7a; font-size: 14px; line-height: 1.7; margin-top: 20px;">If you didn't request this code, you can safely ignore this email.</p>
+    `
+  },
+  "Newsletter Welcome": {
+    subject: "Welcome to the Luxee Newsletter! 🎉",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Welcome to Our VIP List!</h2>
+      <p style="color: #4a4a5a; line-height: 1.7;">Thank you for subscribing to the Luxee Store newsletter. You're now part of our exclusive community!</p>
+      <div style="background: #f8f6f3; padding: 20px; margin: 20px 0; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0;">
+        <p style="color: #4a4a5a; margin: 8px 0;">✨ Early access to new collections</p>
+        <p style="color: #4a4a5a; margin: 8px 0;">💰 Exclusive discounts and offers</p>
+        <p style="color: #4a4a5a; margin: 8px 0;">🎁 Special member-only promotions</p>
+        <p style="color: #4a4a5a; margin: 8px 0;">📬 Style tips and fashion updates</p>
+      </div>
+      <div style="text-align: center; margin: 30px 0;">
+        <a href="https://luxees.lovable.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
+      </div>
+    `
   }
 };
 
