@@ -101,3 +101,7 @@ verify_jwt = true
 # AI search - require authentication
 [functions.ai-search]
 verify_jwt = true
+
+# Welcome email - called from database trigger (no JWT)
+[functions.send-welcome-email]
+verify_jwt = false
