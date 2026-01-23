@@ -21,16 +21,8 @@ interface EmailTemplate {
   subject: string;
   body: string;
   category: string | null;
-  layout_id: string | null;
   created_at: string;
   updated_at: string;
-}
-
-interface EmailLayout {
-  id: string;
-  name: string;
-  html_content: string;
-  is_default: boolean;
 }
 
 export default function AdminEmailTemplates() {
@@ -41,7 +33,6 @@ export default function AdminEmailTemplates() {
     subject: "",
     body: "",
     category: "",
-    layout_id: "",
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -58,18 +49,6 @@ export default function AdminEmailTemplates() {
     },
   });
 
-  const { data: layouts } = useQuery({
-    queryKey: ["email-layouts"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("email_layouts")
-        .select("*")
-        .order("name");
-      if (error) throw error;
-      return data as EmailLayout[];
-    },
-  });
-
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       const { error } = await supabase.from("email_templates").insert([{
@@ -77,7 +56,6 @@ export default function AdminEmailTemplates() {
         subject: data.subject,
         body: data.body,
         category: data.category || null,
-        layout_id: data.layout_id || null,
       }]);
       if (error) throw error;
     },
@@ -100,7 +78,6 @@ export default function AdminEmailTemplates() {
           subject: data.subject,
           body: data.body,
           category: data.category || null,
-          layout_id: data.layout_id || null,
         })
         .eq("id", data.id);
       if (error) throw error;
@@ -130,7 +107,7 @@ export default function AdminEmailTemplates() {
   });
 
   const resetForm = () => {
-    setFormData({ name: "", subject: "", body: "", category: "", layout_id: "" });
+    setFormData({ name: "", subject: "", body: "", category: "" });
     setEditingTemplate(null);
     setOpen(false);
   };
@@ -142,7 +119,6 @@ export default function AdminEmailTemplates() {
       subject: template.subject,
       body: template.body,
       category: template.category || "",
-      layout_id: template.layout_id || "",
     });
     setOpen(true);
   };
@@ -169,10 +145,6 @@ export default function AdminEmailTemplates() {
   });
 
   const getPreviewHtml = () => {
-    const layout = layouts?.find(l => l.id === formData.layout_id) || layouts?.find(l => l.is_default);
-    if (!layout) return formData.body;
-
-    let html = layout.html_content.replace("{{content}}", formData.body);
     const variables = {
       userName: "Alex Luxee",
       orderNumber: "LX-9999",
@@ -180,6 +152,7 @@ export default function AdminEmailTemplates() {
       year: new Date().getFullYear().toString(),
     };
 
+    let html = formData.body;
     Object.entries(variables).forEach(([key, value]) => {
       const regex = new RegExp(`{{${key}}}`, "g");
       html = html.replace(regex, value);
@@ -241,8 +214,7 @@ export default function AdminEmailTemplates() {
                     {/* Editor Side */}
                     <div className="w-1/2 flex flex-col border-r bg-muted/5">
                       <form onSubmit={handleSubmit} id="template-form" className="flex-1 flex flex-col p-6 overflow-y-auto space-y-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
+                        <div className="space-y-2">
                             <Label htmlFor="category">Category</Label>
                             <Select
                               value={formData.category}
@@ -258,23 +230,6 @@ export default function AdminEmailTemplates() {
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="layout">Master Layout</Label>
-                            <Select
-                              value={formData.layout_id}
-                              onValueChange={(value) => setFormData({ ...formData, layout_id: value })}
-                            >
-                              <SelectTrigger id="layout">
-                                <SelectValue placeholder="Default Layout" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {layouts?.map(l => (
-                                  <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
 
                         <div className="space-y-2">
                           <Label htmlFor="name">Internal Name</Label>
