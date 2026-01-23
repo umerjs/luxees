@@ -44,6 +44,13 @@ verify_jwt = false
 [functions.send-lockout-notification]
 verify_jwt = false
 
+# Password reset - public access (user not logged in)
+[functions.send-password-reset]
+verify_jwt = false
+
+[functions.verify-password-reset]
+verify_jwt = false
+
 # ============================
 # AUTHENTICATED FUNCTIONS (JWT required)
 # ============================

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -659,6 +659,16 @@ export default function Auth() {
                             )}
                             {isSignUp && password.length > 0 && (
                               <PasswordStrengthIndicator password={password} />
+                            )}
+                            {!isSignUp && (
+                              <div className="text-right">
+                                <Link
+                                  to="/forgot-password"
+                                  className="text-xs text-amber-600 hover:text-amber-700 hover:underline"
+                                >
+                                  Forgot password?
+                                </Link>
+                              </div>
                             )}
                           </div>
 
