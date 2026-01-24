@@ -1,141 +1,480 @@
+import { useState } from "react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PackageCheck, RotateCcw, Clock, CheckCircle2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+  PackageCheck, RotateCcw, Clock, CheckCircle2, ArrowRight, 
+  Package, Truck, RefreshCw, Shield, MessageSquare, ChevronRight,
+  FileText, AlertCircle, Gift, CreditCard, HelpCircle
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 const Returns = () => {
+  const [returnDialogOpen, setReturnDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    orderNumber: "",
+    email: "",
+    reason: "",
+    description: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmitReturn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    toast.success("Return request submitted! Check your email for next steps.");
+    setReturnDialogOpen(false);
+    setFormData({ orderNumber: "", email: "", reason: "", description: "" });
+    setIsSubmitting(false);
+  };
+
   const steps = [
     {
-      icon: PackageCheck,
-      title: "Request Return",
-      description: "Log into your account and select the items you'd like to return from your order history."
+      icon: FileText,
+      title: "Submit Request",
+      description: "Fill out the return form with your order details and reason for return.",
+      color: "from-blue-500/20 to-cyan-500/20",
+      iconColor: "text-blue-500"
     },
     {
-      icon: RotateCcw,
+      icon: Package,
       title: "Pack Items",
-      description: "Place items in original packaging with tags attached. Include your return form."
+      description: "Place items in original packaging with all tags attached.",
+      color: "from-purple-500/20 to-pink-500/20",
+      iconColor: "text-purple-500"
     },
     {
-      icon: Clock,
+      icon: Truck,
       title: "Ship Back",
-      description: "Use the prepaid return label we provide. Drop off at any authorized shipping location."
+      description: "Use the prepaid label we email you. Drop off at any carrier location.",
+      color: "from-orange-500/20 to-amber-500/20",
+      iconColor: "text-orange-500"
     },
     {
-      icon: CheckCircle2,
+      icon: CreditCard,
       title: "Get Refund",
-      description: "Once we receive your return, we'll process your refund within 3-5 business days."
+      description: "Refund processed within 3-5 business days after we receive your return.",
+      color: "from-green-500/20 to-emerald-500/20",
+      iconColor: "text-green-500"
+    }
+  ];
+
+  const benefits = [
+    { icon: Clock, title: "30-Day Returns", description: "Hassle-free returns within 30 days" },
+    { icon: Truck, title: "Free Return Shipping", description: "Prepaid labels for US orders" },
+    { icon: RefreshCw, title: "Easy Exchanges", description: "Swap sizes or styles effortlessly" },
+    { icon: Shield, title: "Secure Process", description: "Track your return every step" },
+  ];
+
+  const faqs = [
+    {
+      question: "How long do I have to return an item?",
+      answer: "You have 30 days from the delivery date to initiate a return. Items must be unworn, unwashed, and in original condition with tags attached."
+    },
+    {
+      question: "How do I get my prepaid return label?",
+      answer: "Once you submit a return request, we'll email you a prepaid shipping label within 24 hours. Simply print it and attach it to your package."
+    },
+    {
+      question: "When will I receive my refund?",
+      answer: "Refunds are processed within 3-5 business days after we receive and inspect your return. The refund will be issued to your original payment method."
+    },
+    {
+      question: "Can I exchange an item instead of returning it?",
+      answer: "Yes! We recommend returning your item and placing a new order to ensure you get your preferred item quickly. Return shipping is free for exchanges."
+    },
+    {
+      question: "What items cannot be returned?",
+      answer: "Final sale items, gift cards, intimates, swimwear, and items that have been worn, washed, or damaged cannot be returned."
     }
   ];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <Navigation />
       
       {/* Hero Section */}
-      <section className="hero-gradient py-20 border-b">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl mb-6">Returns & Exchanges</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Not completely satisfied? We make returns easy with our 30-day return policy.
-          </p>
+      <section className="relative py-20 md:py-28 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="container mx-auto px-4 relative z-10"
+        >
+          <div className="max-w-3xl mx-auto text-center">
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", delay: 0.1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Hassle-Free Returns
+            </motion.div>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-foreground via-foreground to-foreground/70 bg-clip-text text-transparent">
+              Easy Returns & Exchanges
+            </h1>
+            <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
+              Not completely satisfied? No problem. Our 30-day return policy makes it simple to return or exchange items.
+            </p>
+            
+            <Dialog open={returnDialogOpen} onOpenChange={setReturnDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="lg" className="h-14 px-8 text-base font-semibold rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all group">
+                  Start a Return
+                  <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl">Start Your Return</DialogTitle>
+                  <DialogDescription>
+                    Fill in your order details and we'll email you a prepaid return label.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSubmitReturn} className="space-y-5 mt-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="orderNumber">Order Number</Label>
+                    <Input
+                      id="orderNumber"
+                      placeholder="e.g., LX-12345"
+                      value={formData.orderNumber}
+                      onChange={(e) => setFormData({ ...formData, orderNumber: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="your@email.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="reason">Reason for Return</Label>
+                    <Select
+                      value={formData.reason}
+                      onValueChange={(value) => setFormData({ ...formData, reason: value })}
+                    >
+                      <SelectTrigger id="reason">
+                        <SelectValue placeholder="Select a reason" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="wrong-size">Wrong Size</SelectItem>
+                        <SelectItem value="not-as-expected">Not as Expected</SelectItem>
+                        <SelectItem value="defective">Defective/Damaged</SelectItem>
+                        <SelectItem value="wrong-item">Received Wrong Item</SelectItem>
+                        <SelectItem value="changed-mind">Changed My Mind</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Additional Details (Optional)</Label>
+                    <Textarea
+                      id="description"
+                      placeholder="Tell us more about your return..."
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      rows={3}
+                    />
+                  </div>
+                  <Button type="submit" className="w-full h-12" disabled={isSubmitting}>
+                    {isSubmitting ? "Submitting..." : "Submit Return Request"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Benefits Bar */}
+      <section className="border-y bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border">
+            {benefits.map((benefit, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                className="py-6 md:py-8 px-4 md:px-6 text-center"
+              >
+                <benefit.icon className="w-6 h-6 mx-auto mb-3 text-primary" />
+                <h3 className="font-semibold text-sm md:text-base mb-1">{benefit.title}</h3>
+                <p className="text-xs md:text-sm text-muted-foreground">{benefit.description}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Return Process */}
-      <section className="container mx-auto px-4 py-20">
-        <h2 className="text-4xl font-bold mb-12 text-center">How to Return</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto mb-12">
-          {steps.map((step, idx) => (
-            <Card key={idx} className="p-6 text-center">
-              <div className="inline-flex p-4 bg-accent/10 rounded-full mb-4">
-                <step.icon className="h-8 w-8 text-accent" />
-              </div>
-              <div className="text-sm font-bold text-accent mb-2">Step {idx + 1}</div>
-              <h3 className="text-xl font-bold mb-3">{step.title}</h3>
-              <p className="text-muted-foreground text-sm">{step.description}</p>
-            </Card>
-          ))}
-        </div>
-        <div className="text-center">
-          <Button size="lg" className="gradient-primary btn-glow">Start a Return</Button>
+      {/* How It Works */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">How Returns Work</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Our simple 4-step process makes returning items quick and painless.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+            {steps.map((step, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                className="relative"
+              >
+                {idx < steps.length - 1 && (
+                  <div className="hidden lg:block absolute top-16 left-[60%] w-full h-[2px] bg-gradient-to-r from-border to-transparent" />
+                )}
+                <Card className="p-6 h-full border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300 group">
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
+                    <step.icon className={`w-7 h-7 ${step.iconColor}`} />
+                  </div>
+                  <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold mb-3">
+                    {idx + 1}
+                  </div>
+                  <h3 className="text-xl font-bold mb-2">{step.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Return Policy */}
-      <section className="bg-muted/30 py-20">
+      {/* Return Policy Details */}
+      <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-4xl font-bold mb-8">Return Policy</h2>
-            
-            <div className="space-y-6 text-muted-foreground">
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-3">Eligibility</h3>
-                <ul className="space-y-2 list-disc list-inside">
-                  <li>Items must be returned within 30 days of delivery</li>
-                  <li>Products must be unworn, unwashed, and in original condition</li>
-                  <li>All original tags must be attached</li>
-                  <li>Items must be in original packaging</li>
-                  <li>Final sale items cannot be returned</li>
-                </ul>
-              </Card>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">Return Policy</h2>
+              <p className="text-muted-foreground">Everything you need to know about our return process.</p>
+            </motion.div>
 
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-3">Return Shipping</h3>
-                <ul className="space-y-2 list-disc list-inside">
-                  <li>We provide prepaid return labels for US orders</li>
-                  <li>International customers are responsible for return shipping costs</li>
-                  <li>Return shipping is free for exchanges</li>
-                  <li>Defective or incorrect items receive free return shipping</li>
-                </ul>
-              </Card>
+            <div className="grid md:grid-cols-2 gap-6">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+              >
+                <Card className="p-6 h-full border-green-500/20 bg-green-500/5">
+                  <div className="flex items-center gap-3 mb-4">
+                    <CheckCircle2 className="w-6 h-6 text-green-500" />
+                    <h3 className="text-xl font-bold">Eligible for Return</h3>
+                  </div>
+                  <ul className="space-y-3 text-sm text-muted-foreground">
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      Items returned within 30 days of delivery
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      Unworn, unwashed products in original condition
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      All original tags still attached
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      Items in original packaging
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      Defective or incorrectly shipped items
+                    </li>
+                  </ul>
+                </Card>
+              </motion.div>
 
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-3">Refunds</h3>
-                <ul className="space-y-2 list-disc list-inside">
-                  <li>Refunds are processed within 3-5 business days of receiving your return</li>
-                  <li>Refunds will be issued to your original payment method</li>
-                  <li>Original shipping costs are non-refundable</li>
-                  <li>You'll receive an email confirmation once your refund is processed</li>
-                </ul>
-              </Card>
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+              >
+                <Card className="p-6 h-full border-destructive/20 bg-destructive/5">
+                  <div className="flex items-center gap-3 mb-4">
+                    <AlertCircle className="w-6 h-6 text-destructive" />
+                    <h3 className="text-xl font-bold">Non-Returnable Items</h3>
+                  </div>
+                  <ul className="space-y-3 text-sm text-muted-foreground">
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                      Final sale items marked at checkout
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                      Gift cards and store credit
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                      Intimates and swimwear (hygiene policy)
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                      Items showing signs of wear or damage
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <ChevronRight className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+                      Items without original tags
+                    </li>
+                  </ul>
+                </Card>
+              </motion.div>
+            </div>
 
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-3">Exchanges</h3>
-                <ul className="space-y-2 list-disc list-inside">
-                  <li>We recommend returning your item and placing a new order</li>
-                  <li>This ensures you receive your preferred item as quickly as possible</li>
-                  <li>Return shipping is free for exchanges</li>
-                  <li>Contact customer service for exchange assistance</li>
-                </ul>
-              </Card>
-
-              <Card className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-3">Non-Returnable Items</h3>
-                <ul className="space-y-2 list-disc list-inside">
-                  <li>Final sale items marked as such at checkout</li>
-                  <li>Gift cards</li>
-                  <li>Intimates and swimwear (for hygiene reasons)</li>
-                  <li>Items damaged due to misuse or wear</li>
-                  <li>Items returned without original tags</li>
-                </ul>
-              </Card>
+            {/* Additional Info Cards */}
+            <div className="grid md:grid-cols-3 gap-6 mt-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+              >
+                <Card className="p-5 text-center h-full">
+                  <Gift className="w-8 h-8 mx-auto mb-3 text-primary" />
+                  <h4 className="font-semibold mb-2">Free Exchanges</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Return shipping is free when exchanging for a different size or color.
+                  </p>
+                </Card>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+              >
+                <Card className="p-5 text-center h-full">
+                  <CreditCard className="w-8 h-8 mx-auto mb-3 text-primary" />
+                  <h4 className="font-semibold mb-2">Refund Method</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Refunds issued to original payment method. Shipping costs are non-refundable.
+                  </p>
+                </Card>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 }}
+              >
+                <Card className="p-5 text-center h-full">
+                  <Truck className="w-8 h-8 mx-auto mb-3 text-primary" />
+                  <h4 className="font-semibold mb-2">International Returns</h4>
+                  <p className="text-sm text-muted-foreground">
+                    International customers are responsible for return shipping costs.
+                  </p>
+                </Card>
+              </motion.div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section className="container mx-auto px-4 py-20">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-4">Need Help?</h2>
-          <p className="text-lg text-muted-foreground mb-8">
-            Our customer service team is here to assist with your return or exchange.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" variant="outline">Contact Support</Button>
-            <Button size="lg" variant="outline">View FAQ</Button>
+      {/* FAQ Section */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+              <HelpCircle className="w-4 h-4" />
+              Frequently Asked Questions
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Got Questions?</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              Find quick answers to common questions about our return process.
+            </p>
+          </motion.div>
+
+          <div className="max-w-3xl mx-auto space-y-4">
+            {faqs.map((faq, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.05 }}
+              >
+                <Card className="p-6 hover:shadow-md transition-shadow">
+                  <h4 className="font-semibold mb-2 flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    {faq.question}
+                  </h4>
+                  <p className="text-sm text-muted-foreground pl-9">{faq.answer}</p>
+                </Card>
+              </motion.div>
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <MessageSquare className="w-12 h-12 mx-auto mb-6 text-primary" />
+            <h2 className="text-2xl md:text-3xl font-bold mb-4">Still Need Help?</h2>
+            <p className="text-muted-foreground mb-8">
+              Our customer service team is available to assist with any questions about your return or exchange.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" variant="outline" className="h-12" asChild>
+                <Link to="/contact">Contact Support</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="h-12" asChild>
+                <Link to="/faq">View Full FAQ</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="h-12" asChild>
+                <Link to="/track-order">Track Order</Link>
+              </Button>
+            </div>
+          </motion.div>
         </div>
       </section>
 

@@ -44,6 +44,13 @@ verify_jwt = false
 [functions.send-lockout-notification]
 verify_jwt = false
 
+# Password reset - public access (user not logged in)
+[functions.send-password-reset]
+verify_jwt = false
+
+[functions.verify-password-reset]
+verify_jwt = false
+
 # ============================
 # AUTHENTICATED FUNCTIONS (JWT required)
 # ============================
@@ -93,7 +100,7 @@ verify_jwt = true
 
 # Order emails - require authentication
 [functions.send-order-confirmation]
-verify_jwt = true
+verify_jwt = false
 
 [functions.abandoned-cart-reminder]
 verify_jwt = true
@@ -101,3 +108,11 @@ verify_jwt = true
 # AI search - require authentication
 [functions.ai-search]
 verify_jwt = true
+
+# Welcome email - called from database trigger (no JWT)
+[functions.send-welcome-email]
+verify_jwt = false
+
+# Stripe Webhook - public access (verified via signature)
+[functions.stripe-webhook]
+verify_jwt = false
