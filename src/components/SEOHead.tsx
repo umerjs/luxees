@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 interface SEOHeadProps {
   title: string;
@@ -35,8 +36,15 @@ export const SEOHead = ({
   publishedTime,
   modifiedTime,
 }: SEOHeadProps) => {
+  const location = useLocation();
   const fullTitle = title.includes("LUXEES") ? title : `${title} | ${SITE_NAME}`;
-  const fullCanonical = canonicalUrl?.startsWith("http") ? canonicalUrl : `${BASE_URL}${canonicalUrl || ""}`;
+
+  // Use provided canonical URL or default to current path (excluding query params for cleaner SEO)
+  const effectiveCanonical = canonicalUrl || location.pathname;
+  const fullCanonical = effectiveCanonical.startsWith("http")
+    ? effectiveCanonical
+    : `${BASE_URL}${effectiveCanonical.startsWith("/") ? effectiveCanonical : `/${effectiveCanonical}`}`;
+
   const truncatedDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
 
   useEffect(() => {
@@ -59,7 +67,7 @@ export const SEOHead = ({
     updateMeta("description", truncatedDescription);
     if (keywords) updateMeta("keywords", keywords);
     if (author) updateMeta("author", author);
-    
+
     // Robots meta
     if (noIndex) {
       updateMeta("robots", "noindex, nofollow");

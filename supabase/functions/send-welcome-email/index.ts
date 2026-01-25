@@ -133,10 +133,10 @@ serve(async (req: Request): Promise<Response> => {
 
   try {
     const payload: WelcomeEmailRequest = await req.json();
-    
+
     let userEmail: string;
     let userName: string;
-    
+
     if (payload.record) {
       userEmail = payload.record.email;
       userName = payload.record.full_name || "Customer";
@@ -147,17 +147,17 @@ serve(async (req: Request): Promise<Response> => {
       const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
       const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const supabase = createClient(supabaseUrl, supabaseKey);
-      
+
       const { data: profile, error } = await supabase
         .from("profiles")
         .select("email, full_name")
         .eq("id", payload.userId)
         .single();
-      
+
       if (error || !profile) {
         throw new Error(`Failed to fetch user profile: ${error?.message || "User not found"}`);
       }
-      
+
       userEmail = profile.email;
       userName = profile.full_name || "Customer";
     } else {
@@ -169,7 +169,7 @@ serve(async (req: Request): Promise<Response> => {
     const emailHtml = generateWelcomeEmailHtml(
       userName,
       userEmail,
-      "https://luxees.lovable.app/products"
+      "https://luxee-store.vercel.app/products"
     );
 
     const emailResponse = await resend.emails.send({

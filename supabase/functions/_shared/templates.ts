@@ -28,7 +28,7 @@ const defaultWrapper = (content: string, year: number) => `
       <p style="color: #6a6a7a; font-size: 12px; margin: 0 0 10px;">Premium Fashion & Lifestyle</p>
       <p style="color: #6a6a7a; font-size: 11px; margin: 0;">© ${year} Luxee Store. All rights reserved.</p>
       <div style="margin-top: 20px;">
-        <a href="https://luxees.lovable.app/unsubscribe" style="color: #6a6a7a; font-size: 11px; text-decoration: underline;">Unsubscribe</a>
+        <a href="https://luxee-store.vercel.app/unsubscribe" style="color: #6a6a7a; font-size: 11px; text-decoration: underline;">Unsubscribe</a>
       </div>
     </div>
   </div>
@@ -45,7 +45,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       <p style="color: #4a4a5a; line-height: 1.7;">Thank you for joining the Luxee family. We're thrilled to have you with us.</p>
       <p style="color: #4a4a5a; line-height: 1.7;">As a valued member, you'll be the first to know about our exclusive collections, special offers, and style inspirations.</p>
       <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxees.lovable.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
+        <a href="https://luxee-store.vercel.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
       </div>
     `
   },
@@ -82,7 +82,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       <p style="color: #4a4a5a;">Order <strong>#{{orderNumber}}</strong> has been delivered.</p>
       <p style="color: #4a4a5a;">We hope you love your new items! If you have any questions or concerns, please don't hesitate to contact us.</p>
       <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxees.lovable.app/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Leave a Review</a>
+        <a href="https://luxee-store.vercel.app/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Leave a Review</a>
       </div>
     `
   },
@@ -97,7 +97,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="margin: 5px 0;"><strong>Application ID:</strong> {{applicationId}}</p>
       </div>
       <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxees.lovable.app/admin/job-applications" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Application</a>
+        <a href="https://luxee-store.vercel.app/admin/job-applications" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Application</a>
       </div>
     `
   },
@@ -111,7 +111,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="margin: 5px 0;"><strong>Customer:</strong> {{customerEmail}}</p>
       </div>
       <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxees.lovable.app/admin/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Order</a>
+        <a href="https://luxee-store.vercel.app/admin/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Order</a>
       </div>
     `
   },
@@ -139,7 +139,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="color: #4a4a5a; margin: 8px 0;">📬 Style tips and fashion updates</p>
       </div>
       <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxees.lovable.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
+        <a href="https://luxee-store.vercel.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
       </div>
     `
   }
@@ -164,13 +164,13 @@ export async function renderEmail(
 
   if (templateError || !template) {
     console.warn(`Template "${templateName}" not found in database, using fallback`);
-    
+
     // Use fallback template
     const fallback = fallbackTemplates[templateName];
     if (!fallback) {
       throw new Error(`Email template "${templateName}" not found and no fallback available.`);
     }
-    
+
     subject = fallback.subject;
     body = fallback.body;
   } else {
