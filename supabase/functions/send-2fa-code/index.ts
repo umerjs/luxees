@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { renderEmail } from '../_shared/templates.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
@@ -170,37 +171,41 @@ serve(async (req) => {
     }
 
     // Send email with the code
-    const subject = type === 'enable'
-      ? 'Enable Two-Factor Authentication - Luxees'
-      : 'Your Login Verification Code - Luxees';
-
-    const message = type === 'enable'
-      ? `Your verification code to enable two-factor authentication is:`
-      : `Your login verification code is:`;
-
     try {
+      const { subject, html } = await renderEmail(supabaseService, "Verification Code", {
+        code,
+      });
+
       const { error: emailError } = await resend.emails.send({
-        from: 'Luxee Security <security@verification.luxee.store>',
+        from: 'LUXEE <security@verification.luxee.store>',
         to: [email],
         subject: subject,
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h2 style="color: #333;">Two-Factor Authentication</h2>
-            <p style="font-size: 16px; color: #555;">${message}</p>
-            <div style="background-color: #f5f5f5; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
-              <h1 style="font-size: 32px; letter-spacing: 5px; color: #d97706; margin: 0;">${code}</h1>
-            </div>
-            <p style="font-size: 14px; color: #666;">This code will expire in 10 minutes.</p>
-            <p style="font-size: 14px; color: #666;">If you didn't request this code, please ignore this email.</p>
-            <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;" />
-            <p style="font-size: 12px; color: #999;">This is an automated security message from Luxees.</p>
-          </div>
-        `,
+        html: html,
       });
 
       if (emailError) {
-        logger.error('Failed to send 2FA email', emailError, { userId, type });
-        throw new Error('Failed to send verification email');
+        console.error('Resend error:', emailError);
+
+        // If error is related to domain verification, try fallback onboarding address
+        if (emailError.message.includes('domain') || emailError.message.includes('verified')) {
+          console.log('Retrying with fallback onboarding address...');
+          const { error: fallbackError } = await resend.emails.send({
+            from: 'LUXEE <onboarding@resend.dev>',
+            to: [email],
+            subject: 'Security Code: ' + code,
+            html: html
+          });
+
+          if (fallbackError) {
+            console.error('Fallback email failed:', fallbackError);
+            return new Response(
+              JSON.stringify({ error: 'Failed to send verification email. Please try again.', code: 'EMAIL_SEND_FAILED' }),
+              { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            );
+          }
+        } else {
+          throw new Error(emailError.message);
+        }
       }
     } catch (emailErr: any) {
       logger.error('Email sending error', emailErr);

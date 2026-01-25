@@ -254,11 +254,16 @@ const AccountSettings = () => {
         .select('subscribed')
         .eq('email', email)
         .maybeSingle();
-      if (error && error.code !== 'PGRST116') throw error;
+
+      if (error) {
+        console.error("Error checking newsletter status:", error);
+        // Don't change the state if there's an error, just keep the current one
+        return;
+      }
+
       setIsSubscribedToNewsletter(data?.subscribed ?? false);
     } catch (error) {
-      console.error(error);
-      setIsSubscribedToNewsletter(false);
+      console.error("Catch in checkNewsletterStatus:", error);
     } finally {
       setCheckingSubscription(false);
     }

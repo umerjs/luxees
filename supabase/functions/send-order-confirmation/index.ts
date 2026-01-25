@@ -127,9 +127,9 @@ serve(async (req) => {
         }
 
         const itemsList = orderItems.map(item => `
-          <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 12px 0;">${item.product_name} x ${item.quantity}</td>
-            <td style="padding: 12px 0; text-align: right;">$${(item.price * item.quantity).toFixed(2)}</td>
+          <tr style="border-bottom: 1px solid #f2eee8;">
+            <td style="padding: 15px 0; color: #1a1a2e; font-size: 14px;">${item.product_name} <span style="color: #8a8a9a; font-size: 12px; margin-left: 8px;">× ${item.quantity}</span></td>
+            <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">$${(item.price * item.quantity).toFixed(2)}</td>
           </tr>
         `).join('');
 
@@ -176,7 +176,7 @@ serve(async (req) => {
 
       for (const adminEmail of validatedData.adminEmails) {
         await resend.emails.send({
-          from: 'Luxee Store Admin <hello@verification.luxee.store>',
+          from: 'LUXEE Admin <hello@verification.luxee.store>',
           to: [adminEmail],
           subject: s,
           html: h,
@@ -193,7 +193,7 @@ serve(async (req) => {
 
       for (const adminEmail of validatedData.adminEmails) {
         await resend.emails.send({
-          from: 'Luxee Store Admin <hello@verification.luxee.store>',
+          from: 'LUXEE Admin <hello@verification.luxee.store>',
           to: [adminEmail],
           subject: s,
           html: h,
@@ -204,7 +204,7 @@ serve(async (req) => {
 
     if (toEmail && subject && html) {
       const emailResponse = await resend.emails.send({
-        from: 'Luxee Store <hello@verification.luxee.store>',
+        from: 'LUXEE <hello@verification.luxee.store>',
         to: [toEmail],
         subject,
         html,

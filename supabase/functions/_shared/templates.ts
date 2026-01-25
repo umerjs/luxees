@@ -1,34 +1,60 @@
 import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
-// Default email wrapper template
+// Default email wrapper template with a modern luxury touch
 const defaultWrapper = (content: string, year: number) => `
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Luxee Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  <title>LUXEE STORE</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
 </head>
-<body style="font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; color: #1a1a2e; margin: 0; padding: 0; background-color: #f8f6f3;">
-  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+<body style="background-color: #fcfbf9; margin: 0; padding: 40px 10px;">
+  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.05); border: 1px solid #f2eee8;">
     <!-- Header -->
-    <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 40px 30px; text-align: center;">
-      <h1 style="color: #d4af37; margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 3px;">LUXEE</h1>
-      <p style="color: rgba(255,255,255,0.8); margin: 10px 0 0; font-size: 12px; letter-spacing: 1px;">PREMIUM FASHION</p>
+    <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 60px 40px; text-align: center;">
+      <div style="display: inline-block; padding: 10px 20px; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 100px; margin-bottom: 20px;">
+        <span style="color: #d4af37; font-size: 10px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase;">Excellence Defined</span>
+      </div>
+      <h1 style="color: #ffffff; margin: 0; font-size: 36px; font-weight: 600; letter-spacing: 8px; text-transform: uppercase;">LUXEE</h1>
+      <div style="width: 40px; height: 1px; background-color: #d4af37; margin: 20px auto;"></div>
     </div>
     
-    <!-- Content -->
-    <div style="padding: 40px 30px;">
-      ${content}
+    <!-- Content Card -->
+    <div style="padding: 50px 40px;">
+      <div style="background-color: #ffffff;">
+        ${content}
+      </div>
     </div>
     
     <!-- Footer -->
-    <div style="padding: 30px; text-align: center; background-color: #f8f6f3; border-top: 1px solid #e8e4de;">
-      <p style="color: #d4af37; font-size: 14px; letter-spacing: 2px; margin: 0 0 15px;">LUXEE STORE</p>
-      <p style="color: #6a6a7a; font-size: 12px; margin: 0 0 10px;">Premium Fashion & Lifestyle</p>
-      <p style="color: #6a6a7a; font-size: 11px; margin: 0;">© ${year} Luxee Store. All rights reserved.</p>
-      <div style="margin-top: 20px;">
-        <a href="https://luxee-store.vercel.app/unsubscribe" style="color: #6a6a7a; font-size: 11px; text-decoration: underline;">Unsubscribe</a>
+    <div style="padding: 40px; text-align: center; background-color: #faf9f7; border-top: 1px solid #f2eee8;">
+      <h2 style="color: #1a1a2e; font-size: 16px; font-weight: 600; letter-spacing: 3px; margin: 0 0 10px; text-transform: uppercase;">LUXEE STORE</h2>
+      <p style="color: #8a8a9a; font-size: 13px; font-weight: 300; margin: 0 0 25px; line-height: 1.6;">Where luxury meets your lifestyle. Every piece curated for the extraordinary.</p>
+      
+      <div style="margin-bottom: 25px;">
+        <a href="#" style="color: #1a1a2e; text-decoration: none; margin: 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Shop</a>
+        <a href="#" style="color: #1a1a2e; text-decoration: none; margin: 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Collection</a>
+        <a href="#" style="color: #1a1a2e; text-decoration: none; margin: 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Support</a>
+      </div>
+
+      <div style="border-top: 1px solid #eceae4; padding-top: 25px;">
+        <p style="color: #b5b5c0; font-size: 11px; margin: 0; font-weight: 400; letter-spacing: 0.5px;">&copy; ${year} LUXEE. Designed for the discerning individual.</p>
+        <div style="margin-top: 15px;">
+          <a href="https://luxee-store.vercel.app/unsubscribe" style="color: #9a9ab0; font-size: 11px; text-decoration: underline;">Preference Center</a>
+        </div>
       </div>
     </div>
   </div>
@@ -36,110 +62,82 @@ const defaultWrapper = (content: string, year: number) => `
 </html>
 `;
 
-// Fallback templates if database templates don't exist
+// Updated fallback templates with elevated copy
 const fallbackTemplates: Record<string, { subject: string; body: string }> = {
   "Welcome Email": {
-    subject: "Welcome to Luxee Store, {{userName}}!",
+    subject: "Welcome to the World of Luxee, {{userName}}",
     body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Welcome, {{userName}}!</h2>
-      <p style="color: #4a4a5a; line-height: 1.7;">Thank you for joining the Luxee family. We're thrilled to have you with us.</p>
-      <p style="color: #4a4a5a; line-height: 1.7;">As a valued member, you'll be the first to know about our exclusive collections, special offers, and style inspirations.</p>
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxee-store.vercel.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
+      <h2 style="color: #1a1a2e; margin: 0 0 24px; font-size: 24px; font-weight: 600; line-height: 1.3;">A Great Journey Begins Here.</h2>
+      <p style="color: #4a4a5a; font-size: 16px; line-height: 1.8; margin-bottom: 30px;">Hi {{userName}}, it's a pleasure to have you with us. You've just stepped into a world where premium quality and impeccable style are the standard.</p>
+      <div style="background-color: #faf9f7; border-radius: 16px; padding: 30px; margin-bottom: 40px; border: 1px solid #f2eee8;">
+        <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 15px; text-transform: uppercase; letter-spacing: 1px;">Your Membership Benefits</h3>
+        <ul style="padding: 0; margin: 0; list-style: none;">
+          <li style="margin-bottom: 12px; color: #6a6a7a; font-size: 14px;">• Priority access to seasonal drops</li>
+          <li style="margin-bottom: 12px; color: #6a6a7a; font-size: 14px;">• Invitations to boutique events</li>
+          <li style="margin-bottom: 0; color: #6a6a7a; font-size: 14px;">• Dedicated style consultation</li>
+        </ul>
+      </div>
+      <div style="text-align: center;">
+        <a href="https://luxee-store.vercel.app/products" style="background-color: #1a1a2e; color: #ffffff; padding: 18px 45px; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 12px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Explore Collection</a>
       </div>
     `
   },
   "Order Confirmation": {
-    subject: "Order Confirmed - #{{orderNumber}}",
+    subject: "Order Confirmation: #{{orderNumber}} - Luxee Store",
     body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Thank you for your order, {{userName}}!</h2>
-      <p style="color: #4a4a5a;">Your order <strong>#{{orderNumber}}</strong> has been confirmed.</p>
-      <div style="background: #f8f6f3; padding: 20px; margin: 20px 0; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0;">
-        <table style="width: 100%; border-collapse: collapse;">{{itemsList}}</table>
-        <hr style="border: none; border-top: 1px solid #e8e4de; margin: 15px 0;">
-        <p style="text-align: right; font-size: 18px; margin: 0;"><strong>Total: {{orderAmount}}</strong></p>
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Thank you for your acquisition.</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">We have received your order <strong>#{{orderNumber}}</strong>. Our artisans are now preparing your selection with the utmost care.</p>
+      <div style="margin: 35px 0; border: 1px solid #f2eee8; border-radius: 16px; overflow: hidden;">
+        <div style="background-color: #faf9f7; padding: 20px; border-bottom: 1px solid #f2eee8;">
+          <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #1a1a2e;">Your Selection</span>
+        </div>
+        <div style="padding: 20px;">
+          <table style="width: 100%; border-collapse: collapse;">{{itemsList}}</table>
+          <div style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed #eceae4; text-align: right;">
+            <p style="margin: 0; color: #8a8a9a; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Total Investment</p>
+            <p style="margin: 5px 0 0; color: #1a1a2e; font-size: 24px; font-weight: 600;">{{orderAmount}}</p>
+          </div>
+        </div>
       </div>
-      <p style="color: #4a4a5a;">We'll send you another email when your order ships.</p>
-    `
-  },
-  "Order Shipped": {
-    subject: "Your Order Has Shipped! - #{{orderNumber}}",
-    body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Great news, {{userName}}!</h2>
-      <p style="color: #4a4a5a;">Your order <strong>#{{orderNumber}}</strong> is on its way.</p>
-      <div style="background: #f8f6f3; padding: 20px; margin: 20px 0; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0;">
-        <p style="margin: 0;"><strong>Tracking Number:</strong> {{trackingNumber}}</p>
-      </div>
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="{{trackingUrl}}" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Track Your Order</a>
-      </div>
-    `
-  },
-  "Order Delivered": {
-    subject: "Your Order Has Been Delivered! - #{{orderNumber}}",
-    body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Your order has arrived, {{userName}}!</h2>
-      <p style="color: #4a4a5a;">Order <strong>#{{orderNumber}}</strong> has been delivered.</p>
-      <p style="color: #4a4a5a;">We hope you love your new items! If you have any questions or concerns, please don't hesitate to contact us.</p>
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxee-store.vercel.app/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Leave a Review</a>
-      </div>
-    `
-  },
-  "Job Application Received": {
-    subject: "New Job Application: {{jobTitle}}",
-    body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">New Job Application</h2>
-      <div style="background: #f8f6f3; padding: 20px; margin: 20px 0; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0;">
-        <p style="margin: 5px 0;"><strong>Position:</strong> {{jobTitle}}</p>
-        <p style="margin: 5px 0;"><strong>Applicant:</strong> {{applicantName}}</p>
-        <p style="margin: 5px 0;"><strong>Email:</strong> {{applicantEmail}}</p>
-        <p style="margin: 5px 0;"><strong>Application ID:</strong> {{applicationId}}</p>
-      </div>
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxee-store.vercel.app/admin/job-applications" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Application</a>
-      </div>
-    `
-  },
-  "Admin Order Notification": {
-    subject: "New Order Received - #{{orderNumber}}",
-    body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">New Order Received!</h2>
-      <div style="background: #f8f6f3; padding: 20px; margin: 20px 0; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0;">
-        <p style="margin: 5px 0;"><strong>Order Number:</strong> #{{orderNumber}}</p>
-        <p style="margin: 5px 0;"><strong>Amount:</strong> {{orderAmount}}</p>
-        <p style="margin: 5px 0;"><strong>Customer:</strong> {{customerEmail}}</p>
-      </div>
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxee-store.vercel.app/admin/orders" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">View Order</a>
-      </div>
+      <p style="color: #6a6a7a; font-size: 14px; text-align: center;">A notification will be sent immediately upon shipment.</p>
     `
   },
   "Verification Code": {
-    subject: "Your Verification Code - Luxee Store",
+    subject: "Secure Access: {{code}}",
     body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Email Verification</h2>
-      <p style="color: #4a4a5a; line-height: 1.7;">Use the following code to verify your email address:</p>
-      <div style="background: #f8f6f3; padding: 30px; margin: 25px 0; text-align: center; border-radius: 8px; border: 2px solid #d4af37;">
-        <p style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #d4af37; margin: 0;">{{code}}</p>
+      <div style="text-align: center;">
+        <h2 style="color: #1a1a2e; margin: 0 0 10px; font-size: 22px;">Security Verification</h2>
+        <p style="color: #6a6a7a; font-size: 14px; margin-bottom: 35px;">Enter the following code to continue to your Luxee account.</p>
+        
+        <div style="background: linear-gradient(to right, #faf9f7, #ffffff, #faf9f7); padding: 40px; border-radius: 16px; border: 1px dashed #d4af37; margin: 0 auto 35px; display: inline-block; min-width: 250px;">
+          <span style="font-size: 42px; font-weight: 600; letter-spacing: 12px; color: #1a1a2e; margin-left: 12px;">{{code}}</span>
+        </div>
+        
+        <p style="color: #b5b5c0; font-size: 13px; line-height: 1.6;">This secure code is active for 10 minutes.<br>Please do not share this code with anyone including our staff.</p>
       </div>
-      <p style="color: #4a4a5a; line-height: 1.7;">This code will expire in 10 minutes.</p>
-      <p style="color: #6a6a7a; font-size: 14px; line-height: 1.7; margin-top: 20px;">If you didn't request this code, you can safely ignore this email.</p>
     `
   },
   "Newsletter Welcome": {
-    subject: "Welcome to the Luxee Newsletter! 🎉",
+    subject: "The Luxee Circle: Welcome Aboard",
     body: `
-      <h2 style="color: #1a1a2e; margin: 0 0 20px;">Welcome to Our VIP List!</h2>
-      <p style="color: #4a4a5a; line-height: 1.7;">Thank you for subscribing to the Luxee Store newsletter. You're now part of our exclusive community!</p>
-      <div style="background: #f8f6f3; padding: 20px; margin: 20px 0; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0;">
-        <p style="color: #4a4a5a; margin: 8px 0;">✨ Early access to new collections</p>
-        <p style="color: #4a4a5a; margin: 8px 0;">💰 Exclusive discounts and offers</p>
-        <p style="color: #4a4a5a; margin: 8px 0;">🎁 Special member-only promotions</p>
-        <p style="color: #4a4a5a; margin: 8px 0;">📬 Style tips and fashion updates</p>
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px; text-align: center;">Welcome to the Inner Circle.</h2>
+      <p style="color: #4a4a5a; line-height: 1.8; font-size: 16px; text-align: center; margin-bottom: 35px;">You've successfully subscribed to the Luxee Digest. Prepare for a curated gallery of inspiration, craft, and exclusivity.</p>
+      
+      <div style="display: table; width: 100%; border-collapse: separate; border-spacing: 10px;">
+        <div style="display: table-cell; width: 50%; background-color: #faf9f7; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #f2eee8;">
+          <p style="font-size: 20px; margin: 0 0 10px;">✨</p>
+          <p style="font-size: 14px; font-weight: 600; color: #1a1a2e; margin: 0;">New Releases</p>
+          <p style="font-size: 12px; color: #8a8a9a; margin: 5px 0 0;">Pre-order access</p>
+        </div>
+        <div style="display: table-cell; width: 50%; background-color: #faf9f7; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #f2eee8;">
+          <p style="font-size: 20px; margin: 0 0 10px;">💎</p>
+          <p style="font-size: 14px; font-weight: 600; color: #1a1a2e; margin: 0;">Inner Circle</p>
+          <p style="font-size: 12px; color: #8a8a9a; margin: 5px 0 0;">Exclusive events</p>
+        </div>
       </div>
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="https://luxee-store.vercel.app/products" style="background: #d4af37; color: #1a1a2e; padding: 15px 40px; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Shopping</a>
+      
+      <div style="margin-top: 40px; text-align: center;">
+        <a href="https://luxee-store.vercel.app/products" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 15px 35px; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 10px; display: inline-block; letter-spacing: 2px; text-transform: uppercase;">View Recent Drops</a>
       </div>
     `
   }
@@ -150,9 +148,8 @@ export async function renderEmail(
   templateName: string,
   variables: Record<string, string | number | undefined>
 ): Promise<{ subject: string; html: string }> {
-  console.log(`Rendering email for template: ${templateName}`);
+  console.log(`Rendering elevated email for template: ${templateName}`);
 
-  // Try to fetch the template from database
   const { data: template, error: templateError } = await supabaseClient
     .from("email_templates")
     .select("subject, body")
@@ -163,14 +160,10 @@ export async function renderEmail(
   let body: string;
 
   if (templateError || !template) {
-    console.warn(`Template "${templateName}" not found in database, using fallback`);
-
-    // Use fallback template
     const fallback = fallbackTemplates[templateName];
     if (!fallback) {
-      throw new Error(`Email template "${templateName}" not found and no fallback available.`);
+      throw new Error(`Email template "${templateName}" not found.`);
     }
-
     subject = fallback.subject;
     body = fallback.body;
   } else {
@@ -178,36 +171,30 @@ export async function renderEmail(
     body = template.body;
   }
 
-  // Prepare variables (add global ones)
   const allVariables: Record<string, string> = {
     year: new Date().getFullYear().toString(),
-    company_name: "Luxee Store",
+    company_name: "LUXEE",
   };
 
-  // Convert all variables to strings
   Object.entries(variables).forEach(([key, value]) => {
     allVariables[key] = value?.toString() || "";
   });
 
-  // Substitute variables in subject and body
   Object.entries(allVariables).forEach(([key, value]) => {
     const placeholder = new RegExp(`{{${key}}}`, "g");
     subject = subject.replace(placeholder, value);
     body = body.replace(placeholder, value);
   });
 
-  // Wrap body in default template
   const html = defaultWrapper(body, new Date().getFullYear());
-
   return { subject, html };
 }
 
-// Helper function to render a simple email without template
 export function renderSimpleEmail(
   subject: string,
   message: string
 ): string {
   const year = new Date().getFullYear();
-  const body = `<div style="white-space: pre-wrap; color: #4a4a5a; line-height: 1.7;">${message}</div>`;
+  const body = `<h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 22px;">Message from LUXEE</h2><p style="color: #4a4a5a; line-height: 1.8; font-size: 16px;">${message}</p>`;
   return defaultWrapper(body, year);
 }

@@ -117,7 +117,7 @@ serve(async (req) => {
     });
 
     const { error: emailError } = await resend.emails.send({
-      from: 'Luxee Store <hello@verification.luxee.store>',
+      from: 'LUXEE <hello@verification.luxee.store>',
       to: [email],
       subject: renderedSubject,
       html: renderedHtml,
