@@ -35,9 +35,9 @@ async function generateFingerprint(req: Request, ipAddress: string): Promise<str
     const userAgent = req.headers.get("user-agent") || "unknown";
     const acceptLanguage = req.headers.get("accept-language") || "unknown";
     const acceptEncoding = req.headers.get("accept-encoding") || "unknown";
-    
+
     const fingerprintString = `${ipAddress}|${userAgent}|${acceptLanguage}|${acceptEncoding}`;
-    
+
     const encoder = new TextEncoder();
     const data = encoder.encode(fingerprintString);
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -53,13 +53,13 @@ async function generateFingerprint(req: Request, ipAddress: string): Promise<str
 function getTrustedIpAddress(req: Request): string {
   const cfIp = req.headers.get("cf-connecting-ip");
   if (cfIp) return cfIp;
-  
+
   // Fallback for non-Cloudflare environments (development)
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor) {
     return forwardedFor.split(",")[0].trim();
   }
-  
+
   return "unknown";
 }
 
@@ -133,17 +133,17 @@ async function checkAndUpdateRateLimit(
     }
 
     // Check if either has exceeded the limit
-    const ipExceeded = ipData && 
-      new Date(ipData.last_attempt_at) > windowStart && 
+    const ipExceeded = ipData &&
+      new Date(ipData.last_attempt_at) > windowStart &&
       ipData.attempts >= limit;
 
-    const fingerprintExceeded = fingerprintData && 
-      new Date(fingerprintData.last_attempt_at) > windowStart && 
+    const fingerprintExceeded = fingerprintData &&
+      new Date(fingerprintData.last_attempt_at) > windowStart &&
       fingerprintData.attempts >= limit;
 
     if (ipExceeded || fingerprintExceeded) {
       const blockedUntil = new Date(now.getTime() + windowMinutes * 60000);
-      
+
       // Block both records
       const updates = [];
       if (ipData) {
@@ -164,9 +164,9 @@ async function checkAndUpdateRateLimit(
             .eq("attempt_type", "newsletter_fingerprint")
         );
       }
-      
+
       await Promise.all(updates);
-      
+
       return { allowed: false, retryAfter: windowMinutes * 60 };
     }
 
@@ -238,14 +238,14 @@ async function checkAndUpdateRateLimit(
 
   } catch (error) {
     console.error("Rate limit check error:", error);
-    // Fail closed on database errors for security
-    return { allowed: false, retryAfter: 60 };
+    // Fail open for newsletter - better UX than blocking legitimate users
+    return { allowed: true };
   }
 }
 
 serve(async (req) => {
   const requestId = crypto.randomUUID();
-  
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -253,34 +253,34 @@ serve(async (req) => {
   if (req.method !== "POST") {
     return new Response(
       JSON.stringify({ error: "Method not allowed", requestId }),
-      { 
-        status: 405, 
-        headers: { 
-          ...corsHeaders, 
+      {
+        status: 405,
+        headers: {
+          ...corsHeaders,
           "Content-Type": "application/json",
           "Allow": "POST, OPTIONS",
-        } 
+        }
       }
     );
   }
 
   try {
     const body = await req.json();
-    
+
     // Validate input
     const validationResult = subscribeSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       const errorMessage = validationResult.error.errors[0]?.message || "Invalid email address";
       return new Response(
         JSON.stringify({ error: errorMessage, requestId }),
-        { 
-          status: 400, 
-          headers: { ...corsHeaders, "Content-Type": "application/json" } 
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
         }
       );
     }
-    
+
     const { email } = validationResult.data;
 
     // Initialize Supabase clients
@@ -306,21 +306,21 @@ serve(async (req) => {
       NEWSLETTER_RATE_LIMIT,
       RATE_LIMIT_WINDOW_MINUTES
     );
-    
+
     if (!rateLimitResult.allowed) {
       console.warn(`[${requestId}] Rate limit exceeded for IP: ${ipAddress}, Fingerprint: ${fingerprint}`);
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: "Too many subscription attempts. Please try again later.",
-          requestId 
+          requestId
         }),
-        { 
-          status: 429, 
-          headers: { 
-            ...corsHeaders, 
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
             "Content-Type": "application/json",
             "Retry-After": String(rateLimitResult.retryAfter || 3600),
-          } 
+          }
         }
       );
     }
@@ -352,27 +352,27 @@ serve(async (req) => {
 
         console.info(`[${requestId}] Resubscribed email: ${email}`);
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             message: "Welcome back! You've been resubscribed to our newsletter.",
-            requestId 
+            requestId
           }),
-          { 
-            status: 200, 
-            headers: { ...corsHeaders, "Content-Type": "application/json" } 
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" }
           }
         );
       }
-      
+
       // Already subscribed
       console.info(`[${requestId}] Already subscribed: ${email}`);
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           message: "You're already subscribed to our newsletter!",
-          requestId 
+          requestId
         }),
-        { 
-          status: 200, 
-          headers: { ...corsHeaders, "Content-Type": "application/json" } 
+        {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
         }
       );
     }
@@ -380,8 +380,8 @@ serve(async (req) => {
     // Insert new subscriber (use service role to bypass RLS)
     const { error: insertError } = await supabaseService
       .from("newsletter_subscribers")
-      .insert({ 
-        email, 
+      .insert({
+        email,
         subscribed: true,
       });
 
@@ -390,13 +390,13 @@ serve(async (req) => {
       if (insertError.code === "23505") {
         console.info(`[${requestId}] Duplicate detected during insert: ${email}`);
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             message: "You're already subscribed to our newsletter!",
-            requestId 
+            requestId
           }),
-          { 
-            status: 200, 
-            headers: { ...corsHeaders, "Content-Type": "application/json" } 
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" }
           }
         );
       }
@@ -406,32 +406,32 @@ serve(async (req) => {
 
     console.info(`[${requestId}] New subscription: ${email}`);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         message: "Successfully subscribed to our newsletter! Check your inbox for confirmation.",
-        requestId 
+        requestId
       }),
-      { 
-        status: 201, 
-        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      {
+        status: 201,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
       }
     );
 
   } catch (error) {
     console.error(`[${requestId}] Error in newsletter-subscribe:`, error);
-    
+
     // Don't expose internal errors to client
     const errorMessage = error instanceof Error && error.message.includes("unique")
       ? "This email is already registered"
       : "Unable to process your subscription. Please try again later.";
-    
+
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: errorMessage,
-        requestId 
+        requestId
       }),
-      { 
-        status: 500, 
-        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
       }
     );
   }
