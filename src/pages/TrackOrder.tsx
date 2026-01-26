@@ -9,10 +9,52 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
+interface OrderItem {
+  id: string;
+  product_name: string;
+  quantity: number;
+  price: number;
+  size: string | null;
+  color: string | null;
+}
+
+interface Shipment {
+  id: string;
+  tracking_number: string | null;
+  carrier: string | null;
+  status: string;
+  shipped_at: string | null;
+  delivered_at: string | null;
+}
+
+interface TrackedOrder {
+  id: string;
+  order_number: string;
+  status: string;
+  total_amount: number;
+  subtotal: number | null;
+  shipping_cost: number | null;
+  tax_amount: number | null;
+  discount_amount: number | null;
+  tracking_number: string | null;
+  shipping_address_line1: string;
+  shipping_address_line2: string | null;
+  shipping_city: string;
+  shipping_state: string;
+  shipping_postal_code: string;
+  shipping_country: string;
+  created_at: string;
+  updated_at: string;
+  shipped_at: string | null;
+  delivered_at: string | null;
+  order_items: OrderItem[];
+  shipment: Shipment | null;
+}
+
 const TrackOrder = () => {
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
-  const [orderData, setOrderData] = useState<any>(null);
+  const [orderData, setOrderData] = useState<TrackedOrder | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -22,42 +64,24 @@ const TrackOrder = () => {
     setOrderData(null);
 
     try {
-      // First, get the user profile by email to find user_id
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("email", email.trim())
-        .single();
+      // Use the secure database function to track order
+      const { data, error } = await supabase.rpc('track_order_by_credentials', {
+        p_order_number: orderNumber.trim(),
+        p_email: email.trim()
+      });
 
-      if (profileError || !profile) {
+      if (error) {
+        console.error("Error tracking order:", error);
         toast({
-          title: "Order not found",
-          description: "No order found with this email address.",
+          title: "Error",
+          description: "Failed to track order. Please try again.",
           variant: "destructive",
         });
         setLoading(false);
         return;
       }
 
-      // Fetch order with matching order_number and user_id
-      const { data: order, error: orderError } = await supabase
-        .from("orders")
-        .select(`
-          *,
-          order_items (
-            id,
-            product_name,
-            quantity,
-            price,
-            size,
-            color
-          )
-        `)
-        .eq("order_number", orderNumber.trim())
-        .eq("user_id", profile.id)
-        .single();
-
-      if (orderError || !order) {
+      if (!data || data.length === 0) {
         toast({
           title: "Order not found",
           description: "No order found with this order number and email.",
@@ -67,16 +91,35 @@ const TrackOrder = () => {
         return;
       }
 
-      // Fetch shipment data if available
-      const { data: shipment } = await supabase
-        .from("shipments")
-        .select("*")
-        .eq("order_id", order.id)
-        .maybeSingle();
-
+      // The RPC returns an array, get the first (and only) result
+      const order = data[0];
+      
+      // Parse order_items and shipment from JSON
+      const orderItems = (order.order_items as unknown as OrderItem[]) || [];
+      const shipment = order.shipment as unknown as Shipment | null;
+      
       setOrderData({
-        ...order,
-        shipment,
+        id: order.id,
+        order_number: order.order_number,
+        status: order.status,
+        total_amount: order.total_amount,
+        subtotal: order.subtotal,
+        shipping_cost: order.shipping_cost,
+        tax_amount: order.tax_amount,
+        discount_amount: order.discount_amount,
+        tracking_number: order.tracking_number,
+        shipping_address_line1: order.shipping_address_line1,
+        shipping_address_line2: order.shipping_address_line2,
+        shipping_city: order.shipping_city,
+        shipping_state: order.shipping_state,
+        shipping_postal_code: order.shipping_postal_code,
+        shipping_country: order.shipping_country,
+        created_at: order.created_at,
+        updated_at: order.updated_at,
+        shipped_at: order.shipped_at,
+        delivered_at: order.delivered_at,
+        order_items: orderItems,
+        shipment: shipment,
       });
     } catch (error) {
       console.error("Error tracking order:", error);
@@ -94,6 +137,7 @@ const TrackOrder = () => {
     switch (status) {
       case "pending":
         return <Clock className="h-6 w-6 text-yellow-500" />;
+      case "paid":
       case "processing":
         return <Package className="h-6 w-6 text-blue-500" />;
       case "shipped":
@@ -101,6 +145,7 @@ const TrackOrder = () => {
       case "delivered":
         return <CheckCircle className="h-6 w-6 text-green-500" />;
       case "cancelled":
+      case "refunded":
         return <AlertCircle className="h-6 w-6 text-red-500" />;
       default:
         return <Package className="h-6 w-6 text-muted-foreground" />;
@@ -111,6 +156,7 @@ const TrackOrder = () => {
     switch (status) {
       case "pending":
         return "text-yellow-600";
+      case "paid":
       case "processing":
         return "text-blue-600";
       case "shipped":
@@ -118,6 +164,7 @@ const TrackOrder = () => {
       case "delivered":
         return "text-green-600";
       case "cancelled":
+      case "refunded":
         return "text-red-600";
       default:
         return "text-muted-foreground";
@@ -131,6 +178,8 @@ const TrackOrder = () => {
     switch (step) {
       case "placed":
         return true;
+      case "paid":
+        return ["paid", "processing", "shipped", "delivered"].includes(status);
       case "processing":
         return ["processing", "shipped", "delivered"].includes(status);
       case "shipped":
@@ -165,7 +214,7 @@ const TrackOrder = () => {
                   <Input
                     id="orderNumber"
                     type="text"
-                    placeholder="e.g., #12345"
+                    placeholder="e.g., ORD-1737..."
                     value={orderNumber}
                     onChange={(e) => setOrderNumber(e.target.value)}
                     required
@@ -192,7 +241,7 @@ const TrackOrder = () => {
           </Card>
 
           {orderData && (
-            <>
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Order Status</CardTitle>
@@ -246,6 +295,26 @@ const TrackOrder = () => {
                             <p className="font-medium">Order Placed</p>
                             <p className="text-sm text-muted-foreground">
                               {format(new Date(orderData.created_at), "PPp")}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-4">
+                          <div className="mt-1">
+                            {isStepCompleted("paid") ? (
+                              <CheckCircle className="h-5 w-5 text-green-500" />
+                            ) : (
+                              <Clock className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-grow">
+                            <p className={`font-medium ${!isStepCompleted("paid") && "text-muted-foreground"}`}>
+                              Payment Confirmed
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {isStepCompleted("paid") 
+                                ? "Payment has been confirmed" 
+                                : "Awaiting payment confirmation"}
                             </p>
                           </div>
                         </div>
@@ -322,7 +391,7 @@ const TrackOrder = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {orderData.order_items?.map((item: any) => (
+                    {orderData.order_items?.map((item) => (
                       <div key={item.id} className="flex justify-between items-start border-b pb-4 last:border-0">
                         <div className="flex-grow">
                           <p className="font-medium">{item.product_name}</p>
@@ -362,7 +431,7 @@ const TrackOrder = () => {
                   </div>
                 </CardContent>
               </Card>
-            </>
+            </div>
           )}
         </div>
       </main>

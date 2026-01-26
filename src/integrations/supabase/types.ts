@@ -1743,6 +1743,32 @@ export type Database = {
           remaining_attempts: number
         }[]
       }
+      track_order_by_credentials: {
+        Args: { p_email: string; p_order_number: string }
+        Returns: {
+          created_at: string
+          delivered_at: string
+          discount_amount: number
+          id: string
+          order_items: Json
+          order_number: string
+          shipment: Json
+          shipped_at: string
+          shipping_address_line1: string
+          shipping_address_line2: string
+          shipping_city: string
+          shipping_cost: number
+          shipping_country: string
+          shipping_postal_code: string
+          shipping_state: string
+          status: string
+          subtotal: number
+          tax_amount: number
+          total_amount: number
+          tracking_number: string
+          updated_at: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"
