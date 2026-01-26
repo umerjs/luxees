@@ -60,7 +60,7 @@ const SizeGuide = lazy(() => import("./pages/SizeGuide"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Sale = lazy(() => import("./pages/Sale"));
-
+const AddressOnboarding = lazy(() => import("./pages/AddressOnboarding"));
 const AppContent = () => {
   useRoutePreload();
   usePageTracking();
@@ -96,6 +96,7 @@ const AppContent = () => {
             <Route path="/sale" element={<Sale />} />
             <Route path="/search" element={<Search />} />
             <Route path="/account-settings" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
+            <Route path="/complete-profile" element={<ProtectedRoute><AddressOnboarding /></ProtectedRoute>} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/admin/auth" element={<AdminAuth />} />
             <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />

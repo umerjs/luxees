@@ -144,17 +144,23 @@ const OTPVerificationView = ({
         }
 
         if (otpData.session) {
+          // Send welcome email after successful signup
+          await sendWelcomeEmail(email, fullName);
           toast.success("Account created and verified successfully!");
           onVerified();
-          navigate("/", { replace: true });
+          // Redirect to address onboarding instead of home
+          navigate("/complete-profile", { replace: true });
           return;
         }
       }
 
       if (signInData?.session) {
+        // Send welcome email after successful signup
+        await sendWelcomeEmail(email, fullName);
         toast.success("Account verified successfully! Welcome!");
         onVerified();
-        navigate("/", { replace: true });
+        // Redirect to address onboarding instead of home
+        navigate("/complete-profile", { replace: true });
       } else {
         toast.success("Verification successful! Please sign in.");
         onVerified();
@@ -165,6 +171,19 @@ const OTPVerificationView = ({
       toast.error("Failed to verify code");
     } finally {
       setVerifying(false);
+    }
+  };
+
+  // Helper function to send welcome email
+  const sendWelcomeEmail = async (userEmail: string, userName: string) => {
+    try {
+      await supabase.functions.invoke('send-welcome-email', {
+        body: { email: userEmail, fullName: userName }
+      });
+      console.log("Welcome email sent successfully");
+    } catch (error) {
+      console.error("Failed to send welcome email:", error);
+      // Don't block the flow if email fails
     }
   };
 
