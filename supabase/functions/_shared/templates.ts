@@ -1,4 +1,4 @@
-import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 // Default email wrapper template with a modern luxury touch
 const defaultWrapper = (content: string, year: number) => `
