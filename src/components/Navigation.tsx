@@ -1,4 +1,4 @@
-import { ShoppingCart, User, Menu, Search, X, Heart, LogOut, Sparkles } from "lucide-react";
+import { ShoppingCart, User, Menu, Search, X, Heart, LogOut, Package } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import { useState, useEffect, useCallback, memo, useMemo } from "react";
@@ -118,8 +118,8 @@ export const Navigation = () => {
       animate={{ y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${scrolled
-          ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-md supports-[backdrop-filter]:bg-background/60"
-          : "bg-transparent backdrop-blur-none border-b border-transparent"
+        ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-md supports-[backdrop-filter]:bg-background/60"
+        : "bg-transparent backdrop-blur-none border-b border-transparent"
         }`}
     >
       <div className="container mx-auto px-4">
@@ -142,7 +142,7 @@ export const Navigation = () => {
                 }}
                 className="absolute -inset-2 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-20 blur-xl transition-opacity"
               />
-              <Sparkles className="h-6 w-6 text-amber-500 relative z-10" />
+              <Package className="h-6 w-6 text-amber-500 relative z-10" />
               <span className="text-2xl font-bold tracking-tighter relative z-10">
                 <span className="bg-gradient-to-r from-amber-600 via-pink-600 to-purple-600 bg-clip-text text-transparent">
                   LUXE
@@ -163,8 +163,8 @@ export const Navigation = () => {
                 <Link
                   to={link.to}
                   className={`relative text-sm font-semibold transition-colors group py-2 px-3 rounded-full ${link.highlight
-                      ? "text-white bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 shadow-lg"
-                      : "text-foreground/80 hover:text-foreground"
+                    ? "text-white bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 shadow-lg"
+                    : "text-foreground/80 hover:text-foreground"
                     }`}
                 >
                   {link.highlight && (

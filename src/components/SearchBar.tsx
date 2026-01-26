@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, X, TrendingUp, Clock, Sparkles, ArrowRight } from "lucide-react";
+import { Search, X, TrendingUp, Clock, Zap, ArrowRight, Layers } from "lucide-react";
 import { Input } from "./ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -143,12 +143,12 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
           <div className="relative group">
             {/* Glow Effect */}
             <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 rounded-2xl opacity-0 group-focus-within:opacity-75 blur transition-all duration-300" />
-            
+
             <div className="relative flex items-center bg-background border border-border/50 rounded-2xl shadow-lg overflow-hidden">
               <div className="pl-4 pr-2">
                 <Search className="h-5 w-5 text-muted-foreground" />
               </div>
-              
+
               <Input
                 ref={inputRef}
                 type="text"
@@ -159,7 +159,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                 onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                 className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 py-4 text-base placeholder:text-muted-foreground/60"
               />
-              
+
               <AnimatePresence>
                 {query && (
                   <motion.button
@@ -174,7 +174,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                   </motion.button>
                 )}
               </AnimatePresence>
-              
+
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -205,7 +205,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                   >
-                    <Sparkles className="h-5 w-5 text-amber-500" />
+                    <Search className="h-5 w-5 text-amber-500" />
                   </motion.div>
                   <span className="ml-2 text-sm text-muted-foreground">Searching...</span>
                 </div>
@@ -236,7 +236,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                              <Sparkles className="h-5 w-5" />
+                              <Search className="h-5 w-5" />
                             </div>
                           )}
                         </div>
@@ -261,7 +261,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                       </motion.button>
                     ))}
                   </div>
-                  
+
                   {/* View All Results */}
                   <motion.button
                     whileHover={{ scale: 1.01 }}
@@ -335,7 +335,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                   {/* Popular Categories */}
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2 mb-3">
-                      <Sparkles className="h-3 w-3" />
+                      <Layers className="h-3 w-3" />
                       Popular Categories
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

@@ -25,7 +25,7 @@ interface Product {
   category: string;
   stock: number;
   created_at?: string;
-  rating?: number; // Added rating for type safety, though it might not be in DB yet
+  rating?: number;
 }
 
 const Products = () => {
@@ -34,18 +34,42 @@ const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  // Filter States
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
-  const [selectedRatings, setSelectedRatings] = useState<number[]>([]);
-  const [selectedSizes, setSelectedSizes] = useState<string[]>([]); // Note: Size filter needs DB support, currently UI only
-  const [availabilityFilter, setAvailabilityFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState("featured");
+  // Filter States initialized from URL
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
+    const cat = searchParams.get("category");
+    if (!cat) return [];
+    return cat.split(",").map(c => {
+      if (c === "mens") return "Mens";
+      if (c === "women") return "Women";
+      if (c === "accessories") return "Accessories";
+      if (c === "new-arrivals") return "New Arrivals";
+      return c.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    });
+  });
+
+  const [priceRange, setPriceRange] = useState<[number, number]>(() => {
+    const min = parseInt(searchParams.get("min") || "0");
+    const max = parseInt(searchParams.get("max") || "1000");
+    return [min, max];
+  });
+
+  const [selectedRatings, setSelectedRatings] = useState<number[]>(() => {
+    const ratings = searchParams.get("rating");
+    return ratings ? ratings.split(",").map(Number) : [];
+  });
+
+  const [availabilityFilter, setAvailabilityFilter] = useState<string>(() => {
+    return searchParams.get("availability") || "all";
+  });
+
+  const [sortBy, setSortBy] = useState(() => {
+    return searchParams.get("sort") || "featured";
+  });
 
   const pagination = usePagination({ initialPageSize: 12 });
   const { addToCart } = useCart();
 
-  // Fetch categories from database
+  // Fetch categories
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
     queryFn: async () => {
@@ -59,7 +83,6 @@ const Products = () => {
       return data || [];
     },
     staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
   });
 
   const categories = useMemo(() => {
@@ -68,93 +91,92 @@ const Products = () => {
   }, [categoriesData]);
 
   const searchQuery = searchParams.get("search") || "";
-  const categoryParam = searchParams.get("category");
 
-  // Sync initial state from URL
-  useEffect(() => {
-    if (categoryParam) {
-      // Handle special cases
-      let formatted = categoryParam;
-      if (categoryParam === "men") formatted = "mens";
-      else if (categoryParam === "women") formatted = "women";
-      else {
-        formatted = categoryParam.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-      }
-      setSelectedCategories([formatted]);
+  // Update URL when filters change
+  const updateUrl = useCallback(() => {
+    const newParams = new URLSearchParams(searchParams);
+
+    // Categories
+    if (selectedCategories.length > 0) {
+      newParams.set("category", selectedCategories.map(c => {
+        if (c === "Mens") return "mens";
+        if (c === "Women") return "women";
+        if (c === "Accessories") return "accessories";
+        if (c === "New Arrivals") return "new-arrivals";
+        return c.toLowerCase().replace(/\s+/g, '-');
+      }).join(","));
+    } else {
+      newParams.delete("category");
     }
-  }, []); // Only run on mount to init
 
-  // Modified Query to handle Filtering SERVER-SIDE
+    // Price
+    if (priceRange[0] > 0) newParams.set("min", priceRange[0].toString());
+    else newParams.delete("min");
+    if (priceRange[1] < 1000) newParams.set("max", priceRange[1].toString());
+    else newParams.delete("max");
+
+    // Rating
+    if (selectedRatings.length > 0) newParams.set("rating", selectedRatings.join(","));
+    else newParams.delete("rating");
+
+    // Availability
+    if (availabilityFilter !== "all") newParams.set("availability", availabilityFilter);
+    else newParams.delete("availability");
+
+    // Sort
+    if (sortBy !== "featured") newParams.set("sort", sortBy);
+    else newParams.delete("sort");
+
+    setSearchParams(newParams, { replace: true });
+  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy, searchParams, setSearchParams]);
+
+  // Effect to sync URL on filter changes
+  useEffect(() => {
+    updateUrl();
+  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy]);
+
+  // Query implementation
   const { data: productsData, isLoading: loading, error } = useQuery({
     queryKey: ['products', pagination.currentPage, pagination.pageSize, searchQuery, selectedCategories, priceRange, availabilityFilter, sortBy, selectedRatings],
     queryFn: async () => {
-      // Start building the query
       let query = supabase
         .from("products")
         .select("*", { count: 'exact' });
 
-      // 1. Search
       if (searchQuery) {
         query = query.or(`name.ilike.%${searchQuery}%,category.ilike.%${searchQuery}%`);
       }
 
-      // 2. Categories
       if (selectedCategories.length > 0 && !selectedCategories.includes("All")) {
-        // Create an OR string for categories like "category.eq.X,category.eq.Y"
-        // But .in() is cleaner for arrays
         query = query.in('category', selectedCategories);
       }
 
-      // 3. Price Range
       query = query.gte('price', priceRange[0]).lte('price', priceRange[1]);
 
-      // 4. Availability
-      if (availabilityFilter === 'in-stock') {
-        query = query.gt('stock', 0);
-      } else if (availabilityFilter === 'out-of-stock') {
-        query = query.eq('stock', 0);
-      }
+      if (availabilityFilter === 'in-stock') query = query.gt('stock', 0);
+      else if (availabilityFilter === 'out-of-stock') query = query.eq('stock', 0);
 
-      // 5. Ratings - Note: This assumes a 'rating' column exists or joins rating table. 
-      // If no rating column, we'll skip DB filtering for now or need to add it.
-      // Assuming no 'rating' col for now based on previous file view, leaving client side or purely visual until DB update.
-      // But user wants "Working Features". I will assume standard DB structure or skip if fails.
-      // Let's skip DB filtering for rating to avoid errors if column missing.
-
-      // 6. Sorting
+      // Sorting
       switch (sortBy) {
-        case "price-low":
-          query = query.order('price', { ascending: true });
-          break;
-        case "price-high":
-          query = query.order('price', { ascending: false });
-          break;
-        case "newest":
-          query = query.order('created_at', { ascending: false });
-          break;
+        case "price-low": query = query.order('price', { ascending: true }); break;
+        case "price-high": query = query.order('price', { ascending: false }); break;
+        case "newest": query = query.order('created_at', { ascending: false }); break;
         case "featured":
-        default:
-          query = query.order('created_at', { ascending: false }); // Default to newest/featured
-          break;
+        default: query = query.order('created_at', { ascending: false }); break;
       }
 
-      // 7. Pagination
       const from = pagination.getOffset();
       const to = from + pagination.getLimit() - 1;
-
       const { data, error, count } = await query.range(from, to);
 
       if (error) throw error;
 
       return {
-        data: (data || []).map((p: any) => ({
-          ...p,
-          price: Number(p.price),
-        })) as Product[],
+        data: (data || []).map((p: any) => ({ ...p, price: Number(p.price) })) as Product[],
         count: count || 0
       };
     },
-    staleTime: 5 * 60 * 1000, // 5 mins
+    staleTime: 5 * 60 * 1000,
   });
 
   const products = productsData?.data || [];
@@ -200,33 +222,23 @@ const Products = () => {
       if (prev.includes(category)) return prev.filter(c => c !== category);
       return [...prev.filter(c => c !== "All"), category];
     });
-    // Reset page on filter change
     pagination.goToPage(1);
-  };
-
-  const toggleSize = (size: string) => {
-    setSelectedSizes(prev => prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]);
-  };
-
-  const toggleRating = (rating: number) => {
-    setSelectedRatings(prev => prev.includes(rating) ? prev.filter(r => r !== rating) : [...prev, rating]);
   };
 
   const clearFilters = () => {
     setSelectedCategories([]);
     setPriceRange([0, 1000]);
     setSelectedRatings([]);
-    setSelectedSizes([]);
     setAvailabilityFilter("all");
     setSortBy("featured");
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete("category");
+    const newParams = new URLSearchParams();
+    if (searchQuery) newParams.set("search", searchQuery);
     setSearchParams(newParams);
     toast.success("Filters cleared!");
     pagination.goToPage(1);
   };
 
-  const activeFiltersCount = selectedCategories.length + selectedSizes.length + selectedRatings.length + (availabilityFilter !== "all" ? 1 : 0) + ((priceRange[0] !== 0 || priceRange[1] !== 1000) ? 1 : 0);
+  const activeFiltersCount = selectedCategories.length + selectedRatings.length + (availabilityFilter !== "all" ? 1 : 0) + ((priceRange[0] !== 0 || priceRange[1] !== 1000) ? 1 : 0);
 
   const seoTitle = useMemo(() => {
     if (searchQuery) return `Search: ${searchQuery} | LUXE Products`;
@@ -238,24 +250,21 @@ const Products = () => {
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
       <SEOHead
         title={seoTitle}
-        description="Browse our complete collection of premium fashion clothing and accessories. Filter by category, price, and availability."
-        keywords="shop fashion, buy clothing online, premium fashion, designer clothes"
+        description="Browse our complete collection of premium fashion clothing and accessories."
         canonicalUrl="/products"
-        structuredData={generateWebPageSchema({ name: seoTitle, description: "Shop premium fashion.", url: "https://luxurious-store.vercel.app/products" })}
       />
       <Navigation />
 
       <main className="container mx-auto px-4 py-12 flex-1">
-        {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center lg:text-left">
           <h1 className="text-5xl md:text-6xl font-display font-bold text-gray-800 mb-3 tracking-tight">
             {searchQuery ? (
               <>Results for "<span className="bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent">{searchQuery}</span>"</>
             ) : "All Products"}
           </h1>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-lg text-gray-600 font-light">
-              <strong>{totalCount}</strong> cozy find{totalCount !== 1 ? 's' : ''}
+          <div className="flex flex-wrap items-center justify-center lg:justify-between gap-4">
+            <p className="text-lg text-gray-600 font-light italic">
+              Discovery: <strong>{totalCount}</strong> premium piece{totalCount !== 1 ? 's' : ''}
             </p>
 
             <Button
@@ -265,7 +274,7 @@ const Products = () => {
               className="md:hidden bg-white/60 backdrop-blur-md border-amber-200 hover:bg-amber-50 rounded-xl"
             >
               <Filter className="h-5 w-5 mr-2" />
-              Filters
+              Refine
               {activeFiltersCount > 0 && (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold">
                   {activeFiltersCount}
@@ -275,24 +284,22 @@ const Products = () => {
           </div>
         </motion.div>
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Filters Sidebar */}
+        <div className="flex flex-col lg:flex-row gap-12">
           <AnimatePresence mode="wait">
             {(showFilters || isDesktop) && (
               <motion.aside
                 key="filters-sidebar"
-                initial={{ x: -300, opacity: 0 }}
+                initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                exit={{ x: -300, opacity: 0 }}
-                className={`fixed top-20 left-0 z-40 w-80 max-h-[calc(100vh-6rem)] bg-white/80 backdrop-blur-xl shadow-2xl p-6 overflow-y-auto lg:relative lg:top-0 lg:w-80 lg:max-h-[800px] lg:shadow-none lg:bg-transparent lg:p-0 lg:overflow-visible ${showFilters ? "block" : "hidden lg:block"
-                  }`}
+                exit={{ x: -20, opacity: 0 }}
+                className={`fixed inset-0 z-50 pt-24 px-6 bg-white/95 backdrop-blur-2xl lg:relative lg:inset-auto lg:pt-0 lg:px-0 lg:w-80 lg:bg-transparent lg:shadow-none overflow-y-auto ${showFilters ? "block" : "hidden lg:block"}`}
               >
-                <div className="flex items-center justify-between mb-6 lg:hidden">
-                  <h2 className="text-xl font-bold flex items-center">
-                    <SlidersHorizontal className="h-5 w-5 mr-2 text-amber-600" /> Filters
+                <div className="flex items-center justify-between mb-8 lg:hidden">
+                  <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <SlidersHorizontal className="h-6 w-6 text-amber-600" /> Refine
                   </h2>
-                  <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)}>
-                    <X className="h-5 w-5" />
+                  <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)} className="rounded-full h-12 w-12 hover:bg-amber-50">
+                    <X className="h-6 w-6" />
                   </Button>
                 </div>
 
@@ -305,9 +312,9 @@ const Products = () => {
                   availabilityFilter={availabilityFilter}
                   setAvailabilityFilter={setAvailabilityFilter}
                   selectedRatings={selectedRatings}
-                  toggleRating={toggleRating}
-                  selectedSizes={selectedSizes}
-                  toggleSize={toggleSize}
+                  toggleRating={(r) => setSelectedRatings(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r])}
+                  selectedSizes={[]}
+                  toggleSize={() => { }}
                   clearFilters={clearFilters}
                   activeFiltersCount={activeFiltersCount}
                 />
@@ -315,33 +322,27 @@ const Products = () => {
             )}
           </AnimatePresence>
 
-          {/* Mobile Overlay */}
-          {showFilters && !isDesktop && (
-            <div className="fixed inset-0 bg-black/40 z-30 lg:hidden backdrop-blur-sm" onClick={() => setShowFilters(false)} />
-          )}
-
-          {/* Products Grid */}
           <div className="flex-1">
-            <div className="flex justify-end mb-6">
+            <div className="flex justify-end mb-8">
               <div className="relative group">
                 <select
-                  className="appearance-none bg-white/60 backdrop-blur-sm border border-white/50 rounded-xl px-5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all cursor-pointer hover:bg-white/80 shadow-sm"
+                  className="appearance-none bg-white/60 backdrop-blur-sm border border-white/50 rounded-xl px-6 py-3 pr-12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all cursor-pointer hover:bg-white/80 shadow-sm"
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value)}
                 >
-                  <option value="featured">Featured</option>
+                  <option value="featured">Luxury: Curated</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
-                  <option value="newest">Newest First</option>
+                  <option value="newest">Collection: Newest</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none group-hover:text-amber-600 transition-colors" />
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none group-hover:text-amber-600 transition-colors" />
               </div>
             </div>
 
             {error && !loading && (
               <div className="text-center py-20 bg-red-50/50 rounded-3xl border border-red-100">
-                <p className="text-red-600 mb-4">Failed to load products</p>
-                <Button onClick={() => window.location.reload()} variant="outline" className="border-red-200 text-red-600 hover:bg-red-50">Retry</Button>
+                <p className="text-red-600 mb-6 font-medium text-lg">Unable to load the collection</p>
+                <Button onClick={() => window.location.reload()} variant="outline" className="border-red-200 text-red-600 hover:bg-red-100 rounded-xl px-8 py-6">Retry Connection</Button>
               </div>
             )}
 
@@ -357,7 +358,7 @@ const Products = () => {
                     if (product) handleAddToCart(productId, product.stock);
                   }}
                 />
-                <div className="mt-12">
+                <div className="mt-16 flex justify-center">
                   <Pagination
                     currentPage={pagination.currentPage}
                     totalPages={Math.ceil(totalCount / pagination.pageSize)}
@@ -371,16 +372,16 @@ const Products = () => {
 
             {!loading && !error && products.length === 0 && (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-24">
-                <div className="bg-white/40 backdrop-blur-md rounded-3xl p-12 max-w-md mx-auto border border-white/50 shadow-xl">
-                  <div className="w-16 h-16 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Filter className="h-8 w-8 text-amber-500/70" />
+                <div className="bg-white/40 backdrop-blur-md rounded-[2.5rem] p-16 max-w-lg mx-auto border border-white/50 shadow-2xl">
+                  <div className="w-20 h-20 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
+                    <Filter className="h-10 w-10 text-amber-600/70" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-800 mb-2">No products found</h3>
-                  <p className="text-gray-600 mb-8">
-                    We couldn't find any products matching your filters. Try adjusting them or clear all filters.
+                  <h3 className="text-2xl font-display font-bold text-gray-800 mb-3">No matches found</h3>
+                  <p className="text-gray-600 mb-10 leading-relaxed font-light">
+                    We couldn't find any treasures matching your current selection. Try broadening your criteria.
                   </p>
-                  <Button onClick={clearFilters} className="bg-gradient-to-r from-amber-500 to-pink-500 text-white shadow-lg hover:shadow-xl hover:scale-105 transition-all rounded-xl px-8">
-                    Clear All Filters
+                  <Button onClick={clearFilters} className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all rounded-2xl px-10 py-7 text-lg">
+                    Reset Selection
                   </Button>
                 </div>
               </motion.div>

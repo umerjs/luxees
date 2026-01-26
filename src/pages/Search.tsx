@@ -1,64 +1,53 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { DbProductCard } from "@/components/DbProductCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search as SearchIcon, Sparkles, TrendingUp, Lightbulb } from "lucide-react";
+import { Search as SearchIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
-
-interface SearchMatch {
-  productId: string;
-  matchScore: number;
-  matchReason: string;
-}
-
-interface Recommendation {
-  productId: string;
-  reason: string;
-  relevanceScore: number;
-}
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
   const [results, setResults] = useState<any[]>([]);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [recommendations, setRecommendations] = useState<any[]>([]);
-  const [alternativeSearches, setAlternativeSearches] = useState<string[]>([]);
-  const [didYouMean, setDidYouMean] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
 
-  // Debounced suggestions as user types
+  // Related Search Autocomplete Logic
   useEffect(() => {
     if (searchQuery.length < 2) {
       setSuggestions([]);
+      setIsTyping(false);
       return;
     }
 
     const timer = setTimeout(async () => {
-      setIsLoadingSuggestions(true);
+      setIsTyping(true);
       try {
-        const { data, error } = await supabase.functions.invoke('ai-search', {
-          body: { query: searchQuery, action: 'suggestions' }
-        });
+        // Fetch matching products and categories in parallel for speed
+        const [productsRes, categoriesRes] = await Promise.all([
+          supabase.from("products").select("id, name, category, image_url").ilike("name", `%${searchQuery}%`).limit(5),
+          supabase.from("categories").select("name").ilike("name", `%${searchQuery}%`).eq("active", true).limit(3)
+        ]);
 
-        if (error) throw error;
-        if (data?.data && Array.isArray(data.data)) {
-          setSuggestions(data.data);
-        }
-      } catch (error) {
-        logger.error("Error fetching suggestions", error);
+        const combinedSuggestions = [
+          ...(categoriesRes.data || []).map(c => ({ type: 'category', value: c.name })),
+          ...(productsRes.data || []).map(p => ({ type: 'product', value: p.name, id: p.id, category: p.category, image_url: p.image_url }))
+        ];
+
+        setSuggestions(combinedSuggestions);
+      } catch (err) {
+        console.error("Autocomplete error:", err);
       } finally {
-        setIsLoadingSuggestions(false);
+        setIsTyping(false);
       }
-    }, 500);
+    }, 300);
 
     return () => clearTimeout(timer);
   }, [searchQuery]);
@@ -77,106 +66,22 @@ const Search = () => {
 
     setIsSearching(true);
     setResults([]);
-    setRecommendations([]);
-    setAlternativeSearches([]);
-    setDidYouMean(null);
 
-    try {
-      // Get AI-enhanced search results
-      const { data: aiData, error: aiError } = await supabase.functions.invoke('ai-search', {
-        body: { query, action: 'search' }
-      });
-
-      if (aiError) {
-        if (aiError.message?.includes('429') || aiError.message?.includes('Rate limit')) {
-          toast.error("Search is temporarily limited. Please try again in a moment.");
-        } else if (aiError.message?.includes('402')) {
-          toast.error("AI search unavailable. Using basic search.");
-        }
-        // Fallback to basic search
-        await performBasicSearch(query);
-        return;
-      }
-
-      if (aiData?.data?.matches) {
-        const matches = aiData.data.matches as SearchMatch[];
-        setDidYouMean(aiData.data.didYouMean);
-
-        // Fetch actual products based on AI matches
-        const productIds = matches
-          .filter(m => m.matchScore > 30) // Only show reasonably good matches
-          .sort((a, b) => b.matchScore - a.matchScore)
-          .map(m => m.productId);
-
-        if (productIds.length > 0) {
-          const { data: products, error: productsError } = await supabase
-            .from("products")
-            .select("*")
-            .in("id", productIds);
-
-          if (!productsError && products) {
-            // Sort products by AI match score
-            const sortedProducts = products.sort((a, b) => {
-              const scoreA = matches.find(m => m.productId === a.id)?.matchScore || 0;
-              const scoreB = matches.find(m => m.productId === b.id)?.matchScore || 0;
-              return scoreB - scoreA;
-            });
-            setResults(sortedProducts);
-          }
-        } else {
-          // No good matches, try basic search
-          await performBasicSearch(query);
-        }
-      }
-
-      // Get recommendations
-      const { data: recData } = await supabase.functions.invoke('ai-search', {
-        body: { query, action: 'recommendations' }
-      });
-
-      if (recData?.data?.recommendations) {
-        const recs = recData.data.recommendations as Recommendation[];
-        const recIds = recs
-          .filter(r => r.relevanceScore > 50)
-          .sort((a, b) => b.relevanceScore - a.relevanceScore)
-          .slice(0, 3)
-          .map(r => r.productId);
-
-        if (recIds.length > 0) {
-          const { data: recProducts } = await supabase
-            .from("products")
-            .select("*")
-            .in("id", recIds);
-
-          if (recProducts) {
-            setRecommendations(recProducts);
-          }
-        }
-
-        setAlternativeSearches(recData.data.alternativeSearches || []);
-      }
-    } catch (error: any) {
-      console.error("Search error:", error);
-      toast.error("Search failed. Using basic search.");
-      await performBasicSearch(query);
-    } finally {
-      setIsSearching(false);
-    }
-  };
-
-  const performBasicSearch = async (query: string) => {
     try {
       const { data: products, error } = await supabase
         .from("products")
         .select("*")
         .or(`name.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%`);
 
-      if (!error && products) {
+      if (error) throw error;
+      if (products) {
         setResults(products);
       }
     } catch (error) {
-      logger.error("Basic search error", error);
+      logger.error("Search error", error);
       toast.error("Search failed. Please try again.");
+    } finally {
+      setIsSearching(false);
     }
   };
 
@@ -185,185 +90,146 @@ const Search = () => {
     if (searchQuery.trim()) {
       setSearchParams({ q: searchQuery });
       performSearch(searchQuery);
-      setSuggestions([]);
     }
   };
 
-  const handleSuggestionClick = (suggestion: string) => {
-    setSearchQuery(suggestion);
-    setSearchParams({ q: suggestion });
-    performSearch(suggestion);
+  const handleSuggestionClick = (suggestion: any) => {
+    const value = suggestion.value;
+    setSearchQuery(value);
+    setSearchParams({ q: value });
+    performSearch(value);
     setSuggestions([]);
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
       <Navigation />
       <main className="flex-grow container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold mb-6 flex items-center gap-2">
-            <Sparkles className="h-8 w-8 text-primary" />
-            AI-Powered Search
-          </h1>
-          
-          <form onSubmit={handleSearch} className="mb-8 relative">
-            <div className="flex gap-2">
-              <div className="flex-grow relative">
-                <Input
-                  type="search"
-                  placeholder="Search products with AI..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pr-10"
-                />
-                {isLoadingSuggestions && (
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-display font-bold text-gray-800 mb-4 tracking-tight">
+              Search Products
+            </h1>
+            <p className="text-gray-600 max-w-2xl mx-auto font-light">
+              Find exactly what you're looking for in our curated collection of luxury fashion.
+            </p>
+          </div>
+
+          <div className="max-w-2xl mx-auto mb-16 px-4">
+            <form onSubmit={handleSearch} className="relative">
+              <div className="flex gap-3">
+                <div className="flex-grow relative group">
+                  <Input
+                    type="search"
+                    placeholder="Enter keywords..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-14 px-6 rounded-2xl border-white bg-white/60 backdrop-blur-xl shadow-sm focus:ring-amber-500/20 transition-all text-lg"
+                  />
+                  <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                    {isTyping && (
+                      <div className="h-4 w-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                    )}
+                    <SearchIcon className="h-5 w-5 text-gray-400 group-focus-within:text-amber-500 transition-colors" />
                   </div>
-                )}
-                
-                {/* Suggestions dropdown */}
+                </div>
+                <Button
+                  type="submit"
+                  disabled={isSearching}
+                  className="h-14 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all text-base"
+                >
+                  {isSearching ? "Searching..." : "Search"}
+                </Button>
+              </div>
+
+              {/* Suggestions Dropdown */}
+              <AnimatePresence>
                 {suggestions.length > 0 && (
-                  <Card className="absolute top-full mt-2 w-full z-50 shadow-lg">
-                    <CardContent className="p-2">
-                      {suggestions.map((suggestion, index) => (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute z-50 top-full left-0 right-0 mt-3 bg-white/80 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden"
+                  >
+                    <div className="p-3">
+                      {suggestions.map((item, index) => (
                         <button
                           key={index}
-                          onClick={() => handleSuggestionClick(suggestion)}
-                          className="w-full text-left px-3 py-2 hover:bg-accent rounded-md transition-colors text-sm"
+                          onClick={() => handleSuggestionClick(item)}
+                          className="w-full flex items-center gap-4 p-3 hover:bg-amber-50/50 rounded-2xl transition-all group text-left"
                         >
-                          <SearchIcon className="h-3 w-3 inline mr-2 text-muted-foreground" />
-                          {suggestion}
+                          {item.type === 'category' ? (
+                            <div className="h-10 w-10 bg-amber-100/50 rounded-xl flex items-center justify-center">
+                              <SearchIcon className="h-5 w-5 text-amber-600" />
+                            </div>
+                          ) : item.image_url ? (
+                            <img src={item.image_url} alt={item.value} className="h-10 w-10 object-cover rounded-xl shadow-sm" />
+                          ) : (
+                            <div className="h-10 w-10 bg-gray-100 rounded-xl flex items-center justify-center">
+                              <SearchIcon className="h-5 w-5 text-gray-400" />
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-semibold text-gray-800 group-hover:text-amber-700 transition-colors">
+                              {item.value}
+                            </p>
+                            <p className="text-xs text-gray-400 uppercase tracking-widest font-medium">
+                              {item.type === 'category' ? 'Collection' : item.category}
+                            </p>
+                          </div>
                         </button>
                       ))}
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </motion.div>
                 )}
-              </div>
-              <Button type="submit" disabled={isSearching}>
-                <SearchIcon className="h-4 w-4 mr-2" />
-                {isSearching ? "Searching..." : "Search"}
-              </Button>
-            </div>
-          </form>
-
-          {/* Did you mean */}
-          {didYouMean && (
-            <div className="mb-6">
-              <p className="text-sm text-muted-foreground">
-                Did you mean:{" "}
-                <button
-                  onClick={() => handleSuggestionClick(didYouMean)}
-                  className="text-primary hover:underline font-medium"
-                >
-                  {didYouMean}
-                </button>
-              </p>
-            </div>
-          )}
-
-          {/* Alternative searches */}
-          {alternativeSearches.length > 0 && (
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="h-4 w-4 text-primary" />
-                <p className="text-sm font-medium">Try these searches:</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {alternativeSearches.map((search, index) => (
-                  <Badge
-                    key={index}
-                    variant="secondary"
-                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
-                    onClick={() => handleSuggestionClick(search)}
-                  >
-                    {search}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
+              </AnimatePresence>
+            </form>
+          </div>
 
           {/* Results count */}
           {searchQuery && !isSearching && (
-            <div className="mb-6">
-              <p className="text-muted-foreground">
-                {results.length} {results.length === 1 ? 'result' : 'results'} for "{searchQuery}"
+            <div className="mb-8 px-2">
+              <p className="text-gray-500 font-medium">
+                {results.length} {results.length === 1 ? 'treasure' : 'treasures'} found for "{searchQuery}"
               </p>
             </div>
           )}
 
           {/* Search Results */}
-          {results.length > 0 && (
-            <div className="mb-12">
-              <h2 className="text-xl font-semibold mb-4">Search Results</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {results.map((product) => (
-                  <DbProductCard 
-                    key={product.id}
-                    id={product.id}
-                    name={product.name}
-                    price={product.price}
-                    imageUrl={product.image_url}
-                    category={product.category}
-                    stock={product.stock}
-                  />
-                ))}
-              </div>
+          {results.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {results.map((product) => (
+                <DbProductCard
+                  key={product.id}
+                  id={product.id}
+                  name={product.name}
+                  price={product.price}
+                  imageUrl={product.image_url}
+                  category={product.category}
+                  stock={product.stock}
+                />
+              ))}
             </div>
-          )}
-
-          {/* AI Recommendations */}
-          {recommendations.length > 0 && (
-            <div className="mb-12">
-              <div className="flex items-center gap-2 mb-4">
-                <TrendingUp className="h-5 w-5 text-primary" />
-                <h2 className="text-xl font-semibold">Recommended for You</h2>
-              </div>
-              <Card>
-                <CardHeader>
-                  <CardDescription>
-                    Based on your search, we think you might like these products
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {recommendations.map((product) => (
-                      <DbProductCard 
-                        key={product.id}
-                        id={product.id}
-                        name={product.name}
-                        price={product.price}
-                        imageUrl={product.image_url}
-                        category={product.category}
-                        stock={product.stock}
-                      />
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {/* No results */}
-          {searchQuery && !isSearching && results.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-lg text-muted-foreground mb-4">
-                No products found matching your search.
-              </p>
-              {alternativeSearches.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Try different keywords or browse our categories.
+          ) : searchQuery && !isSearching && (
+            <div className="text-center py-20 px-4">
+              <div className="bg-white/40 backdrop-blur-md rounded-3xl p-12 max-w-md mx-auto border border-white/50 shadow-xl">
+                <div className="w-16 h-16 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <SearchIcon className="h-8 w-8 text-amber-500/70" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-800 mb-2">No results found</h3>
+                <p className="text-gray-600">
+                  We couldn't find anything matching your search. Try different keywords or browse our categories.
                 </p>
-              )}
+              </div>
             </div>
           )}
 
           {/* Loading state */}
           {isSearching && (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-muted-foreground">Searching with AI...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="h-[400px] bg-white/40 animate-pulse rounded-3xl" />
+              ))}
             </div>
           )}
         </div>
