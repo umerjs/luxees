@@ -65,12 +65,18 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
 // OTP Email Verification Component
 const OTPVerificationView = ({
   email,
+  password,
+  fullName,
+  phone,
   onResend,
   onBackToSignUp,
   onVerified,
   resending
 }: {
   email: string;
+  password: string;
+  fullName: string;
+  phone?: string;
   onResend: () => void;
   onBackToSignUp: () => void;
   onVerified: () => void;
@@ -104,31 +110,58 @@ const OTPVerificationView = ({
 
     setVerifying(true);
     try {
-      // Verify the OTP code using standard Supabase Auth
-      const { data, error } = await supabase.auth.verifyOtp({
-        email,
-        token: otp,
-        type: 'signup'
+      // First verify the OTP code using our custom edge function
+      const { data: verifyData, error: verifyError } = await supabase.functions.invoke('verify-email-code', {
+        body: { email, code: otp }
       });
 
-      if (error) {
-        toast.error(error.message || "Invalid or expired verification code");
+      if (verifyError || !verifyData?.valid) {
+        toast.error(verifyData?.error || "Invalid or expired verification code");
         setVerifying(false);
         return;
       }
 
-      // If valid, session should be established
-      if (data.session) {
-        toast.success("Account verified successfully!");
+      // OTP verified, now sign in the user with their credentials
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (signInError) {
+        // If sign-in fails, the user account might not be confirmed yet
+        // Try to use Supabase's verifyOtp as fallback
+        const { data: otpData, error: otpError } = await supabase.auth.verifyOtp({
+          email,
+          token: otp,
+          type: 'signup'
+        });
+
+        if (otpError) {
+          toast.error("Account verified but sign-in failed. Please try signing in.");
+          onVerified();
+          navigate("/auth", { replace: true });
+          return;
+        }
+
+        if (otpData.session) {
+          toast.success("Account created and verified successfully!");
+          onVerified();
+          navigate("/", { replace: true });
+          return;
+        }
+      }
+
+      if (signInData?.session) {
+        toast.success("Account verified successfully! Welcome!");
         onVerified();
         navigate("/", { replace: true });
       } else {
-        // Fallback for cases where session isn't returned immediately
         toast.success("Verification successful! Please sign in.");
         onVerified();
         navigate("/auth", { replace: true });
       }
     } catch (error: any) {
+      console.error("Verification error:", error);
       toast.error("Failed to verify code");
     } finally {
       setVerifying(false);
@@ -271,13 +304,13 @@ export default function Auth() {
   const handleResendVerification = async () => {
     setResendingEmail(true);
     try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: verificationEmail,
+      // Use our custom edge function to send verification code
+      const { data, error } = await supabase.functions.invoke('send-email-verification', {
+        body: { email: verificationEmail }
       });
 
-      if (error) {
-        toast.error(error.message || "Failed to send verification code");
+      if (error || !data?.success) {
+        toast.error(data?.error || "Failed to send verification code");
       } else {
         toast.success("Verification code sent! Please check your inbox.");
       }
@@ -395,17 +428,28 @@ export default function Auth() {
 
       // Check if session is null, which indicates email confirmation is required
       if (signUpData && !signUpData.session) {
+        // Send our custom OTP email for verification
+        const { data: otpData, error: otpError } = await supabase.functions.invoke('send-email-verification', {
+          body: { email: validation.data.email }
+        });
+
+        if (otpError || !otpData?.success) {
+          console.error("Failed to send OTP:", otpError || otpData?.error);
+          // Still show verification screen, user can resend
+        }
+
         setVerificationEmail(validation.data.email);
         setVerificationPassword(validation.data.password);
         setVerificationFullName(validation.data.fullName);
         setShowVerification(true);
-        toast.info("Please verify your email address. OTP code sent.");
+        toast.info("Please verify your email address. Check your inbox for the OTP code.");
       } else {
         // If session exists, user is signed in (email confirmation might be off)
-        toast.success("Account created successfully! Welcome to Cozy Threads!");
+        toast.success("Account created successfully! Welcome to LUXEE!");
         navigate("/", { replace: true });
       }
     } catch (error: any) {
+      console.error("Sign up error:", error);
       toast.error("An error occurred during sign up");
     } finally {
       setLoading(false);
@@ -519,6 +563,9 @@ export default function Auth() {
                   {showVerification ? (
                     <OTPVerificationView
                       email={verificationEmail}
+                      password={verificationPassword}
+                      fullName={verificationFullName}
+                      phone={phone}
                       onResend={handleResendVerification}
                       onBackToSignUp={handleBackToSignUp}
                       onVerified={handleVerificationComplete}
