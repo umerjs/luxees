@@ -302,7 +302,8 @@ All colors MUST be HSL.
   }
 
   .animate-fade-in {
-    animation: fadeIn 0.8s ease-out;
+    animation: fadeIn 0.8s ease-out forwards;
+    opacity: 0;
   }
 
   .animate-slide-in-left {
@@ -315,6 +316,51 @@ All colors MUST be HSL.
 
   .animate-scale-in {
     animation: scaleIn 0.5s ease-out;
+  }
+
+  /* Loading Animation Utilities */
+  .animate-spin-slow {
+    animation: spin 3s linear infinite;
+  }
+
+  .animate-gradient-x {
+    animation: gradientX 2s ease infinite;
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s infinite;
+  }
+
+  .animate-bounce-delay-0 {
+    animation: bounce 1s ease-in-out infinite;
+  }
+
+  .animate-bounce-delay-1 {
+    animation: bounce 1s ease-in-out 0.1s infinite;
+  }
+
+  .animate-bounce-delay-2 {
+    animation: bounce 1s ease-in-out 0.2s infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes gradientX {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
   }
 
   @keyframes float {
