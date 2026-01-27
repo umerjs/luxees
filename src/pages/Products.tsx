@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { SmartProductGrid } from "@/components/VirtualizedProductGrid";
 import { Pagination } from "@/components/Pagination";
 import { Button } from "@/components/ui/button";
-import { Filter, SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { Filter, SlidersHorizontal, X, ChevronDown, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePagination } from "@/hooks/usePagination";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,8 +14,9 @@ import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useCart } from "@/hooks/useCart";
 import { useQuery } from "@tanstack/react-query";
 import { useImagePreload, queueImagePreload } from "@/hooks/useImagePreload";
-import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
+import { SEOHead } from "@/components/SEOHead";
 import { ProductFilters } from "@/components/ProductFilters";
+import { useProductFilters } from "@/hooks/useProductFilters";
 
 interface Product {
   id: string;
@@ -31,43 +32,32 @@ interface Product {
 const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-
-  // Filter States initialized from URL
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
-    const cat = searchParams.get("category");
-    if (!cat) return [];
-    return cat.split(",").map(c => {
-      if (c === "mens") return "Mens";
-      if (c === "women") return "Women";
-      if (c === "accessories") return "Accessories";
-      if (c === "new-arrivals") return "New Arrivals";
-      return c.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    });
-  });
-
-  const [priceRange, setPriceRange] = useState<[number, number]>(() => {
-    const min = parseInt(searchParams.get("min") || "0");
-    const max = parseInt(searchParams.get("max") || "1000");
-    return [min, max];
-  });
-
-  const [selectedRatings, setSelectedRatings] = useState<number[]>(() => {
-    const ratings = searchParams.get("rating");
-    return ratings ? ratings.split(",").map(Number) : [];
-  });
-
-  const [availabilityFilter, setAvailabilityFilter] = useState<string>(() => {
-    return searchParams.get("availability") || "all";
-  });
-
-  const [sortBy, setSortBy] = useState(() => {
-    return searchParams.get("sort") || "featured";
-  });
-
-  const pagination = usePagination({ initialPageSize: 12 });
   const { addToCart } = useCart();
+  const pagination = usePagination({ initialPageSize: 12 });
+
+  const {
+    selectedCategories,
+    setSelectedCategories,
+    toggleCategory,
+    priceRange,
+    setPriceRange,
+    selectedRatings,
+    setSelectedRatings,
+    toggleRating,
+    availabilityFilter,
+    setAvailabilityFilter,
+    sortBy,
+    setSortBy,
+    clearFilters,
+    activeFiltersCount,
+    searchQuery
+  } = useProductFilters();
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    pagination.goToPage(1);
+  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy]);
 
   // Fetch categories
   const { data: categoriesData } = useQuery({
@@ -89,51 +79,6 @@ const Products = () => {
     const dbCategories = categoriesData?.map(c => c.name) || [];
     return ["All", ...dbCategories];
   }, [categoriesData]);
-
-  const searchQuery = searchParams.get("search") || "";
-
-  // Update URL when filters change
-  const updateUrl = useCallback(() => {
-    const newParams = new URLSearchParams(searchParams);
-
-    // Categories
-    if (selectedCategories.length > 0) {
-      newParams.set("category", selectedCategories.map(c => {
-        if (c === "Mens") return "mens";
-        if (c === "Women") return "women";
-        if (c === "Accessories") return "accessories";
-        if (c === "New Arrivals") return "new-arrivals";
-        return c.toLowerCase().replace(/\s+/g, '-');
-      }).join(","));
-    } else {
-      newParams.delete("category");
-    }
-
-    // Price
-    if (priceRange[0] > 0) newParams.set("min", priceRange[0].toString());
-    else newParams.delete("min");
-    if (priceRange[1] < 1000) newParams.set("max", priceRange[1].toString());
-    else newParams.delete("max");
-
-    // Rating
-    if (selectedRatings.length > 0) newParams.set("rating", selectedRatings.join(","));
-    else newParams.delete("rating");
-
-    // Availability
-    if (availabilityFilter !== "all") newParams.set("availability", availabilityFilter);
-    else newParams.delete("availability");
-
-    // Sort
-    if (sortBy !== "featured") newParams.set("sort", sortBy);
-    else newParams.delete("sort");
-
-    setSearchParams(newParams, { replace: true });
-  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy, searchParams, setSearchParams]);
-
-  // Effect to sync URL on filter changes
-  useEffect(() => {
-    updateUrl();
-  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy]);
 
   // Query implementation
   const { data: productsData, isLoading: loading, error } = useQuery({
@@ -215,31 +160,6 @@ const Products = () => {
     return () => window.removeEventListener("resize", checkDesktop);
   }, []);
 
-  // Filter Handlers
-  const toggleCategory = (category: string) => {
-    setSelectedCategories(prev => {
-      if (category === "All") return [];
-      if (prev.includes(category)) return prev.filter(c => c !== category);
-      return [...prev.filter(c => c !== "All"), category];
-    });
-    pagination.goToPage(1);
-  };
-
-  const clearFilters = () => {
-    setSelectedCategories([]);
-    setPriceRange([0, 1000]);
-    setSelectedRatings([]);
-    setAvailabilityFilter("all");
-    setSortBy("featured");
-    const newParams = new URLSearchParams();
-    if (searchQuery) newParams.set("search", searchQuery);
-    setSearchParams(newParams);
-    toast.success("Filters cleared!");
-    pagination.goToPage(1);
-  };
-
-  const activeFiltersCount = selectedCategories.length + selectedRatings.length + (availabilityFilter !== "all" ? 1 : 0) + ((priceRange[0] !== 0 || priceRange[1] !== 1000) ? 1 : 0);
-
   const seoTitle = useMemo(() => {
     if (searchQuery) return `Search: ${searchQuery} | LUXE Products`;
     if (selectedCategories.length === 1) return `${selectedCategories[0]} Fashion | LUXE Premium Collection`;
@@ -312,7 +232,7 @@ const Products = () => {
                   availabilityFilter={availabilityFilter}
                   setAvailabilityFilter={setAvailabilityFilter}
                   selectedRatings={selectedRatings}
-                  toggleRating={(r) => setSelectedRatings(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r])}
+                  toggleRating={toggleRating}
                   selectedSizes={[]}
                   toggleSize={() => { }}
                   clearFilters={clearFilters}
@@ -323,8 +243,91 @@ const Products = () => {
           </AnimatePresence>
 
           <div className="flex-1">
-            <div className="flex justify-end mb-8">
-              <div className="relative group">
+            <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+              {/* Active Filter Chips */}
+              <div className="flex flex-wrap gap-2">
+                <AnimatePresence>
+                  {selectedCategories.map(cat => (
+                    <motion.div
+                      key={`cat-${cat}`}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                    >
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => toggleCategory(cat)}
+                        className="h-8 rounded-full bg-amber-100/50 text-amber-900 border border-amber-200 hover:bg-amber-200 px-3 py-1 flex items-center gap-1.5 group"
+                      >
+                        <span className="text-xs font-semibold">{cat}</span>
+                        <X className="h-3 w-3 text-amber-500 group-hover:text-amber-700 transition-colors" />
+                      </Button>
+                    </motion.div>
+                  ))}
+
+                  {(priceRange[0] > 0 || priceRange[1] < 1000) && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                    >
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setPriceRange([0, 1000])}
+                        className="h-8 rounded-full bg-pink-100/50 text-pink-900 border border-pink-200 hover:bg-pink-200 px-3 py-1 flex items-center gap-1.5 group"
+                      >
+                        <span className="text-xs font-semibold">${priceRange[0]} - ${priceRange[1]}</span>
+                        <X className="h-3 w-3 text-pink-500 group-hover:text-pink-700 transition-colors" />
+                      </Button>
+                    </motion.div>
+                  )}
+
+                  {availabilityFilter !== "all" && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                    >
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setAvailabilityFilter("all")}
+                        className="h-8 rounded-full bg-green-100/50 text-green-900 border border-green-200 hover:bg-green-200 px-3 py-1 flex items-center gap-1.5 group"
+                      >
+                        <span className="text-xs font-semibold">
+                          {availabilityFilter === 'in-stock' ? 'In Stock' : 'Awaiting Arrival'}
+                        </span>
+                        <X className="h-3 w-3 text-green-500 group-hover:text-green-700 transition-colors" />
+                      </Button>
+                    </motion.div>
+                  )}
+
+                  {selectedRatings.map(rating => (
+                    <motion.div
+                      key={`rating-${rating}`}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                    >
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => toggleRating(rating)}
+                        className="h-8 rounded-full bg-yellow-100/50 text-yellow-900 border border-yellow-200 hover:bg-yellow-200 px-3 py-1 flex items-center gap-1.5 group"
+                      >
+                        <span className="text-xs font-semibold flex items-center gap-1">
+                          {rating} <Star className="h-2 w-2 fill-yellow-600 text-yellow-600" /> & Up
+                        </span>
+                        <X className="h-3 w-3 text-yellow-500 group-hover:text-yellow-700 transition-colors" />
+                      </Button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+
+              <div className="relative group ml-auto">
                 <select
                   className="appearance-none bg-white/60 backdrop-blur-sm border border-white/50 rounded-xl px-6 py-3 pr-12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all cursor-pointer hover:bg-white/80 shadow-sm"
                   value={sortBy}

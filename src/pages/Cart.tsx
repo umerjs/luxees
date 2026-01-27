@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -11,40 +12,21 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const Cart = () => {
   const navigate = useNavigate();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
   const {
     cartItems,
     loading,
     updateQuantity,
-    removeFromCart
+    removeFromCart,
+    cartTotal: subtotal,
+    cartCount
   } = useCart();
-  useEffect(() => {
-    supabase.auth.getSession().then(({
-      data: {
-        session
-      }
-    }) => {
-      setIsAuthenticated(!!session);
-    });
-    const {
-      data: {
-        subscription
-      }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-  const subtotal = cartItems.reduce((sum, item) => {
-    if (!item.product) return sum;
-    const basePrice = item.product.price ?? 0;
-    const variantAdjustment = item.variant?.price_adjustment ?? 0;
-    const itemPrice = basePrice + variantAdjustment;
-    return sum + itemPrice * item.quantity;
-  }, 0);
+
+  const { user, isAuthenticated } = useAuth();
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
+
   const shipping = subtotal > 100 ? 0 : 10;
   const total = Math.max(0, subtotal + shipping);
+
   const handleCheckout = () => {
     if (!isAuthenticated) {
       setShowLoginDialog(true);
@@ -77,7 +59,7 @@ const Cart = () => {
           <ShoppingBag className="h-6 w-6 text-amber-600" />
         </div>
         <h1 className="text-4xl font-display font-bold text-foreground">Shopping Cart</h1>
-        <span className="text-muted-foreground font-medium ml-2">({cartItems.length} items)</span>
+        <span className="text-muted-foreground font-medium ml-2">({cartCount} items)</span>
       </motion.div>
 
       {cartItems.length === 0 ?

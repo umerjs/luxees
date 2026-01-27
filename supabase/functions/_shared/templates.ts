@@ -140,6 +140,42 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <a href="https://luxee-store.vercel.app/products" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 15px 35px; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 10px; display: inline-block; letter-spacing: 2px; text-transform: uppercase;">View Recent Drops</a>
       </div>
     `
+  },
+  "Return Approved": {
+    subject: "Return Request Approved: Order #{{orderNumber}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Your return request has been approved.</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, we've approved your return request for order <strong>#{{orderNumber}}</strong>.</p>
+      <div style="background-color: #faf9f7; border-radius: 16px; padding: 30px; margin: 30px 0; border: 1px solid #f2eee8;">
+        <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 15px; text-transform: uppercase; letter-spacing: 1px;">Next Steps</h3>
+        <p style="color: #6a6a7a; font-size: 14px; line-height: 1.6;">Please ship the items back to us using the instructions provided. Once we receive and inspect the items, your refund will be processed.</p>
+      </div>
+      <p style="color: #8a8a9a; font-size: 14px; text-align: center;">Admin Notes: {{adminNotes}}</p>
+    `
+  },
+  "Return Rejected": {
+    subject: "Update on Your Return Request: Order #{{orderNumber}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Update on your return request.</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, we've reviewed your return request for order <strong>#{{orderNumber}}</strong> and unfortunately, we are unable to approve it at this time.</p>
+      <div style="background-color: #faf9f7; border-radius: 16px; padding: 30px; margin: 30px 0; border: 1px solid #f2eee8;">
+        <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 1px;">Reason/Notes</h3>
+        <p style="color: #6a6a7a; font-size: 14px; line-height: 1.6;">{{adminNotes}}</p>
+      </div>
+      <p style="color: #6a6a7a; font-size: 14px;">If you have any questions, please contact our support team.</p>
+    `
+  },
+  "Return Completed": {
+    subject: "Refund Processed: Order #{{orderNumber}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Your refund has been processed.</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, we've received your returned items and processed your refund for order <strong>#{{orderNumber}}</strong>.</p>
+      <div style="background-color: #faf9f7; border-radius: 16px; padding: 30px; margin: 30px 0; border: 1px solid #f2eee8; text-align: center;">
+        <p style="margin: 0; color: #8a8a9a; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Refund Amount</p>
+        <p style="margin: 5px 0 0; color: #1a1a2e; font-size: 24px; font-weight: 600;">{{refundAmount}}</p>
+      </div>
+      <p style="color: #6a6a7a; font-size: 14px;">The funds should appear in your account within 5-10 business days depending on your bank.</p>
+    `
   }
 };
 

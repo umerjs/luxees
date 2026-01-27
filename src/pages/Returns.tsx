@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
@@ -8,36 +8,102 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  PackageCheck, RotateCcw, Clock, CheckCircle2, ArrowRight, 
+import {
+  PackageCheck, RotateCcw, Clock, CheckCircle2, ArrowRight,
   Package, Truck, RefreshCw, Shield, MessageSquare, ChevronRight,
-  FileText, AlertCircle, Gift, CreditCard, HelpCircle
+  FileText, AlertCircle, Gift, CreditCard, HelpCircle, ArrowLeft,
+  Search, Loader2
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { useReturns } from "@/hooks/useReturns";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const Returns = () => {
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formStep, setFormStep] = useState(1);
+  const { loading, findOrderByCredentials, submitReturnRequest } = useReturns();
+
+  const [loginData, setLoginData] = useState({
     orderNumber: "",
     email: "",
+  });
+
+  const [returnDetails, setReturnDetails] = useState({
     reason: "",
     description: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [foundOrder, setFoundOrder] = useState<any>(null);
+  const [selectedItems, setSelectedItems] = useState<Record<string, number>>({});
+
+  const handleValidateOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const order = await findOrderByCredentials(loginData.orderNumber, loginData.email);
+    if (order) {
+      setFoundOrder(order);
+      setFormStep(2);
+    }
+  };
+
+  const toggleItemSelection = (itemId: string, maxQty: number) => {
+    setSelectedItems(prev => {
+      const newSelected = { ...prev };
+      if (newSelected[itemId]) {
+        delete newSelected[itemId];
+      } else {
+        newSelected[itemId] = 1;
+      }
+      return newSelected;
+    });
+  };
+
+  const updateItemQty = (itemId: string, qty: number, maxQty: number) => {
+    if (qty < 1 || qty > maxQty) return;
+    setSelectedItems(prev => ({ ...prev, [itemId]: qty }));
+  };
 
   const handleSubmitReturn = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    toast.success("Return request submitted! Check your email for next steps.");
-    setReturnDialogOpen(false);
-    setFormData({ orderNumber: "", email: "", reason: "", description: "" });
-    setIsSubmitting(false);
+
+    const items = Object.entries(selectedItems).map(([id, qty]) => ({
+      order_item_id: id,
+      quantity: qty
+    }));
+
+    if (items.length === 0) {
+      toast.error("Please select at least one item to return");
+      return;
+    }
+
+    if (!returnDetails.reason) {
+      toast.error("Please select a reason for return");
+      return;
+    }
+
+    const success = await submitReturnRequest({
+      orderNumber: loginData.orderNumber,
+      email: loginData.email,
+      reason: returnDetails.reason,
+      description: returnDetails.description,
+      items
+    });
+
+    if (success) {
+      setReturnDialogOpen(false);
+      setFormStep(1);
+      setLoginData({ orderNumber: "", email: "" });
+      setReturnDetails({ reason: "", description: "" });
+      setFoundOrder(null);
+      setSelectedItems({});
+    }
+  };
+
+  const resetDialog = () => {
+    setFormStep(1);
+    setFoundOrder(null);
+    setSelectedItems({});
   };
 
   const steps = [
@@ -104,7 +170,7 @@ const Returns = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navigation />
-      
+
       {/* Hero Section */}
       <section className="relative py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
@@ -129,76 +195,153 @@ const Returns = () => {
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
               Not completely satisfied? No problem. Our 30-day return policy makes it simple to return or exchange items.
             </p>
-            
-            <Dialog open={returnDialogOpen} onOpenChange={setReturnDialogOpen}>
+
+            <Dialog open={returnDialogOpen} onOpenChange={(open) => { setReturnDialogOpen(open); if (!open) resetDialog(); }}>
               <DialogTrigger asChild>
                 <Button size="lg" className="h-14 px-8 text-base font-semibold rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all group">
                   Start a Return
                   <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
+              <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl">Start Your Return</DialogTitle>
+                  <DialogTitle className="text-2xl">
+                    {formStep === 1 ? "Find Your Order" : "Select Return Items"}
+                  </DialogTitle>
                   <DialogDescription>
-                    Fill in your order details and we'll email you a prepaid return label.
+                    {formStep === 1
+                      ? "Enter your order details to see eligible items."
+                      : `Order #${foundOrder?.order_number} - Select items to return.`}
                   </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmitReturn} className="space-y-5 mt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="orderNumber">Order Number</Label>
-                    <Input
-                      id="orderNumber"
-                      placeholder="e.g., LX-12345"
-                      value={formData.orderNumber}
-                      onChange={(e) => setFormData({ ...formData, orderNumber: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="reason">Reason for Return</Label>
-                    <Select
-                      value={formData.reason}
-                      onValueChange={(value) => setFormData({ ...formData, reason: value })}
+
+                <AnimatePresence mode="wait">
+                  {formStep === 1 ? (
+                    <motion.form
+                      key="step1"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                      onSubmit={handleValidateOrder}
+                      className="space-y-5 mt-4"
                     >
-                      <SelectTrigger id="reason">
-                        <SelectValue placeholder="Select a reason" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="wrong-size">Wrong Size</SelectItem>
-                        <SelectItem value="not-as-expected">Not as Expected</SelectItem>
-                        <SelectItem value="defective">Defective/Damaged</SelectItem>
-                        <SelectItem value="wrong-item">Received Wrong Item</SelectItem>
-                        <SelectItem value="changed-mind">Changed My Mind</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Additional Details (Optional)</Label>
-                    <Textarea
-                      id="description"
-                      placeholder="Tell us more about your return..."
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      rows={3}
-                    />
-                  </div>
-                  <Button type="submit" className="w-full h-12" disabled={isSubmitting}>
-                    {isSubmitting ? "Submitting..." : "Submit Return Request"}
-                  </Button>
-                </form>
+                      <div className="space-y-2">
+                        <Label htmlFor="orderNumber">Order Number</Label>
+                        <Input
+                          id="orderNumber"
+                          placeholder="e.g., ORD-12345"
+                          value={loginData.orderNumber}
+                          onChange={(e) => setLoginData({ ...loginData, orderNumber: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email Address</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="your@email.com"
+                          value={loginData.email}
+                          onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <Button type="submit" className="w-full h-12" disabled={loading}>
+                        {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+                        {loading ? "Searching..." : "Find Order"}
+                      </Button>
+                    </motion.form>
+                  ) : (
+                    <motion.form
+                      key="step2"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      onSubmit={handleSubmitReturn}
+                      className="space-y-6 mt-4"
+                    >
+                      <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Eligible Items</p>
+                        {foundOrder?.order_items?.map((item: any) => (
+                          <div key={item.id} className="flex gap-4 p-3 rounded-xl border bg-muted/30 hover:bg-muted/50 transition-colors">
+                            <Checkbox
+                              id={`item-${item.id}`}
+                              checked={!!selectedItems[item.id]}
+                              onCheckedChange={() => toggleItemSelection(item.id, item.quantity)}
+                              className="mt-1"
+                            />
+                            <div className="flex-1 space-y-1">
+                              <label htmlFor={`item-${item.id}`} className="text-sm font-bold block cursor-pointer">
+                                {item.product_name}
+                              </label>
+                              <div className="flex justify-between items-center">
+                                <span className="text-xs text-muted-foreground">
+                                  {item.size && `Size: ${item.size}`} {item.color && `| Color: ${item.color}`}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-medium">Qty:</span>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max={item.quantity}
+                                    value={selectedItems[item.id] || 1}
+                                    onChange={(e) => updateItemQty(item.id, parseInt(e.target.value), item.quantity)}
+                                    className="w-16 h-8 text-xs text-center"
+                                    disabled={!selectedItems[item.id]}
+                                  />
+                                  <span className="text-xs text-muted-foreground">of {item.quantity}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="space-y-4 pt-4 border-t">
+                        <div className="space-y-2">
+                          <Label htmlFor="reason">Reason for Return</Label>
+                          <Select
+                            value={returnDetails.reason}
+                            onValueChange={(value) => setReturnDetails({ ...returnDetails, reason: value })}
+                          >
+                            <SelectTrigger id="reason">
+                              <SelectValue placeholder="Select a reason" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="wrong-size">Wrong Size</SelectItem>
+                              <SelectItem value="not-as-expected">Not as Expected</SelectItem>
+                              <SelectItem value="defective">Defective/Damaged</SelectItem>
+                              <SelectItem value="wrong-item">Received Wrong Item</SelectItem>
+                              <SelectItem value="changed-mind">Changed My Mind</SelectItem>
+                              <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="description">Additional Details (Optional)</Label>
+                          <Textarea
+                            id="description"
+                            placeholder="Tell us more about your return..."
+                            value={returnDetails.description}
+                            onChange={(e) => setReturnDetails({ ...returnDetails, description: e.target.value })}
+                            rows={3}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
+                        <Button type="button" variant="outline" className="flex-1 h-12" onClick={() => setFormStep(1)}>
+                          <ArrowLeft className="w-4 h-4 mr-2" />
+                          Back
+                        </Button>
+                        <Button type="submit" className="flex-2 h-12 px-8" disabled={loading}>
+                          {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="w-4 h-4 mr-2" />}
+                          {loading ? "Submitting..." : "Submit Request"}
+                        </Button>
+                      </div>
+                    </motion.form>
+                  )}
+                </AnimatePresence>
               </DialogContent>
             </Dialog>
           </div>

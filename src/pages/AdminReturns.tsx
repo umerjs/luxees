@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { Eye, Check, X } from "lucide-react";
+import { Eye, Check, X, RefreshCw } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -99,6 +99,18 @@ const AdminReturns = () => {
         .eq("id", returnId);
 
       if (error) throw error;
+
+      // Trigger email notification if status is approved or rejected
+      if (status === 'approved' || status === 'rejected') {
+        const type = status === 'approved' ? 'return_approved' : 'return_rejected';
+        await supabase.functions.invoke("send-order-confirmation", {
+          body: {
+            type,
+            order_id: selectedReturn.order_id,
+            adminNotes: notes,
+          },
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-returns"] });
@@ -110,6 +122,39 @@ const AdminReturns = () => {
     onError: (error) => {
       console.error("Error updating return:", error);
       toast.error("Failed to update return request");
+    },
+  });
+
+  // Complete return and restock mutation
+  const completeReturnMutation = useMutation({
+    mutationFn: async ({ returnId }: { returnId: string }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error("Not authenticated");
+
+      const { error } = await supabase.rpc("complete_return_and_restock", {
+        p_return_id: returnId,
+        p_admin_id: userData.user.id,
+      });
+
+      if (error) throw error;
+
+      // Trigger completion email
+      await supabase.functions.invoke("send-order-confirmation", {
+        body: {
+          type: 'return_completed',
+          order_id: selectedReturn.order_id,
+          refundAmount: refundAmount ? `$${parseFloat(refundAmount).toFixed(2)}` : undefined,
+        },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-returns"] });
+      toast.success("Return completed and items restocked");
+      setReturnDialogOpen(false);
+    },
+    onError: (error) => {
+      console.error("Error completing return:", error);
+      toast.error("Failed to complete return and restock items");
     },
   });
 
@@ -140,18 +185,23 @@ const AdminReturns = () => {
     });
   };
 
+  const handleComplete = () => {
+    if (!selectedReturn) return;
+    completeReturnMutation.mutate({ returnId: selectedReturn.id });
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
-        return "bg-yellow-500";
+        return "bg-yellow-500 hover:bg-yellow-600";
       case "approved":
-        return "bg-green-500";
+        return "bg-green-500 hover:bg-green-600";
       case "rejected":
-        return "bg-red-500";
+        return "bg-red-500 hover:bg-red-600";
       case "completed":
-        return "bg-blue-500";
+        return "bg-blue-500 hover:bg-blue-600";
       default:
-        return "bg-gray-500";
+        return "bg-gray-500 hover:bg-gray-600";
     }
   };
 
@@ -386,6 +436,18 @@ const AdminReturns = () => {
                         Reject Return
                       </Button>
                     </div>
+                  )}
+
+                  {selectedReturn.status === "approved" && (
+                    <Button
+                      className="w-full"
+                      variant="default"
+                      onClick={handleComplete}
+                      disabled={completeReturnMutation.isPending}
+                    >
+                      <RefreshCw className={`h-4 w-4 mr-2 ${completeReturnMutation.isPending ? "animate-spin" : ""}`} />
+                      Complete Return & Restock
+                    </Button>
                   )}
                 </div>
               </div>

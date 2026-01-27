@@ -10,7 +10,8 @@ LUXE is a modern, high-performance e-commerce platform built with React, TypeScr
 ## ✨ Features
 
 ### Storefront
-- **Product Catalog** — Browse products with advanced filtering, search, and sorting
+- **Product Catalog** — Browse products with advanced filtering, database-driven search, and sorting
+- **Filter Persistence** — Intelligent session-based filtering using `localStorage` and URL synchronization
 - **Smart Virtualization** — Automatic virtual scrolling for 50+ products
 - **Wishlist & Favorites** — Save items for later
 - **Shopping Cart** — Persistent cart with guest and authenticated support
@@ -25,7 +26,7 @@ LUXE is a modern, high-performance e-commerce platform built with React, TypeScr
 - **Customer Management** — View customer data and order history
 - **Discount Codes** — Create and manage promotional codes
 - **Analytics** — Sales and traffic insights
-- **Email Templates** — Customizable transactional emails
+- **Email Templates** — Designer "Midnight Gold" luxury transactional emails
 - **Job Postings** — Career page management
 
 ### Performance Optimizations
@@ -34,6 +35,7 @@ LUXE is a modern, high-performance e-commerce platform built with React, TypeScr
 - **Virtual Scrolling** — Efficient rendering for large lists
 - **React Query Caching** — Smart data fetching with stale-while-revalidate
 - **Lazy Loading** — Code splitting and lazy component loading
+- **Session Caching** — Persistent filter states and cart data
 
 ### Security
 - **Row Level Security** — Database-level access control

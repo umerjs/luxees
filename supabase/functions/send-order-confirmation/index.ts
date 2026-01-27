@@ -20,7 +20,7 @@ const supabaseClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 const getCorsHeadersForRequest = (origin: string | null) => getCorsHeaders(origin);
 
 const EmailRequestSchema = z.object({
-  type: z.enum(['confirmation', 'shipped', 'delivered', 'welcome', 'job_application', 'admin_order_notification']),
+  type: z.enum(['confirmation', 'shipped', 'delivered', 'welcome', 'job_application', 'admin_order_notification', 'return_approved', 'return_rejected', 'return_completed']),
   order_id: z.string().uuid().optional(),
   user_id: z.string().uuid().optional(),
   tracking_number: z.string().optional(),
@@ -33,6 +33,8 @@ const EmailRequestSchema = z.object({
   orderNumber: z.string().optional(),
   orderAmount: z.number().optional(),
   customerEmail: z.string().email().optional(),
+  adminNotes: z.string().optional(),
+  refundAmount: z.string().optional(),
 });
 
 serve(async (req) => {
@@ -105,23 +107,23 @@ serve(async (req) => {
 
       if (profileError || !profile?.email) throw new Error('User profile not found');
 
-      const { data: orderItems, error: itemsError } = await supabaseClient
-        .from('order_items')
-        .select('product_name, quantity, price')
-        .eq('order_id', validatedData.order_id);
-
-      if (itemsError) throw new Error('Failed to fetch order items');
-
-      const { data: prefs } = await supabaseClient
-        .from('notification_preferences')
-        .select('order_confirmation, order_shipped, order_delivered')
-        .eq('user_id', order.user_id)
-        .maybeSingle();
-
       toEmail = profile.email;
       const userName = profile.full_name || 'Customer';
 
       if (validatedData.type === 'confirmation') {
+        const { data: orderItems, error: itemsError } = await supabaseClient
+          .from('order_items')
+          .select('product_name, quantity, price')
+          .eq('order_id', validatedData.order_id);
+
+        if (itemsError) throw new Error('Failed to fetch order items');
+
+        const { data: prefs } = await supabaseClient
+          .from('notification_preferences')
+          .select('order_confirmation')
+          .eq('user_id', order.user_id)
+          .maybeSingle();
+
         if (prefs && !prefs.order_confirmation) {
           return new Response(JSON.stringify({ success: true, skipped: true }), { headers: corsHeaders });
         }
@@ -142,6 +144,12 @@ serve(async (req) => {
         subject = s; html = h;
 
       } else if (validatedData.type === 'shipped') {
+        const { data: prefs } = await supabaseClient
+          .from('notification_preferences')
+          .select('order_shipped')
+          .eq('user_id', order.user_id)
+          .maybeSingle();
+
         if (prefs && !prefs.order_shipped) {
           return new Response(JSON.stringify({ success: true, skipped: true }), { headers: corsHeaders });
         }
@@ -155,6 +163,12 @@ serve(async (req) => {
         subject = s; html = h;
 
       } else if (validatedData.type === 'delivered') {
+        const { data: prefs } = await supabaseClient
+          .from('notification_preferences')
+          .select('order_delivered')
+          .eq('user_id', order.user_id)
+          .maybeSingle();
+
         if (prefs && !prefs.order_delivered) {
           return new Response(JSON.stringify({ success: true, skipped: true }), { headers: corsHeaders });
         }
@@ -163,6 +177,30 @@ serve(async (req) => {
           userName: userName,
           orderNumber: order.order_number,
           orderId: order.id,
+        });
+        subject = s; html = h;
+
+      } else if (validatedData.type === 'return_approved') {
+        const { subject: s, html: h } = await renderEmail(supabaseClient, "Return Approved", {
+          userName: userName,
+          orderNumber: order.order_number,
+          adminNotes: validatedData.adminNotes || "None",
+        });
+        subject = s; html = h;
+
+      } else if (validatedData.type === 'return_rejected') {
+        const { subject: s, html: h } = await renderEmail(supabaseClient, "Return Rejected", {
+          userName: userName,
+          orderNumber: order.order_number,
+          adminNotes: validatedData.adminNotes || "None",
+        });
+        subject = s; html = h;
+
+      } else if (validatedData.type === 'return_completed') {
+        const { subject: s, html: h } = await renderEmail(supabaseClient, "Return Completed", {
+          userName: userName,
+          orderNumber: order.order_number,
+          refundAmount: validatedData.refundAmount || `$${order.total_amount?.toFixed(2)}`,
         });
         subject = s; html = h;
       }

@@ -110,7 +110,6 @@ This deploys all functions in `supabase/functions/`:
 - `stripe-checkout` - Payment processing
 - `checkout` - COD order processing
 - `send-order-confirmation` - Order emails
-- `ai-search` - AI-powered search
 - `get-recommendations` - Product recommendations
 - And more...
 

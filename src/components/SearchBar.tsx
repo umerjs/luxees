@@ -1,10 +1,19 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, X, TrendingUp, Clock, Sparkles, ArrowRight } from "lucide-react";
+import { Search, X, TrendingUp, Clock, ArrowRight, Layers } from "lucide-react";
 import { Input } from "./ui/input";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useAISearch } from "@/hooks/useAISearch";
+
+interface SearchSuggestion {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  sale_price: number | null;
+  image_url: string | null;
+}
 
 interface SearchBarProps {
   isOpen: boolean;
@@ -22,27 +31,19 @@ const trendingSearches = [
 const popularCategories = [
   { name: "Women", icon: "👗" },
   { name: "Men", icon: "👔" },
-  { name: "Accessories", icon: "✨" },
+  { name: "Accessories", icon: "👜" },
   { name: "Shoes", icon: "👟" },
 ];
 
 export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps) => {
   const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const debouncedQuery = useDebounce(query, 300);
-
-  const {
-    suggestions,
-    semanticResults,
-    isLoading,
-    isAIPowered,
-    error,
-    search,
-    clearResults,
-  } = useAISearch({ maxResults: 6 });
 
   // Load recent searches from localStorage
   useEffect(() => {
@@ -59,14 +60,34 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
     }
   }, [isOpen]);
 
-  // Fetch AI-powered suggestions
+  // Fetch non-AI database suggestions
   useEffect(() => {
-    if (debouncedQuery.length >= 2) {
-      search(debouncedQuery, "suggestions");
-    } else {
-      clearResults();
-    }
-  }, [debouncedQuery, search, clearResults]);
+    const fetchSuggestions = async () => {
+      if (debouncedQuery.length < 2) {
+        setSuggestions([]);
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from("products")
+          .select("id, name, category, price, sale_price, image_url")
+          .or(`name.ilike.%${debouncedQuery}%,category.ilike.%${debouncedQuery}%`)
+          .limit(6);
+
+        if (!error && data) {
+          setSuggestions(data);
+        }
+      } catch (error) {
+        console.error("Error fetching suggestions:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSuggestions();
+  }, [debouncedQuery]);
 
   const saveRecentSearch = (searchTerm: string) => {
     const updated = [searchTerm, ...recentSearches.filter(s => s !== searchTerm)].slice(0, 5);
@@ -79,7 +100,6 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
       saveRecentSearch(searchTerm.trim());
       navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`);
       setQuery("");
-      clearResults();
       onClose();
     }
   };
@@ -93,14 +113,12 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
     saveRecentSearch(productName);
     navigate(`/product/${productId}`);
     setQuery("");
-    clearResults();
     onClose();
   };
 
   const handleCategoryClick = (category: string) => {
     navigate(`/products?category=${category.toLowerCase()}`);
     setQuery("");
-    clearResults();
     onClose();
   };
 
@@ -127,31 +145,14 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
             <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 rounded-2xl opacity-0 group-focus-within:opacity-75 blur transition-all duration-300" />
 
             <div className="relative flex items-center bg-background border border-border/50 rounded-2xl shadow-lg overflow-hidden">
-              <div className="pl-4 pr-2 flex items-center gap-2">
-                {isAIPowered ? (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="relative"
-                  >
-                    <Wand2 className="h-5 w-5 text-amber-500" />
-                    <motion.div
-                      className="absolute inset-0"
-                      animate={{ opacity: [0.5, 1, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                    >
-                      <Sparkles className="h-5 w-5 text-amber-400" />
-                    </motion.div>
-                  </motion.div>
-                ) : (
-                  <Search className="h-5 w-5 text-muted-foreground" />
-                )}
+              <div className="pl-4 pr-2">
+                <Search className="h-5 w-5 text-muted-foreground" />
               </div>
 
               <Input
                 ref={inputRef}
                 type="text"
-                placeholder="Search with AI... try 'evening outfit' or 'gift for mom'"
+                placeholder="Search for treasures..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setIsFocused(true)}
@@ -166,10 +167,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     type="button"
-                    onClick={() => {
-                      setQuery("");
-                      clearResults();
-                    }}
+                    onClick={() => setQuery("")}
                     className="p-2 mr-1 hover:bg-muted rounded-full transition-colors"
                   >
                     <X className="h-4 w-4 text-muted-foreground" />
@@ -200,16 +198,6 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
               transition={{ duration: 0.2 }}
               className="mt-3 bg-background/95 backdrop-blur-xl border border-border/50 rounded-2xl shadow-2xl overflow-hidden"
             >
-              {/* AI Powered Badge */}
-              {isAIPowered && query.length >= 2 && (
-                <div className="px-4 pt-3 pb-2">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gradient-to-r from-amber-500/10 to-pink-500/10 border border-amber-500/20 rounded-full">
-                    <Wand2 className="h-3 w-3 text-amber-500" />
-                    <span className="text-xs font-medium text-amber-600 dark:text-amber-400">AI-Powered Search</span>
-                  </div>
-                </div>
-              )}
-
               {/* Loading State */}
               {isLoading && (
                 <div className="p-4 flex items-center justify-center">
@@ -219,23 +207,15 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                   >
                     <Search className="h-5 w-5 text-amber-500" />
                   </motion.div>
-                  <span className="ml-2 text-sm text-muted-foreground">AI is searching...</span>
-                </div>
-              )}
-
-              {/* Error State */}
-              {error && (
-                <div className="p-4 text-center">
-                  <p className="text-sm text-muted-foreground">{error}</p>
+                  <span className="ml-2 text-sm text-muted-foreground">Searching...</span>
                 </div>
               )}
 
               {/* Product Suggestions */}
-              {!isLoading && !error && suggestions.length > 0 && (
+              {!isLoading && suggestions.length > 0 && (
                 <div className="p-2">
-                  <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                    <Lightbulb className="h-3 w-3 text-amber-500" />
-                    {isAIPowered ? "AI Suggestions" : "Products"}
+                  <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Recent Suggestions
                   </p>
                   <div className="space-y-1">
                     {suggestions.map((product, index) => (
@@ -260,11 +240,11 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                             </div>
                           )}
                         </div>
-                        <div className="flex-1 text-left min-w-0">
+                        <div className="flex-1 text-left">
                           <p className="font-medium text-sm line-clamp-1 group-hover:text-amber-600 transition-colors">
                             {product.name}
                           </p>
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-2">
                             <span className="text-xs text-muted-foreground">{product.category}</span>
                             <span className="text-xs">•</span>
                             {product.sale_price ? (
@@ -276,21 +256,8 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                               <span className="text-xs font-semibold">${product.price.toFixed(2)}</span>
                             )}
                           </div>
-                          {/* AI Match Reason */}
-                          {product.matchReason && isAIPowered && (
-                            <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5 line-clamp-1">
-                              {product.matchReason}
-                            </p>
-                          )}
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          {product.relevanceScore && product.relevanceScore >= 90 && (
-                            <span className="text-xs px-1.5 py-0.5 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 rounded-full font-medium">
-                              Top Match
-                            </span>
-                          )}
-                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                        </div>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                       </motion.button>
                     ))}
                   </div>
@@ -300,32 +267,16 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
                     onClick={() => handleSearch(query)}
-                    className="w-full mt-2 p-3 text-center text-sm font-medium text-amber-600 hover:text-amber-700 bg-amber-50 dark:bg-amber-500/10 rounded-xl hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors flex items-center justify-center gap-2"
+                    className="w-full mt-2 p-3 text-center text-sm font-medium text-amber-600 hover:text-amber-700 bg-amber-50 dark:bg-amber-500/10 rounded-xl hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors"
                   >
-                    <Search className="h-4 w-4" />
                     View all results for "{query}"
                   </motion.button>
                 </div>
               )}
 
               {/* No Query - Show Recent & Trending */}
-              {!isLoading && !error && !query && (
+              {!isLoading && !query && (
                 <div className="p-4 space-y-6">
-                  {/* AI Search Tips */}
-                  <div className="p-3 bg-gradient-to-r from-amber-500/5 to-pink-500/5 border border-amber-500/10 rounded-xl">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 bg-gradient-to-br from-amber-500 to-pink-500 rounded-lg">
-                        <Wand2 className="h-4 w-4 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">AI-Powered Search</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Try natural language like "casual summer outfit" or "gift ideas for birthday"
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
                   {/* Recent Searches */}
                   {recentSearches.length > 0 && (
                     <div>
@@ -385,7 +336,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2 mb-3">
                       <Layers className="h-3 w-3" />
-                      Popular Categories
+                      Popular Collections
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {popularCategories.map((category, index) => (
@@ -407,14 +358,14 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
               )}
 
               {/* No Results */}
-              {!isLoading && !error && query.length >= 2 && suggestions.length === 0 && (
+              {!isLoading && query.length >= 2 && suggestions.length === 0 && (
                 <div className="p-8 text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-amber-500/20 to-pink-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
                     <Search className="h-8 w-8 text-muted-foreground" />
                   </div>
                   <p className="font-medium mb-1">No products found</p>
                   <p className="text-sm text-muted-foreground">
-                    Try a different search term or browse our categories
+                    Try searching for something else or browse our categories
                   </p>
                   <div className="flex flex-wrap justify-center gap-2 mt-4">
                     {popularCategories.map((category) => (

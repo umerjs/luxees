@@ -80,7 +80,7 @@ export const useCart = () => {
         toast.error("Failed to load cart items");
         return;
       }
-      
+
       setCartItems(data || []);
     } catch (error) {
       logger.error("Error fetching cart", error);
@@ -94,7 +94,7 @@ export const useCart = () => {
     try {
       setLoading(true);
       const guestItems = getGuestCart();
-      
+
       if (guestItems.length === 0) {
         setCartItems([]);
         return;
@@ -111,11 +111,11 @@ export const useCart = () => {
           .from("products")
           .select("id, name, price, image_url")
           .in("id", productIds),
-        variantIds.length > 0 
+        variantIds.length > 0
           ? supabase
-              .from("product_variants")
-              .select("id, size, color, price_adjustment")
-              .in("id", variantIds)
+            .from("product_variants")
+            .select("id, size, color, price_adjustment")
+            .in("id", variantIds)
           : Promise.resolve({ data: [] })
       ]);
 
@@ -143,44 +143,69 @@ export const useCart = () => {
   const syncGuestCartToDatabase = useCallback(async (uid: string) => {
     const guestItems = getGuestCart();
     if (guestItems.length === 0) return;
-    
+
     try {
-      for (const item of guestItems) {
-        const query = supabase
-          .from("cart_items")
-          .select("id, quantity")
-          .eq("user_id", uid)
-          .eq("product_id", item.product_id);
-        
-        if (item.variant_id) {
-          query.eq("variant_id", item.variant_id);
-        } else {
-          query.is("variant_id", null);
-        }
-        
-        const { data: existing } = await query.maybeSingle();
+      // 1. Fetch all existing cart items for this user once
+      const { data: existingItems, error: fetchError } = await supabase
+        .from("cart_items")
+        .select("id, product_id, variant_id, quantity")
+        .eq("user_id", uid);
+
+      if (fetchError) throw fetchError;
+
+      // Create a lookup map for O(1) access
+      const existingMap = new Map<string, any>();
+      existingItems?.forEach(item => {
+        const key = `${item.product_id}:${item.variant_id || ""}`;
+        existingMap.set(key, item);
+      });
+
+      const updates: any[] = [];
+      const inserts: any[] = [];
+
+      for (const guestItem of guestItems) {
+        const key = `${guestItem.product_id}:${guestItem.variant_id || ""}`;
+        const existing = existingMap.get(key);
 
         if (existing) {
-          await supabase
-            .from("cart_items")
-            .update({ quantity: existing.quantity + item.quantity })
-            .eq("id", existing.id);
+          updates.push({
+            id: existing.id,
+            quantity: existing.quantity + guestItem.quantity,
+            updated_at: new Date().toISOString()
+          });
         } else {
-          await supabase
-            .from("cart_items")
-            .insert({
-              user_id: uid,
-              product_id: item.product_id,
-              variant_id: item.variant_id,
-              quantity: item.quantity,
-            });
+          inserts.push({
+            user_id: uid,
+            product_id: guestItem.product_id,
+            variant_id: guestItem.variant_id,
+            quantity: guestItem.quantity
+          });
         }
+      }
+
+      // 2. Perform batched operations
+      const promises = [];
+      if (updates.length > 0) {
+        // Supabase doesn't support bulk update with different values easily in one call 
+        // without a custom RPC, but we can parallelize or use a single upsert if we 
+        // provide the primary keys.
+        promises.push(supabase.from("cart_items").upsert(updates));
+      }
+      if (inserts.length > 0) {
+        promises.push(supabase.from("cart_items").insert(inserts));
+      }
+
+      if (promises.length > 0) {
+        const results = await Promise.all(promises);
+        const errors = results.filter(r => r.error).map(r => r.error);
+        if (errors.length > 0) throw errors[0];
       }
 
       clearGuestCart();
       toast.success("Cart synced successfully!");
     } catch (error) {
       logger.error("Error syncing guest cart", error);
+      toast.error("Failed to sync cart");
     }
   }, []);
 
@@ -190,15 +215,15 @@ export const useCart = () => {
 
     const initializeCart = async () => {
       if (isLoading) return;
-      
+
       if (userId) {
         // Sync guest cart if exists
         if (getGuestCart().length > 0) {
           await syncGuestCartToDatabase(userId);
         }
-        
+
         await fetchCartItems(userId);
-        
+
         // Realtime subscription
         channel = supabase
           .channel('cart-changes')
@@ -253,7 +278,7 @@ export const useCart = () => {
       }
 
       let availableStock = product.stock;
-      
+
       if (variantId) {
         const { data: variant, error: variantError } = await supabase
           .from("product_variants")
@@ -301,13 +326,13 @@ export const useCart = () => {
         .select("id, quantity")
         .eq("user_id", userId)
         .eq("product_id", productId);
-      
+
       if (variantId) {
         query.eq("variant_id", variantId);
       } else {
         query.is("variant_id", null);
       }
-      
+
       const { data: existing } = await query.maybeSingle();
       const newQuantity = (existing?.quantity || 0) + quantity;
 
@@ -357,15 +382,15 @@ export const useCart = () => {
       if (!userId && cartItemId.startsWith("guest_")) {
         const guestCart = getGuestCart();
         const index = parseInt(cartItemId.replace("guest_", ""), 10);
-        
+
         if (index >= 0 && index < guestCart.length) {
           const item = guestCart[index];
-          
+
           // Check stock
           const { data: stockData } = item.variant_id
             ? await supabase.from("product_variants").select("stock").eq("id", item.variant_id).maybeSingle()
             : await supabase.from("products").select("stock").eq("id", item.product_id).maybeSingle();
-          
+
           const stock = stockData?.stock || 0;
           if (quantity > stock) {
             toast.error(`Only ${stock} items available`);
@@ -409,7 +434,7 @@ export const useCart = () => {
         .eq("id", cartItemId);
 
       if (error) throw error;
-      
+
       if (userId) await fetchCartItems(userId);
       toast.success("Quantity updated");
     } catch (error) {
@@ -423,7 +448,7 @@ export const useCart = () => {
       if (!userId && cartItemId.startsWith("guest_")) {
         const guestCart = getGuestCart();
         const index = parseInt(cartItemId.replace("guest_", ""), 10);
-        
+
         if (index >= 0 && index < guestCart.length) {
           guestCart.splice(index, 1);
           saveGuestCart(guestCart);
@@ -439,7 +464,7 @@ export const useCart = () => {
         .eq("id", cartItemId);
 
       if (error) throw error;
-      
+
       if (userId) await fetchCartItems(userId);
       toast.success("Item removed");
     } catch (error) {
@@ -463,7 +488,7 @@ export const useCart = () => {
         .eq("user_id", userId);
 
       if (error) throw error;
-      
+
       setCartItems([]);
       toast.success("Cart cleared");
     } catch (error) {
@@ -473,12 +498,12 @@ export const useCart = () => {
   }, [userId]);
 
   // Memoized computed values for better performance
-  const cartCount = useMemo(() => 
-    cartItems.reduce((sum, item) => sum + item.quantity, 0), 
+  const cartCount = useMemo(() =>
+    cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems]
   );
-  
-  const cartTotal = useMemo(() => 
+
+  const cartTotal = useMemo(() =>
     cartItems.reduce((sum, item) => {
       const price = item.product?.price || 0;
       const adjustment = item.variant?.price_adjustment || 0;
