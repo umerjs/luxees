@@ -21,6 +21,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { AdminCommandPalette } from "./AdminCommandPalette";
 
 export function AdminNavigation() {
   const navigate = useNavigate();
@@ -150,6 +151,8 @@ export function AdminNavigation() {
                 </div>
               </motion.div>
             </Link>
+
+            <AdminCommandPalette />
 
             {/* Desktop Navigation with Hover Effects */}
             <div className="hidden xl:flex gap-1">

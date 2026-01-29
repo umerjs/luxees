@@ -4,7 +4,12 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { renderEmail } from '../_shared/templates.ts';
 import { createLogger } from '../_shared/logger.ts';
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  checkCombinedRateLimit,
+  rateLimitExceededResponse,
+  RATE_LIMITS
+} from "../_shared/rateLimit.ts";
 
 const logger = createLogger('send-2fa-code');
 
@@ -23,6 +28,12 @@ serve(async (req) => {
   }
 
   try {
+    // Rate limiting to prevent abuse
+    const rateLimitResult = await checkCombinedRateLimit(req, 'send-2fa-code', RATE_LIMITS.FORM_SUBMIT);
+    if (!rateLimitResult.allowed) {
+      logger.warn('Rate limit exceeded for send-2fa-code');
+      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+    }
     // Check for authorization header
     const authHeader = req.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {

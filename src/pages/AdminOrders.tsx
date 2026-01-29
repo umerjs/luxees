@@ -2,6 +2,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Eye, Package } from "lucide-react";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Link } from "react-router-dom";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { AdminNavigation } from "@/components/admin/AdminNavigation";
 import { useQuery } from "@tanstack/react-query";
@@ -106,6 +115,20 @@ const AdminOrders = () => {
         <AdminNavigation />
 
         <div className="container mx-auto px-4 py-8">
+          <Breadcrumb className="mb-6">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/admin">Admin</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Orders</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">
               Orders Management

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AdminNavigation } from "@/components/admin/AdminNavigation";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,6 +15,15 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Eye, Code, Send, Sparkles, Layout as LayoutIcon, Info } from "lucide-react";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Link } from "react-router-dom";
 
 interface EmailTemplate {
   id: string;
@@ -26,8 +36,12 @@ interface EmailTemplate {
 }
 
 export default function AdminEmailTemplates() {
+  const [searchParams] = useSearchParams();
+  const searchParam = searchParams.get("search");
+
   const [open, setOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<EmailTemplate | null>(null);
+
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
@@ -48,6 +62,18 @@ export default function AdminEmailTemplates() {
       return data as EmailTemplate[];
     },
   });
+
+  useEffect(() => {
+    if (searchParam && templates) {
+      const template = templates.find(t =>
+        t.name.toLowerCase().includes(searchParam.toLowerCase()) ||
+        t.category?.toLowerCase() === searchParam.toLowerCase()
+      );
+      if (template) {
+        handleEdit(template);
+      }
+    }
+  }, [searchParam, templates]);
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -176,6 +202,20 @@ export default function AdminEmailTemplates() {
         <AdminNavigation />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Breadcrumb className="mb-6">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/admin">Admin</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Email Templates</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+
           <div className="mb-8 flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
@@ -215,21 +255,21 @@ export default function AdminEmailTemplates() {
                     <div className="w-1/2 flex flex-col border-r bg-muted/5">
                       <form onSubmit={handleSubmit} id="template-form" className="flex-1 flex flex-col p-6 overflow-y-auto space-y-6">
                         <div className="space-y-2">
-                            <Label htmlFor="category">Category</Label>
-                            <Select
-                              value={formData.category}
-                              onValueChange={(value) => setFormData({ ...formData, category: value })}
-                            >
-                              <SelectTrigger id="category">
-                                <SelectValue placeholder="Select Category" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="marketing">Marketing</SelectItem>
-                                <SelectItem value="transactional">Transactional</SelectItem>
-                                <SelectItem value="notification">Notification</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
+                          <Label htmlFor="category">Category</Label>
+                          <Select
+                            value={formData.category}
+                            onValueChange={(value) => setFormData({ ...formData, category: value })}
+                          >
+                            <SelectTrigger id="category">
+                              <SelectValue placeholder="Select Category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="marketing">Marketing</SelectItem>
+                              <SelectItem value="transactional">Transactional</SelectItem>
+                              <SelectItem value="notification">Notification</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
 
                         <div className="space-y-2">
                           <Label htmlFor="name">Internal Name</Label>

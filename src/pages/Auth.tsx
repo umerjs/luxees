@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { signUpSchema, signInSchema } from "@/lib/validation/schemas";
+import { Login2FAView } from "@/components/auth/Login2FAView";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -303,6 +304,9 @@ export default function Auth() {
   const [verificationPassword, setVerificationPassword] = useState("");
   const [verificationFullName, setVerificationFullName] = useState("");
   const [resendingEmail, setResendingEmail] = useState(false);
+  const [showLogin2FA, setShowLogin2FA] = useState(false);
+  const [login2FAEmail, setLogin2FAEmail] = useState("");
+  const [login2FAUserId, setLogin2FAUserId] = useState("");
 
   useEffect(() => {
     document.title = isSignUp ? "Create Account | Cozy Threads Emporium" : "Sign In | Cozy Threads Emporium";
@@ -376,7 +380,7 @@ export default function Auth() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error } = await supabase.auth.signInWithPassword({
         email: validation.data.email,
         password: validation.data.password,
       });
@@ -392,16 +396,70 @@ export default function Auth() {
         } else {
           toast.error(error.message);
         }
+        setLoading(false);
         return;
       }
 
-      toast.success("Welcome back!");
-      navigate("/", { replace: true });
+      if (!signInData?.user) {
+        toast.error("An unexpected error occurred. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      // Check if 2FA is enabled for this user
+      const { data: statusData, error: statusError } = await supabase.functions.invoke('check-2fa-status', {
+        body: { userId: signInData.user.id }
+      });
+
+      if (statusError) {
+        console.error("Error checking 2FA status:", statusError);
+        // Fallback: proceed to home if 2FA check fails, but log it
+        toast.success("Welcome back!");
+        navigate("/", { replace: true });
+        return;
+      }
+
+      if (statusData?.enabled) {
+        // 2FA is enabled, trigger the code send
+        const { error: sendError } = await supabase.functions.invoke('send-2fa-code', {
+          body: {
+            userId: signInData.user.id,
+            email: statusData.email || signInData.user.email,
+            type: 'login'
+          }
+        });
+
+        if (sendError) {
+          toast.error("Failed to send verification code. Please try again.");
+          await supabase.auth.signOut();
+          setLoading(false);
+          return;
+        }
+
+        setLogin2FAEmail(statusData.email || signInData.user.email || "");
+        setLogin2FAUserId(signInData.user.id);
+        setShowLogin2FA(true);
+        toast.info("Two-factor authentication required.");
+      } else {
+        toast.success("Welcome back!");
+        navigate("/", { replace: true });
+      }
     } catch (error: any) {
       toast.error("An error occurred during sign in");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handle2FAVerified = () => {
+    setShowLogin2FA(false);
+    toast.success("Welcome back!");
+    navigate("/", { replace: true });
+  };
+
+  const handle2FACancel = async () => {
+    setShowLogin2FA(false);
+    await supabase.auth.signOut();
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -579,7 +637,14 @@ export default function Auth() {
                 className="w-full max-w-md mx-auto lg:mx-0"
               >
                 <div className="bg-white/70 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl shadow-amber-500/10 border border-white/60">
-                  {showVerification ? (
+                  {showLogin2FA ? (
+                    <Login2FAView
+                      email={login2FAEmail}
+                      userId={login2FAUserId}
+                      onVerified={handle2FAVerified}
+                      onCancel={handle2FACancel}
+                    />
+                  ) : showVerification ? (
                     <OTPVerificationView
                       email={verificationEmail}
                       password={verificationPassword}

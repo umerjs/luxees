@@ -13,6 +13,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Link } from "react-router-dom";
 
 const AdminReturns = () => {
   const [selectedReturn, setSelectedReturn] = useState<any>(null);
@@ -77,11 +86,13 @@ const AdminReturns = () => {
       status,
       notes,
       refund,
+      orderId,
     }: {
       returnId: string;
       status: string;
       notes: string;
       refund: string;
+      orderId: string;
     }) => {
       const updateData: any = {
         status,
@@ -106,7 +117,7 @@ const AdminReturns = () => {
         await supabase.functions.invoke("send-order-confirmation", {
           body: {
             type,
-            order_id: selectedReturn.order_id,
+            order_id: orderId,
             adminNotes: notes,
           },
         });
@@ -127,7 +138,15 @@ const AdminReturns = () => {
 
   // Complete return and restock mutation
   const completeReturnMutation = useMutation({
-    mutationFn: async ({ returnId }: { returnId: string }) => {
+    mutationFn: async ({ 
+      returnId, 
+      orderId, 
+      refundAmount: refund 
+    }: { 
+      returnId: string; 
+      orderId: string;
+      refundAmount?: string;
+    }) => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
 
@@ -142,8 +161,8 @@ const AdminReturns = () => {
       await supabase.functions.invoke("send-order-confirmation", {
         body: {
           type: 'return_completed',
-          order_id: selectedReturn.order_id,
-          refundAmount: refundAmount ? `$${parseFloat(refundAmount).toFixed(2)}` : undefined,
+          order_id: orderId,
+          refundAmount: refund ? `$${parseFloat(refund).toFixed(2)}` : undefined,
         },
       });
     },
@@ -172,6 +191,7 @@ const AdminReturns = () => {
       status: "approved",
       notes: adminNotes,
       refund: refundAmount,
+      orderId: selectedReturn.order_id,
     });
   };
 
@@ -182,12 +202,17 @@ const AdminReturns = () => {
       status: "rejected",
       notes: adminNotes,
       refund: "",
+      orderId: selectedReturn.order_id,
     });
   };
 
   const handleComplete = () => {
     if (!selectedReturn) return;
-    completeReturnMutation.mutate({ returnId: selectedReturn.id });
+    completeReturnMutation.mutate({ 
+      returnId: selectedReturn.id,
+      orderId: selectedReturn.order_id,
+      refundAmount: refundAmount,
+    });
   };
 
   const getStatusColor = (status: string) => {
@@ -223,6 +248,20 @@ const AdminReturns = () => {
     <div className="min-h-screen bg-background">
       <AdminNavigation />
       <main className="container mx-auto px-4 py-8">
+        <Breadcrumb className="mb-6">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/admin">Admin</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Returns</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Returns Management</h1>
           <p className="text-muted-foreground">Review and process customer return requests</p>

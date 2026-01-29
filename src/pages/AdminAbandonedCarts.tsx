@@ -1,13 +1,25 @@
+import { useNavigate } from "react-router-dom";
 import { AdminNavigation } from "@/components/admin/AdminNavigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { Mail, Clock, ShoppingCart, TrendingUp } from "lucide-react";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Link } from "react-router-dom";
 
 const AdminAbandonedCarts = () => {
+  const navigate = useNavigate();
   // Fetch abandoned cart emails
   const { data: abandonedCarts, isLoading } = useQuery({
     queryKey: ["admin-abandoned-carts"],
@@ -15,7 +27,7 @@ const AdminAbandonedCarts = () => {
       const { data, error } = await supabase
         .from("abandoned_cart_emails")
         .select("*")
-        .order("email_sent_at", { ascending: false});
+        .order("email_sent_at", { ascending: false });
 
       if (error) throw error;
 
@@ -46,7 +58,7 @@ const AdminAbandonedCarts = () => {
       return sentDate >= sevenDaysAgo;
     }).length || 0,
     totalValue: abandonedCarts?.reduce((sum, cart) => {
-      const items = cart.cart_items_snapshot as any[];
+      const items = (cart.cart_items_snapshot as any[]) || [];
       return sum + items.reduce((itemSum, item) => itemSum + (item.price * item.quantity), 0);
     }, 0) || 0,
   };
@@ -55,9 +67,32 @@ const AdminAbandonedCarts = () => {
     <div className="min-h-screen bg-background">
       <AdminNavigation />
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Abandoned Cart Recovery</h1>
-          <p className="text-muted-foreground">Track abandoned cart reminder emails</p>
+        <Breadcrumb className="mb-6">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/admin">Admin</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Abandoned Carts</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Abandoned Cart Recovery</h1>
+            <p className="text-muted-foreground">Track abandoned cart reminder emails</p>
+          </div>
+          <Button
+            onClick={() => navigate("/admin/email-templates?search=abandoned")}
+            className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/20"
+          >
+            <Mail className="mr-2 h-4 w-4" />
+            Edit Recovery Email
+          </Button>
         </div>
 
         {/* Stats Cards */}
@@ -117,7 +152,7 @@ const AdminAbandonedCarts = () => {
             ) : abandonedCarts && abandonedCarts.length > 0 ? (
               <div className="space-y-4">
                 {abandonedCarts.map((cart) => {
-                  const items = cart.cart_items_snapshot as any[];
+                  const items = (cart.cart_items_snapshot as any[]) || [];
                   const totalValue = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
                   return (

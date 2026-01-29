@@ -115,22 +115,76 @@ export default function Profile() {
   };
 
   const updateProfile = async (updates: Partial<ProfileData>) => {
+    if (!user?.id) {
+      toast({ title: "Error", description: "User not authenticated", variant: "destructive" });
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update(updates)
-      .eq("id", user.id);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update(updates)
+        .eq("id", user.id);
 
-    if (error) {
-      toast({ title: "Error", description: "Failed to save changes", variant: "destructive" });
-      setSaving(false);
-      return false;
-    } else {
+      if (error) throw error;
+
+      // If updating address fields, also sync with customer_addresses
+      const addressFields = ["address_line1", "address_line2", "city", "state", "postal_code", "country", "phone", "full_name"];
+      const hasAddressUpdates = Object.keys(updates).some(key => addressFields.includes(key));
+
+      if (hasAddressUpdates) {
+        // Find existing default address or create one
+        const { data: existingAddresses } = await supabase
+          .from("customer_addresses")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("is_default", true);
+
+        if (existingAddresses && existingAddresses.length > 0) {
+          // Update existing default address
+          await supabase
+            .from("customer_addresses")
+            .update({
+              full_name: updates.full_name || profile?.full_name,
+              phone: updates.phone || profile?.phone,
+              address_line1: updates.address_line1 || profile?.address_line1,
+              address_line2: updates.address_line2 || profile?.address_line2,
+              city: updates.city || profile?.city,
+              state: updates.state || profile?.state,
+              postal_code: updates.postal_code || profile?.postal_code,
+              country: updates.country || profile?.country || "Pakistan",
+            })
+            .eq("id", existingAddresses[0].id);
+        } else {
+          // Create new default address
+          await supabase
+            .from("customer_addresses")
+            .insert({
+              user_id: user.id,
+              full_name: updates.full_name || profile?.full_name || "",
+              phone: updates.phone || profile?.phone || null,
+              address_line1: updates.address_line1 || profile?.address_line1 || "",
+              address_line2: updates.address_line2 || profile?.address_line2 || null,
+              city: updates.city || profile?.city || "",
+              state: updates.state || profile?.state || "",
+              postal_code: updates.postal_code || profile?.postal_code || "",
+              country: updates.country || profile?.country || "Pakistan",
+              is_default: true,
+              address_type: "shipping"
+            });
+        }
+      }
+
       setProfile(prev => ({ ...prev, ...updates } as ProfileData));
       toast({ title: "Success", description: "Changes saved successfully" });
       setEditingSection(null);
-      setSaving(false);
       return true;
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+      toast({ title: "Error", description: "Failed to save changes", variant: "destructive" });
+      return false;
+    } finally {
+      setSaving(false);
     }
   };
 
