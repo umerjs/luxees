@@ -251,7 +251,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                       )}
                       <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                     </div>
-                    <p className="font-semibold">${Number(item.price).toFixed(2)}</p>
+                    <p className="font-semibold">${Number(item.price || 0).toFixed(2)}</p>
                   </div>
                 ))}
               </div>
@@ -266,15 +266,15 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                 <h3 className="font-semibold">Shipping Address</h3>
               </div>
               <div className="p-4 bg-muted/30 rounded-lg space-y-1">
-                <p className="font-medium">{orderDetails.profile.full_name}</p>
-                <p className="text-sm">{orderDetails.order.shipping_address_line1}</p>
+                <p className="font-medium">{orderDetails.profile?.full_name || "N/A"}</p>
+                <p className="text-sm">{orderDetails.order.shipping_address_line1 || "N/A"}</p>
                 {orderDetails.order.shipping_address_line2 && (
                   <p className="text-sm">{orderDetails.order.shipping_address_line2}</p>
                 )}
                 <p className="text-sm">
-                  {orderDetails.order.shipping_city}, {orderDetails.order.shipping_state} {orderDetails.order.shipping_postal_code}
+                  {orderDetails.order.shipping_city || ""}, {orderDetails.order.shipping_state || ""} {orderDetails.order.shipping_postal_code || ""}
                 </p>
-                <p className="text-sm">{orderDetails.order.shipping_country}</p>
+                <p className="text-sm">{orderDetails.order.shipping_country || "N/A"}</p>
               </div>
             </div>
 
@@ -299,16 +299,16 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                   <span className="text-muted-foreground">Tax</span>
                   <span>${Number(orderDetails.order.tax_amount || 0).toFixed(2)}</span>
                 </div>
-                {orderDetails.order.discount_amount > 0 && (
+                {(orderDetails.order.discount_amount || 0) > 0 && (
                   <div className="flex justify-between text-sm text-green-600">
                     <span>Discount</span>
-                    <span>-${Number(orderDetails.order.discount_amount).toFixed(2)}</span>
+                    <span>-${Number(orderDetails.order.discount_amount || 0).toFixed(2)}</span>
                   </div>
                 )}
                 <Separator />
                 <div className="flex justify-between font-semibold text-lg">
                   <span>Total</span>
-                  <span>${Number(orderDetails.order.total_amount).toFixed(2)}</span>
+                  <span>${Number(orderDetails.order.total_amount || 0).toFixed(2)}</span>
                 </div>
               </div>
             </div>

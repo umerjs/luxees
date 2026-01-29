@@ -37,8 +37,6 @@ export const AbilityProvider = ({ children }: AbilityProviderProps) => {
         
         // Default to 'user' role if no role found (expected for non-admin users)
         setAbility(defineAbilitiesFor(userRoles?.role || 'user'));
-
-        setAbility(defineAbilitiesFor(userRoles?.role || 'user'));
       } catch (error) {
         console.error('Error in fetchUserRole:', error);
         setAbility(defineAbilitiesFor('user'));

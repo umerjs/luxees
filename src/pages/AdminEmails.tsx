@@ -95,13 +95,14 @@ export default function AdminEmails() {
   });
 
   // Calculate stats
+  const totalSent = campaigns?.reduce((acc, c) => acc + c.sent_count, 0) || 0;
+  const totalRecipients = campaigns?.reduce((acc, c) => acc + c.recipient_count, 0) || 0;
   const stats = {
     totalSubscribers: subscribers?.length || 0,
     totalCampaigns: campaigns?.length || 0,
-    totalSent: campaigns?.reduce((acc, c) => acc + c.sent_count, 0) || 0,
-    successRate: campaigns?.length 
-      ? Math.round((campaigns.reduce((acc, c) => acc + c.sent_count, 0) / 
-          campaigns.reduce((acc, c) => acc + c.recipient_count, 0)) * 100) || 0
+    totalSent,
+    successRate: totalRecipients > 0 
+      ? Math.round((totalSent / totalRecipients) * 100)
       : 0,
   };
 

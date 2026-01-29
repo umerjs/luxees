@@ -445,7 +445,7 @@ export function DiscountCodeDialog({
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{product.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {product.category} • ${product.price.toFixed(2)}
+                            {product.category} • ${(product.price || 0).toFixed(2)}
                           </p>
                         </div>
                       </label>

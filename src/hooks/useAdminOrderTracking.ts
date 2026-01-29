@@ -44,7 +44,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
 
           toast({
             title: '🛒 New Order Received',
-            description: `Order ${newOrder.order_number} - $${newOrder.total_amount.toFixed(2)}`,
+            description: `Order ${newOrder.order_number} - $${(newOrder.total_amount || 0).toFixed(2)}`,
           });
         }
       )

@@ -65,7 +65,7 @@ export const useFavorites = () => {
             (payload) => {
               if (payload.eventType === 'INSERT') {
                 setFavorites(prev => [...prev, payload.new as Favorite]);
-              } else if (payload.eventType === 'DELETE') {
+              } else if (payload.eventType === 'DELETE' && payload.old?.id) {
                 setFavorites(prev => prev.filter(fav => fav.id !== payload.old.id));
               }
             }

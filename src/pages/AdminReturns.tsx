@@ -386,7 +386,7 @@ const AdminReturns = () => {
                     <div>
                       <p className="text-sm text-muted-foreground">Order Total</p>
                       <p className="font-medium">
-                        ${selectedReturn.order?.total_amount.toFixed(2)}
+                        ${selectedReturn.order?.total_amount?.toFixed(2) || "0.00"}
                       </p>
                     </div>
                   </CardContent>
