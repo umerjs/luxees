@@ -150,10 +150,15 @@ const AdminReturns = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
 
-      const { error } = await supabase.rpc("complete_return_and_restock", {
-        p_return_id: returnId,
-        p_admin_id: userData.user.id,
-      });
+      // Update return status to completed
+      const { error } = await supabase
+        .from("return_requests")
+        .update({ 
+          status: "completed", 
+          updated_at: new Date().toISOString(),
+          refund_amount: refund ? parseFloat(refund) : null,
+        })
+        .eq("id", returnId);
 
       if (error) throw error;
 
@@ -168,12 +173,12 @@ const AdminReturns = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-returns"] });
-      toast.success("Return completed and items restocked");
+      toast.success("Return completed successfully");
       setReturnDialogOpen(false);
     },
     onError: (error) => {
       console.error("Error completing return:", error);
-      toast.error("Failed to complete return and restock items");
+      toast.error("Failed to complete return");
     },
   });
 

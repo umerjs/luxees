@@ -14,7 +14,7 @@ export const ShippingAddress = ({ register, errors }: ShippingAddressProps) => {
     const inputClasses = "bg-white/50 border-white/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all backdrop-blur-sm";
     const labelClasses = "text-sm font-semibold text-gray-700 pl-1";
 
-    const fields = [
+    const fields: Array<{ id: keyof CheckoutFormData; label: string; placeholder: string; fullWidth?: boolean }> = [
         { id: "firstName", label: "First Name *", placeholder: "John" },
         { id: "lastName", label: "Last Name *", placeholder: "Doe" },
         { id: "address", label: "Address *", placeholder: "123 Main St", fullWidth: true },
@@ -22,7 +22,7 @@ export const ShippingAddress = ({ register, errors }: ShippingAddressProps) => {
         { id: "state", label: "State *", placeholder: "NY" },
         { id: "zip", label: "ZIP Code *", placeholder: "10001" },
         { id: "country", label: "Country *", placeholder: "United States" },
-    ] as const;
+    ];
 
     return (
         <motion.div

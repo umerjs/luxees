@@ -139,8 +139,12 @@ const Checkout = () => {
   const total = subtotal - discountAmount + shipping + tax;
 
   const handleStripeCheckout = async () => {
-    const isValid = await handleSubmit(() => { })();
-    if (isValid === false) return; // handleSubmit returns false if errors
+    let isValid = false;
+    await handleSubmit(
+      () => { isValid = true; },
+      () => { isValid = false; }
+    )();
+    if (!isValid) return;
 
     setProcessing(true);
     const formData = getValues();
@@ -171,8 +175,12 @@ const Checkout = () => {
   };
 
   const handlePlaceOrder = async () => {
-    const isValid = await handleSubmit(() => { })();
-    if (isValid === false) return;
+    let isValid = false;
+    await handleSubmit(
+      () => { isValid = true; },
+      () => { isValid = false; }
+    )();
+    if (!isValid) return;
 
     setProcessing(true);
     const formData = getValues();
