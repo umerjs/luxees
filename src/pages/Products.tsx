@@ -29,7 +29,7 @@ interface Product {
   rating?: number;
 }
 
-const Products = () => {
+  const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ const Products = () => {
   // Reset pagination when filters change
   useEffect(() => {
     pagination.goToPage(1);
-  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy]);
+  }, [selectedCategories, priceRange, selectedRatings, availabilityFilter, sortBy, searchQuery]);
 
   // Fetch categories
   const { data: categoriesData } = useQuery({
