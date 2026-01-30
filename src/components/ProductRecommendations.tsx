@@ -43,6 +43,9 @@ export const ProductRecommendations = ({
             product_id: currentProductId,
             limit,
           },
+          headers: {
+            "Content-Type": "application/json",
+          },
         });
 
         if (error) {
