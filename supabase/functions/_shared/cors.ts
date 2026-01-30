@@ -17,7 +17,10 @@ const isAllowedOrigin = (origin: string) => {
       host.endsWith('.vercel.app') ||
       host.endsWith('.lovable.app') ||
       host.endsWith('.lovableproject.com') ||
-      host === 'localhost'
+      host.endsWith('.replit.dev') ||
+      host.endsWith('.replit.app') ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
     );
   } catch {
     return false;
