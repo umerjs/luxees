@@ -134,15 +134,17 @@ export default function Profile() {
 
       if (hasAddressUpdates) {
         // Find existing default address or create one
-        const { data: existingAddresses } = await supabase
+        const { data: existingAddresses, error: fetchError } = await supabase
           .from("customer_addresses")
           .select("id")
           .eq("user_id", user.id)
           .eq("is_default", true);
 
+        if (fetchError) throw fetchError;
+
         if (existingAddresses && existingAddresses.length > 0) {
           // Update existing default address
-          await supabase
+          const { error: updateError } = await supabase
             .from("customer_addresses")
             .update({
               full_name: updates.full_name || profile?.full_name,
@@ -155,9 +157,11 @@ export default function Profile() {
               country: updates.country || profile?.country || "Pakistan",
             })
             .eq("id", existingAddresses[0].id);
+
+          if (updateError) throw updateError;
         } else {
           // Create new default address
-          await supabase
+          const { error: insertError } = await supabase
             .from("customer_addresses")
             .insert({
               user_id: user.id,
@@ -172,6 +176,8 @@ export default function Profile() {
               is_default: true,
               address_type: "shipping"
             });
+
+          if (insertError) throw insertError;
         }
       }
 

@@ -213,6 +213,30 @@ const AccountSettings = () => {
         body: { identifier: pendingPhone, otp_type: 'phone_change', action: 'reset' }
       });
 
+      // Sync phone to profiles table
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ phone: pendingPhone })
+        .eq("id", user.id);
+
+      if (profileError) {
+        console.error("Error syncing phone to profile:", profileError);
+      }
+
+      // Sync to default address if exists
+      const { data: addresses } = await supabase
+        .from("customer_addresses")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("is_default", true);
+
+      if (addresses && addresses.length > 0) {
+        await supabase
+          .from("customer_addresses")
+          .update({ phone: pendingPhone })
+          .eq("id", addresses[0].id);
+      }
+
       toast.success("Phone updated successfully!");
       setNeedsPhoneVerification(false);
       setPhoneOtp("");

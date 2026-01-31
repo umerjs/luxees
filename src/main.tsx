@@ -1,12 +1,12 @@
 import { createRoot } from "react-dom/client";
-import { AbilityProvider } from "./contexts/AbilityContext";
-import { AdminAuthProvider } from "./contexts/AdminAuthContext";
-import { AuthProvider } from "./contexts/AuthContext";
-import { NotificationProvider, NotificationPermissionBanner } from "./components/NotificationProvider";
-import { initSentry } from "./lib/sentry";
-import ErrorBoundary from "./components/ErrorBoundary";
-import App from "./App.tsx";
-import "./index.css";
+import { AbilityProvider } from "@/contexts/AbilityContext";
+import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { NotificationProvider, NotificationPermissionBanner } from "@/components/NotificationProvider";
+import { initSentry } from "@/lib/sentry";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import App from "@/App";
+import "@/index.css";
 
 // Initialize Sentry for error tracking
 initSentry();

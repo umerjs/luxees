@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface AdminAuthContextType {
   isAdmin: boolean;
@@ -72,7 +72,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const verifyAdminStatus = useCallback(async (forceRefresh = false) => {
     // Prevent concurrent verification
     if (verificationInProgress.current) return;
-    
+
     // If not authenticated via main auth, clear admin state
     if (!authAuthenticated || !user) {
       setIsAdmin(false);
@@ -99,7 +99,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
 
     verificationInProgress.current = true;
-    
+
     try {
       setIsLoading(true);
 

@@ -70,10 +70,10 @@ export const ProductFilters = ({
             <Accordion type="multiple" defaultValue={["category", "price", "availability"]} className="w-full space-y-4">
 
                 {/* Categories */}
-                <AccordionItem value="category" className="border-none bg-white/40 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
-                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-white/40 transition-colors">
-                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-800">
-                            <Layers className="h-4 w-4 text-amber-500" />
+                <AccordionItem value="category" className="border border-gray-100 bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300">
+                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-gray-50/50 transition-colors">
+                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-900">
+                            <Layers className="h-4 w-4 text-amber-600" />
                             Collections
                         </span>
                     </AccordionTrigger>
@@ -84,13 +84,17 @@ export const ProductFilters = ({
                                     key={cat}
                                     onClick={() => toggleCategory(cat)}
                                     className={cn(
-                                        "flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all duration-200 group",
+                                        "flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all duration-200 group text-sm",
                                         selectedCategories.includes(cat) || (cat === "All" && selectedCategories.length === 0)
-                                            ? "bg-amber-50 text-amber-900 border border-amber-100 shadow-sm"
-                                            : "hover:bg-white/50 text-gray-600 border border-transparent"
+                                            ? "bg-amber-50 text-amber-900 font-medium ring-1 ring-amber-200"
+                                            : "hover:bg-gray-50 text-gray-600 hover:text-gray-900 border border-transparent"
                                     )}
                                 >
-                                    <span className="font-medium text-sm">{cat}</span>
+                                    <span className={cn(
+                                        "transition-colors",
+                                        (selectedCategories.includes(cat) || (cat === "All" && selectedCategories.length === 0))
+                                            ? "text-amber-900" : "text-gray-600"
+                                    )}>{cat}</span>
                                     {(selectedCategories.includes(cat) || (cat === "All" && selectedCategories.length === 0)) && (
                                         <motion.div
                                             initial={{ scale: 0 }}
@@ -107,9 +111,9 @@ export const ProductFilters = ({
                 </AccordionItem>
 
                 {/* Price Range */}
-                <AccordionItem value="price" className="border-none bg-white/40 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
-                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-white/40 transition-colors">
-                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-800">
+                <AccordionItem value="price" className="border border-gray-100 bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300">
+                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-gray-50/50 transition-colors">
+                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-900">
                             <Tag className="h-4 w-4 text-pink-500" />
                             Price Range
                         </span>
@@ -125,14 +129,14 @@ export const ProductFilters = ({
                                 className="py-4"
                             />
                             <div className="flex items-center justify-between gap-4">
-                                <div className="bg-white/60 px-4 py-2.5 rounded-xl border border-white shadow-sm w-24 text-center">
-                                    <span className="text-[10px] uppercase tracking-wider text-gray-400 block text-left mb-0.5">Min</span>
-                                    <span className="font-bold text-gray-800 text-sm">${priceRange[0]}</span>
+                                <div className="bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm w-28 text-center group transition-colors hover:bg-white hover:border-gray-300">
+                                    <span className="text-[10px] uppercase tracking-wider text-gray-500 block text-left mb-0.5 font-medium">Min Price</span>
+                                    <span className="font-bold text-gray-900 text-sm block text-left">${priceRange[0]}</span>
                                 </div>
                                 <div className="h-[1px] flex-1 bg-gray-200" />
-                                <div className="bg-white/60 px-4 py-2.5 rounded-xl border border-white shadow-sm w-24 text-center">
-                                    <span className="text-[10px] uppercase tracking-wider text-gray-400 block text-left mb-0.5">Max</span>
-                                    <span className="font-bold text-gray-800 text-sm">${priceRange[1]}</span>
+                                <div className="bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm w-28 text-center group transition-colors hover:bg-white hover:border-gray-300">
+                                    <span className="text-[10px] uppercase tracking-wider text-gray-500 block text-left mb-0.5 font-medium">Max Price</span>
+                                    <span className="font-bold text-gray-900 text-sm block text-left">${priceRange[1]}</span>
                                 </div>
                             </div>
                         </div>
@@ -140,9 +144,9 @@ export const ProductFilters = ({
                 </AccordionItem>
 
                 {/* Availability */}
-                <AccordionItem value="availability" className="border-none bg-white/40 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
-                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-white/40 transition-colors">
-                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-800">
+                <AccordionItem value="availability" className="border border-gray-100 bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300">
+                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-gray-50/50 transition-colors">
+                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-900">
                             <Package className="h-4 w-4 text-green-600" />
                             Stock Level
                         </span>
@@ -159,16 +163,16 @@ export const ProductFilters = ({
                                     className={cn(
                                         "flex items-center gap-3 p-3.5 rounded-xl cursor-pointer transition-all border",
                                         availabilityFilter === option.id
-                                            ? "bg-green-50/50 border-green-100 text-green-900 shadow-sm"
-                                            : "hover:bg-white/50 border-transparent text-gray-600"
+                                            ? "bg-green-50/50 border-green-200 text-green-900 shadow-sm"
+                                            : "bg-white hover:bg-gray-50 border-gray-100 text-gray-600"
                                     )}
                                     onClick={() => setAvailabilityFilter(option.id)}
                                 >
                                     <div className={cn(
-                                        "h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors shadow-sm",
+                                        "h-5 w-5 rounded-full border flex items-center justify-center transition-all shadow-sm",
                                         availabilityFilter === option.id
                                             ? "border-green-500 bg-green-500"
-                                            : "border-gray-200 bg-white"
+                                            : "border-gray-300 bg-white group-hover:border-gray-400"
                                     )}>
                                         {availabilityFilter === option.id && <Check className="h-3 w-3 text-white" />}
                                     </div>
@@ -180,9 +184,9 @@ export const ProductFilters = ({
                 </AccordionItem>
 
                 {/* Ratings */}
-                <AccordionItem value="rating" className="border-none bg-white/40 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
-                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-white/40 transition-colors">
-                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-800">
+                <AccordionItem value="rating" className="border border-gray-100 bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300">
+                    <AccordionTrigger className="px-5 py-5 hover:no-underline hover:bg-gray-50/50 transition-colors">
+                        <span className="flex items-center gap-2 font-display text-base font-semibold text-gray-900">
                             <Star className="h-4 w-4 text-yellow-500" />
                             Guest Rating
                         </span>
@@ -196,8 +200,8 @@ export const ProductFilters = ({
                                     className={cn(
                                         "flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border",
                                         selectedRatings.includes(rating)
-                                            ? "bg-yellow-50/50 border-yellow-100 text-yellow-900 shadow-sm"
-                                            : "hover:bg-white/50 border-transparent text-gray-600"
+                                            ? "bg-amber-50/50 border-amber-200 text-amber-900 shadow-sm"
+                                            : "bg-white hover:bg-gray-50 border-gray-100 text-gray-600"
                                     )}
                                 >
                                     <div className="flex items-center gap-3">
@@ -206,8 +210,8 @@ export const ProductFilters = ({
                                                 <Star
                                                     key={i}
                                                     className={cn(
-                                                        "h-3.5 w-3.5",
-                                                        i < rating ? "fill-yellow-400 text-yellow-400" : "fill-gray-200 text-gray-200"
+                                                        "h-4 w-4",
+                                                        i < rating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200"
                                                     )}
                                                 />
                                             ))}
@@ -218,7 +222,7 @@ export const ProductFilters = ({
                                         <motion.div
                                             initial={{ scale: 0 }}
                                             animate={{ scale: 1 }}
-                                            className="bg-yellow-400 rounded-full p-0.5 shadow-sm"
+                                            className="bg-amber-500 rounded-full p-0.5 shadow-sm"
                                         >
                                             <Check className="h-3 w-3 text-white" />
                                         </motion.div>

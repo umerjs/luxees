@@ -23,44 +23,44 @@ export function EmailTwoFactorSetup() {
   const { toast } = useToast();
 
   useEffect(() => {
-    check2FAStatus();
-  }, []);
+    const check2FAStatus = async () => {
+      try {
+        setChecking(true);
+        const { data: { user } } = await supabase.auth.getUser();
 
-  const check2FAStatus = async () => {
-    try {
-      setChecking(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (!user) {
-        throw new Error("No authenticated user");
+        if (!user) {
+          throw new Error("No authenticated user");
+        }
+
+        setEmail(user.email || "");
+
+        const { data, error } = await supabase.functions.invoke('check-2fa-status', {
+          body: { userId: user.id }
+        });
+
+        if (error) throw error;
+
+        setIs2FAEnabled(data.enabled || false);
+      } catch (error: any) {
+        logger.error("Error checking 2FA status", error);
+        toast({
+          title: "Error",
+          description: "Failed to check 2FA status",
+          variant: "destructive",
+        });
+      } finally {
+        setChecking(false);
       }
+    };
 
-      setEmail(user.email || "");
-
-      const { data, error } = await supabase.functions.invoke('check-2fa-status', {
-        body: { userId: user.id }
-      });
-
-      if (error) throw error;
-
-      setIs2FAEnabled(data.enabled || false);
-    } catch (error: any) {
-      logger.error("Error checking 2FA status", error);
-      toast({
-        title: "Error",
-        description: "Failed to check 2FA status",
-        variant: "destructive",
-      });
-    } finally {
-      setChecking(false);
-    }
-  };
+    check2FAStatus();
+  }, [toast]);
 
   const handleEnable2FA = async () => {
     try {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (!user) {
         throw new Error("No authenticated user");
       }
@@ -69,7 +69,7 @@ export function EmailTwoFactorSetup() {
 
       // Send verification code
       const { data, error } = await supabase.functions.invoke('send-2fa-code', {
-        body: { 
+        body: {
           userId: user.id,
           email: user.email,
           type: 'enable'
@@ -114,14 +114,14 @@ export function EmailTwoFactorSetup() {
     try {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (!user) {
         throw new Error("No authenticated user");
       }
 
       // Verify the code
       const { data: verifyData, error: verifyError } = await supabase.functions.invoke('verify-2fa-code', {
-        body: { 
+        body: {
           userId: user.id,
           code: verificationCode
         }
@@ -133,7 +133,7 @@ export function EmailTwoFactorSetup() {
 
       // Enable 2FA
       const { error: toggleError } = await supabase.functions.invoke('toggle-2fa', {
-        body: { 
+        body: {
           userId: user.id,
           email: user.email,
           enabled: true
@@ -145,7 +145,7 @@ export function EmailTwoFactorSetup() {
       setIs2FAEnabled(true);
       setVerificationStep(false);
       setVerificationCode("");
-      
+
       toast({
         title: "Success",
         description: "Two-factor authentication has been enabled",
@@ -166,13 +166,13 @@ export function EmailTwoFactorSetup() {
     try {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (!user) {
         throw new Error("No authenticated user");
       }
 
       const { error } = await supabase.functions.invoke('toggle-2fa', {
-        body: { 
+        body: {
           userId: user.id,
           email: user.email,
           enabled: false
@@ -182,7 +182,7 @@ export function EmailTwoFactorSetup() {
       if (error) throw error;
 
       setIs2FAEnabled(false);
-      
+
       toast({
         title: "Success",
         description: "Two-factor authentication has been disabled",
@@ -222,7 +222,7 @@ export function EmailTwoFactorSetup() {
             <Mail className="h-5 w-5" />
             <h3 className="font-semibold">Verify Your Email</h3>
           </div>
-          
+
           <p className="text-sm text-muted-foreground">
             We've sent a 6-digit verification code to <strong>{email}</strong>. Please enter it below:
           </p>
@@ -263,7 +263,7 @@ export function EmailTwoFactorSetup() {
                   "Verify & Enable"
                 )}
               </Button>
-              
+
               <Button
                 variant="outline"
                 onClick={handleCancelVerification}
@@ -290,7 +290,7 @@ export function EmailTwoFactorSetup() {
               <Shield className="h-5 w-5 text-muted-foreground" />
             )}
           </div>
-          
+
           <div className="flex-1 space-y-2">
             <div>
               <h3 className="font-semibold flex items-center gap-2">
@@ -302,7 +302,7 @@ export function EmailTwoFactorSetup() {
                 )}
               </h3>
               <CardDescription className="mt-1">
-                {is2FAEnabled 
+                {is2FAEnabled
                   ? "Your account is protected with email-based two-factor authentication"
                   : "Add an extra layer of security by requiring a verification code sent to your email"
                 }

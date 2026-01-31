@@ -21,6 +21,7 @@ type DBProduct = {
 const NewArrivals = () => {
   const [newProducts, setNewProducts] = useState<DBProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
     const loadNewArrivals = async () => {
@@ -49,6 +50,19 @@ const NewArrivals = () => {
     loadNewArrivals();
   }, []);
 
+  const sortedProducts = [...newProducts].sort((a, b) => {
+    switch (sortBy) {
+      case "price-asc":
+        return a.price - b.price;
+      case "price-desc":
+        return b.price - a.price;
+      default: // newest
+        // Assuming the list is already sorted by date from DB, or we can't sort by date client side easily without a date field in DBProduct type 
+        // But the DB fetch ordered by created_at desc, so default index order is newest.
+        return 0;
+    }
+  });
+
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
@@ -63,7 +77,7 @@ const NewArrivals = () => {
         })}
       />
       <Navigation />
-      
+
       {/* Hero Section */}
       <section className="hero-gradient py-20 border-b">
         <div className="container mx-auto px-4 text-center">
@@ -82,18 +96,22 @@ const NewArrivals = () => {
       <section className="container mx-auto px-4 py-16">
         <div className="flex items-center justify-between mb-8">
           <p className="text-muted-foreground">{newProducts.length} new items</p>
-          <select className="px-4 py-2 rounded-md border bg-background text-sm">
-            <option>Sort by: Newest First</option>
-            <option>Price: Low to High</option>
-            <option>Price: High to Low</option>
+          <select
+            className="px-4 py-2 rounded-md border bg-background text-sm"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="newest">Sort by: Newest First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
           </select>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {isLoading ? (
             <ProductGridSkeleton count={6} />
-          ) : newProducts.length > 0 ? (
-            newProducts.map((product) => (
+          ) : sortedProducts.length > 0 ? (
+            sortedProducts.map((product) => (
               <DbProductCard
                 key={product.id}
                 id={product.id}

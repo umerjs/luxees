@@ -110,6 +110,7 @@ export const ProductRecommendations = ({
               price={product.price}
               image={product.image_url || "/placeholder.svg"}
               category={product.category}
+              stock={product.stock}
             />
           ))}
         </div>
