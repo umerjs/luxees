@@ -3,10 +3,12 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
 const SUPABASE_URL = "https://ystppjnzvfewdbydsayu.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzdHBwam56dmZld2RieWRzYXl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI0NDQ4NTcsImV4cCI6MjA3ODAyMDg1N30.C1bTB6lqJRhzOU71EvQeoZN4AU02uyLQjl4Sti22C8k";
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_l04_Z-h62yU8LuntPB-aKg_AvBUyZah";
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
+
+console.debug("[Supabase] Initializing client with key:", SUPABASE_PUBLISHABLE_KEY?.substring(0, 10) + "...");
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {

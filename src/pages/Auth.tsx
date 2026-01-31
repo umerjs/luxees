@@ -439,7 +439,6 @@ export default function Auth() {
         setLogin2FAEmail(statusData.email || signInData.user.email || "");
         setLogin2FAUserId(signInData.user.id);
         setShowLogin2FA(true);
-        toast.info("Two-factor authentication required.");
       } else {
         toast.success("Welcome back!");
         navigate("/", { replace: true });

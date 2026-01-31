@@ -29,7 +29,7 @@ interface Product {
   rating?: number;
 }
 
-  const Products = () => {
+const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const navigate = useNavigate();
@@ -112,9 +112,19 @@ interface Product {
 
       const from = pagination.getOffset();
       const to = from + pagination.getLimit() - 1;
+
+      console.debug("[Products] Fetching with params:", {
+        from, to, searchQuery, selectedCategories, priceRange, availabilityFilter, sortBy
+      });
+
       const { data, error, count } = await query.range(from, to);
 
-      if (error) throw error;
+      if (error) {
+        console.error("[Products] Fetch error:", error);
+        throw error;
+      }
+
+      console.debug(`[Products] Successfully fetched ${data?.length} items. Total count: ${count}`);
 
       return {
         data: (data || []).map((p: any) => ({ ...p, price: Number(p.price) })) as Product[],

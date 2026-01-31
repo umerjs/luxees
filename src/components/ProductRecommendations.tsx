@@ -33,7 +33,7 @@ export const ProductRecommendations = ({
     const fetchRecommendations = async () => {
       try {
         setLoading(true);
-        
+
         // Get user session safely
         const { data: authData } = await supabase.auth.getUser();
         const user = authData?.user;
@@ -70,7 +70,7 @@ export const ProductRecommendations = ({
             .eq('is_featured', true)
             .gt('stock', 0)
             .limit(limit);
-          
+
           if (!dbError && fallbackData) {
             recommendationsData = fallbackData;
             recommendationStrategy = "popular";
@@ -78,7 +78,15 @@ export const ProductRecommendations = ({
         }
 
         if (recommendationsData) {
-          setRecommendations(recommendationsData);
+          // Ensure prices are numbers and stock is logged for debugging
+          const processedRecs = recommendationsData.map((p: any) => ({
+            ...p,
+            price: Number(p.price),
+            stock: typeof p.stock === 'number' ? p.stock : 10 // Fallback to 10 if stock missing
+          }));
+
+          console.debug(`[Recommendations] Strategy: ${recommendationStrategy}`, processedRecs);
+          setRecommendations(processedRecs);
           setStrategy(recommendationStrategy);
         }
       } catch (err) {

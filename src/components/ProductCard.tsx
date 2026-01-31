@@ -50,8 +50,9 @@ export const ProductCard = ({
 
   // Stock status
   const getStockStatus = () => {
-    if (stock === 0) return { label: "Out of Stock", variant: "destructive" as const };
-    if (stock <= 10) return { label: "(Low Stock)", variant: "destructive" as const };
+    const s = Number(stock);
+    if (isNaN(s) || s === 0) return { label: "Out of Stock", variant: "destructive" as const };
+    if (s <= 10) return { label: "(Low Stock)", variant: "destructive" as const };
     return { label: "In Stock", variant: "default" as const };
   };
 
@@ -144,8 +145,8 @@ export const ProductCard = ({
           <Badge
             variant={stockStatus.variant}
             className={`absolute top-3 right-3 backdrop-blur-md ${stockStatus.variant === 'destructive'
-                ? 'bg-red-500 hover:bg-red-600 text-white border-none'
-                : 'bg-background/80'
+              ? 'bg-red-500 hover:bg-red-600 text-white border-none'
+              : 'bg-background/80'
               }`}
             aria-label={`Stock status: ${stockStatus.label}`}
           >
