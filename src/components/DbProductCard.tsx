@@ -91,7 +91,7 @@ export const DbProductCard = ({
 
   return (
     <Card 
-      className="card-modern border-0 overflow-hidden group gradient-card h-full flex flex-col"
+      className="card-modern border-0 overflow-hidden group gradient-card h-full flex flex-col transition-all duration-300 hover:shadow-md"
       role="article"
       aria-label={`${name} product card`}
     >
@@ -125,39 +125,40 @@ export const DbProductCard = ({
             aria-hidden="true"
           />
 
-          {/* Stock Badge */}
+          {/* Stock Badge - Responsive sizing */}
           <div 
-            className={`absolute top-3 right-3 text-xs px-3 py-1.5 rounded-full font-semibold ${stockStatus.color} backdrop-blur-md shadow-lg flex items-center gap-1.5`}
+            className={`absolute top-2 sm:top-3 right-2 sm:right-3 text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold ${stockStatus.color} backdrop-blur-md shadow-lg flex items-center gap-1 transition-all`}
             aria-label={`Stock status: ${stockStatus.label}`}
           >
             {stock === 0 ? (
-              <AlertCircle className="h-3 w-3" aria-hidden="true" />
+              <AlertCircle className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
             ) : (
-              <Package className="h-3 w-3" aria-hidden="true" />
+              <Package className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
             )}
-            {stockStatus.label}
+            <span className="hidden sm:inline">{stockStatus.label}</span>
+            <span className="sm:hidden truncate">{stockStatus.label.split(' ').slice(0, 1).join(' ')}</span>
           </div>
 
-          {/* Favorite Button */}
+          {/* Favorite Button - Responsive sizing */}
           <button
             onClick={handleToggleFavorite}
             disabled={loading}
-            className="absolute top-3 left-3 p-2.5 rounded-full glass-card hover:scale-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="absolute top-2 sm:top-3 left-2 sm:left-3 p-1.5 sm:p-2.5 rounded-full glass-card hover:scale-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             aria-label={isFavorite(id) ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={isFavorite(id)}
           >
             <Heart 
-              className={`h-5 w-5 transition-all ${
+              className={`h-4 w-4 sm:h-5 sm:w-5 transition-all ${
                 isFavorite(id) ? "fill-primary text-primary scale-110" : "text-foreground"
               }`}
               aria-hidden="true"
             />
           </button>
 
-          {/* Hover Buttons - Only show if in stock */}
+          {/* Hover Buttons - Mobile optimized, only show if in stock */}
           {stockStatus.available && onAddToCart && (
             <div 
-              className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0 flex gap-2"
+              className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0"
             >
               <Button 
                 size="sm" 
@@ -165,10 +166,11 @@ export const DbProductCard = ({
                   e.preventDefault();
                   onAddToCart();
                 }}
-                className="flex-1 gradient-primary btn-glow"
+                className="w-full gradient-primary btn-glow text-xs sm:text-sm h-8 sm:h-10"
               >
-                <ShoppingCart className="h-4 w-4 mr-1" />
-                Add to Cart
+                <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                <span className="hidden sm:inline">Add to Cart</span>
+                <span className="sm:hidden">Add</span>
               </Button>
             </div>
           )}
@@ -179,7 +181,7 @@ export const DbProductCard = ({
               className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center"
               aria-hidden="true"
             >
-              <span className="bg-red-500 text-white px-6 py-3 rounded-full font-bold text-sm shadow-xl">
+              <span className="bg-red-500 text-white px-3 sm:px-6 py-2 sm:py-3 rounded-full font-bold text-xs sm:text-sm shadow-xl">
                 Out of Stock
               </span>
             </div>
@@ -187,22 +189,22 @@ export const DbProductCard = ({
         </div>
       </Link>
 
-      {/* Product Info Section */}
-      <div className="p-5 space-y-3 flex-1 flex flex-col">
-        <div className="flex items-start justify-between gap-3 flex-1">
+      {/* Product Info Section - Responsive spacing */}
+      <div className="p-3 sm:p-4 md:p-5 space-y-1.5 sm:space-y-3 flex-1 flex flex-col">
+        <div className="flex items-start justify-between gap-2 sm:gap-3 flex-1">
           <div className="flex-1 min-w-0">
             {/* Category */}
-            <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium mb-1">
+            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-medium mb-0.5 sm:mb-1">
               {category}
             </p>
 
-            {/* Product Name */}
+            {/* Product Name - Responsive font size */}
             <Link 
               to={`/products/${id}`}
               className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
             >
               <h3 
-                className="font-semibold text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
+                className="font-semibold text-sm sm:text-base md:text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
                 title={name}
               >
                 {name}
@@ -210,25 +212,25 @@ export const DbProductCard = ({
             </Link>
           </div>
 
-          {/* Price */}
+          {/* Price - Responsive sizing */}
           <div className="flex-shrink-0 text-right">
-            <p className="font-bold text-xl text-gradient whitespace-nowrap">
+            <p className="font-bold text-base sm:text-lg md:text-xl text-gradient whitespace-nowrap">
               ${formattedPrice}
             </p>
             {originalPrice && originalPrice > price && (
-              <p className="text-sm text-muted-foreground line-through whitespace-nowrap">
+              <p className="text-xs sm:text-sm text-muted-foreground line-through whitespace-nowrap">
                 ${originalPrice.toFixed(2)}
               </p>
             )}
           </div>
         </div>
 
-        {/* Additional Info - Optional section for future enhancements */}
+        {/* Additional Info - Optional section for future enhancements - Responsive */}
         {stock > 0 && stock <= 5 && (
-          <div className="pt-2 border-t border-border/50">
-            <p className="text-xs text-amber-600 font-medium flex items-center gap-1">
-              <AlertCircle className="h-3 w-3" />
-              Hurry! Limited stock available
+          <div className="pt-1.5 sm:pt-2 border-t border-border/50">
+            <p className="text-[10px] sm:text-xs text-amber-600 font-medium flex items-center gap-1">
+              <AlertCircle className="h-3 w-3 flex-shrink-0" />
+              <span className="truncate">Limited stock</span>
             </p>
           </div>
         )}
