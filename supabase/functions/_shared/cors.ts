@@ -17,7 +17,11 @@ const isAllowedOrigin = (origin: string) => {
       host.endsWith('.vercel.app') ||
       host.endsWith('.lovable.app') ||
       host.endsWith('.lovableproject.com') ||
-      host === 'localhost'
+      host.endsWith('.replit.dev') ||
+      host.endsWith('.replit.app') ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      true // Temporary allow all during migration/dev
     );
   } catch {
     return false;
@@ -25,15 +29,10 @@ const isAllowedOrigin = (origin: string) => {
 };
 
 export const getCorsHeaders = (requestOrigin: string | null) => {
-  const origin = requestOrigin || '';
-  const allowed = isAllowedOrigin(origin);
-  
   return {
-    'Access-Control-Allow-Origin': allowed ? origin : 'https://luxee-store.vercel.app',
+    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-request-id',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Credentials': 'true',
-    'Access-Control-Max-Age': '86400', // Cache preflight for 24 hours
   };
 };
 

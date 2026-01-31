@@ -33,29 +33,57 @@ export const ProductRecommendations = ({
     const fetchRecommendations = async () => {
       try {
         setLoading(true);
-        const { data: { user } } = await supabase.auth.getUser();
+        
+        // Get user session safely
+        const { data: authData } = await supabase.auth.getUser();
+        const user = authData?.user;
         const sessionId = sessionStorage.getItem(STORAGE_KEYS.SESSION_ID);
 
-        const { data, error } = await supabase.functions.invoke("get-recommendations", {
-          body: {
-            user_id: user?.id,
-            session_id: sessionId,
-            product_id: currentProductId,
-            limit,
-          },
-        });
+        // Standardize on a robust fetch approach with a try-catch for the specific call
+        let recommendationsData = null;
+        let recommendationStrategy = "popular";
 
-        if (error) {
-          logger.error("Error fetching recommendations", error);
-          return;
+        try {
+          const { data, error } = await supabase.functions.invoke("get-recommendations", {
+            body: {
+              user_id: user?.id,
+              session_id: sessionId,
+              product_id: currentProductId,
+              limit,
+            }
+          });
+
+          if (!error && data?.recommendations) {
+            recommendationsData = data.recommendations;
+            recommendationStrategy = data.strategy;
+          }
+        } catch (invokeError) {
+          // Silent catch for network/fetch errors to prevent console noise
+          console.warn("Edge function invocation failed, falling back to database query.");
         }
 
-        if (data?.recommendations) {
-          setRecommendations(data.recommendations);
-          setStrategy(data.strategy);
+        // Fallback to database if edge function failed or returned no results
+        if (!recommendationsData || recommendationsData.length === 0) {
+          const { data: fallbackData, error: dbError } = await supabase
+            .from('products')
+            .select('*')
+            .eq('is_featured', true)
+            .gt('stock', 0)
+            .limit(limit);
+          
+          if (!dbError && fallbackData) {
+            recommendationsData = fallbackData;
+            recommendationStrategy = "popular";
+          }
         }
-      } catch (error) {
-        logger.error("Error in fetchRecommendations", error);
+
+        if (recommendationsData) {
+          setRecommendations(recommendationsData);
+          setStrategy(recommendationStrategy);
+        }
+      } catch (err) {
+        // Final guard to ensure we don't crash the component
+        console.error("Critical error in recommendations:", err);
       } finally {
         setLoading(false);
       }
