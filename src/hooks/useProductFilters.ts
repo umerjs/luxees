@@ -39,12 +39,13 @@ export const useProductFilters = () => {
         return initialFilters?.categories || [];
     });
 
-    // PRICE
+    // PRICE - max increased to 5000 to accommodate higher-priced items
+    const MAX_PRICE = 5000;
     const [priceRange, setPriceRange] = useState<[number, number]>(() => {
         const min = searchParams.get("min");
         const max = searchParams.get("max");
-        if (min || max) return [parseInt(min || "0"), parseInt(max || "1000")];
-        return initialFilters?.priceRange || [0, 1000];
+        if (min || max) return [parseInt(min || "0"), parseInt(max || String(MAX_PRICE))];
+        return initialFilters?.priceRange || [0, MAX_PRICE];
     });
 
     // RATINGS
@@ -98,7 +99,7 @@ export const useProductFilters = () => {
         // Price
         if (priceRange[0] > 0) newParams.set("min", priceRange[0].toString());
         else newParams.delete("min");
-        if (priceRange[1] < 1000) newParams.set("max", priceRange[1].toString());
+        if (priceRange[1] < 5000) newParams.set("max", priceRange[1].toString());
         else newParams.delete("max");
 
         // Rating
@@ -138,7 +139,7 @@ export const useProductFilters = () => {
 
     const clearFilters = useCallback(() => {
         setSelectedCategories([]);
-        setPriceRange([0, 1000]);
+        setPriceRange([0, 5000]);
         setSelectedRatings([]);
         setAvailabilityFilter("all");
         setSortBy("featured");
@@ -149,7 +150,7 @@ export const useProductFilters = () => {
             selectedCategories.length +
             selectedRatings.length +
             (availabilityFilter !== "all" ? 1 : 0) +
-            (priceRange[0] !== 0 || priceRange[1] !== 1000 ? 1 : 0)
+            (priceRange[0] !== 0 || priceRange[1] !== 5000 ? 1 : 0)
         );
     }, [selectedCategories, selectedRatings, availabilityFilter, priceRange]);
 

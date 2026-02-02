@@ -276,7 +276,7 @@ const Products = () => {
                     </motion.div>
                   ))}
 
-                  {(priceRange[0] > 0 || priceRange[1] < 1000) && (
+                  {(priceRange[0] > 0 || priceRange[1] < 5000) && (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -285,7 +285,7 @@ const Products = () => {
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => setPriceRange([0, 1000])}
+                        onClick={() => setPriceRange([0, 5000])}
                         className="h-8 rounded-full bg-pink-100/50 text-pink-900 border border-pink-200 hover:bg-pink-200 px-3 py-1 flex items-center gap-1.5 group"
                       >
                         <span className="text-xs font-semibold">${priceRange[0]} - ${priceRange[1]}</span>
