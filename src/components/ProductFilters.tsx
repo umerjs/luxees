@@ -143,8 +143,8 @@ export const ProductFilters = ({
             <div className="bg-muted/40 rounded-lg p-4">
               <Slider
                 min={0}
-                max={1000}
-                step={10}
+                max={5000}
+                step={50}
                 value={priceRange}
                 onValueChange={(value) =>
                   setPriceRange(value as [number, number])
