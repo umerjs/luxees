@@ -42,9 +42,9 @@ export const ProductFilters = ({
   activeFiltersCount,
 }: ProductFiltersProps) => {
   return (
-    <div className="space-y-6">
+    <div className="bg-card rounded-2xl border border-border p-6 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-border">
+      <div className="flex items-center justify-between pb-4 mb-6 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-lg bg-primary/10">
             <Grid3X3 className="h-5 w-5 text-primary" />
@@ -65,7 +65,7 @@ export const ProductFilters = ({
       </div>
 
       {/* Categories Section */}
-      <div className="space-y-3">
+      <div className="space-y-3 mb-6">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
           <Grid3X3 className="h-4 w-4 text-muted-foreground" />
           Categories
@@ -83,7 +83,7 @@ export const ProductFilters = ({
                   "relative px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border text-left",
                   isSelected
                     ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-card text-foreground border-border hover:border-primary/50 hover:bg-accent/50"
+                    : "bg-muted/50 text-foreground border-border hover:border-primary/50 hover:bg-muted"
                 )}
               >
                 <span className="truncate block pr-5">{cat}</span>
@@ -97,7 +97,7 @@ export const ProductFilters = ({
       </div>
 
       {/* Price Range Section */}
-      <div className="space-y-4 pt-4 border-t border-border">
+      <div className="space-y-4 pt-4 mb-6 border-t border-border">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
           <DollarSign className="h-4 w-4 text-muted-foreground" />
           Price Range
@@ -113,12 +113,12 @@ export const ProductFilters = ({
           />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <div className="flex-1 bg-card border border-border rounded-lg px-4 py-3">
+          <div className="flex-1 bg-muted/50 border border-border rounded-lg px-4 py-3">
             <span className="text-xs text-muted-foreground block mb-0.5">Min</span>
             <span className="font-bold text-foreground">${priceRange[0]}</span>
           </div>
           <div className="text-muted-foreground">—</div>
-          <div className="flex-1 bg-card border border-border rounded-lg px-4 py-3 text-right">
+          <div className="flex-1 bg-muted/50 border border-border rounded-lg px-4 py-3 text-right">
             <span className="text-xs text-muted-foreground block mb-0.5">Max</span>
             <span className="font-bold text-foreground">${priceRange[1]}</span>
           </div>
@@ -126,7 +126,7 @@ export const ProductFilters = ({
       </div>
 
       {/* Availability Section */}
-      <div className="space-y-3 pt-4 border-t border-border">
+      <div className="space-y-3 pt-4 mb-6 border-t border-border">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
           <Package className="h-4 w-4 text-muted-foreground" />
           Availability
@@ -147,7 +147,7 @@ export const ProductFilters = ({
                   "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 border",
                   isSelected
                     ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-card text-foreground border-border hover:border-primary/50 hover:bg-accent/50"
+                    : "bg-muted/50 text-foreground border-border hover:border-primary/50 hover:bg-muted"
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -175,8 +175,8 @@ export const ProductFilters = ({
                 className={cn(
                   "w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 border",
                   isSelected
-                    ? "bg-accent text-accent-foreground border-accent shadow-sm"
-                    : "bg-card text-foreground border-border hover:border-accent/50 hover:bg-accent/10"
+                    ? "bg-primary/10 text-foreground border-primary/50 shadow-sm"
+                    : "bg-muted/50 text-foreground border-border hover:border-primary/30 hover:bg-muted"
                 )}
               >
                 <div className="flex items-center gap-2">
@@ -187,19 +187,15 @@ export const ProductFilters = ({
                         className={cn(
                           "h-4 w-4",
                           i < rating
-                            ? isSelected
-                              ? "fill-accent-foreground text-accent-foreground"
-                              : "fill-accent text-accent"
-                            : isSelected
-                              ? "fill-accent-foreground/30 text-accent-foreground/30"
-                              : "fill-muted text-muted"
+                            ? "fill-amber-400 text-amber-400"
+                            : "fill-muted text-muted"
                         )}
                       />
                     ))}
                   </div>
-                  <span className="text-xs">& up</span>
+                  <span className="text-xs text-muted-foreground">& up</span>
                 </div>
-                {isSelected && <Check className="h-4 w-4" />}
+                {isSelected && <Check className="h-4 w-4 text-primary" />}
               </button>
             );
           })}

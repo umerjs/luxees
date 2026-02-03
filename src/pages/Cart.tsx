@@ -3,11 +3,8 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
-import { supabase } from "@/integrations/supabase/client";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+
 import { motion, AnimatePresence } from "framer-motion";
 
 const Cart = () => {
@@ -21,18 +18,13 @@ const Cart = () => {
     cartCount
   } = useCart();
 
-  const { user, isAuthenticated } = useAuth();
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
 
   const shipping = subtotal > 100 ? 0 : 10;
   const total = Math.max(0, subtotal + shipping);
 
   const handleCheckout = () => {
-    if (!isAuthenticated) {
-      setShowLoginDialog(true);
-    } else {
-      navigate("/checkout");
-    }
+    // Allow both guest and authenticated users to proceed to checkout
+    navigate("/checkout");
   };
   if (loading) {
     return <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
@@ -237,23 +229,6 @@ const Cart = () => {
 
     <Footer />
 
-    <AlertDialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
-      <AlertDialogContent className="bg-white/90 backdrop-blur-xl border border-white/60">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="font-display text-2xl">Login Required</AlertDialogTitle>
-          <AlertDialogDescription className="text-base">
-            You need to log in or create an account to proceed with checkout.
-            Your cart items will be saved for you.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-xl">Continue Shopping</AlertDialogCancel>
-          <AlertDialogAction asChild className="rounded-xl gradient-primary border-0">
-            <Link to="/auth">Log In / Sign Up</Link>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </div>;
 };
 export default Cart;
