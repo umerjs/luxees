@@ -102,6 +102,41 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       <p style="color: #6a6a7a; font-size: 14px; text-align: center;">A notification will be sent immediately upon shipment.</p>
     `
   },
+  "Order Shipped": {
+    subject: "Your Luxee Selection is on its Way: #{{orderNumber}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Your selection has been dispatched.</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, we are pleased to inform you that your order <strong>#{{orderNumber}}</strong> is now in transit.</p>
+      
+      <div style="margin: 35px 0; border: 1px solid #f2eee8; border-radius: 16px; overflow: hidden; background-color: #faf9f7;">
+        <div style="padding: 30px; text-align: center;">
+          <p style="margin: 0; color: #8a8a9a; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Tracking Number</p>
+          <p style="margin: 0; color: #1a1a2e; font-size: 20px; font-weight: 600; font-family: monospace;">{{trackingNumber}}</p>
+          
+          <div style="margin-top: 25px;">
+            <a href="{{trackingUrl}}" style="background-color: #1a1a2e; color: #ffffff; padding: 15px 35px; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 10px; display: inline-block; letter-spacing: 2px; text-transform: uppercase;">Track Shipment</a>
+          </div>
+        </div>
+      </div>
+      
+      <p style="color: #6a6a7a; font-size: 14px; line-height: 1.6;">Our carrier will deliver your package to your specified address. Please ensure someone is available to receive this exceptional delivery.</p>
+    `
+  },
+  "Order Delivered": {
+    subject: "Delivered: Your Luxee Order #{{orderNumber}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Your delivery is complete.</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, your order <strong>#{{orderNumber}}</strong> has been successfully delivered. We hope your new acquisition brings you immense satisfaction.</p>
+      
+      <div style="margin: 35px 0; padding: 30px; border-radius: 16px; background-color: #faf9f7; border: 1px solid #f2eee8; text-align: center;">
+        <p style="margin: 0; color: #1a1a2e; font-size: 16px; font-weight: 600;">Share Your Experience</p>
+        <p style="margin: 10px 0 20px; color: #8a8a9a; font-size: 14px;">We invite you to share your thoughts on your recent selection.</p>
+        <a href="https://luxee-store.vercel.app/account/orders/{{orderId}}" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 12px 25px; text-decoration: none; font-weight: 600; font-size: 12px; border-radius: 8px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Write a Review</a>
+      </div>
+      
+      <p style="color: #6a6a7a; font-size: 14px;">Should you require any further assistance, our concierge team remains at your disposal.</p>
+    `
+  },
   "Verification Code": {
     subject: "Secure Access: {{code}}",
     body: `
@@ -175,6 +210,36 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="margin: 5px 0 0; color: #1a1a2e; font-size: 24px; font-weight: 600;">{{refundAmount}}</p>
       </div>
       <p style="color: #6a6a7a; font-size: 14px;">The funds should appear in your account within 5-10 business days depending on your bank.</p>
+    `
+  },
+  "Job Application Received": {
+    subject: "New Application: {{jobTitle}} - {{applicantName}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">New Job Application</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">A new application has been received for the position of <strong>{{jobTitle}}</strong>.</p>
+      
+      <div style="margin: 35px 0; padding: 30px; border-radius: 16px; background-color: #faf9f7; border: 1px solid #f2eee8;">
+        <p style="margin: 0 0 10px; color: #1a1a2e; font-size: 14px;"><strong>Applicant Name:</strong> {{applicantName}}</p>
+        <p style="margin: 0 0 10px; color: #1a1a2e; font-size: 14px;"><strong>Email:</strong> {{applicantEmail}}</p>
+        <p style="margin: 0; color: #1a1a2e; font-size: 14px;"><strong>Application ID:</strong> {{applicationId}}</p>
+      </div>
+      
+      <p style="color: #6a6a7a; font-size: 14px;">Please review the application in the hiring portal.</p>
+    `
+  },
+  "Admin Order Notification": {
+    subject: "New Order Received: #{{orderNumber}}",
+    body: `
+      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">New Order Notification</h2>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">A new order has been placed on the Luxee Store.</p>
+      
+      <div style="margin: 35px 0; padding: 30px; border-radius: 16px; background-color: #faf9f7; border: 1px solid #f2eee8;">
+        <p style="margin: 0 0 10px; color: #1a1a2e; font-size: 14px;"><strong>Order Number:</strong> #{{orderNumber}}</p>
+        <p style="margin: 0 0 10px; color: #1a1a2e; font-size: 14px;"><strong>Total Amount:</strong> {{orderAmount}}</p>
+        <p style="margin: 0; color: #1a1a2e; font-size: 14px;"><strong>Customer Email:</strong> {{customerEmail}}</p>
+      </div>
+      
+      <p style="color: #6a6a7a; font-size: 14px;">Please process this order in the admin dashboard.</p>
     `
   }
 };

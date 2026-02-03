@@ -421,15 +421,15 @@ const Index = () => {
                   type="email"
                   name="email"
                   placeholder="you@email.com"
-                  className="flex-1 px-5 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground"
+                  className="flex-1 px-5 py-3 rounded-xl border border-amber-200/50 bg-white/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all placeholder:text-muted-foreground"
                   required
                 />
                 <Button
                   type="submit"
                   size="lg"
-                  className="bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white shadow-md hover:shadow-lg transition-all px-6 rounded-xl font-semibold"
+                  className="bg-gradient-to-r from-amber-500 to-pink-500 text-white shadow-md hover:shadow-glow hover:scale-105 transition-all px-8 rounded-xl font-bold border-0"
                 >
-                  Subscribe
+                  Subscribe Now
                 </Button>
               </form>
 

@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mail, Shield, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mail, Shield, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Spinner } from "@/components/ui/loading";
 import {
   InputOTP,
   InputOTPGroup,
@@ -208,7 +209,7 @@ export function EmailTwoFactorSetup() {
     return (
       <Card>
         <CardContent className="pt-6 flex items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Spinner />
         </CardContent>
       </Card>
     );
@@ -341,7 +342,7 @@ export function EmailTwoFactorSetup() {
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Spinner size="sm" className="mr-2 border-white/30 border-t-white" />
                       Sending Code...
                     </>
                   ) : (

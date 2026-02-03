@@ -15,22 +15,22 @@ export const StockIndicator = ({ stock, showIcon = true, size = "default" }: Sto
         variant: "destructive" as const,
         icon: <XCircle className="h-3 w-3" />
       };
-    } else if (stock < 5) {
+    } else if (stock <= 10) {
       return {
-        label: `Only ${stock} left!`,
+        label: stock < 5 ? `Only ${stock} left!` : "Low Stock",
         variant: "destructive" as const,
         icon: <AlertCircle className="h-3 w-3" />
       };
-    } else if (stock <= 10) {
+    } else if (stock <= 50) {
       return {
-        label: "(Low Stock)",
-        variant: "destructive" as const,
+        label: "Limited Stock",
+        variant: "warning" as const,
         icon: <AlertCircle className="h-3 w-3" />
       };
     } else {
       return {
         label: "In Stock",
-        variant: "default" as const,
+        variant: "success" as const,
         icon: <CheckCircle className="h-3 w-3" />
       };
     }

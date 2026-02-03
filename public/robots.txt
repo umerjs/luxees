@@ -1,14 +1,12 @@
-# LUXEES Premium Fashion - robots.txt
+# Luxee – Premium Luxe Fashion Store
 # https://luxee-store.vercel.app
 
-# Allow all search engine crawlers
 User-agent: *
 Allow: /
 
-# Disallow admin and private areas
+# Private & transactional pages
 Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
+Disallow: /admin/
 Disallow: /checkout
 Disallow: /order-success
 Disallow: /account-settings
@@ -17,27 +15,23 @@ Disallow: /order-history
 Disallow: /wishlist
 Disallow: /profile
 
-# Crawl-delay for polite crawling
-Crawl-delay: 1
-
-# Google Bot - Full access with no delay
+# Google
 User-agent: Googlebot
 Allow: /
-Crawl-delay: 0
 
 User-agent: Googlebot-Image
 Allow: /assets/
 Allow: /*.jpg$
+Allow: /*.jpeg$
 Allow: /*.png$
 Allow: /*.webp$
 Allow: /*.svg$
 
-# Bing Bot
+# Bing
 User-agent: Bingbot
 Allow: /
-Crawl-delay: 1
 
-# Social Media Bots
+# Social media crawlers
 User-agent: Twitterbot
 Allow: /
 
@@ -50,38 +44,18 @@ Allow: /
 User-agent: Pinterest
 Allow: /
 
-# Yahoo Bot
-User-agent: Slurp
-Allow: /
-Crawl-delay: 1
-
-# DuckDuckGo
-User-agent: DuckDuckBot
-Allow: /
-Crawl-delay: 1
-
-# Yandex
-User-agent: Yandex
-Allow: /
-Crawl-delay: 2
-
-# Baidu
-User-agent: Baiduspider
-Allow: /
-Crawl-delay: 2
-
-# Block bad bots
+# SEO & research bots (ALLOW)
 User-agent: AhrefsBot
-Disallow: /
+Allow: /
 
 User-agent: SemrushBot
-Disallow: /
+Allow: /
 
 User-agent: MJ12bot
-Disallow: /
+Allow: /
 
 User-agent: DotBot
-Disallow: /
+Allow: /
 
-# Sitemap location
+# Sitemap
 Sitemap: https://luxee-store.vercel.app/sitemap.xml

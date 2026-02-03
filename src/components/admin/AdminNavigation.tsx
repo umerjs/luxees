@@ -89,7 +89,7 @@ export function AdminNavigation() {
     { to: "/admin/sale", label: "Sale", icon: Zap },
     { to: "/admin/advertisements", label: "Ads", icon: Image },
     { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrders },
-    { to: "/admin/customers", label: "Customers", icon: Users },
+    { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/returns", label: "Returns", icon: RotateCcw },
     { to: "/admin/discount-codes", label: "Promo Codes", icon: Percent },
     { to: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingBag },

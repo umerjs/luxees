@@ -32,12 +32,12 @@ const AdminEmailTemplates = lazy(() => import("@/pages/AdminEmailTemplates"));
 const AdminReviews = lazy(() => import("@/pages/AdminReviews"));
 const AdminJobPostings = lazy(() => import("@/pages/AdminJobPostings"));
 const AdminJobApplications = lazy(() => import("@/pages/AdminJobApplications"));
-const AdminCustomers = lazy(() => import("@/pages/AdminCustomers"));
 const AdminReturns = lazy(() => import("@/pages/AdminReturns"));
 const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
 const AdminAbandonedCarts = lazy(() => import("@/pages/AdminAbandonedCarts"));
 const AdminSale = lazy(() => import("@/pages/AdminSale"));
 const AdminAdvertisements = lazy(() => import("@/pages/AdminAdvertisements"));
+const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
 const NewArrivals = lazy(() => import("@/pages/NewArrivals"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
 const FAQ = lazy(() => import("@/pages/FAQ"));
@@ -61,6 +61,11 @@ const Blog = lazy(() => import("@/pages/Blog"));
 const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const Sale = lazy(() => import("@/pages/Sale"));
 const AddressOnboarding = lazy(() => import("@/pages/AddressOnboarding"));
+const EmployeeLayout = lazy(() => import("@/layouts/EmployeeLayout"));
+const EmployeeDashboard = lazy(() => import("@/pages/employee/Dashboard"));
+const DeliveryDashboard = lazy(() => import("@/pages/employee/DeliveryDashboard"));
+const WarehouseDashboard = lazy(() => import("@/pages/employee/WarehouseDashboard"));
+const SupportDashboard = lazy(() => import("@/pages/employee/SupportDashboard"));
 const AppContent = () => {
   useRoutePreload();
   usePageTracking();
@@ -112,12 +117,22 @@ const AppContent = () => {
         <Route path="/admin/job-applications" element={<ProtectedAdminRoute><AdminJobApplications /></ProtectedAdminRoute>} />
         <Route path="/admin/emails" element={<ProtectedAdminRoute><AdminEmails /></ProtectedAdminRoute>} />
         <Route path="/admin/email-templates" element={<ProtectedAdminRoute><AdminEmailTemplates /></ProtectedAdminRoute>} />
-        <Route path="/admin/customers" element={<ProtectedAdminRoute><AdminCustomers /></ProtectedAdminRoute>} />
+        <Route path="/admin/customers" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
+        <Route path="/admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
         <Route path="/admin/returns" element={<ProtectedAdminRoute><AdminReturns /></ProtectedAdminRoute>} />
         <Route path="/admin/analytics" element={<ProtectedAdminRoute><AdminAnalytics /></ProtectedAdminRoute>} />
         <Route path="/admin/abandoned-carts" element={<ProtectedAdminRoute><AdminAbandonedCarts /></ProtectedAdminRoute>} />
         <Route path="/admin/sale" element={<ProtectedAdminRoute><AdminSale /></ProtectedAdminRoute>} />
         <Route path="/admin/advertisements" element={<ProtectedAdminRoute><AdminAdvertisements /></ProtectedAdminRoute>} />
+
+        {/* Employee Routes */}
+        <Route path="/employee" element={<EmployeeLayout />}>
+          <Route index element={<EmployeeDashboard />} />
+          <Route path="delivery" element={<DeliveryDashboard />} />
+          <Route path="warehouse" element={<WarehouseDashboard />} />
+          <Route path="support" element={<SupportDashboard />} />
+        </Route>
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

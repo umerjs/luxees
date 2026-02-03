@@ -11,6 +11,8 @@ const badgeVariants = cva(
         default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
         secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
+        success: "border-transparent bg-emerald-500 text-white hover:bg-emerald-600",
+        warning: "border-transparent bg-amber-500 text-white hover:bg-amber-600",
         outline: "text-foreground",
       },
     },
@@ -22,7 +24,7 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'className'>,
-    VariantProps<typeof badgeVariants> {
+  VariantProps<typeof badgeVariants> {
   children?: React.ReactNode;
   className?: string;
 }

@@ -80,10 +80,10 @@ export const ProductFilters = ({
                 key={cat}
                 onClick={() => toggleCategory(cat)}
                 className={cn(
-                  "relative px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border text-left",
+                  "relative px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 border text-left active:scale-95",
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-muted/50 text-foreground border-border hover:border-primary/50 hover:bg-muted"
+                    ? "bg-primary text-primary-foreground border-primary shadow-glow ring-2 ring-primary/20"
+                    : "bg-card text-foreground border-border hover:border-primary/50 hover:bg-white hover:shadow-md"
                 )}
               >
                 <span className="truncate block pr-5">{cat}</span>
@@ -144,10 +144,10 @@ export const ProductFilters = ({
                 key={option.id}
                 onClick={() => setAvailabilityFilter(option.id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 border",
+                  "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 border active:scale-[0.98]",
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-muted/50 text-foreground border-border hover:border-primary/50 hover:bg-muted"
+                    ? "bg-primary text-primary-foreground border-primary shadow-glow ring-2 ring-primary/20"
+                    : "bg-card text-foreground border-border hover:border-primary/50 hover:bg-white hover:shadow-md"
                 )}
               >
                 <Icon className="h-4 w-4" />

@@ -6,7 +6,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Bell, Mail, Package, Truck, CheckCircle, Loader2 } from "lucide-react";
+import { Bell, Mail, Package, Truck, CheckCircle } from "lucide-react";
+import { Spinner } from "@/components/ui/loading";
 import { Separator } from "@/components/ui/separator";
 
 interface NotificationPrefs {
@@ -119,7 +120,7 @@ export const NotificationPreferences = () => {
         </CardHeader>
         <CardContent>
           <div className="flex justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <Spinner />
           </div>
         </CardContent>
       </Card>
@@ -255,7 +256,7 @@ export const NotificationPreferences = () => {
         >
           {updateMutation.isPending ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Spinner size="sm" className="mr-2 border-white/30 border-t-white" />
               Saving...
             </>
           ) : (

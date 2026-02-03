@@ -14,8 +14,10 @@ import { EmailTwoFactorSetup } from "@/components/EmailTwoFactorSetup";
 import { NotificationPreferences } from "@/components/NotificationPreferences";
 import {
   Mail, Phone, ShieldCheck, Lock, Bell, Trash2, CheckCircle2, AlertCircle,
-  ArrowLeft, Settings, Eye, EyeOff, Loader2, User
+  ArrowLeft, Settings, Eye, EyeOff, User,
+  Loader2
 } from "lucide-react";
+import { PageLoader, Spinner } from "@/components/ui/loading";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 const AccountSettings = () => {
@@ -313,21 +315,7 @@ const AccountSettings = () => {
 
   // Loading state
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-4"
-        >
-          <div className="relative">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500 to-pink-500 animate-pulse" />
-            <Loader2 className="h-8 w-8 animate-spin text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-          </div>
-          <p className="text-muted-foreground font-medium">Loading settings...</p>
-        </motion.div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   // Email Verification Screen
@@ -584,7 +572,7 @@ const AccountSettings = () => {
                       disabled={savingEmail || newEmail === user.email}
                       className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl"
                     >
-                      {savingEmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      {savingEmail ? <Spinner size="sm" className="mr-2 border-white/30 border-t-white" /> : null}
                       Update Email
                     </Button>
                   </form>

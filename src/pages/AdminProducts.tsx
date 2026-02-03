@@ -15,12 +15,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
-import { ProductDialog } from "@/components/admin/ProductDialog";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { AdminNavigation } from "@/components/admin/AdminNavigation";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
+import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,6 +37,10 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Link } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { ProductDialog } from "@/components/admin/ProductDialog";
 
 type Product = {
   id: string;
@@ -581,12 +582,16 @@ const AdminProducts = () => {
                             </div>
                           </td>
                           <td className="py-4 px-4">
-                            <span className={`font-medium ${product.stock > 100 ? "text-emerald-600 dark:text-emerald-400" :
-                              product.stock > 50 ? "text-amber-600 dark:text-amber-400" :
-                                "text-rose-600 dark:text-rose-400"
-                              }`}>
+                            <Badge
+                              variant={
+                                product.stock > 100 ? "success" :
+                                  product.stock > 50 ? "warning" :
+                                    "destructive"
+                              }
+                              className="font-medium"
+                            >
                               {product.stock} units
-                            </span>
+                            </Badge>
                           </td>
                           <td className="py-4 px-4">
                             <div className="flex items-center justify-end gap-2">

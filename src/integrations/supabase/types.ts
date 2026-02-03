@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -418,6 +418,39 @@ export type Database = {
           },
         ]
       }
+      email_layouts: {
+        Row: {
+          created_at: string | null
+          footer_html: string | null
+          header_html: string | null
+          id: string
+          is_default: boolean | null
+          name: string
+          styles: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          footer_html?: string | null
+          header_html?: string | null
+          id?: string
+          is_default?: boolean | null
+          name: string
+          styles?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          footer_html?: string | null
+          header_html?: string | null
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          styles?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       email_templates: {
         Row: {
           body: string
@@ -425,6 +458,7 @@ export type Database = {
           created_at: string | null
           created_by: string | null
           id: string
+          layout_id: string | null
           name: string
           subject: string
           updated_at: string | null
@@ -435,6 +469,7 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           id?: string
+          layout_id?: string | null
           name: string
           subject: string
           updated_at?: string | null
@@ -445,11 +480,20 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           id?: string
+          layout_id?: string | null
           name?: string
           subject?: string
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "email_templates_layout_id_fkey"
+            columns: ["layout_id"]
+            isOneToOne: false
+            referencedRelation: "email_layouts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       email_verification_codes: {
         Row: {
@@ -800,67 +844,116 @@ export type Database = {
           created_at: string | null
           id: string
           message: string
-          metadata: Json | null
           read: boolean | null
           title: string
-          type: string
-          user_id: string
+          type: string | null
+          user_id: string | null
         }
         Insert: {
           created_at?: string | null
           id?: string
           message: string
-          metadata?: Json | null
           read?: boolean | null
           title: string
-          type: string
-          user_id: string
+          type?: string | null
+          user_id?: string | null
         }
         Update: {
           created_at?: string | null
           id?: string
           message?: string
-          metadata?: Json | null
           read?: boolean | null
           title?: string
-          type?: string
-          user_id?: string
+          type?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
-      order_items: {
+      order_assignments: {
         Row: {
-          color: string | null
-          created_at: string
+          assigned_at: string
+          assigned_by: string | null
+          completed_at: string | null
+          employee_id: string
           id: string
+          is_current: boolean | null
+          notes: string | null
           order_id: string
-          price: number
-          product_id: string | null
-          product_name: string
-          quantity: number
-          size: string | null
+          status: string | null
+          updated_at: string
         }
         Insert: {
-          color?: string | null
-          created_at?: string
+          assigned_at?: string
+          assigned_by?: string | null
+          completed_at?: string | null
+          employee_id: string
           id?: string
+          is_current?: boolean | null
+          notes?: string | null
           order_id: string
-          price: number
-          product_id?: string | null
-          product_name: string
-          quantity: number
-          size?: string | null
+          status?: string | null
+          updated_at?: string
         }
         Update: {
-          color?: string | null
-          created_at?: string
+          assigned_at?: string
+          assigned_by?: string | null
+          completed_at?: string | null
+          employee_id?: string
           id?: string
+          is_current?: boolean | null
+          notes?: string | null
           order_id?: string
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_assignments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_assignments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          created_at: string | null
+          id: string
+          order_id: string | null
+          price: number
+          product_id: string | null
+          quantity: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          order_id?: string | null
+          price: number
+          product_id?: string | null
+          quantity: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          order_id?: string | null
           price?: number
           product_id?: string | null
-          product_name?: string
           quantity?: number
-          size?: string | null
         }
         Relationships: [
           {
@@ -881,258 +974,106 @@ export type Database = {
       }
       orders: {
         Row: {
-          created_at: string
-          delivered_at: string | null
+          address_line1: string | null
+          address_line2: string | null
+          city: string | null
+          country: string | null
+          created_at: string | null
           discount_amount: number | null
-          discount_code_id: string | null
+          discount_code: string | null
+          full_name: string | null
           id: string
           notes: string | null
-          order_number: string
-          shipped_at: string | null
-          shipping_address_line1: string
-          shipping_address_line2: string | null
-          shipping_city: string
+          payment_id: string | null
+          payment_method: string | null
+          phone: string | null
+          postal_code: string | null
           shipping_cost: number | null
-          shipping_country: string
-          shipping_method_id: string | null
-          shipping_postal_code: string
-          shipping_state: string
-          status: string
-          subtotal: number | null
-          tax_amount: number | null
+          state: string | null
+          status: string | null
           total_amount: number
-          tracking_number: string | null
-          updated_at: string
-          user_id: string
+          updated_at: string | null
+          user_id: string | null
         }
         Insert: {
-          created_at?: string
-          delivered_at?: string | null
+          address_line1?: string | null
+          address_line2?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string | null
           discount_amount?: number | null
-          discount_code_id?: string | null
+          discount_code?: string | null
+          full_name?: string | null
           id?: string
           notes?: string | null
-          order_number: string
-          shipped_at?: string | null
-          shipping_address_line1: string
-          shipping_address_line2?: string | null
-          shipping_city: string
+          payment_id?: string | null
+          payment_method?: string | null
+          phone?: string | null
+          postal_code?: string | null
           shipping_cost?: number | null
-          shipping_country: string
-          shipping_method_id?: string | null
-          shipping_postal_code: string
-          shipping_state: string
-          status?: string
-          subtotal?: number | null
-          tax_amount?: number | null
+          state?: string | null
+          status?: string | null
           total_amount: number
-          tracking_number?: string | null
-          updated_at?: string
-          user_id: string
+          updated_at?: string | null
+          user_id?: string | null
         }
         Update: {
-          created_at?: string
-          delivered_at?: string | null
+          address_line1?: string | null
+          address_line2?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string | null
           discount_amount?: number | null
-          discount_code_id?: string | null
+          discount_code?: string | null
+          full_name?: string | null
           id?: string
           notes?: string | null
-          order_number?: string
-          shipped_at?: string | null
-          shipping_address_line1?: string
-          shipping_address_line2?: string | null
-          shipping_city?: string
+          payment_id?: string | null
+          payment_method?: string | null
+          phone?: string | null
+          postal_code?: string | null
           shipping_cost?: number | null
-          shipping_country?: string
-          shipping_method_id?: string | null
-          shipping_postal_code?: string
-          shipping_state?: string
-          status?: string
-          subtotal?: number | null
-          tax_amount?: number | null
+          state?: string | null
+          status?: string | null
           total_amount?: number
-          tracking_number?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "orders_discount_code_id_fkey"
-            columns: ["discount_code_id"]
-            isOneToOne: false
-            referencedRelation: "discount_codes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_shipping_method_id_fkey"
-            columns: ["shipping_method_id"]
-            isOneToOne: false
-            referencedRelation: "shipping_methods"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      otp_rate_limits: {
-        Row: {
-          blocked_until: string | null
-          created_at: string
-          fingerprint: string | null
-          first_request_at: string
-          id: string
-          identifier: string
-          last_request_at: string
-          otp_type: string
-          request_count: number
-        }
-        Insert: {
-          blocked_until?: string | null
-          created_at?: string
-          fingerprint?: string | null
-          first_request_at?: string
-          id?: string
-          identifier: string
-          last_request_at?: string
-          otp_type: string
-          request_count?: number
-        }
-        Update: {
-          blocked_until?: string | null
-          created_at?: string
-          fingerprint?: string | null
-          first_request_at?: string
-          id?: string
-          identifier?: string
-          last_request_at?: string
-          otp_type?: string
-          request_count?: number
+          updated_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
-      }
-      password_reset_codes: {
-        Row: {
-          code: string
-          created_at: string
-          email: string
-          expires_at: string
-          id: string
-          used: boolean
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          email: string
-          expires_at: string
-          id?: string
-          used?: boolean
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          email?: string
-          expires_at?: string
-          id?: string
-          used?: boolean
-        }
-        Relationships: []
-      }
-      product_collections: {
-        Row: {
-          collection_id: string
-          created_at: string | null
-          id: string
-          product_id: string
-        }
-        Insert: {
-          collection_id: string
-          created_at?: string | null
-          id?: string
-          product_id: string
-        }
-        Update: {
-          collection_id?: string
-          created_at?: string | null
-          id?: string
-          product_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_collections_collection_id_fkey"
-            columns: ["collection_id"]
-            isOneToOne: false
-            referencedRelation: "collections"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_collections_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      product_images: {
-        Row: {
-          alt_text: string | null
-          created_at: string | null
-          id: string
-          image_url: string
-          position: number | null
-          product_id: string
-        }
-        Insert: {
-          alt_text?: string | null
-          created_at?: string | null
-          id?: string
-          image_url: string
-          position?: number | null
-          product_id: string
-        }
-        Update: {
-          alt_text?: string | null
-          created_at?: string | null
-          id?: string
-          image_url?: string
-          position?: number | null
-          product_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_images_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       product_variants: {
         Row: {
-          color: string | null
           created_at: string
           id: string
-          price_adjustment: number | null
+          price_modifier: number | null
           product_id: string
-          size: string | null
+          sku: string
           stock: number
+          updated_at: string
+          variant_name: string
+          variant_value: string
         }
         Insert: {
-          color?: string | null
           created_at?: string
           id?: string
-          price_adjustment?: number | null
+          price_modifier?: number | null
           product_id: string
-          size?: string | null
+          sku: string
           stock?: number
+          updated_at?: string
+          variant_name: string
+          variant_value: string
         }
         Update: {
-          color?: string | null
           created_at?: string
           id?: string
-          price_adjustment?: number | null
+          price_modifier?: number | null
           product_id?: string
-          size?: string | null
+          sku?: string
           stock?: number
+          updated_at?: string
+          variant_name?: string
+          variant_value?: string
         }
         Relationships: [
           {
@@ -1144,88 +1085,53 @@ export type Database = {
           },
         ]
       }
-      product_views: {
-        Row: {
-          created_at: string
-          id: string
-          product_id: string
-          session_id: string | null
-          user_id: string | null
-          viewed_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          product_id: string
-          session_id?: string | null
-          user_id?: string | null
-          viewed_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          product_id?: string
-          session_id?: string | null
-          user_id?: string | null
-          viewed_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_views_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       products: {
         Row: {
           category: string
           created_at: string
-          description: string | null
+          description: string
           id: string
-          image_url: string | null
-          is_featured: boolean | null
-          is_new_arrival: boolean | null
+          image_url: string
+          is_featured: boolean
+          is_new_arrival: boolean
           name: string
           price: number
           sale_ends_at: string | null
           sale_price: number | null
           stock: number
-          stripe_enabled: boolean | null
+          stripe_enabled: boolean
           updated_at: string
         }
         Insert: {
           category: string
           created_at?: string
-          description?: string | null
+          description: string
           id?: string
-          image_url?: string | null
-          is_featured?: boolean | null
-          is_new_arrival?: boolean | null
+          image_url: string
+          is_featured?: boolean
+          is_new_arrival?: boolean
           name: string
           price: number
           sale_ends_at?: string | null
           sale_price?: number | null
           stock?: number
-          stripe_enabled?: boolean | null
+          stripe_enabled?: boolean
           updated_at?: string
         }
         Update: {
           category?: string
           created_at?: string
-          description?: string | null
+          description?: string
           id?: string
-          image_url?: string | null
-          is_featured?: boolean | null
-          is_new_arrival?: boolean | null
+          image_url?: string
+          is_featured?: boolean
+          is_new_arrival?: boolean
           name?: string
           price?: number
           sale_ends_at?: string | null
           sale_price?: number | null
           stock?: number
-          stripe_enabled?: boolean | null
+          stripe_enabled?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -1240,6 +1146,7 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          last_email_verified_at: string | null
           phone: string | null
           postal_code: string | null
           state: string | null
@@ -1254,6 +1161,7 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          last_email_verified_at?: string | null
           phone?: string | null
           postal_code?: string | null
           state?: string | null
@@ -1268,6 +1176,7 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          last_email_verified_at?: string | null
           phone?: string | null
           postal_code?: string | null
           state?: string | null
@@ -1277,24 +1186,27 @@ export type Database = {
       }
       return_items: {
         Row: {
-          created_at: string | null
+          condition: string
           id: string
           order_item_id: string
           quantity: number
+          reason: string
           return_request_id: string
         }
         Insert: {
-          created_at?: string | null
+          condition: string
           id?: string
           order_item_id: string
           quantity: number
+          reason: string
           return_request_id: string
         }
         Update: {
-          created_at?: string | null
+          condition?: string
           id?: string
           order_item_id?: string
           quantity?: number
+          reason?: string
           return_request_id?: string
         }
         Relationships: [
@@ -1317,35 +1229,35 @@ export type Database = {
       return_requests: {
         Row: {
           admin_notes: string | null
-          created_at: string | null
+          created_at: string
           id: string
           order_id: string
           reason: string
           refund_amount: number | null
           status: string
-          updated_at: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
           admin_notes?: string | null
-          created_at?: string | null
+          created_at?: string
           id?: string
           order_id: string
           reason: string
           refund_amount?: number | null
           status?: string
-          updated_at?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
           admin_notes?: string | null
-          created_at?: string | null
+          created_at?: string
           id?: string
           order_id?: string
           reason?: string
           refund_amount?: number | null
           status?: string
-          updated_at?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -1358,277 +1270,67 @@ export type Database = {
           },
         ]
       }
-      reviews: {
+      site_settings: {
         Row: {
+          category: string
+          created_at: string | null
+          id: string
+          key: string
+          updated_at: string | null
+          value: Json
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          id?: string
+          key: string
+          updated_at?: string | null
+          value: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          id?: string
+          key?: string
+          updated_at?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          category: string | null
           created_at: string
-          id: string
-          product_id: string
-          rating: number
-          review_text: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          product_id: string
-          rating: number
-          review_text?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          product_id?: string
-          rating?: number
-          review_text?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      sale_banners: {
-        Row: {
-          active: boolean | null
-          badge: string | null
-          bg_gradient: string | null
-          created_at: string | null
-          cta_link: string | null
-          cta_text: string | null
-          icon_type: string | null
-          id: string
-          position: number | null
-          subtitle: string | null
-          title: string
-          updated_at: string | null
-        }
-        Insert: {
-          active?: boolean | null
-          badge?: string | null
-          bg_gradient?: string | null
-          created_at?: string | null
-          cta_link?: string | null
-          cta_text?: string | null
-          icon_type?: string | null
-          id?: string
-          position?: number | null
-          subtitle?: string | null
-          title: string
-          updated_at?: string | null
-        }
-        Update: {
-          active?: boolean | null
-          badge?: string | null
-          bg_gradient?: string | null
-          created_at?: string | null
-          cta_link?: string | null
-          cta_text?: string | null
-          icon_type?: string | null
-          id?: string
-          position?: number | null
-          subtitle?: string | null
-          title?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      sale_settings: {
-        Row: {
-          created_at: string | null
-          id: string
-          sale_active: boolean | null
-          sale_navbar_visible: boolean | null
-          sale_subtitle: string | null
-          sale_title: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          sale_active?: boolean | null
-          sale_navbar_visible?: boolean | null
-          sale_subtitle?: string | null
-          sale_title?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          sale_active?: boolean | null
-          sale_navbar_visible?: boolean | null
-          sale_subtitle?: string | null
-          sale_title?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      shipments: {
-        Row: {
-          carrier: string | null
-          created_at: string | null
-          delivered_at: string | null
-          id: string
-          order_id: string
-          shipped_at: string | null
-          shipping_method_id: string | null
-          status: string
-          tracking_number: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          carrier?: string | null
-          created_at?: string | null
-          delivered_at?: string | null
-          id?: string
-          order_id: string
-          shipped_at?: string | null
-          shipping_method_id?: string | null
-          status?: string
-          tracking_number?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          carrier?: string | null
-          created_at?: string | null
-          delivered_at?: string | null
-          id?: string
-          order_id?: string
-          shipped_at?: string | null
-          shipping_method_id?: string | null
-          status?: string
-          tracking_number?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "shipments_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "shipments_shipping_method_id_fkey"
-            columns: ["shipping_method_id"]
-            isOneToOne: false
-            referencedRelation: "shipping_methods"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      shipping_methods: {
-        Row: {
-          active: boolean | null
-          base_cost: number
-          created_at: string | null
           description: string | null
-          estimated_days_max: number | null
-          estimated_days_min: number | null
           id: string
-          name: string
-        }
-        Insert: {
-          active?: boolean | null
-          base_cost: number
-          created_at?: string | null
-          description?: string | null
-          estimated_days_max?: number | null
-          estimated_days_min?: number | null
-          id?: string
-          name: string
-        }
-        Update: {
-          active?: boolean | null
-          base_cost?: number
-          created_at?: string | null
-          description?: string | null
-          estimated_days_max?: number | null
-          estimated_days_min?: number | null
-          id?: string
-          name?: string
-        }
-        Relationships: []
-      }
-      tax_rates: {
-        Row: {
-          active: boolean | null
-          country: string
-          created_at: string | null
-          id: string
-          name: string
-          rate: number
-          state: string | null
-        }
-        Insert: {
-          active?: boolean | null
-          country: string
-          created_at?: string | null
-          id?: string
-          name: string
-          rate: number
-          state?: string | null
-        }
-        Update: {
-          active?: boolean | null
-          country?: string
-          created_at?: string | null
-          id?: string
-          name?: string
-          rate?: number
-          state?: string | null
-        }
-        Relationships: []
-      }
-      user_2fa_codes: {
-        Row: {
-          code: string
-          created_at: string
-          expires_at: string
-          id: string
-          user_id: string
-          verified: boolean
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          expires_at: string
-          id?: string
-          user_id: string
-          verified?: boolean
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          expires_at?: string
-          id?: string
-          user_id?: string
-          verified?: boolean
-        }
-        Relationships: []
-      }
-      user_2fa_settings: {
-        Row: {
-          created_at: string
-          email: string
-          enabled: boolean
-          id: string
+          priority: string | null
+          status: string | null
+          subject: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          assigned_to?: string | null
+          category?: string | null
           created_at?: string
-          email: string
-          enabled?: boolean
+          description?: string | null
           id?: string
+          priority?: string | null
+          status?: string | null
+          subject: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          assigned_to?: string | null
+          category?: string | null
           created_at?: string
-          email?: string
-          enabled?: boolean
+          description?: string | null
           id?: string
+          priority?: string | null
+          status?: string | null
+          subject?: string
           updated_at?: string
           user_id?: string
         }
@@ -1660,118 +1362,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      apply_discount_code: {
-        Args: { p_code: string; p_order_amount: number }
-        Returns: {
-          discount_amount: number
-          discount_id: string
-          discount_type: string
-          discount_value: number
-          error_message: string
-        }[]
-      }
-      check_login_rate_limit: {
-        Args: {
-          p_identifier: string
-          p_lockout_minutes?: number
-          p_max_attempts?: number
-        }
-        Returns: {
-          blocked_until: string
-          is_blocked: boolean
-          remaining_attempts: number
-        }[]
-      }
-      check_otp_rate_limit: {
-        Args: {
-          p_identifier: string
-          p_lockout_minutes?: number
-          p_max_requests?: number
-          p_otp_type: string
-          p_window_minutes?: number
-        }
-        Returns: {
-          blocked_until: string
-          is_blocked: boolean
-          remaining_requests: number
-        }[]
-      }
-      cleanup_expired_2fa_codes: { Args: never; Returns: undefined }
-      cleanup_expired_password_reset_codes: { Args: never; Returns: undefined }
-      cleanup_expired_verification_codes: { Args: never; Returns: undefined }
-      cleanup_old_login_attempts: { Args: never; Returns: undefined }
-      cleanup_old_otp_rate_limits: { Args: never; Returns: undefined }
-      clear_login_attempts: {
-        Args: { p_identifier: string }
-        Returns: undefined
-      }
-      get_user_id: { Args: never; Returns: string }
-      has_purchased_product: {
-        Args: { p_product_id: string; p_user_id: string }
-        Returns: boolean
-      }
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
+          _role: Database["public"]["Enums"]["app_role"]
         }
         Returns: boolean
       }
-      is_owner:
-        | {
-            Args: { check_user_id: string }
-            Returns: {
-              error: true
-            } & "Could not choose the best candidate function between: public.is_owner(check_user_id => text), public.is_owner(check_user_id => uuid). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
-          }
-        | {
-            Args: { check_user_id: string }
-            Returns: {
-              error: true
-            } & "Could not choose the best candidate function between: public.is_owner(check_user_id => text), public.is_owner(check_user_id => uuid). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
-          }
-      record_failed_login: {
+      is_owner: {
         Args: {
-          p_fingerprint?: string
-          p_identifier: string
-          p_lockout_minutes?: number
-          p_max_attempts?: number
+          _id: string
         }
-        Returns: {
-          blocked_until: string
-          is_blocked: boolean
-          remaining_attempts: number
-        }[]
-      }
-      track_order_by_credentials: {
-        Args: { p_email: string; p_order_number: string }
-        Returns: {
-          created_at: string
-          delivered_at: string
-          discount_amount: number
-          id: string
-          order_items: Json
-          order_number: string
-          shipment: Json
-          shipped_at: string
-          shipping_address_line1: string
-          shipping_address_line2: string
-          shipping_city: string
-          shipping_cost: number
-          shipping_country: string
-          shipping_postal_code: string
-          shipping_state: string
-          status: string
-          subtotal: number
-          tax_amount: number
-          total_amount: number
-          tracking_number: string
-          updated_at: string
-        }[]
+        Returns: boolean
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role:
+      | "admin"
+      | "user"
+      | "delivery"
+      | "warehouse"
+      | "support"
+      | "product_manager"
+      | "content_creator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1780,126 +1393,119 @@ export type Database = {
 }
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
-
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type PublicSchema = DatabaseWithoutInternals["public"]
 
 export type Tables<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  PublicTableNameOrOptions extends
+  | keyof (PublicSchema["Tables"] & PublicSchema["Views"])
+  | { schema: keyof DatabaseWithoutInternals },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? keyof (DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Tables: any }
+    ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never) | (DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Views: any }
+      ? keyof DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Views"]
+      : never)
+  : never = never,
+> = PublicTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Tables: any }
+    ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never) & (DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Views: any }
+      ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Views"]
+      : never) extends infer T
+  ? T extends { [K in TableName]: { Row: infer R } }
+  ? R
+  : never
+  : never
+  : PublicTableNameOrOptions extends keyof (PublicSchema["Tables"] &
+    PublicSchema["Views"])
+  ? (PublicSchema["Tables"] &
+    PublicSchema["Views"])[PublicTableNameOrOptions] extends {
       Row: infer R
     }
-    ? R
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
-      }
-      ? R
-      : never
-    : never
+  ? R
+  : never
+  : never
 
 export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  PublicTableNameOrOptions extends
+  | keyof PublicSchema["Tables"]
+  | { schema: keyof DatabaseWithoutInternals },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? keyof (DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Tables: any }
+    ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never)
+  : never = never,
+> = PublicTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Tables: any }
+  ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Tables"] extends infer T
+  ? T extends { [K in TableName]: { Insert: infer I } }
+  ? I
+  : never
+  : never
+  : never
+  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
+  ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
+    Insert: infer I
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
-    }
-    ? I
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
-      }
-      ? I
-      : never
-    : never
+  ? I
+  : never
+  : never
 
 export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  PublicTableNameOrOptions extends
+  | keyof PublicSchema["Tables"]
+  | { schema: keyof DatabaseWithoutInternals },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? keyof (DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Tables: any }
+    ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never)
+  : never = never,
+> = PublicTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]] extends { Tables: any }
+  ? DatabaseWithoutInternals[PublicTableNameOrOptions["schema"]]["Tables"] extends infer T
+  ? T extends { [K in TableName]: { Update: infer U } }
+  ? U
+  : never
+  : never
+  : never
+  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
+  ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
+    Update: infer U
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
-    }
-    ? U
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
-      }
-      ? U
-      : never
-    : never
+  ? U
+  : never
+  : never
 
 export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+  PublicEnumNameOrOptions extends
+  | keyof PublicSchema["Enums"]
+  | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends PublicEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? keyof (DatabaseWithoutInternals[PublicEnumNameOrOptions["schema"]] extends { Enums: any }
+    ? DatabaseWithoutInternals[PublicEnumNameOrOptions["schema"]]["Enums"]
+    : never)
+  : never = never,
+> = PublicEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicEnumNameOrOptions["schema"]] extends { Enums: any }
+  ? DatabaseWithoutInternals[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : never
+  : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
+  ? PublicSchema["Enums"][PublicEnumNameOrOptions]
+  : never
 
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: [
+        "admin",
+        "user",
+        "delivery",
+        "warehouse",
+        "support",
+        "product_manager",
+        "content_creator",
+      ],
     },
   },
 } as const
+

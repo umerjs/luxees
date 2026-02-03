@@ -27,13 +27,13 @@ serve(async (req) => {
 
     const body = await req.json();
     const validationResult = VerifyEmailSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       return new Response(
         JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors, valid: false }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -57,13 +57,13 @@ serve(async (req) => {
     if (fetchError || !codeData) {
       logger.warn('Invalid or expired email verification code attempt', { email, error: fetchError });
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Invalid or expired verification code',
           valid: false
         }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -79,24 +79,46 @@ serve(async (req) => {
       throw updateError;
     }
 
-    // Find the user by email and confirm their email
-    const { data: usersData, error: listError } = await supabaseAdmin.auth.admin.listUsers();
-    
-    if (!listError && usersData?.users) {
-      const user = usersData.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
-      
-      if (user && !user.email_confirmed_at) {
+    // Find the user by email from profiles table (more efficient than listing all users)
+    const { data: profileData, error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .select('id, email')
+      .eq('email', email)
+      .single();
+
+    if (profileError || !profileData) {
+      logger.warn('Profile not found for email', { email, error: profileError });
+      // Continue anyway - the verification code is valid, just can't update profile
+    } else {
+      const userId = profileData.id;
+
+      // Check if user's email is confirmed in auth.users
+      const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(userId);
+
+      if (!userError && userData?.user && !userData.user.email_confirmed_at) {
         // Update user to confirm their email
         const { error: confirmError } = await supabaseAdmin.auth.admin.updateUserById(
-          user.id,
+          userId,
           { email_confirm: true }
         );
-        
+
         if (confirmError) {
-          logger.error('Failed to confirm user email', confirmError, { email, userId: user.id });
+          logger.error('Failed to confirm user email', confirmError, { email, userId });
         } else {
-          logger.info('User email confirmed successfully', { email, userId: user.id });
+          logger.info('User email confirmed successfully', { email, userId });
         }
+      }
+
+      // Update last_email_verified_at timestamp in profiles table
+      const { error: profileUpdateError } = await supabaseAdmin
+        .from('profiles')
+        .update({ last_email_verified_at: new Date().toISOString() })
+        .eq('id', userId);
+
+      if (profileUpdateError) {
+        logger.error('Failed to update last_email_verified_at', profileUpdateError, { email, userId });
+      } else {
+        logger.info('Updated last_email_verified_at timestamp', { email, userId });
       }
     }
 
@@ -116,27 +138,27 @@ serve(async (req) => {
     logger.info('Email verification code verified successfully', { email });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         valid: true,
         message: 'Email verified successfully'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200
       }
     );
 
   } catch (error: any) {
     logger.error('Unhandled error in verify-email-code', error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: error.message || 'Failed to verify code',
         valid: false
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500
       }
     );
   }

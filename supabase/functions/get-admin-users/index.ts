@@ -61,27 +61,26 @@ serve(async (req) => {
       );
     }
 
-    // Fetch all admin users with their profiles using service role
-    const { data: adminRoles, error: adminsError } = await supabaseService
+    // Fetch all user roles (not just admins) using service role
+    const { data: userRoles, error: rolesError } = await supabaseService
       .from('user_roles')
-      .select('user_id, role')
-      .eq('role', 'admin');
+      .select('user_id, role');
 
-    if (adminsError) {
-      console.error('Error fetching admin roles:', adminsError);
-      throw adminsError;
+    if (rolesError) {
+      console.error('Error fetching user roles:', rolesError);
+      throw rolesError;
     }
 
-    if (!adminRoles || adminRoles.length === 0) {
+    if (!userRoles || userRoles.length === 0) {
       return new Response(
         JSON.stringify([]),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    const userIds = adminRoles.map(r => r.user_id);
+    const userIds = userRoles.map(r => r.user_id);
 
-    // Fetch profiles for admin users
+    // Fetch profiles for these users
     const { data: profiles, error: profilesError } = await supabaseService
       .from('profiles')
       .select('id, email, full_name')
@@ -93,12 +92,15 @@ serve(async (req) => {
     }
 
     // Combine role and profile data
-    const employees = profiles?.map(profile => ({
-      id: profile.id,
-      email: profile.email,
-      full_name: profile.full_name,
-      role: 'admin'
-    })) || [];
+    const employees = profiles?.map(profile => {
+      const userRoleRaw = userRoles.find(r => r.user_id === profile.id);
+      return {
+        id: profile.id,
+        email: profile.email,
+        full_name: profile.full_name,
+        role: userRoleRaw?.role || 'user'
+      };
+    }) || [];
 
     return new Response(
       JSON.stringify(employees),
