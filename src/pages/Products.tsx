@@ -201,12 +201,12 @@ const Products = () => {
               variant="outline"
               size="lg"
               onClick={() => setShowFilters(!showFilters)}
-              className="md:hidden bg-white/60 backdrop-blur-md border-amber-200 hover:bg-amber-50 rounded-xl"
+              className="md:hidden bg-card border-border hover:bg-muted rounded-xl"
             >
               <Filter className="h-5 w-5 mr-2" />
               Refine
               {activeFiltersCount > 0 && (
-                <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold">
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary text-primary-foreground font-bold">
                   {activeFiltersCount}
                 </span>
               )}
@@ -222,13 +222,14 @@ const Products = () => {
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -20, opacity: 0 }}
-                className={`fixed inset-0 z-50 pt-24 px-6 bg-white/95 backdrop-blur-2xl lg:relative lg:inset-auto lg:pt-0 lg:px-0 lg:w-80 lg:bg-transparent lg:shadow-none overflow-y-auto ${showFilters ? "block" : "hidden lg:block"}`}
+                className={`fixed inset-0 z-50 pt-24 px-6 bg-background lg:relative lg:inset-auto lg:pt-0 lg:px-0 lg:w-80 overflow-y-auto ${showFilters ? "block" : "hidden lg:block"}`}
               >
+                {/* Mobile header */}
                 <div className="flex items-center justify-between mb-8 lg:hidden">
                   <h2 className="text-2xl font-bold flex items-center gap-2">
-                    <SlidersHorizontal className="h-6 w-6 text-amber-600" /> Refine
+                    <SlidersHorizontal className="h-6 w-6 text-primary" /> Refine
                   </h2>
-                  <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)} className="rounded-full h-12 w-12 hover:bg-amber-50">
+                  <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)} className="rounded-full h-12 w-12 hover:bg-muted">
                     <X className="h-6 w-6" />
                   </Button>
                 </div>
@@ -339,7 +340,7 @@ const Products = () => {
 
               <div className="relative group ml-auto">
                 <select
-                  className="appearance-none bg-white/60 backdrop-blur-sm border border-white/50 rounded-xl px-6 py-3 pr-12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all cursor-pointer hover:bg-white/80 shadow-sm"
+                  className="appearance-none bg-card border border-border rounded-xl px-6 py-3 pr-12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:bg-muted shadow-sm"
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value)}
                 >
@@ -348,7 +349,7 @@ const Products = () => {
                   <option value="price-high">Price: High to Low</option>
                   <option value="newest">Collection: Newest</option>
                 </select>
-                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none group-hover:text-amber-600 transition-colors" />
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none group-hover:text-primary transition-colors" />
               </div>
             </div>
 
@@ -385,15 +386,15 @@ const Products = () => {
 
             {!loading && !error && products.length === 0 && (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-24">
-                <div className="bg-white/40 backdrop-blur-md rounded-[2.5rem] p-16 max-w-lg mx-auto border border-white/50 shadow-2xl">
-                  <div className="w-20 h-20 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
-                    <Filter className="h-10 w-10 text-amber-600/70" />
+                <div className="bg-card rounded-3xl p-16 max-w-lg mx-auto border border-border shadow-lg">
+                  <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
+                    <Filter className="h-10 w-10 text-muted-foreground" />
                   </div>
-                  <h3 className="text-2xl font-display font-bold text-gray-800 mb-3">No matches found</h3>
-                  <p className="text-gray-600 mb-10 leading-relaxed font-light">
+                  <h3 className="text-2xl font-display font-bold text-foreground mb-3">No matches found</h3>
+                  <p className="text-muted-foreground mb-10 leading-relaxed font-light">
                     We couldn't find any treasures matching your current selection. Try broadening your criteria.
                   </p>
-                  <Button onClick={clearFilters} className="bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all rounded-2xl px-10 py-7 text-lg">
+                  <Button onClick={clearFilters} className="bg-primary text-primary-foreground font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all rounded-2xl px-10 py-7 text-lg">
                     Reset Selection
                   </Button>
                 </div>
