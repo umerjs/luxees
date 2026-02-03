@@ -222,7 +222,7 @@ const Products = () => {
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -20, opacity: 0 }}
-                className={`fixed inset-0 z-50 pt-24 px-6 bg-background lg:relative lg:inset-auto lg:pt-0 lg:px-0 lg:w-80 overflow-y-auto ${showFilters ? "block" : "hidden lg:block"}`}
+                className={`fixed top-0 left-0 right-0 bottom-0 z-50 pt-24 px-6 bg-background overflow-y-auto lg:relative lg:top-auto lg:left-auto lg:right-auto lg:bottom-auto lg:z-auto lg:pt-0 lg:px-0 lg:w-80 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-8rem)] ${showFilters ? "block" : "hidden lg:block"}`}
               >
                 {/* Mobile header */}
                 <div className="flex items-center justify-between mb-8 lg:hidden">
