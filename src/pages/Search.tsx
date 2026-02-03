@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
+import { trackSearch } from "@/lib/analytics";
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,6 +90,7 @@ const Search = () => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setSearchParams({ q: searchQuery });
+      trackSearch(searchQuery); // Track search event
       performSearch(searchQuery);
     }
   };

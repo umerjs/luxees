@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { signUpSchema, signInSchema } from "@/lib/validation/schemas";
 import { Login2FAView } from "@/components/auth/Login2FAView";
+import { trackLogin, trackSignUp } from "@/lib/analytics";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -389,6 +390,8 @@ export default function Auth() {
         if (error.message.includes("Invalid login credentials")) {
           toast.error("Invalid email or password");
         } else if (error.message.includes("Email not confirmed")) {
+          toast.success("Account created! Please verify your email.");
+          trackSignUp('email'); // Track successful signup
           // Show verification screen with resend option
           setVerificationEmail(validation.data.email);
           setShowVerification(true);
@@ -404,6 +407,42 @@ export default function Auth() {
         toast.error("An unexpected error occurred. Please try again.");
         setLoading(false);
         return;
+      }
+
+      // Check if periodic email verification is needed (30 days threshold)
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('last_email_verified_at')
+        .eq('id', signInData.user.id)
+        .single();
+
+      if (!profileError && profileData) {
+        const lastVerified = (profileData as any).last_email_verified_at as string | null;
+        const needsVerification = !lastVerified ||
+          (new Date().getTime() - new Date(lastVerified).getTime()) > (30 * 24 * 60 * 60 * 1000); // 30 days in milliseconds
+
+        if (needsVerification) {
+          // Send verification email
+          const { error: verifyError } = await supabase.functions.invoke('send-email-verification', {
+            body: { email: validation.data.email }
+          });
+
+          if (verifyError) {
+            console.error("Failed to send verification email:", verifyError);
+            toast.error("Failed to send verification email. Please try again.");
+            await supabase.auth.signOut();
+            setLoading(false);
+            return;
+          }
+
+          // Store credentials for auto-login after verification
+          setVerificationEmail(validation.data.email);
+          setVerificationPassword(validation.data.password);
+          setShowVerification(true);
+          toast.info("For security, please verify your email address to continue.");
+          setLoading(false);
+          return;
+        }
       }
 
       // Check if 2FA is enabled for this user
@@ -441,6 +480,7 @@ export default function Auth() {
         setShowLogin2FA(true);
       } else {
         toast.success("Welcome back!");
+        trackLogin('email'); // Track successful login
         navigate("/", { replace: true });
       }
     } catch (error: any) {

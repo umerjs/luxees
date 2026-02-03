@@ -5,6 +5,7 @@ import { RealtimeChannel } from "@supabase/supabase-js";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
 import { uuidSchema } from "@/lib/validation/schemas";
+import { trackAddToWishlist, formatProduct } from "@/lib/analytics";
 
 interface Favorite {
   id: string;
@@ -147,6 +148,23 @@ export const useFavorites = () => {
           return true;
         }
         throw error;
+      }
+
+      // Track add to wishlist event
+      try {
+        const { data: productData } = await supabase
+          .from('products')
+          .select('id, name, price, category')
+          .eq('id', productId)
+          .single();
+
+        if (productData) {
+          const product = formatProduct(productData, 1);
+          trackAddToWishlist(product, productData.price);
+        }
+      } catch (err) {
+        // Don't fail the whole operation if analytics fails
+        logger.error('Failed to track wishlist addition', err);
       }
 
       return true;

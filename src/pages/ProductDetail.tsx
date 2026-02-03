@@ -54,6 +54,7 @@ import {
 } from "@/components/ui/dialog";
 import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { useProductView } from "@/hooks/useProductView";
+import { trackViewItem, trackAddToCart, formatProduct } from "@/lib/analytics";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -127,6 +128,12 @@ const ProductDetail = () => {
               setSelectedVariant(defaultVariant);
               setSelectedSize(defaultVariant.size || "M");
             }
+          }
+
+          // Track product view
+          if (data) {
+            const productForAnalytics = formatProduct(data, 1);
+            trackViewItem(productForAnalytics, data.sale_price || data.price);
           }
         }
       } catch (error) {
@@ -233,6 +240,11 @@ const ProductDetail = () => {
 
     try {
       await addToCartDb(product.id, selectedVariant?.id || null, quantity);
+
+      // Track add to cart event
+      const productForAnalytics = formatProduct(product, quantity);
+      trackAddToCart(productForAnalytics, finalPrice * quantity);
+
       setAddedToCart(true);
       toast.success(`Added ${quantity} item(s) to cart`);
       setTimeout(() => setAddedToCart(false), 2000);
@@ -487,8 +499,8 @@ const ProductDetail = () => {
                       whileTap={{ scale: 0.95 }}
                       onClick={() => setSelectedImageIndex(index)}
                       className={`flex-shrink-0 w-20 h-24 rounded-xl overflow-hidden border-2 transition-all ${selectedImageIndex === index
-                          ? 'border-primary ring-2 ring-primary/30 ring-offset-2'
-                          : 'border-transparent hover:border-primary/50'
+                        ? 'border-primary ring-2 ring-primary/30 ring-offset-2'
+                        : 'border-transparent hover:border-primary/50'
                         }`}
                       aria-label={`View image ${index + 1}`}
                     >
@@ -584,8 +596,8 @@ const ProductDetail = () => {
                         <Star
                           key={star}
                           className={`w-5 h-5 ${star <= Math.round(aggregateRating.rating)
-                              ? 'fill-amber-400 text-amber-400'
-                              : 'text-gray-300'
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'text-gray-300'
                             }`}
                         />
                       ))}
@@ -696,8 +708,8 @@ const ProductDetail = () => {
                           variant={isSelected ? "default" : "outline"}
                           size="lg"
                           className={`h-12 min-w-[60px] font-medium transition-all ${isSelected
-                              ? 'gradient-primary shadow-lg scale-105'
-                              : 'hover:border-primary hover:text-primary'
+                            ? 'gradient-primary shadow-lg scale-105'
+                            : 'hover:border-primary hover:text-primary'
                             } ${isOutOfStock ? 'opacity-50 line-through' : ''}`}
                           onClick={() => handleSizeChange(size)}
                           disabled={isOutOfStock}
@@ -754,8 +766,8 @@ const ProductDetail = () => {
                   id="main-add-to-cart"
                   size="lg"
                   className={`w-full h-14 text-lg font-semibold rounded-xl transition-all ${addedToCart
-                      ? 'bg-emerald-500 hover:bg-emerald-600'
-                      : 'gradient-primary btn-glow hover:shadow-xl'
+                    ? 'bg-emerald-500 hover:bg-emerald-600'
+                    : 'gradient-primary btn-glow hover:shadow-xl'
                     }`}
                   onClick={handleAddToCart}
                   disabled={addingToCart || displayStock <= 0}

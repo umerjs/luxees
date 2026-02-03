@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Package, Mail, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { trackPurchase, formatProduct } from "@/lib/analytics";
 
 interface OrderDetails {
   id: string;
@@ -23,6 +24,7 @@ interface OrderDetails {
   shipping_country: string;
   created_at: string;
   order_items: Array<{
+    product_id: string;
     product_name: string;
     quantity: number;
     price: number;
@@ -34,11 +36,12 @@ const OrderSuccess = () => {
   const orderNumber = searchParams.get("order");
   const [loading, setLoading] = useState(true);
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
+  const [purchaseTracked, setPurchaseTracked] = useState(false);
 
   useEffect(() => {
     const verifyAndFetchOrder = async () => {
       const sessionId = searchParams.get("session_id");
-      
+
       if (sessionId) {
         try {
           const { data: { session } } = await supabase.auth.getSession();
@@ -64,12 +67,32 @@ const OrderSuccess = () => {
         try {
           const { data, error } = await supabase
             .from("orders")
-            .select(`*, order_items (product_name, quantity, price)`)
+            .select(`*, order_items (product_id, product_name, quantity, price)`)
             .eq("order_number", orderNumber)
             .maybeSingle();
 
           if (error) throw error;
           setOrderDetails(data);
+
+          // Track purchase event (only once)
+          if (data && !purchaseTracked) {
+            const items = data.order_items.map((item: any, index: number) =>
+              formatProduct({
+                id: item.product_id,
+                name: item.product_name,
+                price: item.price,
+              }, item.quantity, index)
+            );
+
+            trackPurchase(
+              data.order_number,
+              data.total_amount,
+              items,
+              data.tax_amount,
+              data.shipping_cost
+            );
+            setPurchaseTracked(true);
+          }
         } catch (error) {
           console.error("Error fetching order:", error);
         }
@@ -78,7 +101,7 @@ const OrderSuccess = () => {
     };
 
     verifyAndFetchOrder();
-  }, [orderNumber, searchParams]);
+  }, [orderNumber, searchParams, purchaseTracked]);
 
   if (loading) {
     return (
@@ -147,7 +170,7 @@ const OrderSuccess = () => {
                       </div>
                     ))}
                   </div>
-                  
+
                   <div className="mt-6 pt-4 border-t space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Subtotal</span>
