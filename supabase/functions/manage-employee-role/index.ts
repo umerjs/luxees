@@ -1,7 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1';
-import { corsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from '../_shared/cors.ts';
 
 Deno.serve(async (req) => {
+    const origin = req.headers.get('origin');
+    const corsHeaders = getCorsHeaders(origin);
+    
     if (req.method === 'OPTIONS') {
         return new Response(null, { headers: corsHeaders });
     }
@@ -93,7 +96,6 @@ Deno.serve(async (req) => {
         }
 
         // If role is changing FROM admin, check if it's the last admin
-        // 1. Check current role of target
         const { data: currentTargetRole } = await supabase
             .from('user_roles')
             .select('role')
@@ -102,14 +104,14 @@ Deno.serve(async (req) => {
 
         if (currentTargetRole?.role === 'admin' && newRole !== 'admin') {
             // Check total admin count
-            const { data: adminCount, error: countError } = await supabase
+            const { count: adminCount, error: countError } = await supabase
                 .from('user_roles')
                 .select('user_id', { count: 'exact', head: true })
                 .eq('role', 'admin');
 
             if (countError) throw countError;
 
-            if ((adminCount as any) <= 1) {
+            if ((adminCount ?? 0) <= 1) {
                 return new Response(
                     JSON.stringify({ error: 'Cannot remove the last admin' }),
                     { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -147,6 +149,8 @@ Deno.serve(async (req) => {
 
     } catch (error: any) {
         console.error('Error in manage-employee-role:', error);
+        const origin = req.headers.get('origin');
+        const corsHeaders = getCorsHeaders(origin);
         return new Response(
             JSON.stringify({ error: error.message || 'Internal server error' }),
             { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
