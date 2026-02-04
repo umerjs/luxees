@@ -1,4 +1,4 @@
-project_id = "ystppjnzvfewdbydsayu"
+project_id = "kgybyezbeeivbqwqaijg"
 
 # ============================
 # PUBLIC FUNCTIONS (No JWT required)
@@ -88,9 +88,13 @@ verify_jwt = true
 [functions.verify-admin]
 verify_jwt = false
 
-# Checkout/Payment - require authentication
-[functions.checkout]
+# Employee role management - require authentication
+[functions.manage-employee-role]
 verify_jwt = true
+
+# Checkout/Payment - allow guest checkout (auth validated in code if needed)
+[functions.checkout]
+verify_jwt = false
 
 [functions.stripe-checkout]
 verify_jwt = true

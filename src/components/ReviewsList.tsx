@@ -32,30 +32,36 @@ export const ReviewsList = ({ productId, refreshTrigger = 0 }: ReviewsListProps)
   const fetchReviews = async () => {
     try {
       const { data, error } = await supabase
-        .from("reviews")
+        .from("reviews" as never)
         .select("*")
         .eq("product_id", productId)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
+      type ReviewRow = { id: string; product_id: string; user_id: string; rating: number; review_text: string | null; created_at: string };
+      const reviewsData = data as ReviewRow[] | null;
+
       // Fetch profiles for all reviewers
-      if (data && data.length > 0) {
-        const userIds = [...new Set(data.map(r => r.user_id))];
+      if (reviewsData && reviewsData.length > 0) {
+        const userIds = [...new Set(reviewsData.map(r => r.user_id))];
         const { data: profiles } = await supabase
-          .from("profiles")
+          .from("profiles" as never)
           .select("id, full_name")
           .in("id", userIds);
 
+        type ProfileRow = { id: string; full_name: string | null };
+        const profilesData = profiles as ProfileRow[] | null;
+
         // Map profiles to reviews
-        const reviewsWithProfiles = data.map(review => ({
+        const reviewsWithProfiles = reviewsData.map(review => ({
           ...review,
-          profiles: profiles?.find(p => p.id === review.user_id) || null
+          profiles: profilesData?.find(p => p.id === review.user_id) || null
         }));
 
         setReviews(reviewsWithProfiles as Review[]);
         
-        const avg = data.reduce((acc, review) => acc + review.rating, 0) / data.length;
+        const avg = reviewsData.reduce((acc, review) => acc + review.rating, 0) / reviewsData.length;
         setAverageRating(Math.round(avg * 10) / 10);
       } else {
         setReviews([]);
