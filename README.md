@@ -28,10 +28,10 @@ LUXE is not just a storefront; it is a meticulously crafted digital experience. 
 *   **Edge Intelligence** — Serverless logic running at the edge for global scale and local speed.
 
 ### 3. Security & Trust
-*   **Two-Factor Guard** — Integrated 2FA for account protection.
+*   **Dual-Layer 2FA** — Robust Two-Factor Authentication with secure code generation and verification.
 *   **Row-Level Sovereignty** — Advanced PostgreSQL security policies protecting every user's data.
 *   **Payment Integrity** — Enterprise-grade Stripe integration for secure, global transactions.
-*   **Rate Protections** — Built-in defense against automated threats and brute force.
+*   **Redis-Powered Protection** — Industrial rate limiting via Upstash Redis to prevent automated threats.
 
 ---
 
@@ -43,28 +43,41 @@ LUXE is not just a storefront; it is a meticulously crafted digital experience. 
 | **Logic** | TanStack Query, React Hook Form | State & Form management |
 | **Aesthetics** | Tailwind CSS 4, Framer Motion | Direct Styling & Animations |
 | **Backend** | Supabase (PostgreSQL) | Identity, Database & Edge logic |
+| **Performance** | Upstash Redis | Global rate limiting & Product caching |
 | **Payments** | Stripe | Transaction orchestration |
 | **Monitor** | Sentry | Real-time observability |
 
 ---
 
-## 📁 System Architecture
+## ✵ System Architecture
 
+### 1. The Logical Flow
+LUXE follows a unidirectional data flow optimized for high-performance commerce:
+*   **Perspective Layer** (React 19): Atomic components and thematic pages.
+*   **Orchestration Layer** (TanStack Query): Intelligent caching and server-state synchronization.
+*   **Intelligence Layer** (Supabase Edge): Serverless Deno functions for secure logic (Payments, Mail).
+*   **Persistence Layer** (PostgreSQL): Secure data storage with real-time broadcast capabilities.
+
+### 2. Directory Taxonomy
 ```text
 src/
-├── components/          # Design System & UI Atoms
-│   ├── ui/             # Radix-based primitives
-│   └── admin/          # Control Panel orchestrator
-├── pages/              # Thematic route definitions
-├── hooks/              # Custom behavioral logic
-├── contexts/           # Global intent & state
-├── lib/                # Core utilities & connectors
-└── integrations/       # External API orchestration
+├── integrations/   # The Nexus — Supabase client & generated types.
+├── lib/            # The Nucleus — Low-level utilities & singleton instances.
+├── hooks/          # The Axons — Reusable behavioral logic decoupled from UI.
+├── components/     # The Atoms — Thematic UI primitives and design tokens.
+├── contexts/       # The Synapse — Global auth intent and permission state.
+└── pages/          # The Projections — Orchestrated thematic views.
 
 supabase/
-├── functions/          # Serverless Edge logic
-└── migrations/         # Immutable database evolution
+├── functions/      # Edge logic for global scale.
+└── migrations/     # Immutable evolutionary schema.
 ```
+
+### 3. Engineering Philosophy
+*   **Optimistic UI**: Immediate feedback for wishlist, cart, and reviews—syncing in the background.
+*   **Sovereign Security**: Row-Level Security (RLS) ensures data is guarded at the database level.
+*   **Virtual Performance**: Large-scale product grids transition to virtualized streams automatically.
+*   **Priority Orchestration**: Above-the-fold assets are pre-fetched via intelligent image processing.
 
 ---
 
@@ -103,10 +116,11 @@ The LUXE Control Panel provides full control over the ecosystem:
 ---
 
 ## ✦ Deployment & Scale
-The ecosystem is optimized for **Vercel** and **Supabase Edge**. For the full production checklist, consult the [DEPLOYMENT.md](./DEPLOYMENT.md).
+The ecosystem is optimized for **Vercel** and **Supabase Edge**. 
+*   **Infrastructure Guide**: [DEPLOYMENT.md](./DEPLOYMENT.md)
+*   **Engineering Philosophy**: [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ---
 
 > **Built with heart and precision by [Umer Memon](https://github.com/umermemon1)**  
 > © 2025 LUXE. All Rights Reserved.
-

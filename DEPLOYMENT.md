@@ -48,8 +48,11 @@ Define the environmental variables that will power the serverless layer:
 npx supabase secrets set STRIPE_SECRET_KEY=sk_live_...
 npx supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
 npx supabase secrets set RESEND_API_KEY=re_...
-npx supabase secrets set SUPABASE_URL=...
-npx supabase secrets set SUPABASE_SERVICE_ROLE_KEY=...
+npx supabase secrets set UPSTASH_REDIS_REST_URL=https://...
+npx supabase secrets set UPSTASH_REDIS_REST_TOKEN=AR17...
+npx supabase secrets set INTERNAL_FUNCTION_SECRET=sb_secret_...
+npx supabase secrets set SUPABASE_URL=https://your-project.supabase.co
+npx supabase secrets set SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
 
 **2.2 Function Deployment**
@@ -57,7 +60,7 @@ npx supabase secrets set SUPABASE_SERVICE_ROLE_KEY=...
 # Push the serverless logic to the edge
 npx supabase functions deploy
 ```
-*Current Active Functions:* `stripe-checkout`, `checkout`, `send-order-confirmation`, `get-recommendations`.
+*Current Active Functions:* 31 High-Performance Edge Functions, including `stripe-webhook`, `manage-employee-role`, `send-2fa-code`, and `get-recommendations`.
 
 ---
 
@@ -105,9 +108,9 @@ Update your [Auth Settings](https://supabase.com/dashboard/project/_/auth/url-co
 ---
 
 ### ✓ Production Ready Checklist
-- [ ] Database Schema Unified
-- [ ] Edge Functions Deployed & Verified
-- [ ] Production Secrets Synchronized
+- [ ] Database Schema Unified (Initial & Parity)
+- [ ] Edge Functions Deployed (31 Total)
+- [ ] Production Secrets Synchronized (Stripe, Resend, Upstash, Internal)
 - [ ] Auth Redirects Pointed to Live Domain
 - [ ] Stripe Live Mode Activated
 - [ ] SSL Encryption Active
