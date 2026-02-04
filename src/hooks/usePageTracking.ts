@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type GtagFunction = (...args: any[]) => void;
+
 declare global {
   interface Window {
-    gtag?: (...args: unknown[]) => void;
+    gtag?: GtagFunction;
   }
 }
 

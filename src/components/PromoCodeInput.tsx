@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tag, X, Check } from "lucide-react";
+import { Tag, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
@@ -63,15 +63,24 @@ export const PromoCodeInput = ({
     setIsApplying(true);
 
     try {
-      const { data, error } = await supabase.rpc("apply_discount_code", {
+      const { data, error } = await supabase.rpc("apply_discount_code" as never, {
         p_code: promoCode.toUpperCase(),
         p_order_amount: subtotal,
-      });
+      } as never);
 
       if (error) throw error;
 
-      if (data && data.length > 0) {
-        const result = data[0];
+      type DiscountResult = { 
+        discount_id: string; 
+        discount_amount: number; 
+        discount_type: string; 
+        discount_value: number; 
+        error_message: string | null 
+      };
+      
+      const results = data as DiscountResult[] | null;
+      if (results && results.length > 0) {
+        const result = results[0];
 
         if (result.error_message) {
           toast.error(result.error_message);
@@ -102,14 +111,14 @@ export const PromoCodeInput = ({
 
   if (appliedDiscount) {
     return (
-      <div className="flex items-center justify-between p-3 bg-green-50/80 backdrop-blur-sm rounded-xl border border-green-200/50 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+      <div className="flex items-center justify-between p-3 bg-accent/50 rounded-xl border border-border shadow-sm animate-in fade-in slide-in-from-bottom-2">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
             <Tag className="w-4 h-4" />
           </div>
           <div>
-            <span className="font-semibold text-green-800 tracking-wide">{appliedDiscount.code}</span>
-            <div className="text-xs text-green-600 font-medium">
+            <span className="font-semibold text-foreground tracking-wide">{appliedDiscount.code}</span>
+            <div className="text-xs text-primary font-medium">
               -${appliedDiscount.amount.toFixed(2)} savings
             </div>
           </div>
@@ -118,7 +127,7 @@ export const PromoCodeInput = ({
           variant="ghost"
           size="icon"
           onClick={handleRemoveDiscount}
-          className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-100 rounded-full"
+          className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full"
         >
           <X className="w-4 h-4" />
         </Button>
@@ -135,7 +144,7 @@ export const PromoCodeInput = ({
           value={promoCode}
           onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
           onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
-          className="pl-9 bg-white/50 border-white/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all backdrop-blur-sm h-10 rounded-xl"
+          className="pl-9 bg-background border-border focus:ring-2 focus:ring-primary/20 transition-all h-10 rounded-xl"
           disabled={isApplying}
         />
       </div>
@@ -143,7 +152,7 @@ export const PromoCodeInput = ({
         onClick={handleApplyPromo}
         disabled={isApplying || !promoCode.trim()}
         variant="outline"
-        className="bg-white/50 border-white/60 hover:bg-white hover:border-amber-200 hover:text-amber-700 transition-all rounded-xl shadow-sm"
+        className="bg-background border-border hover:bg-muted hover:border-primary/50 transition-all rounded-xl shadow-sm"
       >
         {isApplying ? "..." : "Apply"}
       </Button>
