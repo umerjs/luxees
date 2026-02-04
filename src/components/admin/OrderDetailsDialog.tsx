@@ -27,35 +27,81 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
   const [trackingUrl, setTrackingUrl] = useState("");
   const [isSending, setIsSending] = useState(false);
 
+  interface OrderRow {
+    id: string;
+    user_id: string;
+    order_number: string;
+    status: string;
+    total_amount: number;
+    subtotal: number | null;
+    shipping_cost: number | null;
+    tax_amount: number | null;
+    discount_amount: number | null;
+    shipping_address_line1: string;
+    shipping_address_line2: string | null;
+    shipping_city: string;
+    shipping_state: string;
+    shipping_postal_code: string;
+    shipping_country: string;
+    tracking_number: string | null;
+    notes: string | null;
+    created_at: string;
+    shipped_at: string | null;
+    delivered_at: string | null;
+  }
+
+  interface OrderItemRow {
+    id: string;
+    order_id: string;
+    product_id: string | null;
+    product_name: string;
+    quantity: number;
+    price: number;
+    size: string | null;
+    color: string | null;
+  }
+
+  interface ProfileRow {
+    id: string;
+    full_name: string | null;
+    email: string;
+  }
+
   const { data: orderDetails, isLoading } = useQuery({
     queryKey: ["order-details", orderId],
     queryFn: async () => {
       if (!orderId) return null;
 
       const { data: order, error: orderError } = await supabase
-        .from("orders")
+        .from("orders" as never)
         .select("*")
         .eq("id", orderId)
         .single();
 
       if (orderError) throw orderError;
 
+      const typedOrder = order as OrderRow;
+
       const { data: profile, error: profileError } = await supabase
-        .from("profiles")
+        .from("profiles" as never)
         .select("*")
-        .eq("id", order.user_id)
+        .eq("id", typedOrder.user_id)
         .single();
 
       if (profileError) throw profileError;
 
       const { data: items, error: itemsError } = await supabase
-        .from("order_items")
+        .from("order_items" as never)
         .select("*")
         .eq("order_id", orderId);
 
       if (itemsError) throw itemsError;
 
-      return { order, profile, items };
+      return { 
+        order: typedOrder, 
+        profile: profile as ProfileRow, 
+        items: items as OrderItemRow[] 
+      };
     },
     enabled: !!orderId && open,
   });

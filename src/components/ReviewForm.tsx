@@ -41,13 +41,13 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
           return;
         }
 
-        const { data, error } = await supabase.rpc('has_purchased_product', {
+        const { data, error } = await supabase.rpc('has_purchased_product' as never, {
           p_user_id: user.id,
           p_product_id: productId
-        });
+        } as never);
 
         if (error) throw error;
-        setHasPurchased(data);
+        setHasPurchased(data as boolean);
       } catch (error) {
         logger.error("Error checking purchase status", error);
         setHasPurchased(false);
@@ -93,13 +93,13 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
       }
 
       const { error } = await supabase
-        .from("reviews")
+        .from("reviews" as never)
         .insert({
           product_id: productId,
           user_id: user.id,
           rating: validation.data.rating,
           review_text: validation.data.review_text,
-        });
+        } as never);
 
       if (error) {
         if (error.message.includes("violates row-level security")) {

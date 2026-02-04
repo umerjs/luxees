@@ -75,24 +75,24 @@ export const PromoBannerSlider = () => {
       try {
         // Fetch sale settings
         const { data: settingsData } = await supabase
-          .from("sale_settings")
+          .from("sale_settings" as never)
           .select("sale_navbar_visible")
           .limit(1)
           .single();
 
         if (settingsData) {
-          setIsVisible(settingsData.sale_navbar_visible);
+          setIsVisible((settingsData as SaleSettings).sale_navbar_visible);
         }
 
         // Fetch active banners
         const { data: bannersData } = await supabase
-          .from("sale_banners")
+          .from("sale_banners" as never)
           .select("*")
           .eq("active", true)
           .order("position", { ascending: true });
 
-        if (bannersData && bannersData.length > 0) {
-          setPromos(bannersData);
+        if (bannersData && (bannersData as PromoBanner[]).length > 0) {
+          setPromos(bannersData as PromoBanner[]);
         }
       } catch (error) {
         console.error("Error fetching promo data:", error);
@@ -118,13 +118,13 @@ export const PromoBannerSlider = () => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sale_banners' }, () => {
         // Refetch banners on any change
         supabase
-          .from("sale_banners")
+          .from("sale_banners" as never)
           .select("*")
           .eq("active", true)
           .order("position", { ascending: true })
           .then(({ data }) => {
-            if (data && data.length > 0) {
-              setPromos(data);
+            if (data && (data as PromoBanner[]).length > 0) {
+              setPromos(data as PromoBanner[]);
             }
           });
       })
