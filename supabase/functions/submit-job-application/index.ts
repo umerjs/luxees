@@ -41,6 +41,7 @@ const jobApplicationSchema = z.object({
     ),
     data: z.string().min(1, { message: "File data is required" }),
   }),
+  applicantId: z.string().uuid().optional().nullable(),
 });
 
 // Generate device fingerprint for rate limiting
@@ -48,7 +49,7 @@ async function generateFingerprint(req: Request, ipAddress: string): Promise<str
   const userAgent = req.headers.get('user-agent') || '';
   const acceptLanguage = req.headers.get('accept-language') || '';
   const acceptEncoding = req.headers.get('accept-encoding') || '';
-  
+
   const fingerprintString = `${ipAddress}-${userAgent}-${acceptLanguage}-${acceptEncoding}`;
   const encoder = new TextEncoder();
   const data = encoder.encode(fingerprintString);
@@ -79,22 +80,22 @@ async function checkRateLimit(
     .eq("attempt_type", "job_application_fp")
     .single();
 
-  const data = (identifierData?.attempts || 0) > (fingerprintData?.attempts || 0) 
-    ? identifierData 
+  const data = (identifierData?.attempts || 0) > (fingerprintData?.attempts || 0)
+    ? identifierData
     : fingerprintData;
   const actualAttemptType = data === identifierData ? "job_application" : "job_application_fp";
   const actualIdentifier = data === identifierData ? identifier : fingerprint;
 
   const now = new Date();
-  
+
   if (data) {
     const lastAttempt = new Date(data.last_attempt_at);
     const minutesAgo = (now.getTime() - lastAttempt.getTime()) / 60000;
-    
+
     if (data.blocked_until && new Date(data.blocked_until) > now) {
       return { allowed: false };
     }
-    
+
     if (minutesAgo > windowMinutes) {
       await supabaseService
         .from("login_attempts")
@@ -103,7 +104,7 @@ async function checkRateLimit(
         .eq("attempt_type", actualAttemptType);
       return { allowed: true };
     }
-    
+
     if (data.attempts >= limit) {
       const blockedUntil = new Date(now.getTime() + windowMinutes * 60000);
       await supabaseService
@@ -113,7 +114,7 @@ async function checkRateLimit(
         .eq("attempt_type", actualAttemptType);
       return { allowed: false };
     }
-    
+
     await supabaseService
       .from("login_attempts")
       .update({ attempts: data.attempts + 1, last_attempt_at: now.toISOString(), fingerprint })
@@ -121,7 +122,7 @@ async function checkRateLimit(
       .eq("attempt_type", actualAttemptType);
     return { allowed: true };
   }
-  
+
   await supabaseService
     .from("login_attempts")
     .insert([
@@ -145,11 +146,11 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Rate limiting check
-    const ipAddress = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
-                     req.headers.get('x-real-ip') || 
-                     'unknown';
+    const ipAddress = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+      req.headers.get('x-real-ip') ||
+      'unknown';
     const fingerprint = await generateFingerprint(req, ipAddress);
-    
+
     const rateLimitResult = await checkRateLimit(supabase, ipAddress, fingerprint, 3, 60);
     if (!rateLimitResult.allowed) {
       console.log('Rate limit exceeded for:', ipAddress);
@@ -162,7 +163,7 @@ serve(async (req) => {
     // Parse and validate request data
     const requestData = await req.json();
     const validationResult = jobApplicationSchema.safeParse(requestData);
-    
+
     if (!validationResult.success) {
       const errors = validationResult.error.errors.map(e => e.message).join(', ');
       console.log('Validation failed:', errors);
@@ -220,6 +221,7 @@ serve(async (req) => {
         phone: validatedData.phone || null,
         cover_letter: validatedData.coverLetter || null,
         resume_path: filePath,
+        applicant_id: validatedData.applicantId || null,
         status: 'pending'
       })
       .select()
@@ -227,10 +229,10 @@ serve(async (req) => {
 
     if (insertError) {
       console.error('Application insert error:', insertError);
-      
+
       // Clean up uploaded file if database insert fails
       await supabase.storage.from('resumes').remove([filePath]);
-      
+
       return new Response(
         JSON.stringify({ error: 'Unable to submit application. Please try again.' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -272,14 +274,14 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
+      JSON.stringify({
+        success: true,
         applicationId: application.id,
         message: 'Application submitted successfully'
       }),
-      { 
-        status: 200, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       }
     );
 
@@ -287,9 +289,9 @@ serve(async (req) => {
     console.error('Error in submit-job-application function:', error);
     return new Response(
       JSON.stringify({ error: 'An unexpected error occurred. Please try again later.' }),
-      { 
-        status: 500, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       }
     );
   }

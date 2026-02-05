@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
+import AdminLayout from "@/layouts/AdminLayout";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,7 +96,7 @@ const AdminSale = () => {
         .select("*")
         .limit(1)
         .single();
-      
+
       if (settingsData) {
         setSettings(settingsData);
       }
@@ -106,7 +106,7 @@ const AdminSale = () => {
         .from("sale_banners")
         .select("*")
         .order("position", { ascending: true });
-      
+
       setBanners(bannersData || []);
 
       // Fetch products with sale prices
@@ -114,7 +114,7 @@ const AdminSale = () => {
         .from("products")
         .select("id, name, price, sale_price, image_url, stripe_enabled")
         .order("name", { ascending: true });
-      
+
       setProducts(productsData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -126,7 +126,7 @@ const AdminSale = () => {
 
   const updateSettings = async (updates: Partial<SaleSettings>) => {
     if (!settings) return;
-    
+
     try {
       const { error } = await supabase
         .from("sale_settings")
@@ -134,7 +134,7 @@ const AdminSale = () => {
         .eq("id", settings.id);
 
       if (error) throw error;
-      
+
       setSettings({ ...settings, ...updates });
       toast.success("Settings updated");
     } catch (error: any) {
@@ -150,8 +150,8 @@ const AdminSale = () => {
         .eq("id", productId);
 
       if (error) throw error;
-      
-      setProducts(products.map(p => 
+
+      setProducts(products.map(p =>
         p.id === productId ? { ...p, stripe_enabled: enabled } : p
       ));
       toast.success(`Stripe ${enabled ? 'enabled' : 'disabled'} for product`);
@@ -197,7 +197,7 @@ const AdminSale = () => {
 
   const confirmDeleteBanner = async () => {
     if (!selectedBanner) return;
-    
+
     try {
       const { error } = await supabase
         .from("sale_banners")
@@ -205,7 +205,7 @@ const AdminSale = () => {
         .eq("id", selectedBanner.id);
 
       if (error) throw error;
-      
+
       setBanners(banners.filter(b => b.id !== selectedBanner.id));
       toast.success("Banner deleted");
       setShowDeleteDialog(false);
@@ -216,7 +216,7 @@ const AdminSale = () => {
 
   const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     try {
       if (selectedBanner) {
         const { error } = await supabase
@@ -234,7 +234,7 @@ const AdminSale = () => {
         if (error) throw error;
         toast.success("Banner created");
       }
-      
+
       setShowBannerDialog(false);
       fetchData();
     } catch (error: any) {
@@ -251,8 +251,7 @@ const AdminSale = () => {
 
   return (
     <ProtectedAdminRoute>
-      <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
-        <AdminNavigation />
+      <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
@@ -297,8 +296,8 @@ const AdminSale = () => {
                         />
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {settings?.sale_navbar_visible 
-                          ? "The promotional banner is visible to all visitors" 
+                        {settings?.sale_navbar_visible
+                          ? "The promotional banner is visible to all visitors"
                           : "The promotional banner is hidden"}
                       </p>
                     </CardContent>
@@ -324,8 +323,8 @@ const AdminSale = () => {
                         />
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {settings?.sale_active 
-                          ? "Sale prices are active and visible" 
+                        {settings?.sale_active
+                          ? "Sale prices are active and visible"
                           : "Sale prices are hidden from customers"}
                       </p>
                     </CardContent>
@@ -474,7 +473,7 @@ const AdminSale = () => {
                         </TableHeader>
                         <TableBody>
                           {saleProducts.map((product) => {
-                            const discount = product.sale_price 
+                            const discount = product.sale_price
                               ? Math.round((1 - product.sale_price / product.price) * 100)
                               : 0;
                             return (
@@ -572,7 +571,7 @@ const AdminSale = () => {
             </Tabs>
           )}
         </div>
-      </div>
+      </AdminLayout>
 
       {/* Banner Dialog */}
       <Dialog open={showBannerDialog} onOpenChange={setShowBannerDialog}>
@@ -645,11 +644,10 @@ const AdminSale = () => {
                       key={option.value}
                       type="button"
                       onClick={() => setBannerFormData({ ...bannerFormData, icon_type: option.value })}
-                      className={`p-3 rounded-lg border-2 transition-all ${
-                        bannerFormData.icon_type === option.value
-                          ? "border-primary bg-primary/10"
-                          : "border-border hover:border-primary/50"
-                      }`}
+                      className={`p-3 rounded-lg border-2 transition-all ${bannerFormData.icon_type === option.value
+                        ? "border-primary bg-primary/10"
+                        : "border-border hover:border-primary/50"
+                        }`}
                     >
                       <IconComp className="h-5 w-5 mx-auto" />
                     </button>
@@ -666,11 +664,10 @@ const AdminSale = () => {
                     key={option.value}
                     type="button"
                     onClick={() => setBannerFormData({ ...bannerFormData, bg_gradient: option.value })}
-                    className={`h-10 rounded-lg ${option.preview} border-2 transition-all ${
-                      bannerFormData.bg_gradient === option.value
-                        ? "border-foreground ring-2 ring-primary"
-                        : "border-transparent"
-                    }`}
+                    className={`h-10 rounded-lg ${option.preview} border-2 transition-all ${bannerFormData.bg_gradient === option.value
+                      ? "border-foreground ring-2 ring-primary"
+                      : "border-transparent"
+                      }`}
                     title={option.label}
                   />
                 ))}

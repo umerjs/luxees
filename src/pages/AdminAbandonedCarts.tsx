@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,8 +64,7 @@ const AdminAbandonedCarts = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <AdminNavigation />
+    <AdminLayout>
       <main className="container mx-auto px-4 py-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
@@ -220,7 +219,7 @@ const AdminAbandonedCarts = () => {
           </CardContent>
         </Card>
       </main>
-    </div>
+    </AdminLayout>
   );
 };
 

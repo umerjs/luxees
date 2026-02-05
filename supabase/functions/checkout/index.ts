@@ -3,10 +3,10 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { 
-  checkCombinedRateLimit, 
+import {
+  checkCombinedRateLimit,
   rateLimitExceededResponse,
-  RATE_LIMITS 
+  RATE_LIMITS
 } from "../_shared/rateLimit.ts";
 
 // Validation schemas
@@ -27,6 +27,7 @@ const GuestShippingSchema = z.object({
   state: z.string().min(1).max(100),
   postal_code: z.string().min(1).max(20),
   country: z.string().min(1).max(100),
+  delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
 const CheckoutRequestSchema = z.object({
@@ -35,6 +36,7 @@ const CheckoutRequestSchema = z.object({
   guest_shipping: GuestShippingSchema.optional(),
   discount_code: z.string().optional(),
   shipping_method_id: z.string().uuid().optional(),
+  delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
 serve(async (req) => {
@@ -82,7 +84,7 @@ serve(async (req) => {
 
       const token = authHeader.replace('Bearer ', '');
       const { data: { user } } = await supabaseClient.auth.getUser(token);
-      
+
       if (user) {
         userId = user.id;
         userEmail = user.email || null;
@@ -139,6 +141,7 @@ serve(async (req) => {
         state: address.state,
         postal_code: address.postal_code,
         country: address.country,
+        delivery_notes: null, // Default to null for saved addresses unless we add a specific field to addresses
       };
     } else {
       return new Response(
@@ -150,7 +153,7 @@ serve(async (req) => {
     // Verify product prices and calculate totals
     let subtotal = 0;
     const validatedItems = [];
-    
+
     for (const item of validatedData.items) {
       // Fetch actual product data from database
       const { data: product, error: productError } = await supabaseService
@@ -177,7 +180,7 @@ serve(async (req) => {
           .select('price_adjustment, size, color')
           .eq('id', item.variant_id)
           .single();
-        
+
         if (variant) {
           expectedPrice += (variant.price_adjustment || 0);
           variantSize = variant.size;
@@ -224,7 +227,7 @@ serve(async (req) => {
         // Discount error - continue without discount
       } else if (discountResult && discountResult.length > 0) {
         const result = discountResult[0];
-        
+
         if (result.error_message) {
           return new Response(
             JSON.stringify({ error: result.error_message }),
@@ -248,7 +251,7 @@ serve(async (req) => {
         .select('base_cost')
         .eq('id', validatedData.shipping_method_id)
         .single();
-      
+
       if (shippingMethod) {
         shipping_cost = shippingMethod.base_cost;
       }
@@ -286,7 +289,7 @@ serve(async (req) => {
         shipping_postal_code: shippingAddress.postal_code,
         shipping_country: shippingAddress.country,
         shipping_method_id: validatedData.shipping_method_id || null,
-        notes: shippingAddress.phone ? `Phone: ${shippingAddress.phone}` : null,
+        notes: validatedData.delivery_notes || shippingAddress.delivery_notes || (shippingAddress.phone ? `Phone: ${shippingAddress.phone}` : null),
       })
       .select()
       .single();
@@ -381,7 +384,7 @@ serve(async (req) => {
   } catch (error: any) {
     const errorId = crypto.randomUUID();
     console.error('Checkout error:', error);
-    
+
     if (error instanceof z.ZodError) {
       return new Response(
         JSON.stringify({ error: 'Invalid checkout data' }),
@@ -393,9 +396,9 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: 'Unable to process checkout. Please try again.',
-        errorId 
+        errorId
       }),
       {
         status: 500,

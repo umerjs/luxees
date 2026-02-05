@@ -6,6 +6,7 @@ import { useCart } from "@/hooks/useCart";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { trackBeginCheckout, formatProduct, trackAddShippingInfo, trackAddPaymentInfo } from "@/lib/analytics";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
@@ -121,6 +122,19 @@ const Checkout = () => {
   }, [reset]);
 
   useEffect(() => {
+    if (!loading && cartItems.length > 0) {
+      const items = cartItems.map((item, index) =>
+        formatProduct({
+          id: item.product?.id,
+          name: item.product?.name,
+          price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+        }, item.quantity, index)
+      );
+      trackBeginCheckout(subtotal, items);
+    }
+  }, [loading, cartItems.length === 0]);
+
+  useEffect(() => {
     if (!loading && cartItems.length === 0) {
       toast.error("Your cart is empty");
       navigate("/cart");
@@ -139,6 +153,18 @@ const Checkout = () => {
   const total = subtotal - discountAmount + shipping + tax;
 
   const handleStripeCheckout = async () => {
+    setProcessing(true);
+
+    const items = cartItems.map((item, index) =>
+      formatProduct({
+        id: item.product?.id,
+        name: item.product?.name,
+        price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+      }, item.quantity, index)
+    );
+    trackAddPaymentInfo(total, "Stripe", items);
+    trackAddShippingInfo(total, selectedShippingMethod?.name || "Standard", items);
+
     let isValid = false;
     await handleSubmit(
       () => { isValid = true; },
@@ -146,7 +172,6 @@ const Checkout = () => {
     )();
     if (!isValid) return;
 
-    setProcessing(true);
     const formData = getValues();
 
     try {
@@ -161,6 +186,7 @@ const Checkout = () => {
             state: formData.state,
             postal_code: formData.zip,
             country: formData.country,
+            delivery_notes: formData.deliveryNotes,
           },
         },
       });
@@ -175,6 +201,18 @@ const Checkout = () => {
   };
 
   const handlePlaceOrder = async () => {
+    setProcessing(true);
+
+    const items = cartItems.map((item, index) =>
+      formatProduct({
+        id: item.product?.id,
+        name: item.product?.name,
+        price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+      }, item.quantity, index)
+    );
+    trackAddPaymentInfo(total, "Cash on Delivery", items);
+    trackAddShippingInfo(total, selectedShippingMethod?.name || "Standard", items);
+
     let isValid = false;
     await handleSubmit(
       () => { isValid = true; },
@@ -182,7 +220,6 @@ const Checkout = () => {
     )();
     if (!isValid) return;
 
-    setProcessing(true);
     const formData = getValues();
 
     try {
@@ -208,6 +245,7 @@ const Checkout = () => {
           },
           discount_code: appliedDiscount?.code,
           shipping_method_id: selectedShippingMethod?.id,
+          delivery_notes: formData.deliveryNotes,
         },
       });
 

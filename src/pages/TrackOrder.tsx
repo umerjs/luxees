@@ -8,6 +8,10 @@ import { Package, Truck, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { MessageCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { OrderChat } from "@/components/chat/OrderChat";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface OrderItem {
   id: string;
@@ -57,6 +61,8 @@ const TrackOrder = () => {
   const [orderData, setOrderData] = useState<TrackedOrder | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +71,7 @@ const TrackOrder = () => {
 
     try {
       // Use the secure database function to track order
-      const { data, error } = await supabase.rpc('track_order_by_credentials', {
+      const { data, error } = await (supabase as any).rpc('track_order_by_credentials', {
         p_order_number: orderNumber.trim(),
         p_email: email.trim()
       });
@@ -81,7 +87,7 @@ const TrackOrder = () => {
         return;
       }
 
-      if (!data || data.length === 0) {
+      if (!(data as any) || (data as any).length === 0) {
         toast({
           title: "Order not found",
           description: "No order found with this order number and email.",
@@ -93,11 +99,11 @@ const TrackOrder = () => {
 
       // The RPC returns an array, get the first (and only) result
       const order = data[0];
-      
+
       // Parse order_items and shipment from JSON
       const orderItems = (order.order_items as unknown as OrderItem[]) || [];
       const shipment = order.shipment as unknown as Shipment | null;
-      
+
       setOrderData({
         id: order.id,
         order_number: order.order_number,
@@ -121,6 +127,39 @@ const TrackOrder = () => {
         order_items: orderItems,
         shipment: shipment,
       });
+
+      // Fetch unread count if user is logged in
+      if (user) {
+        const { data: unreadData, error: unreadError } = await supabase
+          .from('order_chat_messages' as any)
+          .select('id')
+          .eq('order_id', order.id)
+          .eq('is_read', false)
+          .neq('sender_id', user.id);
+
+        if (!unreadError) {
+          setUnreadCount(unreadData?.length || 0);
+        }
+
+        // Subscribe to chat messages
+        const channel = supabase
+          .channel(`customer_chat_updates_${order.id}`)
+          .on('postgres_changes', {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'order_chat_messages' as any,
+            filter: `order_id=eq.${order.id}`
+          }, (payload) => {
+            if (payload.new.sender_id !== user.id) {
+              setUnreadCount(prev => prev + 1);
+            }
+          })
+          .subscribe();
+
+        return () => {
+          supabase.removeChannel(channel);
+        };
+      }
     } catch (error) {
       console.error("Error tracking order:", error);
       toast({
@@ -174,7 +213,7 @@ const TrackOrder = () => {
   const isStepCompleted = (step: string) => {
     if (!orderData) return false;
     const status = orderData.status;
-    
+
     switch (step) {
       case "placed":
         return true;
@@ -263,6 +302,31 @@ const TrackOrder = () => {
                       </div>
                     </div>
 
+                    {user && (orderData.status === 'shipped' || orderData.status === 'out_for_delivery') && (
+                      <Dialog onOpenChange={(open) => {
+                        if (!open) setUnreadCount(0);
+                      }}>
+                        <DialogTrigger asChild>
+                          <Button className="w-full relative bg-amber-500 hover:bg-amber-600 text-white gap-2 py-6">
+                            <MessageCircle className="h-5 w-5" />
+                            Chat with Courier
+                            {unreadCount > 0 && (
+                              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white border-2 border-white animate-pulse">
+                                {unreadCount}
+                              </span>
+                            )}
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="p-0 border-none bg-transparent max-w-sm">
+                          <OrderChat
+                            orderId={orderData.id}
+                            currentUserId={user.id}
+                            role="customer"
+                          />
+                        </DialogContent>
+                      </Dialog>
+                    )}
+
                     {/* Tracking Information */}
                     {(orderData.tracking_number || orderData.shipment?.tracking_number) && (
                       <div className="border rounded-lg p-4 bg-muted/50">
@@ -312,8 +376,8 @@ const TrackOrder = () => {
                               Payment Confirmed
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              {isStepCompleted("paid") 
-                                ? "Payment has been confirmed" 
+                              {isStepCompleted("paid")
+                                ? "Payment has been confirmed"
                                 : "Awaiting payment confirmation"}
                             </p>
                           </div>
@@ -332,8 +396,8 @@ const TrackOrder = () => {
                               Processing
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              {isStepCompleted("processing") 
-                                ? "Your order is being prepared" 
+                              {isStepCompleted("processing")
+                                ? "Your order is being prepared"
                                 : "Waiting to be processed"}
                             </p>
                           </div>
@@ -352,7 +416,7 @@ const TrackOrder = () => {
                               Shipped
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              {orderData.shipped_at 
+                              {orderData.shipped_at
                                 ? format(new Date(orderData.shipped_at), "PPp")
                                 : "Awaiting shipment"}
                             </p>
@@ -372,7 +436,7 @@ const TrackOrder = () => {
                               Delivered
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              {orderData.delivered_at 
+                              {orderData.delivered_at
                                 ? format(new Date(orderData.delivered_at), "PPp")
                                 : "Not yet delivered"}
                             </p>

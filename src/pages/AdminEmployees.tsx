@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,9 +104,7 @@ export default function AdminEmployees() {
 
   return (
     <ProtectedAdminRoute>
-      <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
-        <AdminNavigation />
-
+      <AdminLayout>
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
             <div>
@@ -269,7 +267,7 @@ export default function AdminEmployees() {
             </CardContent>
           </Card>
         </main>
-      </div>
+      </AdminLayout>
     </ProtectedAdminRoute>
   );
 }

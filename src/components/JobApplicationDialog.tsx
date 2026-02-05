@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +33,44 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
     coverLetter: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [applicantId, setApplicantId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        setApplicantId(session.user.id);
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name, email, phone')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        if (profile) {
+          setFormData(prev => ({
+            ...prev,
+            fullName: profile.full_name || prev.fullName,
+            email: profile.email || prev.email,
+            phone: profile.phone || prev.phone,
+          }));
+        } else {
+          setFormData(prev => ({
+            ...prev,
+            email: session.user.email || prev.email,
+          }));
+        }
+      }
+    };
+    if (open) {
+      fetchUser();
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'job_application_started', {
+          job_id: jobId,
+          job_title: jobTitle,
+        });
+      }
+    }
+  }, [open]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -44,7 +82,7 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ];
-    
+
     if (!allowedTypes.includes(file.type)) {
       toast.error("Please upload a PDF or Word document");
       e.target.value = "";
@@ -130,10 +168,19 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
             type: resumeFile.type,
             data: fileData,
           },
+          applicantId,
         },
       });
 
       if (error) throw error;
+
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'job_application_submitted', {
+          job_id: jobId,
+          job_title: jobTitle,
+          applicant_id: applicantId,
+        });
+      }
 
       toast.success("Application submitted successfully! We'll be in touch soon.");
       resetForm();

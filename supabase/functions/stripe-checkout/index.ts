@@ -69,7 +69,7 @@ serve(async (req) => {
 
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
-    
+
     if (userError || !user?.email) {
       throw new Error("User not authenticated or email not available");
     }
@@ -99,16 +99,16 @@ serve(async (req) => {
     logStep("Cart items fetched", { count: cartItems.length });
 
     // Initialize Stripe
-    const stripe = new Stripe(stripeKey, { 
+    const stripe = new Stripe(stripeKey, {
       apiVersion: "2025-08-27.basil" as any
     });
 
     // Check if customer exists
-    const customers = await stripe.customers.list({ 
-      email: user.email, 
-      limit: 1 
+    const customers = await stripe.customers.list({
+      email: user.email,
+      limit: 1
     });
-    
+
     let customerId: string | undefined;
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
@@ -120,8 +120,8 @@ serve(async (req) => {
       const basePrice = item.product.price;
       const adjustment = item.variant?.price_adjustment || 0;
       const finalPrice = basePrice + adjustment;
-      
-      const description = item.variant 
+
+      const description = item.variant
         ? `Size: ${item.variant.size}, Color: ${item.variant.color}`
         : undefined;
 
@@ -143,7 +143,7 @@ serve(async (req) => {
 
     // Get origin for redirect URLs
     const origin = req.headers.get("origin") || "http://localhost:8080";
-    
+
     // Create checkout session
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
@@ -152,24 +152,25 @@ serve(async (req) => {
       mode: "payment",
       success_url: `${origin}/order-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/cart`,
-      metadata: {
-        user_id: user.id,
-      },
       shipping_address_collection: {
         allowed_countries: ['US', 'CA', 'GB', 'AU'],
       },
+      metadata: {
+        user_id: user.id,
+        delivery_notes: body.delivery_notes || null,
+      },
     });
 
-    logStep("Checkout session created", { 
-      sessionId: session.id, 
-      url: session.url 
+    logStep("Checkout session created", {
+      sessionId: session.id,
+      url: session.url
     });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         url: session.url,
-        sessionId: session.id 
-      }), 
+        sessionId: session.id
+      }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
@@ -180,11 +181,11 @@ serve(async (req) => {
     const errorId = crypto.randomUUID();
     const errorMessage = error instanceof Error ? error.message : String(error);
     logStep(`[${errorId}] ERROR`, { message: errorMessage });
-    
+
     // Map error messages to user-friendly responses
     let userMessage = "Unable to process payment. Please try again.";
     let statusCode = 500;
-    
+
     if (errorMessage.includes("not authenticated") || errorMessage.includes("authorization")) {
       userMessage = "Please log in to complete your purchase.";
       statusCode = 401;
@@ -195,12 +196,12 @@ serve(async (req) => {
       userMessage = "Payment system is currently unavailable. Please try again later.";
       statusCode = 503;
     }
-    
+
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: userMessage,
-        errorId 
-      }), 
+        errorId
+      }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: statusCode,

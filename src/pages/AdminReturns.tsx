@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -138,12 +138,12 @@ const AdminReturns = () => {
 
   // Complete return and restock mutation
   const completeReturnMutation = useMutation({
-    mutationFn: async ({ 
-      returnId, 
-      orderId, 
-      refundAmount: refund 
-    }: { 
-      returnId: string; 
+    mutationFn: async ({
+      returnId,
+      orderId,
+      refundAmount: refund
+    }: {
+      returnId: string;
       orderId: string;
       refundAmount?: string;
     }) => {
@@ -153,8 +153,8 @@ const AdminReturns = () => {
       // Update return status to completed
       const { error } = await supabase
         .from("return_requests")
-        .update({ 
-          status: "completed", 
+        .update({
+          status: "completed",
           updated_at: new Date().toISOString(),
           refund_amount: refund ? parseFloat(refund) : null,
         })
@@ -213,7 +213,7 @@ const AdminReturns = () => {
 
   const handleComplete = () => {
     if (!selectedReturn) return;
-    completeReturnMutation.mutate({ 
+    completeReturnMutation.mutate({
       returnId: selectedReturn.id,
       orderId: selectedReturn.order_id,
       refundAmount: refundAmount,
@@ -250,9 +250,8 @@ const AdminReturns = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <AdminNavigation />
-      <main className="container mx-auto px-4 py-8">
+    <AdminLayout>
+      <div className="container mx-auto px-4 py-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -498,8 +497,8 @@ const AdminReturns = () => {
             )}
           </DialogContent>
         </Dialog>
-      </main>
-    </div>
+      </div>
+    </AdminLayout>
   );
 };
 

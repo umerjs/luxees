@@ -22,6 +22,7 @@ export const ShippingAddress = ({ register, errors }: ShippingAddressProps) => {
         { id: "state", label: "State *", placeholder: "NY" },
         { id: "zip", label: "ZIP Code *", placeholder: "10001" },
         { id: "country", label: "Country *", placeholder: "United States" },
+        { id: "deliveryNotes", label: "Delivery Instructions (Optional)", placeholder: "Gate code, leave at front desk, etc.", fullWidth: true },
     ];
 
     return (

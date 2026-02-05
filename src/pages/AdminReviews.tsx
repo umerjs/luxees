@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +28,7 @@ interface Review {
   product_id: string;
   user_id: string;
   rating: number;
-  review_text: string | null;
+  comment: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -48,7 +48,7 @@ export default function AdminReviews() {
         .order("created_at", { ascending: false });
 
       if (searchQuery) {
-        query = query.ilike("review_text", `%${searchQuery}%`);
+        query = query.ilike("comment", `%${searchQuery}%`);
       }
 
       if (ratingFilter !== "all") {
@@ -87,9 +87,7 @@ export default function AdminReviews() {
 
   return (
     <ProtectedAdminRoute>
-      <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
-        <AdminNavigation />
-        
+      <AdminLayout>
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="mb-8">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
@@ -242,9 +240,9 @@ export default function AdminReviews() {
                             </div>
 
                             {/* Review Text */}
-                            {review.review_text && (
+                            {review.comment && (
                               <p className="text-sm text-muted-foreground leading-relaxed">
-                                {review.review_text}
+                                {review.comment}
                               </p>
                             )}
                           </div>
@@ -263,7 +261,7 @@ export default function AdminReviews() {
             ))}
           </Tabs>
         </main>
-      </div>
+      </AdminLayout>
     </ProtectedAdminRoute>
   );
 }

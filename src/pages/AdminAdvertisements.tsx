@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +36,7 @@ const AdminAdvertisements = () => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const [formData, setFormData] = useState({
     title: "",
     image_url: "",
@@ -76,7 +76,7 @@ const AdminAdvertisements = () => {
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    
+
     if (!file.type.startsWith('image/')) {
       toast({
         title: "Invalid file",
@@ -113,7 +113,7 @@ const AdminAdvertisements = () => {
         .getPublicUrl(filePath);
 
       setFormData({ ...formData, image_url: publicUrl });
-      
+
       toast({
         title: "Success",
         description: "Image uploaded successfully",
@@ -251,9 +251,7 @@ const AdminAdvertisements = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
-      <AdminNavigation />
-      
+    <AdminLayout>
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -303,7 +301,7 @@ const AdminAdvertisements = () => {
                   {advertisements.map((ad) => (
                     <TableRow key={ad.id}>
                       <TableCell>
-                        <div 
+                        <div
                           className="w-16 h-16 rounded-lg overflow-hidden bg-muted cursor-pointer hover:ring-2 ring-primary transition-all"
                           onClick={() => {
                             setPreviewImage(ad.image_url);
@@ -320,9 +318,9 @@ const AdminAdvertisements = () => {
                       <TableCell className="font-medium">{ad.title}</TableCell>
                       <TableCell>
                         {ad.link_url ? (
-                          <a 
-                            href={ad.link_url} 
-                            target="_blank" 
+                          <a
+                            href={ad.link_url}
+                            target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 text-primary hover:underline"
                           >
@@ -540,7 +538,7 @@ const AdminAdvertisements = () => {
           />
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminLayout>
   );
 };
 

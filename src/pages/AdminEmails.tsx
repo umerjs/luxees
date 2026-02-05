@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,8 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { 
-  Mail, Send, Users, Search, History, BarChart3, 
+import {
+  Mail, Send, Users, Search, History, BarChart3,
   CheckCircle2, XCircle, Clock, Loader2, Eye, Trash2,
   RefreshCw, AlertCircle
 } from "lucide-react";
@@ -53,9 +53,9 @@ export default function AdminEmails() {
     queryKey: ["newsletter-subscribers", searchQuery],
     queryFn: async () => {
       let query = supabase
-        .from("newsletter_subscribers")
+        .from("newsletter_subscriptions")
         .select("*")
-        .eq("subscribed", true);
+        .eq("status", "active");
 
       if (searchQuery) {
         query = query.ilike("email", `%${searchQuery}%`);
@@ -63,7 +63,12 @@ export default function AdminEmails() {
 
       const { data, error } = await query.order("created_at", { ascending: false });
       if (error) throw error;
-      return data as Subscriber[];
+      return (data || []).map(sub => ({
+        id: sub.id,
+        email: sub.email,
+        subscribed: sub.status === 'active',
+        created_at: sub.created_at
+      })) as Subscriber[];
     },
   });
 
@@ -86,22 +91,35 @@ export default function AdminEmails() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("email_campaigns")
-        .select("*")
+        .select("*, email_campaign_stats(*)")
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return data as EmailCampaign[];
+      return (data || []).map((c: any) => {
+        const stats = c.email_campaign_stats?.[0]; // Assuming 1:1 or taking first
+        return {
+          id: c.id,
+          subject: c.subject,
+          message: c.content,
+          recipient_count: stats?.recipients_count || 0,
+          sent_count: stats?.recipients_count || 0, // Fallback as we don't have explicit sent count yet
+          failed_count: 0, // Not in schema yet
+          status: c.status || 'draft',
+          created_at: c.created_at,
+          completed_at: stats?.send_date || null
+        };
+      }) as EmailCampaign[];
     },
   });
 
   // Calculate stats
-  const totalSent = campaigns?.reduce((acc, c) => acc + c.sent_count, 0) || 0;
-  const totalRecipients = campaigns?.reduce((acc, c) => acc + c.recipient_count, 0) || 0;
+  const totalSent = campaigns?.reduce((acc, c) => acc + (c.sent_count || 0), 0) || 0; // sent_count might not exist in types yet?
+  const totalRecipients = campaigns?.reduce((acc, c) => acc + (c.recipient_count || 0), 0) || 0;
   const stats = {
     totalSubscribers: subscribers?.length || 0,
     totalCampaigns: campaigns?.length || 0,
     totalSent,
-    successRate: totalRecipients > 0 
+    successRate: totalRecipients > 0
       ? Math.round((totalSent / totalRecipients) * 100)
       : 0,
   };
@@ -111,7 +129,7 @@ export default function AdminEmails() {
     const template = templates?.find(t => t.id === templateId);
     if (template) {
       setSubject(template.subject);
-      setMessage(template.body.replace(/<[^>]*>/g, '')); // Strip HTML for textarea
+      setMessage(template.html_content?.replace(/<[^>]*>/g, '') || ''); // Strip HTML for textarea
     }
   };
 
@@ -159,9 +177,7 @@ export default function AdminEmails() {
 
   return (
     <ProtectedAdminRoute>
-      <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
-        <AdminNavigation />
-        
+      <AdminLayout>
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <div className="mb-8">
@@ -421,7 +437,7 @@ export default function AdminEmails() {
                   <CardDescription>
                     {subscribers?.length || 0} active subscribers
                   </CardDescription>
-                  
+
                   <div className="relative mt-4">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -535,7 +551,7 @@ export default function AdminEmails() {
             </DialogContent>
           </Dialog>
         </main>
-      </div>
+      </AdminLayout>
     </ProtectedAdminRoute>
   );
 }

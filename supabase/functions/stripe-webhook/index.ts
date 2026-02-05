@@ -150,9 +150,9 @@ async function handleCheckoutCompleted(
     .maybeSingle();
 
   if (existingOrder) {
-    logger.info('Order already exists for session', { 
-      sessionId: session.id, 
-      orderNumber: existingOrder.order_number 
+    logger.info('Order already exists for session', {
+      sessionId: session.id,
+      orderNumber: existingOrder.order_number
     });
     return;
   }
@@ -220,7 +220,7 @@ async function handleCheckoutCompleted(
       shipping_state: address.state || '',
       shipping_postal_code: address.postal_code || '',
       shipping_country: address.country || '',
-      notes: `stripe_session:${session.id}`,
+      notes: session.metadata?.delivery_notes || `stripe_session:${session.id}`,
     })
     .select()
     .single();
@@ -299,7 +299,7 @@ async function handleCheckoutExpired(
   session: Stripe.Checkout.Session
 ) {
   logger.info('Processing checkout.session.expired', { sessionId: session.id });
-  
+
   const userId = session.metadata?.user_id;
   if (!userId) return;
 
@@ -312,9 +312,9 @@ async function handlePaymentSucceeded(
   supabase: SupabaseClient<any>,
   paymentIntent: Stripe.PaymentIntent
 ) {
-  logger.info('Processing payment_intent.succeeded', { 
+  logger.info('Processing payment_intent.succeeded', {
     paymentIntentId: paymentIntent.id,
-    amount: paymentIntent.amount 
+    amount: paymentIntent.amount
   });
 
   // This is often handled by checkout.session.completed
@@ -326,7 +326,7 @@ async function handlePaymentFailed(
   supabase: SupabaseClient<any>,
   paymentIntent: Stripe.PaymentIntent
 ) {
-  logger.info('Processing payment_intent.payment_failed', { 
+  logger.info('Processing payment_intent.payment_failed', {
     paymentIntentId: paymentIntent.id,
     error: paymentIntent.last_payment_error?.message
   });
@@ -350,24 +350,24 @@ async function handleRefund(
   supabase: SupabaseClient<any>,
   charge: Stripe.Charge
 ) {
-  logger.info('Processing charge.refunded', { 
+  logger.info('Processing charge.refunded', {
     chargeId: charge.id,
     refunded: charge.refunded,
     amountRefunded: charge.amount_refunded
   });
 
   // Find order by payment intent or session
-  const paymentIntentId = typeof charge.payment_intent === 'string' 
-    ? charge.payment_intent 
+  const paymentIntentId = typeof charge.payment_intent === 'string'
+    ? charge.payment_intent
     : charge.payment_intent?.id;
 
   if (!paymentIntentId) return;
 
   // Log the refund event
-  logger.info('Refund processed', { 
-    chargeId: charge.id, 
+  logger.info('Refund processed', {
+    chargeId: charge.id,
     paymentIntentId,
-    amountRefunded: charge.amount_refunded / 100 
+    amountRefunded: charge.amount_refunded / 100
   });
 }
 
@@ -376,7 +376,7 @@ async function handleDispute(
   supabase: SupabaseClient<any>,
   dispute: Stripe.Dispute
 ) {
-  logger.info('Processing charge.dispute.created', { 
+  logger.info('Processing charge.dispute.created', {
     disputeId: dispute.id,
     reason: dispute.reason,
     amount: dispute.amount

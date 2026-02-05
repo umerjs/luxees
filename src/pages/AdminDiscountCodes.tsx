@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,13 +18,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Plus, 
-  MoreHorizontal, 
-  Edit, 
-  Trash2, 
-  Search, 
-  Tag, 
+import {
+  Plus,
+  MoreHorizontal,
+  Edit,
+  Trash2,
+  Search,
+  Tag,
   Percent,
   Ticket,
   TrendingUp,
@@ -54,17 +54,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 interface DiscountCode {
   id: string;
   code: string;
-  description: string | null;
-  discount_type: "percentage" | "fixed";
-  discount_value: number;
-  minimum_purchase: number | null;
-  usage_limit: number | null;
-  usage_count: number | null;
-  valid_from: string;
-  valid_until: string | null;
-  active: boolean;
-  applies_to: "all" | "specific" | null;
-  created_at: string;
+  active: boolean | null;
+  amount: number;
+  type: "percentage" | "fixed";
+  max_uses: number | null;
+  used_count: number | null;
+  min_purchase_amount: number | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  created_at: string | null;
 }
 
 interface Stats {
@@ -97,20 +95,20 @@ const AdminDiscountCodes = () => {
 
   useEffect(() => {
     let filtered = discountCodes;
-    
+
     if (searchTerm) {
       filtered = filtered.filter(
         (code) =>
           code.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          code.description?.toLowerCase().includes(searchTerm.toLowerCase())
+          code.code.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     if (statusFilter !== "all") {
       filtered = filtered.filter((code) => {
-        const expired = code.valid_until && new Date(code.valid_until) < new Date();
-        const limitReached = code.usage_limit && code.usage_count && code.usage_count >= code.usage_limit;
-        
+        const expired = code.ends_at && new Date(code.ends_at) < new Date();
+        const limitReached = code.max_uses && code.used_count && code.used_count >= code.max_uses;
+
         if (statusFilter === "active") return code.active && !expired && !limitReached;
         if (statusFilter === "expired") return expired || limitReached;
         if (statusFilter === "inactive") return !code.active;
@@ -137,16 +135,16 @@ const AdminDiscountCodes = () => {
       // Calculate stats
       const now = new Date();
       const activeCodes = codes.filter(c => {
-        const expired = c.valid_until && new Date(c.valid_until) < now;
-        const limitReached = c.usage_limit && c.usage_count && c.usage_count >= c.usage_limit;
+        const expired = c.ends_at && new Date(c.ends_at) < now;
+        const limitReached = c.max_uses && c.used_count && c.used_count >= c.max_uses;
         return c.active && !expired && !limitReached;
       });
       const expiredCodes = codes.filter(c => {
-        const expired = c.valid_until && new Date(c.valid_until) < now;
-        const limitReached = c.usage_limit && c.usage_count && c.usage_count >= c.usage_limit;
+        const expired = c.ends_at && new Date(c.ends_at) < now;
+        const limitReached = c.max_uses && c.used_count && c.used_count >= c.max_uses;
         return expired || limitReached;
       });
-      const totalUsage = codes.reduce((sum, c) => sum + (c.usage_count || 0), 0);
+      const totalUsage = codes.reduce((sum, c) => sum + (c.used_count || 0), 0);
 
       setStats({
         totalCodes: codes.length,
@@ -213,9 +211,9 @@ const AdminDiscountCodes = () => {
     });
   };
 
-  const isExpired = (validUntil: string | null) => {
-    if (!validUntil) return false;
-    return new Date(validUntil) < new Date();
+  const isExpired = (endsAt: string | null) => {
+    if (!endsAt) return false;
+    return new Date(endsAt) < new Date();
   };
 
   const getStatusBadge = (code: DiscountCode) => {
@@ -227,7 +225,7 @@ const AdminDiscountCodes = () => {
         </Badge>
       );
     }
-    if (isExpired(code.valid_until)) {
+    if (isExpired(code.ends_at)) {
       return (
         <Badge variant="destructive" className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 border-0">
           <Clock className="h-3 w-3 mr-1" />
@@ -235,7 +233,7 @@ const AdminDiscountCodes = () => {
         </Badge>
       );
     }
-    if (code.usage_limit && code.usage_count && code.usage_count >= code.usage_limit) {
+    if (code.max_uses && code.used_count && code.used_count >= code.max_uses) {
       return (
         <Badge variant="destructive" className="bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 border-0">
           <TrendingUp className="h-3 w-3 mr-1" />
@@ -251,16 +249,16 @@ const AdminDiscountCodes = () => {
     );
   };
 
-  const StatCard = ({ 
-    title, 
-    value, 
-    icon: Icon, 
-    gradient, 
-    delay 
-  }: { 
-    title: string; 
-    value: number; 
-    icon: React.ElementType; 
+  const StatCard = ({
+    title,
+    value,
+    icon: Icon,
+    gradient,
+    delay
+  }: {
+    title: string;
+    value: number;
+    icon: React.ElementType;
     gradient: string;
     delay: number;
   }) => (
@@ -291,9 +289,7 @@ const AdminDiscountCodes = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-purple-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
-      <AdminNavigation />
-
+    <AdminLayout>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <motion.div
@@ -312,7 +308,7 @@ const AdminDiscountCodes = () => {
               Create and manage discount codes & vouchers
             </p>
           </div>
-          <Button 
+          <Button
             onClick={handleCreate}
             className="bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white shadow-lg shadow-purple-500/25 border-0"
           >
@@ -365,7 +361,7 @@ const AdminDiscountCodes = () => {
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <Input
-                    placeholder="Search by code or description..."
+                    placeholder="Search by code..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10 bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
@@ -378,8 +374,8 @@ const AdminDiscountCodes = () => {
                       variant={statusFilter === status ? "default" : "outline"}
                       size="sm"
                       onClick={() => setStatusFilter(status)}
-                      className={statusFilter === status 
-                        ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white border-0" 
+                      className={statusFilter === status
+                        ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white border-0"
                         : "border-slate-200 dark:border-slate-600"
                       }
                     >
@@ -421,7 +417,7 @@ const AdminDiscountCodes = () => {
                     : "Create your first promo code to offer discounts to your customers"}
                 </p>
                 {!searchTerm && statusFilter === "all" && (
-                  <Button 
+                  <Button
                     onClick={handleCreate}
                     className="bg-gradient-to-r from-violet-500 to-purple-600 text-white"
                   >
@@ -474,63 +470,55 @@ const AdminDiscountCodes = () => {
                                   <Copy className="h-3 w-3" />
                                 </Button>
                               </div>
-                              {code.description && (
-                                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 max-w-xs truncate">
-                                  {code.description}
-                                </p>
-                              )}
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                              {code.discount_type === "percentage"
-                                ? `${code.discount_value}%`
-                                : `$${code.discount_value.toFixed(2)}`}
+                              {code.type === "percentage"
+                                ? `${code.amount}%`
+                                : `$${code.amount.toFixed(2)}`}
                             </span>
                             <Badge variant="outline" className="text-xs">
-                              {code.discount_type === "percentage" ? "%" : "Fixed"}
+                              {code.type === "percentage" ? "%" : "Fixed"}
                             </Badge>
                           </div>
-                          {code.minimum_purchase && code.minimum_purchase > 0 && (
+                          {code.min_purchase_amount && code.min_purchase_amount > 0 && (
                             <p className="text-xs text-slate-500 mt-1">
-                              Min: ${code.minimum_purchase}
+                              Min: ${code.min_purchase_amount}
                             </p>
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge 
-                            variant={code.applies_to === 'specific' ? 'secondary' : 'outline'}
-                            className={code.applies_to === 'specific' 
-                              ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border-0' 
-                              : 'border-slate-200 dark:border-slate-600'
-                            }
+                          <Badge
+                            variant="outline"
+                            className="border-slate-200 dark:border-slate-600"
                           >
                             <Sparkles className="h-3 w-3 mr-1" />
-                            {code.applies_to === 'specific' ? 'Select Items' : 'All Products'}
+                            All Products
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
                             <span className="font-semibold text-slate-700 dark:text-slate-300">
-                              {code.usage_count || 0}
+                              {code.used_count || 0}
                             </span>
-                            {code.usage_limit && (
-                              <span className="text-slate-400">/ {code.usage_limit}</span>
+                            {code.max_uses && (
+                              <span className="text-slate-400">/ {code.max_uses}</span>
                             )}
                           </div>
-                          {code.usage_limit && (
+                          {code.max_uses && (
                             <div className="w-20 h-1.5 bg-slate-200 dark:bg-slate-600 rounded-full mt-1 overflow-hidden">
-                              <div 
+                              <div
                                 className="h-full bg-gradient-to-r from-violet-500 to-purple-500 rounded-full transition-all"
-                                style={{ width: `${Math.min(((code.usage_count || 0) / code.usage_limit) * 100, 100)}%` }}
+                                style={{ width: `${Math.min(((code.used_count || 0) / code.max_uses) * 100, 100)}%` }}
                               />
                             </div>
                           )}
                         </TableCell>
                         <TableCell className="text-sm text-slate-600 dark:text-slate-400">
-                          {formatDate(code.valid_until)}
+                          {formatDate(code.ends_at)}
                         </TableCell>
                         <TableCell>{getStatusBadge(code)}</TableCell>
                         <TableCell className="text-right">
@@ -541,14 +529,14 @@ const AdminDiscountCodes = () => {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={() => handleCopyCode(code.code)}
                                 className="cursor-pointer"
                               >
                                 <Copy className="mr-2 h-4 w-4" />
                                 Copy Code
                               </DropdownMenuItem>
-                              <DropdownMenuItem 
+                              <DropdownMenuItem
                                 onClick={() => handleEdit(code)}
                                 className="cursor-pointer"
                               >
@@ -592,8 +580,8 @@ const AdminDiscountCodes = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="border-slate-200 dark:border-slate-600">Cancel</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleDelete} 
+            <AlertDialogAction
+              onClick={handleDelete}
               className="bg-red-500 hover:bg-red-600 text-white border-0"
             >
               Delete
@@ -601,7 +589,7 @@ const AdminDiscountCodes = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminLayout>
   );
 };
 

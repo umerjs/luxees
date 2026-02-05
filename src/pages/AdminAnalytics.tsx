@@ -1,24 +1,47 @@
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import AdminLayout from "@/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrendingUp, ShoppingBag, Users, DollarSign, Package, Star } from "lucide-react";
-import { format, subDays } from "date-fns";
+import { format, subDays, addDays } from "date-fns";
 import { Badge } from "@/components/ui/badge";
+import { DateRange } from "react-day-picker";
+import { Calendar as CalendarIcon, Filter } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const AdminAnalytics = () => {
+  const [date, setDate] = useState<DateRange | undefined>({
+    from: subDays(new Date(), 30),
+    to: new Date(),
+  });
+
   // Fetch analytics data
   const { data: analytics, isLoading } = useQuery({
-    queryKey: ["admin-analytics"],
+    queryKey: ["admin-analytics", date],
     queryFn: async () => {
-      const thirtyDaysAgo = subDays(new Date(), 30).toISOString();
+      const startDate = date?.from
+        ? date.from.toISOString()
+        : subDays(new Date(), 30).toISOString();
+
+      const endDate = date?.to
+        ? addDays(date.to, 1).toISOString()
+        : new Date().toISOString();
 
       // Get orders data
       const { data: orders, error: ordersError } = await supabase
         .from("orders")
         .select("*")
-        .gte("created_at", thirtyDaysAgo);
+        .gte("created_at", startDate)
+        .lt("created_at", endDate);
 
       if (ordersError) throw ordersError;
 
@@ -32,7 +55,7 @@ const AdminAnalytics = () => {
       // Get products
       const { data: products, error: productsError } = await supabase
         .from("products")
-        .select("*");
+        .select("*, categories(name)");
 
       if (productsError) throw productsError;
 
@@ -40,7 +63,8 @@ const AdminAnalytics = () => {
       const { data: orderItems, error: itemsError } = await supabase
         .from("order_items")
         .select("product_name, quantity, price")
-        .gte("created_at", thirtyDaysAgo);
+        .gte("created_at", startDate)
+        .lt("created_at", endDate);
 
       if (itemsError) throw itemsError;
 
@@ -67,7 +91,13 @@ const AdminAnalytics = () => {
       const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
       // Low stock products
-      const lowStockProducts = products?.filter((p) => p.stock < 10).slice(0, 5) || [];
+      const lowStockProducts = (products || [])
+        .filter((p) => p.stock < 10)
+        .map((p: any) => ({
+          ...p,
+          category: p.categories?.name || "Uncategorized"
+        }))
+        .slice(0, 5);
 
       // Get recent reviews
       const { data: recentReviews, error: reviewsError } = await supabase
@@ -97,13 +127,55 @@ const AdminAnalytics = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background">
-      <AdminNavigation />
+    <AdminLayout>
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Analytics Dashboard</h1>
-          <p className="text-muted-foreground">Last 30 days performance overview</p>
+
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+          <h1 className="text-3xl font-bold text-slate-800 dark:text-white">
+            Analytics Overview
+          </h1>
+
+          <div className="flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date"
+                  variant={"outline"}
+                  className={cn(
+                    "w-[260px] justify-start text-left font-normal bg-white dark:bg-slate-800",
+                    !date && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {date?.from ? (
+                    date.to ? (
+                      <>
+                        {format(date.from, "LLL dd, y")} -{" "}
+                        {format(date.to, "LLL dd, y")}
+                      </>
+                    ) : (
+                      format(date.from, "LLL dd, y")
+                    )
+                  ) : (
+                    <span>Pick a date range</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={date?.from}
+                  selected={date}
+                  onSelect={setDate}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
+
+        {/* Filters and Date Range - Integrated above */}
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -122,7 +194,7 @@ const AdminAnalytics = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    ${analytics?.totalRevenue.toFixed(2)}
+                    PKR {analytics?.totalRevenue.toLocaleString()}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     Last 30 days
@@ -163,7 +235,7 @@ const AdminAnalytics = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    ${analytics?.avgOrderValue.toFixed(2)}
+                    PKR {analytics?.avgOrderValue.toLocaleString()}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     Per order
@@ -196,7 +268,7 @@ const AdminAnalytics = () => {
                             </p>
                           </div>
                         </div>
-                        <p className="font-semibold">${product.revenue.toFixed(2)}</p>
+                        <p className="font-semibold">PKR {product.revenue.toLocaleString()}</p>
                       </div>
                     ))}
                   </div>
@@ -259,11 +331,10 @@ const AdminAnalytics = () => {
                             {Array.from({ length: 5 }).map((_, i) => (
                               <Star
                                 key={i}
-                                className={`h-4 w-4 ${
-                                  i < review.rating
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "text-gray-300"
-                                }`}
+                                className={`h-4 w-4 ${i < review.rating
+                                  ? "fill-yellow-400 text-yellow-400"
+                                  : "text-gray-300"
+                                  }`}
                               />
                             ))}
                           </div>
@@ -287,7 +358,7 @@ const AdminAnalytics = () => {
           </>
         )}
       </main>
-    </div>
+    </AdminLayout>
   );
 };
 

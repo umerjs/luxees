@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AdminNavigation } from "@/components/admin/AdminNavigation";
+import { Link } from "react-router-dom";
+import AdminLayout from "@/layouts/AdminLayout";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Search, FileText, Mail, Phone, Download, Eye } from "lucide-react";
+import { Search, FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import {
@@ -34,6 +35,7 @@ type JobApplication = {
   cover_letter: string | null;
   resume_path: string;
   status: string;
+  applicant_id: string | null;
   created_at: string;
   job_posting: {
     title: string;
@@ -55,6 +57,7 @@ const AdminJobApplications = () => {
         .from("job_applications")
         .select(`
           *,
+          applicant_id,
           job_posting:job_postings(title, department)
         `)
         .order("created_at", { ascending: false });
@@ -132,9 +135,7 @@ const AdminJobApplications = () => {
 
   return (
     <ProtectedAdminRoute>
-      <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
-        <AdminNavigation />
-
+      <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
@@ -144,7 +145,7 @@ const AdminJobApplications = () => {
               <Skeleton className="h-5 w-40" />
             ) : (
               <p className="text-muted-foreground">
-                {filteredApplications.length} applications
+                {filteredApplications.length} applications • <span className="text-primary font-medium italic">Accepting an application automatically promotes the user.</span>
               </p>
             )}
           </div>
@@ -202,9 +203,16 @@ const AdminJobApplications = () => {
                           <h3 className="text-lg font-semibold mb-1">
                             {application.full_name}
                           </h3>
-                          <p className="text-sm text-muted-foreground mb-2">
+                          <p className="text-sm text-muted-foreground mb-2 flex items-center">
                             {application.job_posting?.title} •{" "}
                             {application.job_posting?.department}
+                            {application.applicant_id && (
+                              <Badge variant="outline" className="ml-2 bg-primary/5 text-primary border-primary/20">
+                                <Link to={`/admin/users`} className="hover:underline flex items-center gap-1">
+                                  <User className="h-3 w-3" /> Registered User
+                                </Link>
+                              </Badge>
+                            )}
                           </p>
                           <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                             <div className="flex items-center gap-1">
@@ -339,7 +347,7 @@ const AdminJobApplications = () => {
             )}
           </DialogContent>
         </Dialog>
-      </div>
+      </AdminLayout>
     </ProtectedAdminRoute>
   );
 };
