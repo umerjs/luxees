@@ -37,9 +37,10 @@ const AdminJobPostings = () => {
   const [formData, setFormData] = useState({
     title: "",
     department: "",
-    requirements: "",
+    location: "",
+    type: "full-time",
     description: "",
-    status: "active",
+    active: true,
   });
 
   const { data: jobPostings = [], isLoading } = useQuery({
