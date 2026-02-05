@@ -8,174 +8,247 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Store, Save } from "lucide-react";
 
-interface StoreSettingsData {
-    id?: string;
-    store_name: string;
-    store_email: string;
-    currency: string;
-    tax_rate: number;
+interface TaxRate {
+  id: string;
+  name: string;
+  rate: number;
+  country: string;
+  state: string | null;
+  active: boolean | null;
 }
 
 export function StoreSettings() {
-    const [loading, setLoading] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [settings, setSettings] = useState<StoreSettingsData>({
-        store_name: "Luxee Store",
-        store_email: "",
-        currency: "PKR",
-        tax_rate: 0,
-    });
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [taxRates, setTaxRates] = useState<TaxRate[]>([]);
+  const [newTaxRate, setNewTaxRate] = useState({
+    name: "",
+    rate: 0,
+    country: "US",
+    state: "",
+  });
 
-    useEffect(() => {
-        fetchSettings();
-    }, []);
+  // Store info is managed via environment/branding
+  const [storeInfo] = useState({
+    store_name: "Luxee Store",
+    store_email: "support@luxee.com",
+    currency: "PKR",
+  });
 
-    const fetchSettings = async () => {
-        try {
-            setLoading(true);
-            const { data, error } = await supabase
-                .from("store_settings")
-                .select("*")
-                .maybeSingle();
+  useEffect(() => {
+    fetchTaxRates();
+  }, []);
 
-            if (error) throw error;
+  const fetchTaxRates = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("tax_rates")
+        .select("*")
+        .order("country");
 
-            if (data) {
-                setSettings(data);
-            }
-        } catch (error) {
-            console.error("Error fetching store settings:", error);
-            // Don't show error toast on first load if table is empty/missing to avoid admin confusion
-        } finally {
-            setLoading(false);
-        }
-    };
+      if (error) throw error;
+      setTaxRates(data || []);
+    } catch (error) {
+      console.error("Error fetching tax rates:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const handleSave = async () => {
-        try {
-            setSaving(true);
-
-            const { parse } = await import("postcss");
-            // check if row exists
-            const { data: existing } = await supabase.from("store_settings").select("id").maybeSingle();
-
-            let error;
-            if (existing) {
-                const { error: updateError } = await supabase
-                    .from("store_settings")
-                    .update({
-                        store_name: settings.store_name,
-                        store_email: settings.store_email,
-                        currency: settings.currency,
-                        tax_rate: settings.tax_rate,
-                        updated_at: new Date().toISOString(),
-                    })
-                    .eq("id", existing.id);
-                error = updateError;
-            } else {
-                const { error: insertError } = await supabase
-                    .from("store_settings")
-                    .insert([{
-                        store_name: settings.store_name,
-                        store_email: settings.store_email,
-                        currency: settings.currency,
-                        tax_rate: settings.tax_rate,
-                    }]);
-                error = insertError;
-            }
-
-            if (error) throw error;
-
-            toast.success("Store settings updated successfully");
-        } catch (error) {
-            console.error("Error saving store settings:", error);
-            toast.error("Failed to update store settings");
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    if (loading) {
-        return <div className="p-4">Loading settings...</div>;
+  const handleAddTaxRate = async () => {
+    if (!newTaxRate.name || newTaxRate.rate <= 0) {
+      toast.error("Please enter a valid tax name and rate");
+      return;
     }
 
-    return (
-        <Card className="border-slate-200 dark:border-slate-700 shadow-sm">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Store className="h-5 w-5 text-indigo-500" />
-                    General Store Settings
-                </CardTitle>
-                <CardDescription>
-                    Manage your store's basic information and regional preferences
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <Label htmlFor="storeName">Store Name</Label>
-                        <Input
-                            id="storeName"
-                            value={settings.store_name}
-                            onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
-                            placeholder="e.g. Luxee Store"
-                        />
-                    </div>
+    try {
+      setSaving(true);
+      const { error } = await supabase.from("tax_rates").insert([{
+        name: newTaxRate.name,
+        rate: newTaxRate.rate,
+        country: newTaxRate.country,
+        state: newTaxRate.state || null,
+        active: true,
+      }]);
 
-                    <div className="space-y-2">
-                        <Label htmlFor="storeEmail">Support Email</Label>
-                        <Input
-                            id="storeEmail"
-                            type="email"
-                            value={settings.store_email}
-                            onChange={(e) => setSettings({ ...settings, store_email: e.target.value })}
-                            placeholder="support@example.com"
-                        />
-                    </div>
+      if (error) throw error;
 
-                    <div className="space-y-2">
-                        <Label htmlFor="currency">Currency</Label>
-                        <Select
-                            value={settings.currency}
-                            onValueChange={(value) => setSettings({ ...settings, currency: value })}
-                        >
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select currency" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="PKR">Pakistani Rupee (PKR)</SelectItem>
-                                <SelectItem value="USD">US Dollar (USD)</SelectItem>
-                                <SelectItem value="EUR">Euro (EUR)</SelectItem>
-                                <SelectItem value="GBP">British Pound (GBP)</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
+      toast.success("Tax rate added successfully");
+      setNewTaxRate({ name: "", rate: 0, country: "US", state: "" });
+      fetchTaxRates();
+    } catch (error) {
+      console.error("Error adding tax rate:", error);
+      toast.error("Failed to add tax rate");
+    } finally {
+      setSaving(false);
+    }
+  };
 
-                    <div className="space-y-2">
-                        <Label htmlFor="taxRate">Tax Rate (%)</Label>
-                        <Input
-                            id="taxRate"
-                            type="number"
-                            min="0"
-                            max="100"
-                            step="0.01"
-                            value={settings.tax_rate}
-                            onChange={(e) => setSettings({ ...settings, tax_rate: parseFloat(e.target.value) || 0 })}
-                        />
-                    </div>
-                </div>
+  const handleDeleteTaxRate = async (id: string) => {
+    try {
+      const { error } = await supabase.from("tax_rates").delete().eq("id", id);
+      if (error) throw error;
+      toast.success("Tax rate deleted");
+      fetchTaxRates();
+    } catch (error) {
+      toast.error("Failed to delete tax rate");
+    }
+  };
 
-                <div className="flex justify-end pt-4">
-                    <Button onClick={handleSave} disabled={saving} className="bg-indigo-600 hover:bg-indigo-700">
-                        {saving ? "Saving..." : (
-                            <>
-                                <Save className="mr-2 h-4 w-4" />
-                                Save Changes
-                            </>
-                        )}
-                    </Button>
-                </div>
-            </CardContent>
-        </Card>
-    );
+  if (loading) {
+    return <div className="p-4">Loading settings...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Store Info Card */}
+      <Card className="border-slate-200 dark:border-slate-700 shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Store className="h-5 w-5 text-indigo-500" />
+            Store Information
+          </CardTitle>
+          <CardDescription>
+            Basic store information and branding
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="storeName">Store Name</Label>
+              <Input
+                id="storeName"
+                value={storeInfo.store_name}
+                disabled
+                className="bg-slate-50"
+              />
+              <p className="text-xs text-muted-foreground">Contact support to change store name</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="storeEmail">Support Email</Label>
+              <Input
+                id="storeEmail"
+                type="email"
+                value={storeInfo.store_email}
+                disabled
+                className="bg-slate-50"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="currency">Currency</Label>
+              <Select value={storeInfo.currency} disabled>
+                <SelectTrigger className="bg-slate-50">
+                  <SelectValue placeholder="Select currency" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="PKR">Pakistani Rupee (PKR)</SelectItem>
+                  <SelectItem value="USD">US Dollar (USD)</SelectItem>
+                  <SelectItem value="EUR">Euro (EUR)</SelectItem>
+                  <SelectItem value="GBP">British Pound (GBP)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Tax Rates Card */}
+      <Card className="border-slate-200 dark:border-slate-700 shadow-sm">
+        <CardHeader>
+          <CardTitle>Tax Configuration</CardTitle>
+          <CardDescription>
+            Manage tax rates for different regions
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Existing Tax Rates */}
+          {taxRates.length > 0 && (
+            <div className="space-y-2">
+              <Label>Current Tax Rates</Label>
+              <div className="space-y-2">
+                {taxRates.map((rate) => (
+                  <div key={rate.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                    <div>
+                      <span className="font-medium">{rate.name}</span>
+                      <span className="text-muted-foreground ml-2">({rate.country}{rate.state ? `, ${rate.state}` : ''})</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="font-semibold">{rate.rate}%</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:text-red-600"
+                        onClick={() => handleDeleteTaxRate(rate.id)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Add New Tax Rate */}
+          <div className="border-t pt-4">
+            <Label className="mb-3 block">Add New Tax Rate</Label>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="taxName" className="text-xs">Name</Label>
+                <Input
+                  id="taxName"
+                  value={newTaxRate.name}
+                  onChange={(e) => setNewTaxRate({ ...newTaxRate, name: e.target.value })}
+                  placeholder="e.g. Sales Tax"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="taxRate" className="text-xs">Rate (%)</Label>
+                <Input
+                  id="taxRate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={newTaxRate.rate}
+                  onChange={(e) => setNewTaxRate({ ...newTaxRate, rate: parseFloat(e.target.value) || 0 })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="taxCountry" className="text-xs">Country</Label>
+                <Input
+                  id="taxCountry"
+                  value={newTaxRate.country}
+                  onChange={(e) => setNewTaxRate({ ...newTaxRate, country: e.target.value })}
+                  placeholder="US"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="taxState" className="text-xs">State (Optional)</Label>
+                <Input
+                  id="taxState"
+                  value={newTaxRate.state}
+                  onChange={(e) => setNewTaxRate({ ...newTaxRate, state: e.target.value })}
+                  placeholder="CA"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end mt-4">
+              <Button onClick={handleAddTaxRate} disabled={saving}>
+                {saving ? "Adding..." : (
+                  <>
+                    <Save className="mr-2 h-4 w-4" />
+                    Add Tax Rate
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

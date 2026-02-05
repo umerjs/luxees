@@ -5,12 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageSquare, Phone, User, Search, Clock, CheckCircle } from "lucide-react";
+import { MessageSquare, Search } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
+interface ReturnRequest {
+    id: string;
+    order_id: string;
+    user_id: string;
+    reason: string;
+    status: string;
+    created_at: string;
+    admin_notes: string | null;
+}
+
 const SupportDashboard = () => {
-    const [tickets, setTickets] = useState<any[]>([]);
+    const [tickets, setTickets] = useState<ReturnRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState({
         open: 0,
@@ -20,14 +30,10 @@ const SupportDashboard = () => {
 
     const fetchTickets = async () => {
         try {
+            // Use return_requests as a proxy for support tickets
             const { data, error } = await supabase
-                .from('support_tickets')
-                .select(`
-                    *,
-                    profiles:user_id (
-                        full_name
-                    )
-                `)
+                .from('return_requests')
+                .select('*')
                 .order('created_at', { ascending: false });
 
             if (error) throw error;
@@ -35,11 +41,11 @@ const SupportDashboard = () => {
 
             setStats(prev => ({
                 ...prev,
-                open: (data || []).filter(t => t.status === 'open').length
+                open: (data || []).filter(t => t.status === 'pending').length
             }));
         } catch (error: any) {
             console.error("Error fetching tickets:", error.message);
-            toast.error("Failed to load support tickets");
+            toast.error("Failed to load support requests");
         } finally {
             setLoading(false);
         }
@@ -50,7 +56,7 @@ const SupportDashboard = () => {
 
         const channel = supabase
             .channel('support_updates')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets' }, () => fetchTickets())
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'return_requests' }, () => fetchTickets())
             .subscribe();
 
         return () => {
@@ -58,11 +64,11 @@ const SupportDashboard = () => {
         };
     }, []);
 
-    const getPriorityColor = (priority: string) => {
-        switch (priority) {
-            case 'urgent': return 'destructive';
-            case 'high': return 'destructive';
-            case 'medium': return 'secondary';
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'pending': return 'secondary';
+            case 'approved': return 'default';
+            case 'rejected': return 'destructive';
             default: return 'outline';
         }
     };
@@ -71,12 +77,12 @@ const SupportDashboard = () => {
 
     const filteredTickets = tickets.filter(ticket => {
         if (activeTab === 'all') return true;
-        if (activeTab === 'urgent') return ticket.priority === 'urgent' || ticket.priority === 'high';
-        return ticket.category === activeTab;
+        if (activeTab === 'pending') return ticket.status === 'pending';
+        return ticket.status === activeTab;
     });
 
     if (loading) {
-        return <div className="p-8 text-center">Loading support terminal...</div>;
+        return <div className="p-8 text-center">Loading support dashboard...</div>;
     }
 
     return (
@@ -89,9 +95,9 @@ const SupportDashboard = () => {
                     <Card>
                         <CardHeader className="pb-3">
                             <div className="flex justify-between items-center">
-                                <CardTitle>Active Tickets</CardTitle>
+                                <CardTitle>Return Requests</CardTitle>
                                 <div className="flex w-[300px] gap-2">
-                                    <Input placeholder="Search tickets..." className="h-9" />
+                                    <Input placeholder="Search requests..." className="h-9" />
                                     <Button size="sm" variant="outline">
                                         <Search className="h-4 w-4" />
                                     </Button>
@@ -102,32 +108,29 @@ const SupportDashboard = () => {
                             <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full">
                                 <TabsList className="mb-4">
                                     <TabsTrigger value="all">All</TabsTrigger>
-                                    <TabsTrigger value="urgent">Urgent</TabsTrigger>
-                                    <TabsTrigger value="returns">Returns</TabsTrigger>
-                                    <TabsTrigger value="inquiries">Inquiries</TabsTrigger>
+                                    <TabsTrigger value="pending">Pending</TabsTrigger>
+                                    <TabsTrigger value="approved">Approved</TabsTrigger>
+                                    <TabsTrigger value="rejected">Rejected</TabsTrigger>
                                 </TabsList>
                                 <div className="space-y-1">
                                     {filteredTickets.length > 0 ? (
                                         filteredTickets.map((ticket) => (
                                             <div key={ticket.id} className="flex items-start gap-4 p-4 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer border border-transparent hover:border-gray-100">
                                                 <div className="h-10 w-10 mt-1 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
-                                                    {(ticket.profiles?.full_name || "U").charAt(0)}
+                                                    R
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex justify-between items-start">
-                                                        <h4 className="font-semibold text-gray-900 truncate">{ticket.subject}</h4>
+                                                        <h4 className="font-semibold text-gray-900 truncate">Return Request</h4>
                                                         <span className="text-xs text-muted-foreground whitespace-nowrap">
                                                             {formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true })}
                                                         </span>
                                                     </div>
                                                     <p className="text-sm text-gray-500 mt-1">
-                                                        #{ticket.id.substring(0, 8)} • {ticket.profiles?.full_name || "Unknown Customer"}
+                                                        #{ticket.id.substring(0, 8)} • Reason: {ticket.reason}
                                                     </p>
                                                     <div className="flex gap-2 mt-2">
-                                                        <Badge variant={getPriorityColor(ticket.priority)} className="text-xs font-normal">
-                                                            {ticket.priority}
-                                                        </Badge>
-                                                        <Badge variant="outline" className="text-xs font-normal capitalize">
+                                                        <Badge variant={getStatusColor(ticket.status)} className="text-xs font-normal capitalize">
                                                             {ticket.status}
                                                         </Badge>
                                                     </div>
@@ -137,7 +140,7 @@ const SupportDashboard = () => {
                                     ) : (
                                         <div className="text-center py-12 text-muted-foreground bg-gray-50 rounded-xl border border-dashed">
                                             <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                                            <p>No tickets found</p>
+                                            <p>No requests found</p>
                                         </div>
                                     )}
                                 </div>
@@ -154,7 +157,7 @@ const SupportDashboard = () => {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <span className="text-sm text-muted-foreground">Open Tickets</span>
+                                <span className="text-sm text-muted-foreground">Pending Requests</span>
                                 <span className="font-bold text-xl">{stats.open}</span>
                             </div>
                             <div className="flex justify-between items-center">

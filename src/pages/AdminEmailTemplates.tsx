@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams} from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import AdminLayout from "@/layouts/AdminLayout";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,9 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Mail, Plus, Edit, Trash2, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Eye, Code, Send, Sparkles, Layout as LayoutIcon, Info } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Eye, Send, Info } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,13 +24,16 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Link } from "react-router-dom";
 
+// Match the actual database schema - uses 'body' not 'html_content'
 interface EmailTemplate {
   id: string;
   name: string;
   subject: string;
-  html_content: string;
-  created_at: string;
-  updated_at: string;
+  body: string;
+  category: string | null;
+  created_by: string | null;
+  created_at: string | null;
+  updated_at: string | null;
 }
 
 export default function AdminEmailTemplates() {
@@ -44,7 +46,8 @@ export default function AdminEmailTemplates() {
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
-    html_content: "",
+    body: "",
+    category: "",
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -77,7 +80,8 @@ export default function AdminEmailTemplates() {
       const { error } = await supabase.from("email_templates").insert([{
         name: data.name,
         subject: data.subject,
-        html_content: data.html_content,
+        body: data.body,
+        category: data.category || null,
       }]);
       if (error) throw error;
     },
@@ -98,7 +102,8 @@ export default function AdminEmailTemplates() {
         .update({
           name: data.name,
           subject: data.subject,
-          html_content: data.html_content,
+          body: data.body,
+          category: data.category || null,
         })
         .eq("id", data.id);
       if (error) throw error;
@@ -128,7 +133,7 @@ export default function AdminEmailTemplates() {
   });
 
   const resetForm = () => {
-    setFormData({ name: "", subject: "", html_content: "" });
+    setFormData({ name: "", subject: "", body: "", category: "" });
     setEditingTemplate(null);
     setOpen(false);
   };
@@ -138,7 +143,8 @@ export default function AdminEmailTemplates() {
     setFormData({
       name: template.name,
       subject: template.subject,
-      html_content: template.html_content,
+      body: template.body,
+      category: template.category || "",
     });
     setOpen(true);
   };
@@ -150,7 +156,6 @@ export default function AdminEmailTemplates() {
           type: "welcome",
           user_id: (await supabase.auth.getUser()).data.user?.id,
           test_mode: true,
-          // Overriding content if possible for preview
         }
       });
       if (error) throw error;
@@ -172,7 +177,7 @@ export default function AdminEmailTemplates() {
       year: new Date().getFullYear().toString(),
     };
 
-    let html = formData.html_content;
+    let html = formData.body;
     Object.entries(variables).forEach(([key, value]) => {
       const regex = new RegExp(`{{${key}}}`, "g");
       html = html.replace(regex, value);
@@ -268,6 +273,16 @@ export default function AdminEmailTemplates() {
                           />
                         </div>
 
+                        <div className="space-y-2">
+                          <Label htmlFor="category">Category (Optional)</Label>
+                          <Input
+                            id="category"
+                            placeholder="e.g. Marketing, Transactional"
+                            value={formData.category}
+                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                          />
+                        </div>
+
                         <div className="flex-1 flex flex-col space-y-2 min-h-[300px]">
                           <div className="flex items-center justify-between">
                             <Label htmlFor="body">Email Body (HTML)</Label>
@@ -278,8 +293,8 @@ export default function AdminEmailTemplates() {
                           <Textarea
                             id="body"
                             placeholder="<h2>Hello {{userName}}!</h2>..."
-                            value={formData.html_content}
-                            onChange={(e) => setFormData({ ...formData, html_content: e.target.value })}
+                            value={formData.body}
+                            onChange={(e) => setFormData({ ...formData, body: e.target.value })}
                             className="flex-1 font-mono text-sm resize-none bg-background border-primary/20"
                             required
                           />
@@ -294,7 +309,7 @@ export default function AdminEmailTemplates() {
                               <button
                                 key={v}
                                 type="button"
-                                onClick={() => setFormData({ ...formData, html_content: formData.html_content + ` {{${v}}}` })}
+                                onClick={() => setFormData({ ...formData, body: formData.body + ` {{${v}}}` })}
                                 className="text-[11px] px-2 py-1 bg-background border rounded hover:border-primary transition-colors"
                               >
                                 {`{{${v}}}`}
@@ -363,6 +378,11 @@ export default function AdminEmailTemplates() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <CardTitle className="text-lg">{template.name}</CardTitle>
+                        {template.category && (
+                          <span className="text-xs bg-muted px-2 py-0.5 rounded mt-1 inline-block">
+                            {template.category}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <CardDescription className="mt-2 font-semibold">
@@ -371,7 +391,7 @@ export default function AdminEmailTemplates() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                      {template.html_content}
+                      {template.body.replace(/<[^>]*>/g, '')}
                     </p>
                     <div className="flex gap-2">
                       <Button

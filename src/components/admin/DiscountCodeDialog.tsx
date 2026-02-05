@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -19,39 +18,40 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
-import { Search, X, Package } from "lucide-react";
 
 const discountCodeSchema = z.object({
   code: z.string().trim().min(2, "Code must be at least 2 characters").max(50, "Code too long"),
-  type: z.union([z.literal("percentage"), z.literal("fixed")]),
-  amount: z.number().min(0.01, "Value must be greater than 0"),
-  min_purchase_amount: z.number().min(0, "Cannot be negative").optional(),
-  max_uses: z.number().int().min(1, "Must be at least 1").optional(),
-  starts_at: z.string().min(1, "Start date required"),
-  ends_at: z.string().optional(),
+  discount_type: z.union([z.literal("percentage"), z.literal("fixed")]),
+  discount_value: z.number().min(0.01, "Value must be greater than 0"),
+  minimum_purchase: z.number().min(0, "Cannot be negative").optional(),
+  usage_limit: z.number().int().min(1, "Must be at least 1").optional(),
+  valid_from: z.string().min(1, "Start date required"),
+  valid_until: z.string().optional(),
   active: z.boolean(),
+  description: z.string().optional(),
 });
 
-type DiscountCode = z.infer<typeof discountCodeSchema> & { id?: string };
-
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image_url: string | null;
+interface DiscountCodeData {
+  id?: string;
+  code: string;
+  discount_type: "percentage" | "fixed";
+  discount_value: number;
+  minimum_purchase?: number;
+  usage_limit?: number;
+  valid_from: string;
+  valid_until?: string;
+  active: boolean;
+  description?: string;
 }
 
 interface DiscountCodeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  discountCode?: DiscountCode;
+  discountCode?: DiscountCodeData;
   onSuccess: () => void;
 }
 
@@ -63,90 +63,40 @@ export function DiscountCodeDialog({
 }: DiscountCodeDialogProps) {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [products, setProducts] = useState<Product[]>([]);
-  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
-  const [productSearch, setProductSearch] = useState("");
-  const [formData, setFormData] = useState<DiscountCode>({
+  const [formData, setFormData] = useState<DiscountCodeData>({
     code: "",
-    type: "percentage",
-    amount: 10,
-    min_purchase_amount: undefined,
-    max_uses: undefined,
-    starts_at: new Date().toISOString().split("T")[0],
-    ends_at: "",
+    discount_type: "percentage",
+    discount_value: 10,
+    minimum_purchase: undefined,
+    usage_limit: undefined,
+    valid_from: new Date().toISOString().split("T")[0],
+    valid_until: "",
     active: true,
+    description: "",
   });
-
-  useEffect(() => {
-    if (open) {
-      fetchProducts();
-    }
-  }, [open]);
 
   useEffect(() => {
     if (discountCode) {
       setFormData({
         ...discountCode,
-        starts_at: discountCode.starts_at?.split("T")[0] || "",
-        ends_at: discountCode.ends_at?.split("T")[0] || "",
+        valid_from: discountCode.valid_from?.split("T")[0] || "",
+        valid_until: discountCode.valid_until?.split("T")[0] || "",
       });
-      setSelectedProducts([]);
     } else {
       setFormData({
         code: "",
-        type: "percentage",
-        amount: 10,
-        min_purchase_amount: undefined,
-        max_uses: undefined,
-        starts_at: new Date().toISOString().split("T")[0],
-        ends_at: "",
+        discount_type: "percentage",
+        discount_value: 10,
+        minimum_purchase: undefined,
+        usage_limit: undefined,
+        valid_from: new Date().toISOString().split("T")[0],
+        valid_until: "",
         active: true,
+        description: "",
       });
-      setSelectedProducts([]);
     }
     setErrors({});
-    setProductSearch("");
   }, [discountCode, open]);
-
-  const fetchProducts = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, name, price, image_url")
-        .order("name");
-
-      if (error) throw error;
-      setProducts(data || []);
-    } catch (error) {
-      logger.error("Error fetching products", error);
-    }
-  };
-
-  const fetchLinkedProducts = async (discountCodeId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from("discount_code_products")
-        .select("product_id")
-        .eq("discount_code_id", discountCodeId);
-
-      if (error) throw error;
-      setSelectedProducts(data?.map(p => p.product_id) || []);
-    } catch (error) {
-      logger.error("Error fetching linked products", error);
-    }
-  };
-
-  const filteredProducts = products.filter(p =>
-    p.name.toLowerCase().includes(productSearch.toLowerCase())
-  );
-
-  const toggleProduct = (productId: string) => {
-    setSelectedProducts(prev =>
-      prev.includes(productId)
-        ? prev.filter(id => id !== productId)
-        : [...prev, productId]
-    );
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,15 +110,14 @@ export function DiscountCodeDialog({
       const dataToSave = {
         code: validated.code.toUpperCase(),
         active: validated.active,
-        amount: validated.amount,
-        type: validated.type,
-        max_uses: validated.max_uses || null,
-        min_purchase_amount: validated.min_purchase_amount || 0,
-        starts_at: validated.starts_at ? new Date(validated.starts_at).toISOString() : null,
-        ends_at: validated.ends_at ? new Date(validated.ends_at).toISOString() : null,
+        discount_type: validated.discount_type,
+        discount_value: validated.discount_value,
+        usage_limit: validated.usage_limit || null,
+        minimum_purchase: validated.minimum_purchase || 0,
+        valid_from: validated.valid_from ? new Date(validated.valid_from).toISOString() : new Date().toISOString(),
+        valid_until: validated.valid_until ? new Date(validated.valid_until).toISOString() : null,
+        description: validated.description || null,
       };
-
-      let discountId = discountCode?.id;
 
       if (discountCode?.id) {
         const { error } = await supabase
@@ -178,18 +127,12 @@ export function DiscountCodeDialog({
 
         if (error) throw error;
       } else {
-        const { data, error } = await supabase
+        const { error } = await supabase
           .from("discount_codes")
-          .insert(dataToSave)
-          .select("id")
-          .single();
+          .insert(dataToSave);
 
         if (error) throw error;
-        discountId = data.id;
       }
-
-      // Note: We're skipping product associations for now to fix errors quickly
-      // as the applies_to field doesn't exist in the main table.
 
       toast.success(discountCode ? "Discount code updated successfully" : "Discount code created successfully");
       onSuccess();
@@ -212,11 +155,9 @@ export function DiscountCodeDialog({
     }
   };
 
-  const selectedProductsData = products.filter(p => selectedProducts.includes(p.id));
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {discountCode ? "Edit Discount Code" : "Create Discount Code"}
@@ -246,13 +187,13 @@ export function DiscountCodeDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="type">
+              <Label htmlFor="discount_type">
                 Type <span className="text-destructive">*</span>
               </Label>
               <Select
-                value={formData.type}
+                value={formData.discount_type}
                 onValueChange={(value: "percentage" | "fixed") =>
-                  setFormData({ ...formData, type: value })
+                  setFormData({ ...formData, discount_type: value })
                 }
                 disabled={loading}
               >
@@ -264,67 +205,76 @@ export function DiscountCodeDialog({
                   <SelectItem value="fixed">Fixed Amount ($)</SelectItem>
                 </SelectContent>
               </Select>
-              {errors.type && (
-                <p className="text-sm text-destructive">{errors.type}</p>
+              {errors.discount_type && (
+                <p className="text-sm text-destructive">{errors.discount_type}</p>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="amount">
-                {formData.type === "percentage" ? "Percentage" : "Amount"}{" "}
+              <Label htmlFor="discount_value">
+                {formData.discount_type === "percentage" ? "Percentage" : "Amount"}{" "}
                 <span className="text-destructive">*</span>
               </Label>
               <Input
-                id="amount"
+                id="discount_value"
                 type="number"
                 step="0.01"
                 min="0.01"
-                max={formData.type === "percentage" ? "100" : undefined}
-                value={formData.amount}
+                max={formData.discount_type === "percentage" ? "100" : undefined}
+                value={formData.discount_value}
                 onChange={(e) =>
-                  setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })
+                  setFormData({ ...formData, discount_value: parseFloat(e.target.value) || 0 })
                 }
                 disabled={loading}
               />
-              {errors.amount && (
-                <p className="text-sm text-destructive">{errors.amount}</p>
+              {errors.discount_value && (
+                <p className="text-sm text-destructive">{errors.discount_value}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="min_purchase_amount">Minimum Purchase ($)</Label>
+              <Label htmlFor="minimum_purchase">Minimum Purchase ($)</Label>
               <Input
-                id="min_purchase_amount"
+                id="minimum_purchase"
                 type="number"
                 step="0.01"
                 min="0"
-                value={formData.min_purchase_amount || ""}
+                value={formData.minimum_purchase || ""}
                 onChange={(e) =>
-                  setFormData({ ...formData, min_purchase_amount: e.target.value ? parseFloat(e.target.value) : undefined })
+                  setFormData({ ...formData, minimum_purchase: e.target.value ? parseFloat(e.target.value) : undefined })
                 }
                 disabled={loading}
               />
-              {errors.min_purchase_amount && (
-                <p className="text-sm text-destructive">{errors.min_purchase_amount}</p>
+              {errors.minimum_purchase && (
+                <p className="text-sm text-destructive">{errors.minimum_purchase}</p>
               )}
             </div>
           </div>
 
-
+          <div className="space-y-2">
+            <Label htmlFor="description">Description (Optional)</Label>
+            <Input
+              id="description"
+              value={formData.description || ""}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              placeholder="10% off for new customers"
+              disabled={loading}
+            />
+          </div>
 
           <div className="space-y-2">
-            <Label htmlFor="max_uses">Usage Limit (Optional)</Label>
+            <Label htmlFor="usage_limit">Usage Limit (Optional)</Label>
             <Input
-              id="max_uses"
+              id="usage_limit"
               type="number"
               min="1"
-              value={formData.max_uses || ""}
+              value={formData.usage_limit || ""}
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  max_uses: e.target.value ? parseInt(e.target.value) : undefined,
+                  usage_limit: e.target.value ? parseInt(e.target.value) : undefined,
                 })
               }
               placeholder="Unlimited"
@@ -333,36 +283,36 @@ export function DiscountCodeDialog({
             <p className="text-xs text-muted-foreground">
               Leave empty for unlimited uses
             </p>
-            {errors.max_uses && (
-              <p className="text-sm text-destructive">{errors.max_uses}</p>
+            {errors.usage_limit && (
+              <p className="text-sm text-destructive">{errors.usage_limit}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="starts_at">
+              <Label htmlFor="valid_from">
                 Valid From <span className="text-destructive">*</span>
               </Label>
               <Input
-                id="starts_at"
+                id="valid_from"
                 type="date"
-                value={formData.starts_at}
-                onChange={(e) => setFormData({ ...formData, starts_at: e.target.value })}
+                value={formData.valid_from}
+                onChange={(e) => setFormData({ ...formData, valid_from: e.target.value })}
                 disabled={loading}
               />
-              {errors.starts_at && (
-                <p className="text-sm text-destructive">{errors.starts_at}</p>
+              {errors.valid_from && (
+                <p className="text-sm text-destructive">{errors.valid_from}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ends_at">Valid Until (Optional)</Label>
+              <Label htmlFor="valid_until">Valid Until (Optional)</Label>
               <Input
-                id="ends_at"
+                id="valid_until"
                 type="date"
-                value={formData.ends_at}
-                onChange={(e) => setFormData({ ...formData, ends_at: e.target.value })}
-                min={formData.starts_at}
+                value={formData.valid_until}
+                onChange={(e) => setFormData({ ...formData, valid_until: e.target.value })}
+                min={formData.valid_from}
                 disabled={loading}
               />
               <p className="text-xs text-muted-foreground">
@@ -370,8 +320,6 @@ export function DiscountCodeDialog({
               </p>
             </div>
           </div>
-
-
 
           <div className="flex items-center space-x-2">
             <Switch

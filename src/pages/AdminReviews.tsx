@@ -28,7 +28,7 @@ interface Review {
   product_id: string;
   user_id: string;
   rating: number;
-  comment: string | null;
+  review_text: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -48,7 +48,7 @@ export default function AdminReviews() {
         .order("created_at", { ascending: false });
 
       if (searchQuery) {
-        query = query.ilike("comment", `%${searchQuery}%`);
+        query = query.ilike("review_text", `%${searchQuery}%`);
       }
 
       if (ratingFilter !== "all") {
@@ -240,9 +240,9 @@ export default function AdminReviews() {
                             </div>
 
                             {/* Review Text */}
-                            {review.comment && (
+                            {review.review_text && (
                               <p className="text-sm text-muted-foreground leading-relaxed">
-                                {review.comment}
+                                {review.review_text}
                               </p>
                             )}
                           </div>

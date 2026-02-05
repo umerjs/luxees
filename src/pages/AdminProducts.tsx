@@ -238,7 +238,7 @@ const AdminProducts = () => {
     try {
       const { error } = await supabase
         .from('products')
-        .update({ category_id: categoryId })
+        .update({ category: categoryId })
         .in('id', selectedIds);
 
       if (error) throw error;
