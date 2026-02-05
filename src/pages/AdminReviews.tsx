@@ -48,7 +48,7 @@ export default function AdminReviews() {
         .order("created_at", { ascending: false });
 
       if (searchQuery) {
-        query = query.ilike("comment", `%${searchQuery}%`);
+        query = query.ilike("review_text", `%${searchQuery}%`);
       }
 
       if (ratingFilter !== "all") {
