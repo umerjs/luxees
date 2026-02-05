@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Mail, Send, Users, Search, History, BarChart3,
   CheckCircle2, XCircle, Clock, Loader2, Eye, Trash2,
@@ -44,18 +44,17 @@ export default function AdminEmails() {
   const [message, setMessage] = useState("");
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [selectedCampaign, setSelectedCampaign] = useState<EmailCampaign | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch subscribers
+  // Fetch subscribers from newsletter_subscribers table (correct table name)
   const { data: subscribers, isLoading: loadingSubscribers } = useQuery({
     queryKey: ["newsletter-subscribers", searchQuery],
     queryFn: async () => {
       let query = supabase
-        .from("newsletter_subscriptions")
+        .from("newsletter_subscribers")
         .select("*")
-        .eq("status", "active");
+        .eq("subscribed", true);
 
       if (searchQuery) {
         query = query.ilike("email", `%${searchQuery}%`);
@@ -66,8 +65,8 @@ export default function AdminEmails() {
       return (data || []).map(sub => ({
         id: sub.id,
         email: sub.email,
-        subscribed: sub.status === 'active',
-        created_at: sub.created_at
+        subscribed: sub.subscribed ?? true,
+        created_at: sub.created_at || new Date().toISOString()
       })) as Subscriber[];
     },
   });
@@ -85,35 +84,32 @@ export default function AdminEmails() {
     },
   });
 
-  // Fetch campaign history
+  // Fetch campaign history from email_campaigns table
   const { data: campaigns, isLoading: loadingCampaigns, refetch: refetchCampaigns } = useQuery({
     queryKey: ["email-campaigns"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("email_campaigns")
-        .select("*, email_campaign_stats(*)")
+        .select("*")
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data || []).map((c: any) => {
-        const stats = c.email_campaign_stats?.[0]; // Assuming 1:1 or taking first
-        return {
-          id: c.id,
-          subject: c.subject,
-          message: c.content,
-          recipient_count: stats?.recipients_count || 0,
-          sent_count: stats?.recipients_count || 0, // Fallback as we don't have explicit sent count yet
-          failed_count: 0, // Not in schema yet
-          status: c.status || 'draft',
-          created_at: c.created_at,
-          completed_at: stats?.send_date || null
-        };
-      }) as EmailCampaign[];
+      return (data || []).map((c) => ({
+        id: c.id,
+        subject: c.subject,
+        message: c.message,
+        recipient_count: c.recipient_count || 0,
+        sent_count: c.sent_count || 0,
+        failed_count: c.failed_count || 0,
+        status: c.status || 'pending',
+        created_at: c.created_at,
+        completed_at: c.completed_at || null
+      })) as EmailCampaign[];
     },
   });
 
   // Calculate stats
-  const totalSent = campaigns?.reduce((acc, c) => acc + (c.sent_count || 0), 0) || 0; // sent_count might not exist in types yet?
+  const totalSent = campaigns?.reduce((acc, c) => acc + (c.sent_count || 0), 0) || 0;
   const totalRecipients = campaigns?.reduce((acc, c) => acc + (c.recipient_count || 0), 0) || 0;
   const stats = {
     totalSubscribers: subscribers?.length || 0,
@@ -129,7 +125,7 @@ export default function AdminEmails() {
     const template = templates?.find(t => t.id === templateId);
     if (template) {
       setSubject(template.subject);
-      setMessage(template.html_content?.replace(/<[^>]*>/g, '') || ''); // Strip HTML for textarea
+      setMessage(template.body?.replace(/<[^>]*>/g, '') || '');
     }
   };
 
@@ -146,7 +142,7 @@ export default function AdminEmails() {
     onSuccess: (data) => {
       toast({
         title: "Campaign Sent!",
-        description: `Successfully sent to ${data.sent_count} of ${data.total_subscribers} subscribers.`,
+        description: `Successfully sent to ${data?.sent_count || 0} of ${data?.total_subscribers || 0} subscribers.`,
       });
       setSubject("");
       setMessage("");
@@ -159,6 +155,24 @@ export default function AdminEmails() {
         description: error instanceof Error ? error.message : "Failed to send campaign",
         variant: "destructive",
       });
+    },
+  });
+
+  // Delete subscriber mutation
+  const deleteSubscriberMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("newsletter_subscribers")
+        .update({ subscribed: false })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["newsletter-subscribers"] });
+      toast({ title: "Subscriber removed" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to remove subscriber", variant: "destructive" });
     },
   });
 
@@ -408,15 +422,8 @@ export default function AdminEmails() {
                             )}
                             <div className="text-right">
                               <p className="font-medium">{campaign.recipient_count}</p>
-                              <p className="text-xs text-muted-foreground">Recipients</p>
+                              <p className="text-xs text-muted-foreground">Total</p>
                             </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSelectedCampaign(campaign)}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
                           </div>
                         </div>
                       ))}
@@ -430,56 +437,63 @@ export default function AdminEmails() {
             <TabsContent value="subscribers">
               <Card className="border-primary/20 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5" />
-                    Newsletter Subscribers
-                  </CardTitle>
-                  <CardDescription>
-                    {subscribers?.length || 0} active subscribers
-                  </CardDescription>
-
-                  <div className="relative mt-4">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search by email..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10"
-                    />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Users className="h-5 w-5" />
+                        Newsletter Subscribers
+                      </CardTitle>
+                      <CardDescription>{subscribers?.length || 0} active subscribers</CardDescription>
+                    </div>
+                    <div className="relative w-64">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search by email..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>
                   {loadingSubscribers ? (
                     <div className="text-center py-8 text-muted-foreground">
                       <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
-                      Loading...
+                      Loading subscribers...
                     </div>
                   ) : !subscribers?.length ? (
                     <div className="text-center py-12 text-muted-foreground">
                       <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                      <p>No subscribers found</p>
+                      <p>No subscribers yet</p>
+                      <p className="text-sm">Subscribers will appear here when they sign up</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      {subscribers.map((subscriber) => (
+                      {subscribers.map((sub) => (
                         <div
-                          key={subscriber.id}
+                          key={sub.id}
                           className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-semibold">
-                              {subscriber.email.slice(0, 2).toUpperCase()}
+                            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                              <Mail className="h-5 w-5 text-primary" />
                             </div>
                             <div>
-                              <p className="font-medium">{subscriber.email}</p>
+                              <p className="font-medium">{sub.email}</p>
                               <p className="text-xs text-muted-foreground">
-                                Subscribed {format(new Date(subscriber.created_at), "MMM d, yyyy")}
+                                Joined {format(new Date(sub.created_at), "MMM d, yyyy")}
                               </p>
                             </div>
                           </div>
-                          <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
-                            Active
-                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => deleteSubscriberMutation.mutate(sub.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
                       ))}
                     </div>
@@ -491,63 +505,17 @@ export default function AdminEmails() {
 
           {/* Preview Dialog */}
           <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Email Preview</DialogTitle>
-                <DialogDescription>
-                  This is how your email will appear to subscribers
-                </DialogDescription>
               </DialogHeader>
-              <div className="border rounded-lg p-6 bg-muted/20">
-                <div className="mb-4 pb-4 border-b">
+              <div className="border rounded-lg p-6 bg-white">
+                <div className="border-b pb-4 mb-4">
                   <p className="text-sm text-muted-foreground">Subject:</p>
                   <p className="font-semibold">{subject}</p>
                 </div>
                 <div className="whitespace-pre-wrap">{message}</div>
               </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Campaign Details Dialog */}
-          <Dialog open={!!selectedCampaign} onOpenChange={() => setSelectedCampaign(null)}>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Campaign Details</DialogTitle>
-              </DialogHeader>
-              {selectedCampaign && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-lg">{selectedCampaign.subject}</h3>
-                    {getStatusBadge(selectedCampaign.status)}
-                  </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="p-4 bg-muted/50 rounded-lg text-center">
-                      <p className="text-2xl font-bold text-green-600">{selectedCampaign.sent_count}</p>
-                      <p className="text-sm text-muted-foreground">Sent</p>
-                    </div>
-                    <div className="p-4 bg-muted/50 rounded-lg text-center">
-                      <p className="text-2xl font-bold text-destructive">{selectedCampaign.failed_count}</p>
-                      <p className="text-sm text-muted-foreground">Failed</p>
-                    </div>
-                    <div className="p-4 bg-muted/50 rounded-lg text-center">
-                      <p className="text-2xl font-bold">{selectedCampaign.recipient_count}</p>
-                      <p className="text-sm text-muted-foreground">Total</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-2">Message:</p>
-                    <div className="p-4 bg-muted/30 rounded-lg whitespace-pre-wrap text-sm">
-                      {selectedCampaign.message}
-                    </div>
-                  </div>
-                  <div className="flex justify-between text-sm text-muted-foreground">
-                    <p>Created: {format(new Date(selectedCampaign.created_at), "PPpp")}</p>
-                    {selectedCampaign.completed_at && (
-                      <p>Completed: {format(new Date(selectedCampaign.completed_at), "PPpp")}</p>
-                    )}
-                  </div>
-                </div>
-              )}
             </DialogContent>
           </Dialog>
         </main>
