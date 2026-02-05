@@ -35,8 +35,8 @@ type JobApplication = {
   cover_letter: string | null;
   resume_path: string;
   status: string;
-  applicant_id: string | null;
   created_at: string;
+  updated_at: string;
   job_posting: {
     title: string;
     department: string;
@@ -57,13 +57,12 @@ const AdminJobApplications = () => {
         .from("job_applications")
         .select(`
           *,
-          applicant_id,
           job_posting:job_postings(title, department)
         `)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as JobApplication[];
+      return (data || []) as unknown as JobApplication[];
     },
   });
 
