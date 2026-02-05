@@ -58,7 +58,14 @@ const AdminJobPostings = () => {
 
   const createMutation = useMutation({
     mutationFn: async (newJob: typeof formData) => {
-      const { error } = await supabase.from("job_postings").insert([newJob]);
+      const { error } = await supabase.from("job_postings").insert([{
+        title: newJob.title,
+        department: newJob.department,
+        location: newJob.location,
+        type: newJob.type,
+        description: newJob.description,
+        active: newJob.active,
+      }]);
       if (error) throw error;
     },
     onSuccess: () => {
