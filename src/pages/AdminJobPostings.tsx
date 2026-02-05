@@ -119,9 +119,10 @@ const AdminJobPostings = () => {
     setFormData({
       title: "",
       department: "",
-      requirements: "",
+      location: "",
+      type: "full-time",
       description: "",
-      status: "active",
+      active: true,
     });
     setEditingJob(null);
   };
@@ -131,9 +132,10 @@ const AdminJobPostings = () => {
     setFormData({
       title: job.title,
       department: job.department,
-      requirements: job.requirements || "",
+      location: job.location,
+      type: job.type,
       description: job.description,
-      status: job.status || "active",
+      active: job.active,
     });
     setIsDialogOpen(true);
   };
