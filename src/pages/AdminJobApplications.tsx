@@ -205,13 +205,6 @@ const AdminJobApplications = () => {
                           <p className="text-sm text-muted-foreground mb-2 flex items-center">
                             {application.job_posting?.title} •{" "}
                             {application.job_posting?.department}
-                            {application.applicant_id && (
-                              <Badge variant="outline" className="ml-2 bg-primary/5 text-primary border-primary/20">
-                                <Link to={`/admin/users`} className="hover:underline flex items-center gap-1">
-                                  <User className="h-3 w-3" /> Registered User
-                                </Link>
-                              </Badge>
-                            )}
                           </p>
                           <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                             <div className="flex items-center gap-1">

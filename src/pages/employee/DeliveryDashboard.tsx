@@ -11,90 +11,75 @@ import {
     Navigation,
     Phone,
     CheckCircle,
-    XCircle,
     Package,
     Search,
-    ChevronRight,
-    MessageCircle
 } from "lucide-react";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { OrderChat } from "@/components/chat/OrderChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
+
+interface Delivery {
+    id: string;
+    order_number: string;
+    customer: string;
+    address: string;
+    phone: string;
+    status: string;
+    time_slot: string;
+    packages: number;
+    instructions: string;
+    order_id: string;
+}
 
 const DeliveryDashboard = () => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState("active");
     const [loading, setLoading] = useState(true);
-    const [deliveries, setDeliveries] = useState<any[]>([]);
-    const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
+    const [deliveries, setDeliveries] = useState<Delivery[]>([]);
 
     const fetchDeliveries = async () => {
         if (!user?.id) return;
 
         try {
-            const { data, error }: { data: any, error: any } = await supabase
-                .from('order_assignments')
+            // Fetch orders assigned to this delivery person (shipped status)
+            const { data, error } = await supabase
+                .from('orders')
                 .select(`
                     id,
+                    order_number,
                     status,
+                    shipping_address_line1,
+                    shipping_city,
+                    shipping_state,
                     notes,
-                    assigned_at,
-                    orders (
-                        id,
-                        order_number,
-                        shipping_address_line1,
-                        shipping_city,
-                        shipping_state,
-                        notes,
-                        profiles (
-                            full_name,
-                            phone
-                        )
+                    created_at,
+                    profiles:user_id (
+                        full_name,
+                        phone
                     )
                 `)
-                .eq('employee_id', user.id)
-                .order('assigned_at', { ascending: false }) as any;
+                .in('status', ['shipped', 'out_for_delivery', 'delivered'])
+                .order('created_at', { ascending: false })
+                .limit(50);
 
             if (error) throw error;
 
-            // Fetch unread chat counts for these orders
-            const orderIds = data.map((a: any) => a.orders?.id).filter(Boolean);
-            if (orderIds.length > 0) {
-                const { data: unreadData, error: unreadError } = await supabase
-                    .from('order_chat_messages' as any)
-                    .select('order_id, is_read, sender_id')
-                    .in('order_id', orderIds)
-                    .eq('is_read', false)
-                    .neq('sender_id', user.id);
-
-                if (!unreadError && unreadData) {
-                    const counts: Record<string, number> = {};
-                    unreadData.forEach((msg: any) => {
-                        counts[msg.order_id] = (counts[msg.order_id] || 0) + 1;
-                    });
-                    setUnreadCounts(counts);
-                }
-            }
-
-            // Transform data to match UI expectations
-            const transformed = data.map((assignment: any) => ({
-                assignment_id: assignment.id,
-                id: assignment.orders?.order_number || assignment.id,
-                customer: assignment.orders?.profiles?.full_name || "Customer",
-                address: `${assignment.orders?.shipping_address_line1 || ""}, ${assignment.orders?.shipping_city || ""}, ${assignment.orders?.shipping_state || ""}`,
-                phone: assignment.orders?.profiles?.phone || "",
-                status: assignment.status,
-                time_slot: assignment.assigned_at ? format(new Date(assignment.assigned_at), 'MMM dd, h:mm a') : "As soon as possible",
-                packages: 1, // Defaulting to 1 for now or we could count order_items
-                instructions: assignment.notes || assignment.orders?.notes || "",
-                order_id: assignment.orders?.id
+            const transformed: Delivery[] = (data || []).map((order: any) => ({
+                id: order.id,
+                order_number: order.order_number,
+                customer: order.profiles?.full_name || "Customer",
+                address: `${order.shipping_address_line1 || ""}, ${order.shipping_city || ""}, ${order.shipping_state || ""}`,
+                phone: order.profiles?.phone || "",
+                status: order.status,
+                time_slot: format(new Date(order.created_at), 'MMM dd, h:mm a'),
+                packages: 1,
+                instructions: order.notes || "",
+                order_id: order.id
             }));
 
             setDeliveries(transformed);
         } catch (error: any) {
             console.error("Error fetching deliveries:", error.message);
-            toast.error("Failed to load your route");
+            toast.error("Failed to load deliveries");
         } finally {
             setLoading(false);
         }
@@ -102,56 +87,24 @@ const DeliveryDashboard = () => {
 
     useEffect(() => {
         fetchDeliveries();
-
-        // Realtime subscription
-        if (!user?.id) return;
-
-        const channel = supabase
-            .channel(`delivery_updates_${user.id}`)
-            .on('postgres_changes', {
-                event: '*',
-                schema: 'public',
-                table: 'order_assignments',
-                filter: `employee_id=eq.${user.id}`
-            }, () => {
-                fetchDeliveries();
-            })
-            .on('postgres_changes', {
-                event: 'INSERT',
-                schema: 'public',
-                table: 'order_chat_messages' as any,
-            }, (payload) => {
-                // Check if this message is for one of our orders and not from us
-                const orderId = payload.new.order_id;
-                if (payload.new.sender_id !== user.id) {
-                    setUnreadCounts(prev => ({
-                        ...prev,
-                        [orderId]: (prev[orderId] || 0) + 1
-                    }));
-                }
-            })
-            .subscribe();
-
-        return () => {
-            supabase.removeChannel(channel);
-        };
     }, [user?.id]);
 
-    const handleStatusUpdate = async (assignmentId: string, newStatus: string) => {
+    const handleStatusUpdate = async (orderId: string, newStatus: string) => {
         try {
-            const { error } = await (supabase
-                .from('order_assignments') as any)
-                .update({
-                    status: newStatus,
-                    completed_at: newStatus === 'delivered' ? new Date().toISOString() : null
-                })
-                .eq('id', assignmentId);
+            const updateData: any = { status: newStatus };
+            if (newStatus === 'delivered') {
+                updateData.delivered_at = new Date().toISOString();
+            }
+
+            const { error } = await supabase
+                .from('orders')
+                .update(updateData)
+                .eq('id', orderId);
 
             if (error) throw error;
 
             toast.success(`Order marked as ${newStatus.replace('_', ' ')}`);
-            // Local state update is handled by realtime subscription, 
-            // but we can update it manually for faster feedback if desired.
+            fetchDeliveries();
         } catch (error: any) {
             toast.error("Failed to update status: " + error.message);
         }
@@ -166,54 +119,28 @@ const DeliveryDashboard = () => {
     };
 
     if (loading) {
-        return <div className="p-8 text-center">Loading route...</div>;
+        return <div className="p-8 text-center">Loading deliveries...</div>;
     }
 
-    const activeDeliveries = deliveries.filter(d => d.status !== 'delivered' && d.status !== 'failed');
-    const completedDeliveries = deliveries.filter(d => d.status === 'delivered' || d.status === 'failed');
+    const activeDeliveries = deliveries.filter(d => d.status !== 'delivered');
+    const completedDeliveries = deliveries.filter(d => d.status === 'delivered');
 
-    const DeliveryCard = ({ delivery }: { delivery: any }) => (
+    const DeliveryCard = ({ delivery }: { delivery: Delivery }) => (
         <Card className="mb-4 overflow-hidden border-l-4 border-l-primary">
             <CardContent className="p-5">
                 <div className="flex justify-between items-start mb-3">
                     <div className="flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-lg">{delivery.id}</h3>
-                            <Badge variant={delivery.status === 'out_for_delivery' ? 'default' : 'secondary'} className="capitalize">
+                            <h3 className="font-bold text-lg">{delivery.order_number}</h3>
+                            <Badge variant={delivery.status === 'shipped' ? 'default' : 'secondary'} className="capitalize">
                                 {delivery.status.replace(/_/g, ' ')}
                             </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground mt-1">{delivery.time_slot}</p>
                     </div>
-                    <div className="flex gap-2">
-                        <Dialog onOpenChange={(open) => {
-                            if (!open) {
-                                // Clear unread count when closing chat (assumed read)
-                                setUnreadCounts(prev => ({ ...prev, [delivery.order_id]: 0 }));
-                            }
-                        }}>
-                            <DialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="relative text-amber-600 hover:text-amber-700 hover:bg-amber-50">
-                                    <MessageCircle className="h-5 w-5" />
-                                    {unreadCounts[delivery.order_id] > 0 && (
-                                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white border-2 border-white animate-pulse">
-                                            {unreadCounts[delivery.order_id]}
-                                        </span>
-                                    )}
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent className="p-0 border-none bg-transparent max-w-sm">
-                                <OrderChat
-                                    orderId={delivery.order_id}
-                                    currentUserId={user?.id || ""}
-                                    role="employee"
-                                />
-                            </DialogContent>
-                        </Dialog>
-                        <Button variant="ghost" size="icon" onClick={() => openMap(delivery.address)}>
-                            <Navigation className="h-5 w-5 text-blue-600" />
-                        </Button>
-                    </div>
+                    <Button variant="ghost" size="icon" onClick={() => openMap(delivery.address)}>
+                        <Navigation className="h-5 w-5 text-blue-600" />
+                    </Button>
                 </div>
 
                 <div className="space-y-3 mb-4">
@@ -238,7 +165,7 @@ const DeliveryDashboard = () => {
                         Call
                     </Button>
                     {delivery.status !== 'delivered' ? (
-                        <Button className="w-full bg-green-600 hover:bg-green-700" onClick={() => handleStatusUpdate(delivery.assignment_id, 'delivered')}>
+                        <Button className="w-full bg-green-600 hover:bg-green-700" onClick={() => handleStatusUpdate(delivery.order_id, 'delivered')}>
                             <CheckCircle className="h-4 w-4 mr-2" />
                             Delivered
                         </Button>
@@ -256,7 +183,7 @@ const DeliveryDashboard = () => {
         <div className="max-w-md mx-auto min-h-screen bg-gray-50 pb-20">
             <div className="bg-white p-4 sticky top-0 z-10 shadow-sm border-b">
                 <div className="flex justify-between items-center mb-4">
-                    <h1 className="text-xl font-bold">My Route</h1>
+                    <h1 className="text-xl font-bold">My Deliveries</h1>
                     <Badge variant="outline" className="text-sm py-1">
                         {activeDeliveries.length} Remaining
                     </Badge>
@@ -281,13 +208,19 @@ const DeliveryDashboard = () => {
                         ) : (
                             <div className="text-center py-12 text-muted-foreground">
                                 <CheckCircle className="h-12 w-12 mx-auto mb-3 text-green-500" />
-                                <p>All active deliveries completed!</p>
+                                <p>No active deliveries!</p>
                             </div>
                         )}
                     </TabsContent>
 
                     <TabsContent value="completed" className="space-y-4">
-                        {completedDeliveries.map(d => <DeliveryCard key={d.id} delivery={d} />)}
+                        {completedDeliveries.length > 0 ? (
+                            completedDeliveries.map(d => <DeliveryCard key={d.id} delivery={d} />)
+                        ) : (
+                            <div className="text-center py-12 text-muted-foreground">
+                                <p>No completed deliveries yet</p>
+                            </div>
+                        )}
                     </TabsContent>
                 </Tabs>
             </div>

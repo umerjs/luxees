@@ -270,7 +270,7 @@ const AdminJobPostings = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-xl font-bold">{job.title}</h3>
-                        {job.status !== "active" && (
+                        {!job.active && (
                           <Badge variant="outline" className="bg-muted text-muted-foreground border-slate-200">
                             Inactive
                           </Badge>
@@ -279,12 +279,10 @@ const AdminJobPostings = () => {
                       <p className="text-muted-foreground mb-4">{job.description}</p>
                       <div className="flex gap-4 text-sm text-muted-foreground">
                         <span>{job.department}</span>
-                        {job.requirements && (
-                          <>
-                            <span>•</span>
-                            <span className="truncate max-w-md">{job.requirements}</span>
-                          </>
-                        )}
+                        <span>•</span>
+                        <span>{job.location}</span>
+                        <span>•</span>
+                        <span>{job.type}</span>
                       </div>
                     </div>
 

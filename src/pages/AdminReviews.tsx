@@ -240,9 +240,9 @@ export default function AdminReviews() {
                             </div>
 
                             {/* Review Text */}
-                            {review.comment && (
+                            {review.review_text && (
                               <p className="text-sm text-muted-foreground leading-relaxed">
-                                {review.comment}
+                                {review.review_text}
                               </p>
                             )}
                           </div>
