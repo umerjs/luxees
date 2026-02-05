@@ -188,17 +188,27 @@ const AdminJobPostings = () => {
                     />
                   </div>
 
-                  <div>
-                    <Label htmlFor="requirements">Requirements (comma separated) *</Label>
-                    <Input
-                      id="requirements"
-                      value={formData.requirements}
-                      onChange={(e) =>
-                        setFormData({ ...formData, requirements: e.target.value })
-                      }
-                      placeholder="e.g., React, TypeScript, 3+ years experience"
-                      required
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="location">Location *</Label>
+                      <Input
+                        id="location"
+                        value={formData.location}
+                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                        placeholder="e.g., Remote, New York, London"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="type">Job Type *</Label>
+                      <Input
+                        id="type"
+                        value={formData.type}
+                        onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                        placeholder="e.g., full-time, part-time, contract"
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -206,9 +216,7 @@ const AdminJobPostings = () => {
                     <Textarea
                       id="description"
                       value={formData.description}
-                      onChange={(e) =>
-                        setFormData({ ...formData, description: e.target.value })
-                      }
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={4}
                       required
                     />
@@ -216,13 +224,11 @@ const AdminJobPostings = () => {
 
                   <div className="flex items-center space-x-2">
                     <Switch
-                      id="status"
-                      checked={formData.status === "active"}
-                      onCheckedChange={(checked) =>
-                        setFormData({ ...formData, status: checked ? "active" : "inactive" })
-                      }
+                      id="active"
+                      checked={formData.active}
+                      onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
                     />
-                    <Label htmlFor="status">Active (visible on Careers page)</Label>
+                    <Label htmlFor="active">Active (visible on Careers page)</Label>
                   </div>
 
                   <div className="flex justify-end gap-2 pt-4">
