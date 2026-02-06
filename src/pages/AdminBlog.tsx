@@ -421,7 +421,18 @@ const AdminBlog = () => {
       };
 
       if (!values.id) {
-        const { error } = await supabase.from("blog_posts").insert([payload as Database['public']['Tables']['blog_posts']['Insert']]);
+        const insertPayload = {
+          title: values.title,
+          slug: values.slug,
+          excerpt: values.excerpt || null,
+          content: values.content,
+          image_url: values.image_url || null,
+          category: values.category || "General",
+          author: values.author || "Admin",
+          published: isPublished,
+          published_at: publishedAt,
+        };
+        const { error } = await supabase.from("blog_posts").insert([insertPayload]);
         if (error) throw error;
         toast({
           title: "Post created",
