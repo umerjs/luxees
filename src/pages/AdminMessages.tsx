@@ -350,7 +350,6 @@ export default function AdminMessages() {
                     <Button
                       onClick={handleResolve}
                       disabled={updateStatusMutation.isPending}
-                      className="bg-green-600 hover:bg-green-700"
                     >
                       <CheckCircle className="mr-2 h-4 w-4" />
                       Mark Resolved
