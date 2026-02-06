@@ -141,7 +141,6 @@ serve(async (req) => {
         state: address.state,
         postal_code: address.postal_code,
         country: address.country,
-        delivery_notes: null, // Default to null for saved addresses unless we add a specific field to addresses
       };
     } else {
       return new Response(
