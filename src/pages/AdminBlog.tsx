@@ -421,10 +421,7 @@ const AdminBlog = () => {
       };
 
       if (!values.id) {
-        const { error } = await supabase.from("blog_posts").insert({
-          ...payload,
-          created_at: nowIso,
-        });
+        const { error } = await supabase.from("blog_posts").insert(payload);
         if (error) throw error;
         toast({
           title: "Post created",

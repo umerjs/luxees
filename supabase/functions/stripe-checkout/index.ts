@@ -157,7 +157,6 @@ serve(async (req) => {
       },
       metadata: {
         user_id: user.id,
-        delivery_notes: body.delivery_notes || null,
       },
     });
 

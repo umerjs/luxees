@@ -24,7 +24,7 @@ export const BlogPostSchema = ({
   publisherLogo = 'https://yourstore.com/logo-512.png', // fallback
 }: BlogPostSchemaProps) => {
   const postUrl = `${siteUrl}/blog/${post.slug}`;
-  const publishDate = post.published_at || post.created_at; // fallback to created if no publish
+  const publishDate = post.published_at || new Date().toISOString(); // fallback to now if no publish date
   const modifiedDate = post.updated_at || publishDate;
 
   const schema = {
