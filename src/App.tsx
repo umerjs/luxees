@@ -39,6 +39,8 @@ const AdminSale = lazy(() => import("@/pages/AdminSale"));
 const AdminAdvertisements = lazy(() => import("@/pages/AdminAdvertisements"));
 const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
 const AdminBlog = lazy(() => import("@/pages/AdminBlog"));
+const AdminFAQ = lazy(() => import("@/pages/AdminFAQ"));
+const AdminMessages = lazy(() => import("@/pages/AdminMessages"));
 const NewArrivals = lazy(() => import("@/pages/NewArrivals"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
 const FAQ = lazy(() => import("@/pages/FAQ"));
