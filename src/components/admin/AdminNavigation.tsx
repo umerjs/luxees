@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import {
   Menu, LogOut, X, Settings, Shield, LayoutDashboard, Sparkles,
   Package, ShoppingCart, Users, Tag, RotateCcw, Percent, ShoppingBag,
-  Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap, Image, Mail
+  Star, Briefcase, FileText, UserCheck, BarChart3, Bell, RefreshCw, Zap, Image as LucideImage, Mail,
+  Book, HelpCircle, MessageSquare, ChevronDown
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -30,13 +36,13 @@ export function AdminNavigation() {
   const [adminEmail, setAdminEmail] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
   const [pendingOrders, setPendingOrders] = useState(0);
+  const [openGroups, setOpenGroups] = useState<string[]>(["Dashboard"]); // Default open: Dashboard
 
   useEffect(() => {
     const getAdminData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) setAdminEmail(user.email || "");
 
-      // Fetch pending orders count
       const { count } = await supabase
         .from("orders")
         .select("*", { count: "exact", head: true })
@@ -45,7 +51,6 @@ export function AdminNavigation() {
     };
     getAdminData();
 
-    // Set up realtime subscription for orders
     const channel = supabase
       .channel('admin-orders')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => {
@@ -81,31 +86,119 @@ export function AdminNavigation() {
     }
   };
 
-  const navLinks = [
-    { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-    { to: "/admin/products", label: "Products", icon: Package },
-    { to: "/admin/categories", label: "Categories", icon: Tag },
-    { to: "/admin/sale", label: "Sale", icon: Zap },
-    { to: "/admin/advertisements", label: "Ads", icon: Image },
-    { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrders },
-    { to: "/admin/users", label: "Users", icon: Users },
-    { to: "/admin/returns", label: "Returns", icon: RotateCcw },
-    { to: "/admin/discount-codes", label: "Promo Codes", icon: Percent },
-    { to: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingBag },
-    { to: "/admin/reviews", label: "Reviews", icon: Star },
-    { to: "/admin/job-postings", label: "Job Postings", icon: Briefcase },
-    { to: "/admin/job-applications", label: "Applications", icon: FileText },
-    { to: "/admin/emails", label: "Email Marketing", icon: Mail },
-    { to: "/admin/email-templates", label: "Email Templates", icon: FileText },
-    { to: "/admin/employees", label: "Employees", icon: UserCheck },
+  const navGroups = [
+    {
+      label: "Dashboard",
+      icon: LayoutDashboard,
+      items: [
+        { to: "/admin", label: "Overview", icon: LayoutDashboard },
+        { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+      ],
+    },
+    {
+      label: "Products & Catalog",
+      icon: Package,
+      items: [
+        { to: "/admin/products", label: "Products", icon: Package },
+        { to: "/admin/categories", label: "Categories", icon: Tag },
+      ],
+    },
+    {
+      label: "Orders & Fulfillment",
+      icon: ShoppingCart,
+      items: [
+        { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrders },
+        { to: "/admin/returns", label: "Returns", icon: RotateCcw },
+        { to: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingBag },
+      ],
+    },
+    {
+      label: "Customers & Staff",
+      icon: Users,
+      items: [
+        { to: "/admin/users", label: "Users / Customers", icon: Users },
+        { to: "/admin/employees", label: "Employees", icon: UserCheck },
+      ],
+    },
+    {
+      label: "Marketing & Promotions",
+      icon: Percent,
+      items: [
+        { to: "/admin/discount-codes", label: "Promo Codes", icon: Percent },
+        { to: "/admin/emails", label: "Email Marketing", icon: Mail },
+        { to: "/admin/email-templates", label: "Email Templates", icon: FileText },
+        { to: "/admin/advertisements", label: "Advertisements", icon: LucideImage },
+        { to: "/admin/reviews", label: "Reviews", icon: Star },
+      ],
+    },
+    {
+      label: "Content Management",
+      icon: Book,
+      items: [
+        { to: "/admin/blog", label: "Blog Posts", icon: Book },
+        { to: "/admin/faq", label: "FAQ", icon: HelpCircle },
+      ],
+    },
+    {
+      label: "Support & Moderation",
+      icon: MessageSquare,
+      items: [
+        { to: "/admin/messages", label: "Messages / Inbox", icon: MessageSquare },
+      ],
+    },
+    {
+      label: "Recruitment",
+      icon: Briefcase,
+      items: [
+        { to: "/admin/job-postings", label: "Job Postings", icon: Briefcase },
+        { to: "/admin/job-applications", label: "Applications", icon: FileText },
+      ],
+    },
+    {
+      label: "Sales & Settings",
+      icon: Zap,
+      items: [
+        { to: "/admin/sale", label: "Sale Configuration", icon: Zap },
+        { to: "/admin/account-settings", label: "Account Settings", icon: Settings }, // Moved here
+      ],
+    },
   ];
 
-  const getInitials = (email: string) => {
-    return email.slice(0, 2).toUpperCase();
-  };
+  const getInitials = (email: string) => email.slice(0, 2).toUpperCase();
 
   const isActive = (path: string) => location.pathname === path;
+
+  // Mobile nav group renderer
+  const renderGroupItems = (items: typeof navGroups[0]["items"]) => items.map((link) => {
+    const LinkIcon = link.icon;
+    const active = isActive(link.to);
+    return (
+      <Link
+        key={link.to}
+        to={link.to}
+        onClick={() => setMenuOpen(false)}
+        className={cn(
+          "flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all",
+          active
+            ? "bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-foreground font-semibold"
+            : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+        )}
+      >
+        {LinkIcon && <LinkIcon className="h-4 w-4" />}
+        {link.label}
+        {link.badge !== undefined && link.badge > 0 && (
+          <Badge className="ml-2 h-5 px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold">
+            {link.badge > 99 ? '99+' : link.badge}
+          </Badge>
+        )}
+        {active && (
+          <Badge className="ml-auto bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0 text-xs">
+            Active
+          </Badge>
+        )}
+      </Link>
+    );
+  });
 
   return (
     <motion.nav
@@ -115,12 +208,13 @@ export function AdminNavigation() {
       className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
         ? "bg-card/95 backdrop-blur-xl border-b border-border shadow-lg"
         : "bg-card/80 backdrop-blur-md border-b border-border/50"
-        }`}
+      }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
-          {/* Logo Section with Animation */}
+          {/* Logo + Command Palette */}
           <div className="flex items-center gap-8">
+            {/* Your existing logo motion div */}
             <Link to="/admin" className="relative group">
               <motion.div
                 whileHover={{ scale: 1.05 }}
@@ -135,10 +229,7 @@ export function AdminNavigation() {
                       "0 0 0 0 rgba(59, 130, 246, 0)",
                     ],
                   }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
                   className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600"
                 >
                   <Shield className="h-5 w-5 text-white" />
@@ -153,85 +244,90 @@ export function AdminNavigation() {
             </Link>
 
             <AdminCommandPalette />
+          </div>
 
-            {/* Desktop Navigation with Hover Effects */}
-            <div className="hidden xl:flex gap-1">
-              {navLinks.slice(0, 6).map((link, index) => {
-                const active = isActive(link.to);
-                const LinkIcon = link.icon;
+          {/* Desktop Grouped Navigation */}
+          <div className="hidden xl:flex flex-1 justify-center">
+            <div className="w-full max-w-5xl overflow-y-auto max-h-[80vh] px-4 py-2 space-y-1">
+              {navGroups.map((group) => {
+                const GroupIcon = group.icon;
+                const isGroupOpen = openGroups.includes(group.label);
                 return (
-                  <Tooltip key={link.to}>
-                    <TooltipTrigger asChild>
-                      <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
+                  <Collapsible
+                    key={group.label}
+                    open={isGroupOpen}
+                    onOpenChange={(open) => {
+                      setOpenGroups((prev) =>
+                        open
+                          ? [...prev, group.label]
+                          : prev.filter((g) => g !== group.label)
+                      );
+                    }}
+                    className="group"
+                  >
+                    <CollapsibleTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-between text-left hover:bg-muted/50"
                       >
-                        <Link to={link.to}>
-                          <motion.div
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className={cn(
-                              "relative px-3 py-2 rounded-lg text-sm font-medium transition-all",
-                              active
-                                ? "text-foreground bg-gradient-to-r from-blue-500/10 to-purple-500/10"
-                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                            )}
-                          >
-                            <span className="relative z-10 flex items-center gap-2">
-                              {LinkIcon && <LinkIcon className="h-4 w-4" />}
-                              {link.label}
-                              {link.badge && link.badge > 0 && (
-                                <Badge className="h-5 w-5 p-0 flex items-center justify-center bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold animate-pulse">
-                                  {link.badge > 99 ? '99+' : link.badge}
-                                </Badge>
-                              )}
-                            </span>
-                            {active && (
-                              <motion.div
-                                layoutId="activeTab"
-                                className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"
-                                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                              />
-                            )}
-                          </motion.div>
-                        </Link>
-                      </motion.div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{link.label}</p>
-                    </TooltipContent>
-                  </Tooltip>
+                        <div className="flex items-center gap-2">
+                          {GroupIcon && <GroupIcon className="h-4 w-4" />}
+                          <span className="font-medium">{group.label}</span>
+                        </div>
+                        <ChevronDown
+                          className={cn(
+                            "h-4 w-4 transition-transform",
+                            isGroupOpen ? "rotate-180" : ""
+                          )}
+                        />
+                      </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="pl-6 space-y-1 pt-1">
+                      {group.items.map((link) => {
+                        const LinkIcon = link.icon;
+                        const active = isActive(link.to);
+                        return (
+                          <Tooltip key={link.to}>
+                            <TooltipTrigger asChild>
+                              <Link to={link.to}>
+                                <motion.div
+                                  whileHover={{ scale: 1.02 }}
+                                  className={cn(
+                                    "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
+                                    active
+                                      ? "bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-foreground"
+                                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                                  )}
+                                >
+                                  {LinkIcon && <LinkIcon className="h-4 w-4" />}
+                                  {link.label}
+                                  {link.badge !== undefined && link.badge > 0 && (
+                                    <Badge className="ml-auto h-5 px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] animate-pulse">
+                                      {link.badge > 99 ? '99+' : link.badge}
+                                    </Badge>
+                                  )}
+                                  {active && (
+                                    <motion.div
+                                      layoutId="activeTab"
+                                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"
+                                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                    />
+                                  )}
+                                </motion.div>
+                              </Link>
+                            </TooltipTrigger>
+                            <TooltipContent>{link.label}</TooltipContent>
+                          </Tooltip>
+                        );
+                      })}
+                    </CollapsibleContent>
+                  </Collapsible>
                 );
               })}
-
-              {/* More dropdown for additional links */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-                    More...
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-48 bg-card/95 backdrop-blur-xl border-border/50">
-                  {navLinks.slice(6).map((link) => {
-                    const LinkIcon = link.icon;
-                    return (
-                      <DropdownMenuItem
-                        key={link.to}
-                        onClick={() => navigate(link.to)}
-                        className="cursor-pointer hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10"
-                      >
-                        {LinkIcon && <LinkIcon className="mr-2 h-4 w-4" />}
-                        {link.label}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </div>
 
-          {/* Right Section with Animations */}
+          {/* Right side: View Store + Profile + Mobile Toggle */}
           <div className="flex items-center gap-3">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link to="/">
@@ -247,7 +343,7 @@ export function AdminNavigation() {
               </Link>
             </motion.div>
 
-            {/* Admin Profile Dropdown with Animation */}
+            {/* Profile Dropdown (unchanged) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
@@ -261,42 +357,36 @@ export function AdminNavigation() {
                   </Button>
                 </motion.div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-64 bg-card/95 backdrop-blur-xl border-border/50" align="end" forceMount>
-                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0">
-                          Admin
-                        </Badge>
-                      </div>
-                      <p className="text-sm font-medium leading-none">Admin Account</p>
-                      <p className="text-xs leading-none text-muted-foreground truncate">
-                        {adminEmail}
-                      </p>
+              <DropdownMenuContent className="w-64 bg-card/95 backdrop-blur-xl border-border/50" align="end">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0">
+                        Admin
+                      </Badge>
                     </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => navigate("/admin/settings")}
-                    className="cursor-pointer hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10"
-                  >
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Account Settings</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={handleLogout}
-                    className="cursor-pointer hover:bg-destructive/10 text-destructive"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Logout</span>
-                  </DropdownMenuItem>
-                </motion.div>
+                    <p className="text-sm font-medium leading-none">Admin Account</p>
+                    <p className="text-xs leading-none text-muted-foreground truncate">
+                      {adminEmail}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate("/admin/account-settings")}>
+                  <Settings className="mr-2 h-4 w-4" />
+                  Account Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-destructive cursor-pointer"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Mobile Menu Toggle */}
             <Button
               variant="ghost"
               size="icon"
@@ -309,7 +399,7 @@ export function AdminNavigation() {
           </div>
         </div>
 
-        {/* Animated Mobile Navigation */}
+        {/* Mobile Menu - Now with groups */}
         <AnimatePresence>
           {menuOpen && (
             <motion.div
@@ -319,41 +409,17 @@ export function AdminNavigation() {
               transition={{ duration: 0.3 }}
               className="xl:hidden overflow-hidden border-t border-border/50"
             >
-              <div className="py-3 space-y-1 max-h-[60vh] overflow-y-auto">
-                {navLinks.map((link, index) => {
-                  const active = isActive(link.to);
-                  const LinkIcon = link.icon;
+              <div className="py-4 px-2 space-y-4 max-h-[60vh] overflow-y-auto">
+                {navGroups.map((group) => {
+                  const GroupIcon = group.icon;
                   return (
-                    <motion.div
-                      key={link.to}
-                      initial={{ x: -20, opacity: 0 }}
-                      animate={{ x: 0, opacity: 1 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <Link
-                        to={link.to}
-                        onClick={() => setMenuOpen(false)}
-                        className={cn(
-                          "flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all",
-                          active
-                            ? "bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-foreground font-semibold"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                        )}
-                      >
-                        {LinkIcon && <LinkIcon className="h-4 w-4" />}
-                        {link.label}
-                        {link.badge && link.badge > 0 && (
-                          <Badge className="ml-2 h-5 px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold">
-                            {link.badge}
-                          </Badge>
-                        )}
-                        {active && (
-                          <Badge className="ml-auto bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0 text-xs">
-                            Active
-                          </Badge>
-                        )}
-                      </Link>
-                    </motion.div>
+                    <div key={group.label} className="space-y-1">
+                      <div className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground">
+                        {GroupIcon && <GroupIcon className="h-4 w-4" />}
+                        {group.label}
+                      </div>
+                      {renderGroupItems(group.items)}
+                    </div>
                   );
                 })}
               </div>

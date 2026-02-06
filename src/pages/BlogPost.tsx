@@ -8,32 +8,91 @@ import DOMPurify from "dompurify";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+// Reusable SEO Schema Component (you can later extract to src/components/seo/BlogPostSchema.tsx)
+const BlogPostSchema = ({ post }: { post: any }) => {
+  const SITE_URL = "https://luxee-store.vercel.app";
+  const PUBLISHER_NAME = "Luxee Store";
+  const PUBLISHER_LOGO = `${SITE_URL}/logo.png`; // Update if you have a real logo URL
+
+  const postUrl = `${SITE_URL}/blog/${post.slug}`;
+  const publishDate = post.published_at || post.created_at;
+  const modifiedDate = post.updated_at || publishDate;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt?.trim() || post.title,
+    url: postUrl,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": postUrl,
+    },
+    datePublished: publishDate,
+    dateModified: modifiedDate,
+    author: {
+      "@type": "Person",
+      name: post.author?.trim() || "Luxee Store Team",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: PUBLISHER_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: PUBLISHER_LOGO,
+      },
+    },
+    image: post.image_url
+      ? {
+          "@type": "ImageObject",
+          url: post.image_url,
+          width: 1200,
+          height: 630,
+        }
+      : undefined,
+    keywords: post.category
+      ? post.category.split(",").map((c: string) => c.trim())
+      : undefined,
+  };
+
+  // Clean undefined values
+  const cleanSchema = JSON.parse(JSON.stringify(schema));
+
+  return (
+    <script type="application/ld+json">
+      {JSON.stringify(cleanSchema, null, 2)}
+    </script>
+  );
+};
+
 const BlogPost = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
 
   const { data: post, isLoading, error } = useQuery({
-    queryKey: ['blog-post', id],
+    queryKey: ["blog-post", slug],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .eq('slug', id)
-        .eq('published', true)
+        .from("blog_posts")
+        .select("*")
+        .eq("slug", slug)
+        .eq("published", true)
         .single();
-      
+
       if (error) throw error;
       return data;
     },
-    enabled: !!id,
+    enabled: !!slug,
   });
 
-  if (error) {
+  // Redirect on error or post not found/not published
+  if (error || (!isLoading && !post)) {
     return <Navigate to="/blog" replace />;
   }
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
+
       <main className="flex-grow container mx-auto px-4 py-12">
         <div className="max-w-3xl mx-auto">
           <Button variant="ghost" size="sm" asChild className="mb-6">
@@ -55,57 +114,56 @@ const BlogPost = () => {
               </div>
             </div>
           ) : post ? (
-            <article>
-              <div className="mb-6">
-                <span className="bg-primary/10 text-primary px-3 py-1 rounded text-sm font-medium">
-                  {post.category}
-                </span>
-              </div>
+            <>
+              {/* SEO Schema Markup */}
+              <BlogPostSchema post={post} />
 
-              <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
-
-              <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4" />
-                  {post.author}
+              <article>
+                <div className="mb-6">
+                  <span className="bg-primary/10 text-primary px-3 py-1 rounded text-sm font-medium">
+                    {post.category || "General"}
+                  </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  {new Date(post.published_at || post.created_at).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </div>
-              </div>
 
-              {post.image_url && (
-                <div className="aspect-video bg-muted rounded-lg overflow-hidden mb-8">
-                  <img 
-                    src={post.image_url} 
-                    alt={post.title}
-                    className="object-cover w-full h-full"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              )}
+                <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
 
-              <div 
-                className="prose prose-lg max-w-none"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
-              />
-            </article>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">Blog post not found.</p>
-              <Button variant="outline" asChild className="mt-4">
-                <Link to="/blog">Back to Blog</Link>
-              </Button>
-            </div>
-          )}
+                <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
+                  <div className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    {post.author || "Luxee Store Team"}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" />
+                    {new Date(post.published_at || post.created_at).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </div>
+                </div>
+
+                {post.image_url && (
+                  <div className="aspect-video bg-muted rounded-lg overflow-hidden mb-8">
+                    <img
+                      src={post.image_url}
+                      alt={post.title}
+                      className="object-cover w-full h-full"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                )}
+
+                <div
+                  className="prose prose-lg max-w-none"
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+                />
+              </article>
+            </>
+          ) : null}
         </div>
       </main>
+
       <Footer />
     </div>
   );
