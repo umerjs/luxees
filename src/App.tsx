@@ -131,6 +131,8 @@ const AppContent = () => {
         <Route path="/admin/faq" element={<ProtectedAdminRoute><AdminFAQ /></ProtectedAdminRoute>} />
         <Route path="/admin/messages" element={<ProtectedAdminRoute><AdminMessages /></ProtectedAdminRoute>} />
         <Route path="/admin/account-settings" element={<ProtectedAdminRoute><AdminAccountSettings /></ProtectedAdminRoute>} />
+
+        {/* Employee Routes */}
         <Route path="/employee" element={<EmployeeLayout />}>
           <Route index element={<EmployeeDashboard />} />
           <Route path="delivery" element={<DeliveryDashboard />} />
