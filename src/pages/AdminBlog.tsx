@@ -139,7 +139,7 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
 
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
-      editor.commands.setContent(value, false);
+      editor.commands.setContent(value);
     }
   }, [value, editor]);
 
@@ -421,10 +421,18 @@ const AdminBlog = () => {
       };
 
       if (!values.id) {
-        const { error } = await supabase.from("blog_posts").insert({
-          ...payload,
-          created_at: nowIso,
-        });
+        const insertPayload = {
+          title: values.title,
+          slug: values.slug,
+          excerpt: values.excerpt || null,
+          content: values.content,
+          image_url: values.image_url || null,
+          category: values.category || "General",
+          author: values.author || "Admin",
+          published: isPublished,
+          published_at: publishedAt,
+        };
+        const { error } = await supabase.from("blog_posts").insert([insertPayload]);
         if (error) throw error;
         toast({
           title: "Post created",

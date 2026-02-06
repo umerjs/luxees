@@ -141,7 +141,6 @@ serve(async (req) => {
         state: address.state,
         postal_code: address.postal_code,
         country: address.country,
-        delivery_notes: null, // Default to null for saved addresses unless we add a specific field to addresses
       };
     } else {
       return new Response(
@@ -289,7 +288,7 @@ serve(async (req) => {
         shipping_postal_code: shippingAddress.postal_code,
         shipping_country: shippingAddress.country,
         shipping_method_id: validatedData.shipping_method_id || null,
-        notes: validatedData.delivery_notes || shippingAddress.delivery_notes || (shippingAddress.phone ? `Phone: ${shippingAddress.phone}` : null),
+        notes: validatedData.delivery_notes || (shippingAddress.phone ? `Phone: ${shippingAddress.phone}` : null),
       })
       .select()
       .single();
