@@ -152,7 +152,7 @@ export default function AdminMessages() {
       case "read":
         return <Badge variant="secondary" className="gap-1"><MailOpen className="h-3 w-3" />Read</Badge>;
       case "resolved":
-        return <Badge variant="default" className="gap-1 bg-green-600"><CheckCircle className="h-3 w-3" />Resolved</Badge>;
+        return <Badge variant="default" className="gap-1 bg-primary"><CheckCircle className="h-3 w-3" />Resolved</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
