@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async'; // or use plain <script> if no Helmet
+import { Helmet } from 'react-helmet';
 
 interface BlogPostSchemaProps {
   post: {
