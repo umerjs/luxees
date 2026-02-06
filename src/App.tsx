@@ -128,8 +128,9 @@ const AppContent = () => {
         <Route path="/admin/sale" element={<ProtectedAdminRoute><AdminSale /></ProtectedAdminRoute>} />
         <Route path="/admin/advertisements" element={<ProtectedAdminRoute><AdminAdvertisements /></ProtectedAdminRoute>} />
         <Route path="/admin/blog" element={<ProtectedAdminRoute><AdminBlog /></ProtectedAdminRoute>} />
-
-        {/* Employee Routes */}
+        <Route path="/admin/faq" element={<ProtectedAdminRoute><AdminFAQ /></ProtectedAdminRoute>} />
+        <Route path="/admin/messages" element={<ProtectedAdminRoute><AdminMessages /></ProtectedAdminRoute>} />
+        <Route path="/admin/account-settings" element={<ProtectedAdminRoute><AdminAccountSettings /></ProtectedAdminRoute>} />
         <Route path="/employee" element={<EmployeeLayout />}>
           <Route index element={<EmployeeDashboard />} />
           <Route path="delivery" element={<DeliveryDashboard />} />
