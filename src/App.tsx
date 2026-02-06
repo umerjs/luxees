@@ -39,6 +39,8 @@ const AdminSale = lazy(() => import("@/pages/AdminSale"));
 const AdminAdvertisements = lazy(() => import("@/pages/AdminAdvertisements"));
 const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
 const AdminBlog = lazy(() => import("@/pages/AdminBlog"));
+const AdminFAQ = lazy(() => import("@/pages/AdminFAQ"));
+const AdminMessages = lazy(() => import("@/pages/AdminMessages"));
 const NewArrivals = lazy(() => import("@/pages/NewArrivals"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
 const FAQ = lazy(() => import("@/pages/FAQ"));
@@ -126,6 +128,9 @@ const AppContent = () => {
         <Route path="/admin/sale" element={<ProtectedAdminRoute><AdminSale /></ProtectedAdminRoute>} />
         <Route path="/admin/advertisements" element={<ProtectedAdminRoute><AdminAdvertisements /></ProtectedAdminRoute>} />
         <Route path="/admin/blog" element={<ProtectedAdminRoute><AdminBlog /></ProtectedAdminRoute>} />
+        <Route path="/admin/faq" element={<ProtectedAdminRoute><AdminFAQ /></ProtectedAdminRoute>} />
+        <Route path="/admin/messages" element={<ProtectedAdminRoute><AdminMessages /></ProtectedAdminRoute>} />
+        <Route path="/admin/account-settings" element={<ProtectedAdminRoute><AdminAccountSettings /></ProtectedAdminRoute>} />
 
         {/* Employee Routes */}
         <Route path="/employee" element={<EmployeeLayout />}>
