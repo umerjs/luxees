@@ -1830,6 +1830,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_employee: { Args: { _user_id: string }; Returns: boolean }
       is_owner:
         | {
             Args: { check_user_id: string }
@@ -1892,6 +1893,7 @@ export type Database = {
         | "support"
         | "product_manager"
         | "content_creator"
+        | "employee"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2027,6 +2029,7 @@ export const Constants = {
         "support",
         "product_manager",
         "content_creator",
+        "employee",
       ],
     },
   },
