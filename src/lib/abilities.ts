@@ -60,6 +60,16 @@ export const defineAbilitiesFor = (role: string): AppAbility => {
       can('manage', 'Review'); // Moderate reviews
       break;
 
+    case 'employee':
+      // Generic employees can read orders, products, inventory, and users
+      can('read', 'Order');
+      can('update', 'Order');
+      can('read', 'Product');
+      can('read', 'Inventory');
+      can('update', 'Inventory');
+      can('read', 'User');
+      break;
+
     case 'content_creator':
       // Content creators can manage content-related items
       can('manage', 'Content');
