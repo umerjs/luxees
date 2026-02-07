@@ -23,10 +23,10 @@ export const Footer = () => {
 
   return (
     <footer className="border-t glass-card mt-20">
-      <div className="container mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+      <div className="container mx-auto px-4 py-10 sm:py-16">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
           {/* Brand */}
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1">
             <h3 className="text-2xl font-bold tracking-tighter mb-4">
               <span className="text-gradient">LUXE</span>
             </h3>
@@ -162,7 +162,7 @@ export const Footer = () => {
           </div>
 
           {/* Newsletter */}
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1">
             <h4 className="font-semibold mb-4 text-foreground">Stay Updated</h4>
             <p className="text-sm text-muted-foreground mb-4">
               Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.
