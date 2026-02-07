@@ -66,8 +66,10 @@ const Sale = lazy(() => import("@/pages/Sale"));
 const AddressOnboarding = lazy(() => import("@/pages/AddressOnboarding"));
 const EmployeeLayout = lazy(() => import("@/layouts/EmployeeLayout"));
 const EmployeeDashboard = lazy(() => import("@/pages/employee/Dashboard"));
+const EmployeeOrders = lazy(() => import("@/pages/employee/EmployeeOrders"));
+const EmployeeInventory = lazy(() => import("@/pages/employee/EmployeeInventory"));
+const EmployeeCustomers = lazy(() => import("@/pages/employee/EmployeeCustomers"));
 const DeliveryDashboard = lazy(() => import("@/pages/employee/DeliveryDashboard"));
-const WarehouseDashboard = lazy(() => import("@/pages/employee/WarehouseDashboard"));
 const SupportDashboard = lazy(() => import("@/pages/employee/SupportDashboard"));
 const AppContent = () => {
   useRoutePreload();
@@ -135,8 +137,10 @@ const AppContent = () => {
         {/* Employee Routes */}
         <Route path="/employee" element={<EmployeeLayout />}>
           <Route index element={<EmployeeDashboard />} />
+          <Route path="orders" element={<EmployeeOrders />} />
+          <Route path="inventory" element={<EmployeeInventory />} />
+          <Route path="customers" element={<EmployeeCustomers />} />
           <Route path="delivery" element={<DeliveryDashboard />} />
-          <Route path="warehouse" element={<WarehouseDashboard />} />
           <Route path="support" element={<SupportDashboard />} />
         </Route>
 
