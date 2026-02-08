@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Pencil, Trash2, Zap, Gift, Percent, Sparkles, Clock, Tag, Eye, EyeOff, CreditCard } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
 
@@ -489,10 +490,10 @@ const AdminSale = () => {
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-muted-foreground line-through">
-                                  PKR {product.price.toLocaleString()}
+                                  {formatCurrency(product.price)}
                                 </TableCell>
                                 <TableCell className="font-semibold text-emerald-600">
-                                  PKR {product.sale_price?.toLocaleString()}
+                                  {formatCurrency(product.sale_price || 0)}
                                 </TableCell>
                                 <TableCell>
                                   <Badge variant="destructive">{discount}% OFF</Badge>
@@ -545,14 +546,14 @@ const AdminSale = () => {
                               {product.sale_price ? (
                                 <div className="flex flex-col">
                                   <span className="text-sm text-muted-foreground line-through">
-                                    PKR {product.price.toLocaleString()}
+                                    {formatCurrency(product.price)}
                                   </span>
                                   <span className="font-semibold text-emerald-600">
-                                    PKR {product.sale_price.toLocaleString()}
+                                    {formatCurrency(product.sale_price)}
                                   </span>
                                 </div>
                               ) : (
-                                <span>PKR {product.price.toLocaleString()}</span>
+                                <span>{formatCurrency(product.price)}</span>
                               )}
                             </TableCell>
                             <TableCell>

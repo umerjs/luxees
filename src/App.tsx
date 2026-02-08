@@ -6,6 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { queryClient } from "@/lib/queryClient";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { ProtectedRoleRoute } from "@/components/admin/ProtectedRoleRoute";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { usePageTracking } from "@/hooks/usePageTracking";
@@ -119,7 +120,7 @@ const AppContent = () => {
         <Route path="/admin/employees" element={<ProtectedAdminRoute><AdminEmployees /></ProtectedAdminRoute>} />
         <Route path="/admin/reviews" element={<ProtectedAdminRoute><AdminReviews /></ProtectedAdminRoute>} />
         <Route path="/admin/job-postings" element={<ProtectedAdminRoute><AdminJobPostings /></ProtectedAdminRoute>} />
-        <Route path="/admin/job-applications" element={<ProtectedAdminRoute><AdminJobApplications /></ProtectedAdminRoute>} />
+        <Route path="/admin/job-applications" element={<ProtectedRoleRoute allowedRoles={['admin', 'support']}><AdminJobApplications /></ProtectedRoleRoute>} />
         <Route path="/admin/emails" element={<ProtectedAdminRoute><AdminEmails /></ProtectedAdminRoute>} />
         <Route path="/admin/email-templates" element={<ProtectedAdminRoute><AdminEmailTemplates /></ProtectedAdminRoute>} />
         <Route path="/admin/customers" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />

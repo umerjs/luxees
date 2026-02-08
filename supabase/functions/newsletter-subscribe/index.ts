@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 // Constants
 const NEWSLETTER_RATE_LIMIT = 5;
@@ -72,13 +72,13 @@ const subscribeSchema = z.object({
     .max(MAX_EMAIL_LENGTH, { message: `Email must be less than ${MAX_EMAIL_LENGTH} characters` })
     .email({ message: "Invalid email address" })
     .toLowerCase()
-    .refine((email) => {
+    .refine((email: string) => {
       // Block disposable email domains
       const disposableDomains = ["tempmail.com", "throwaway.email", "guerrillamail.com"];
       const domain = email.split("@")[1];
       return !disposableDomains.includes(domain);
     }, { message: "Disposable email addresses are not allowed" })
-    .refine((email) => {
+    .refine((email: string) => {
       // Check for common typos
       const commonTypos: Record<string, string> = {
         "gmial.com": "gmail.com",

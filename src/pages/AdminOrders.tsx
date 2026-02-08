@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Eye, Package } from "lucide-react";
+import { Eye, Package } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,7 +24,7 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
 import { Calendar as CalendarIcon, Filter, CheckSquare, Square, ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -218,15 +219,14 @@ const AdminOrders = () => {
         <Card className="p-4 mb-6 shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
             <div className="flex flex-1 gap-4 w-full md:w-auto">
-              <div className="relative flex-1 md:max-w-xs">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <Input
-                  placeholder="Search orders..."
-                  className="pl-10 bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-800 dark:text-white placeholder:text-slate-400"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+              <SearchInput
+                placeholder="Search orders..."
+                className="bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-800 dark:text-white placeholder:text-slate-400"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery("")}
+                containerClassName="flex-1 md:max-w-xs"
+              />
 
               <Popover>
                 <PopoverTrigger asChild>
@@ -374,7 +374,7 @@ const AdminOrders = () => {
                         </div>
                       </td>
                       <td className="py-4 px-4 text-slate-600 dark:text-slate-400">{order.itemsCount}</td>
-                      <td className="py-4 px-4 font-semibold text-emerald-600 dark:text-emerald-400">PKR {Number(order.total_amount).toLocaleString()}</td>
+                      <td className="py-4 px-4 font-semibold text-emerald-600 dark:text-emerald-400">{formatCurrency(order.total_amount)}</td>
                       <td className="py-4 px-4">
                         {(() => {
                           const paymentStatus = getPaymentStatus(order.status);

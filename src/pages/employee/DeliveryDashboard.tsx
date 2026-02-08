@@ -12,8 +12,8 @@ import {
     Phone,
     CheckCircle,
     Package,
-    Search,
 } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
@@ -35,6 +35,7 @@ const DeliveryDashboard = () => {
     const [activeTab, setActiveTab] = useState("active");
     const [loading, setLoading] = useState(true);
     const [deliveries, setDeliveries] = useState<Delivery[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
 
     const fetchDeliveries = async () => {
         if (!user?.id) return;
@@ -189,10 +190,13 @@ const DeliveryDashboard = () => {
                     </Badge>
                 </div>
 
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input placeholder="Search order # or address..." className="pl-9 bg-gray-50" />
-                </div>
+                <SearchInput
+                    placeholder="Search order # or address..."
+                    className="pl-9 bg-gray-50"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onClear={() => setSearchQuery("")}
+                />
             </div>
 
             <div className="p-4">

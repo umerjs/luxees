@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Star, Search, Trash2, MessageSquare, TrendingUp } from "lucide-react";
+import { Star, Trash2, MessageSquare, TrendingUp } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { useToast } from "@/hooks/use-toast";
 import { StarRating } from "@/components/StarRating";
 import {
@@ -159,15 +160,13 @@ export default function AdminReviews() {
                 </TabsTrigger>
               </TabsList>
 
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search reviews..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+              <SearchInput
+                placeholder="Search reviews..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery("")}
+                containerClassName="w-full sm:w-72"
+              />
             </div>
 
             <TabsContent value="all" className="space-y-4">

@@ -19,7 +19,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Search, Package, AlertTriangle, Loader2, Minus, Plus } from "lucide-react";
+import { Package, AlertTriangle, Loader2, Minus, Plus } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { toast } from "sonner";
 
 interface Product {
@@ -150,15 +151,13 @@ const EmployeeInventory = () => {
       </div>
 
       {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search by name or category..."
-          className="pl-9"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchInput
+        placeholder="Search by name or category..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        onClear={() => setSearch("")}
+        containerClassName="max-w-md"
+      />
 
       {/* Products Table */}
       <Card>

@@ -124,6 +124,7 @@ export function useOrderNotifications() {
   const { user, isAuthenticated } = useAuth();
   const channelRef = useRef<RealtimeChannel | null>(null);
   const notificationsChannelRef = useRef<RealtimeChannel | null>(null);
+  const permissionRequestedRef = useRef(false);
 
   const handleOrderUpdate = useCallback((payload: any) => {
     const newOrder = payload.new as OrderUpdate;
@@ -184,6 +185,14 @@ export function useOrderNotifications() {
     showBrowserNotification(notification.title, notification.message);
   }, []);
 
+  // Request notification permission only once per session
+  useEffect(() => {
+    if (!permissionRequestedRef.current && isAuthenticated) {
+      permissionRequestedRef.current = true;
+      requestNotificationPermission();
+    }
+  }, [isAuthenticated]);
+
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
       return;
@@ -222,9 +231,6 @@ export function useOrderNotifications() {
       .subscribe((status) => {
         console.log('Notifications subscription status:', status);
       });
-
-    // Request notification permission on mount
-    requestNotificationPermission();
 
     return () => {
       if (channelRef.current) {

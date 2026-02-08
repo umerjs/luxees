@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Search, FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
+import { FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import {
@@ -132,6 +133,37 @@ const AdminJobApplications = () => {
     }
   };
 
+  // ... existing code ...
+  const [hireDialogOpen, setHireDialogOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState("employee");
+  const [isHiring, setIsHiring] = useState(false);
+
+  // ... (inside the component)
+
+  const handleHire = async () => {
+    if (!selectedApplication) return;
+    setIsHiring(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("hire-applicant", {
+        body: {
+          applicationId: selectedApplication.id,
+          role: selectedRole,
+        },
+      });
+
+      if (error) throw error;
+
+      toast.success(`Successfully hired ${selectedApplication.full_name} as ${selectedRole}`);
+      setHireDialogOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
+    } catch (error: any) {
+      console.error("Hiring error:", error);
+      toast.error("Failed to hire applicant: " + error.message);
+    } finally {
+      setIsHiring(false);
+    }
+  };
+
   return (
     <ProtectedAdminRoute>
       <AdminLayout>
@@ -152,15 +184,13 @@ const AdminJobApplications = () => {
           {/* Filters */}
           <Card className="p-4 mb-6 shadow-lg border-primary/10">
             <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search applications..."
-                  className="pl-10"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+              <SearchInput
+                placeholder="Search applications..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery("")}
+                containerClassName="flex-1"
+              />
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-full md:w-[200px]">
                   <SelectValue placeholder="Filter by status" />
@@ -229,6 +259,19 @@ const AdminJobApplications = () => {
                     </div>
 
                     <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700"
+                        onClick={() => {
+                          setSelectedApplication(application);
+                          setHireDialogOpen(true);
+                        }}
+                        disabled={application.status === 'hired'}
+                      >
+                        <User className="h-4 w-4 mr-2" />
+                        Hire
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -337,6 +380,47 @@ const AdminJobApplications = () => {
                 </Button>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Hire Dialog */}
+        <Dialog open={hireDialogOpen} onOpenChange={setHireDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Hire Applicant</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <p>
+                You are about to hire <strong>{selectedApplication?.full_name}</strong>.
+                This will create a staff account for them (or update their existing account)
+                and send them a welcome email.
+              </p>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Select Role</label>
+                <Select value={selectedRole} onValueChange={setSelectedRole}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="employee">Employee (General)</SelectItem>
+                    <SelectItem value="delivery">Delivery Driver</SelectItem>
+                    <SelectItem value="warehouse">Warehouse Staff</SelectItem>
+                    <SelectItem value="support">Customer Support</SelectItem>
+                    <SelectItem value="product_manager">Product Manager</SelectItem>
+                    <SelectItem value="content_creator">Content Creator</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setHireDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleHire} disabled={isHiring}>
+                  {isHiring ? "Processing..." : "Confirm Hire"}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </AdminLayout>

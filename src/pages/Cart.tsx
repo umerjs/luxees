@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
+import { formatCurrency } from "@/lib/utils";
 
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -106,7 +107,7 @@ const Cart = () => {
                       <div>
                         <div className="flex justify-between items-start gap-2">
                           <h3 className="font-semibold text-lg truncate pr-2">{item.product.name}</h3>
-                          <p className="font-bold text-lg text-primary">${itemTotal.toFixed(2)}</p>
+                          <p className="font-bold text-lg text-primary">{formatCurrency(itemTotal)}</p>
                         </div>
                         {item.variant && (item.variant.size || item.variant.color) && (
                           <div className="flex gap-2 mt-2">
@@ -123,7 +124,7 @@ const Cart = () => {
                           </div>
                         )}
                         <p className="text-sm text-muted-foreground mt-2">
-                          ${itemPrice.toFixed(2)} / unit
+                          {formatCurrency(itemPrice)} / unit
                         </p>
                       </div>
 
@@ -183,19 +184,19 @@ const Cart = () => {
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-foreground">${subtotal.toFixed(2)}</span>
+                  <span className="font-semibold text-foreground">{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>Shipping</span>
                   <span className="font-semibold text-foreground">
-                    {shipping === 0 ? <span className="text-emerald-600 font-bold">FREE</span> : `$${shipping.toFixed(2)}`}
+                    {shipping === 0 ? <span className="text-emerald-600 font-bold">FREE</span> : formatCurrency(shipping)}
                   </span>
                 </div>
                 <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent my-4" />
                 <div className="flex justify-between items-end">
                   <span className="font-bold text-lg">Total</span>
                   <span className="font-bold text-2xl bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent">
-                    ${total.toFixed(2)}
+                    {formatCurrency(total)}
                   </span>
                 </div>
               </div>

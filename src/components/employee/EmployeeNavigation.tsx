@@ -11,6 +11,8 @@ import {
   LogOut,
   Truck,
   MessageSquare,
+  FileText,
+  Settings,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -29,6 +31,8 @@ const baseNavItems = [
 
 const roleSpecificItems = [
   { label: "Deliveries", href: "/employee/delivery", icon: Truck, roles: ["admin", "delivery"] },
+  { label: "Job Applications", href: "/admin/job-applications", icon: FileText, roles: ["admin", "support"] },
+  { label: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
   { label: "Support", href: "/employee/support", icon: MessageSquare, roles: ["admin", "support"] },
 ];
 
@@ -92,11 +96,10 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
             key={item.href}
             to={item.href}
             onClick={onNavigate}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-sm font-medium ${
-              isActive(item.href)
-                ? "bg-primary text-primary-foreground shadow-md"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-sm font-medium ${isActive(item.href)
+              ? "bg-primary text-primary-foreground shadow-md"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
           >
             <item.icon className="h-5 w-5 shrink-0" />
             {item.label}

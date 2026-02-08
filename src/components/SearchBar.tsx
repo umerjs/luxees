@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Search, X, TrendingUp, Clock, ArrowRight, Layers } from "lucide-react";
-import { Input } from "./ui/input";
+import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -138,53 +139,30 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
       className="overflow-hidden"
     >
       <div className={`${isMobile ? 'px-2' : ''} pb-4`}>
-        {/* Search Input */}
         <form onSubmit={handleSubmit} className="relative">
-          <div className="relative group">
-            {/* Glow Effect */}
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 rounded-2xl opacity-0 group-focus-within:opacity-75 blur transition-all duration-300" />
+          <div className="flex items-center gap-2">
+            <SearchInput
+              ref={inputRef}
+              placeholder="Search for treasures..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onClear={() => setQuery("")}
+              isLoading={isLoading}
+              variant="premium"
+              glowColor="default"
+              className="py-6 text-base shadow-lg rounded-2xl border-border/50"
+              containerClassName="flex-1"
+            />
 
-            <div className="relative flex items-center bg-background border border-border/50 rounded-2xl shadow-lg overflow-hidden">
-              <div className="pl-4 pr-2">
-                <Search className="h-5 w-5 text-muted-foreground" />
-              </div>
-
-              <Input
-                ref={inputRef}
-                type="text"
-                placeholder="Search for treasures..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setTimeout(() => setIsFocused(false), 200)}
-                className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 py-4 text-base placeholder:text-muted-foreground/60"
-              />
-
-              <AnimatePresence>
-                {query && (
-                  <motion.button
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    type="button"
-                    onClick={() => setQuery("")}
-                    className="p-2 mr-1 hover:bg-muted rounded-full transition-colors"
-                  >
-                    <X className="h-4 w-4 text-muted-foreground" />
-                  </motion.button>
-                )}
-              </AnimatePresence>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                className="h-full px-6 py-3 bg-gradient-to-r from-amber-500 to-pink-500 text-white font-medium hover:from-amber-600 hover:to-pink-600 transition-all flex items-center gap-2"
-              >
-                <span className="hidden sm:inline">Search</span>
-                <ArrowRight className="h-4 w-4" />
-              </motion.button>
-            </div>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              type="submit"
+              className="h-[52px] px-6 bg-gradient-to-r from-amber-500 to-pink-500 text-white font-medium hover:from-amber-600 hover:to-pink-600 transition-all flex items-center gap-2 rounded-2xl shadow-lg shadow-pink-500/10"
+            >
+              <span className="hidden sm:inline">Search</span>
+              <ArrowRight className="h-4 w-4" />
+            </motion.button>
           </div>
         </form>
 

@@ -1,5 +1,5 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 // Generate device fingerprint from multiple request attributes
@@ -7,9 +7,9 @@ async function generateFingerprint(req: Request, ipAddress: string): Promise<str
   const userAgent = req.headers.get("user-agent") || "unknown";
   const acceptLanguage = req.headers.get("accept-language") || "unknown";
   const acceptEncoding = req.headers.get("accept-encoding") || "unknown";
-  
+
   const fingerprintString = `${ipAddress}|${userAgent}|${acceptLanguage}|${acceptEncoding}`;
-  
+
   const encoder = new TextEncoder();
   const data = encoder.encode(fingerprintString);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -47,16 +47,16 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const { identifier, otp_type, action }: RateLimitRequest = await req.json();
 
     // Generate device fingerprint
     const ipAddress = req.headers.get("cf-connecting-ip") ||
-                      req.headers.get("x-forwarded-for")?.split(",")[0] ||
-                      req.headers.get("x-real-ip") ||
-                      "unknown";
+      req.headers.get("x-forwarded-for")?.split(",")[0] ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
     const fingerprint = await generateFingerprint(req, ipAddress);
 
     console.log('OTP Rate Limit Check:', { identifier, otp_type, action, fingerprint: fingerprint.substring(0, 16) + '...' });
@@ -124,7 +124,7 @@ serve(async (req) => {
           blocked_until: existingRecord.blocked_until,
           message: `Too many OTP requests. Please try again in ${minutesRemaining} minute${minutesRemaining !== 1 ? 's' : ''}.`
         };
-        
+
         return new Response(
           JSON.stringify(response),
           { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -133,7 +133,7 @@ serve(async (req) => {
     }
 
     // Check if window has expired
-    const windowExpired = existingRecord && 
+    const windowExpired = existingRecord &&
       (now.getTime() - new Date(existingRecord.first_request_at).getTime()) > (WINDOW_DURATION_MINUTES * 60 * 1000);
 
     let currentCount = 0;
@@ -162,7 +162,7 @@ serve(async (req) => {
     if (action === 'record') {
       const newCount = currentCount + 1;
       const isBlocked = newCount > MAX_REQUESTS_PER_WINDOW;
-      
+
       const blockedUntil = isBlocked ? new Date(now.getTime() + (BLOCK_DURATION_MINUTES * 60 * 1000)).toISOString() : null;
 
       const updateData = [
@@ -188,9 +188,9 @@ serve(async (req) => {
 
       const { error: upsertError } = await supabase
         .from('otp_rate_limits')
-        .upsert(updateData, { 
+        .upsert(updateData, {
           onConflict: 'identifier,otp_type',
-          ignoreDuplicates: false 
+          ignoreDuplicates: false
         });
 
       if (upsertError) {
@@ -203,16 +203,16 @@ serve(async (req) => {
         allowed: !isBlocked,
         remaining,
         blocked_until: blockedUntil ?? undefined,
-        message: isBlocked 
+        message: isBlocked
           ? `Too many OTP requests. You have been temporarily blocked for ${BLOCK_DURATION_MINUTES} minutes.`
           : undefined
       };
 
       return new Response(
         JSON.stringify(response),
-        { 
-          status: isBlocked ? 429 : 200, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        {
+          status: isBlocked ? 429 : 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         }
       );
     }

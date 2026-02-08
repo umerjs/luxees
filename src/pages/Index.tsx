@@ -268,7 +268,7 @@ const Index = () => {
               </motion.p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-8 overflow-x-auto snap-x snap-mandatory pb-6 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
               {[
                 { img: product3, title: "Men", desc: "Bold & Refined", link: "/products?category=men" },
                 { img: product1, title: "Women", desc: "Graceful & Flowing", link: "/products?category=women" },
@@ -281,9 +281,9 @@ const Index = () => {
                   transition={{ delay: i * 0.15 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -8 }}
-                  className="group"
+                  className="group flex-shrink-0 w-[85vw] md:w-auto snap-center"
                 >
-                  <Link to={cat.link} className="block relative h-80 sm:h-96 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+                  <Link to={cat.link} className="block relative h-[60vh] sm:h-96 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
                     <img
                       src={cat.img}
                       alt={`${cat.title} Collection`}
@@ -292,11 +292,11 @@ const Index = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                      <h3 className="text-2xl sm:text-3xl font-bold mb-1 drop-shadow-md">
+                      <h3 className="text-3xl sm:text-3xl font-bold mb-1 drop-shadow-md">
                         {cat.title}
                       </h3>
-                      <p className="text-sm font-medium text-white/80 mb-3">{cat.desc}</p>
-                      <div className="flex items-center gap-2 text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <p className="text-base font-medium text-white/80 mb-3">{cat.desc}</p>
+                      <div className="flex items-center gap-2 text-sm font-semibold opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         Explore <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>

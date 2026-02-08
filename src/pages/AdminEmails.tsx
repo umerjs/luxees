@@ -12,10 +12,11 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  Mail, Send, Users, Search, History, BarChart3,
+  Mail, Send, Users, History, BarChart3,
   CheckCircle2, XCircle, Clock, Loader2, Eye, Trash2,
   RefreshCw, AlertCircle
 } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
@@ -445,15 +446,13 @@ export default function AdminEmails() {
                       </CardTitle>
                       <CardDescription>{subscribers?.length || 0} active subscribers</CardDescription>
                     </div>
-                    <div className="relative w-64">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        placeholder="Search by email..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
+                    <SearchInput
+                      placeholder="Search by email..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onClear={() => setSearchQuery("")}
+                      containerClassName="max-w-[250px]"
+                    />
                   </div>
                 </CardHeader>
                 <CardContent>

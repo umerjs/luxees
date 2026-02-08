@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 // Validation schema for newsletter unsubscription
@@ -24,19 +24,19 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    
+
     // Validate input with zod
     const validationResult = unsubscribeSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
-      const errors = validationResult.error.errors.map(err => err.message).join(", ");
+      const errors = validationResult.error.errors.map((err: any) => err.message).join(", ");
       console.error("Validation error:", errors);
       return new Response(
         JSON.stringify({ error: errors }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-    
+
     const { email } = validationResult.data;
 
     // Use service role key for privileged operations (updating newsletter subscriptions)

@@ -18,7 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Search, Users, Eye, Loader2, ShoppingBag } from "lucide-react";
+import { Users, Eye, Loader2, ShoppingBag } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
@@ -122,15 +123,13 @@ const EmployeeCustomers = () => {
       </div>
 
       {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search by name, email, or phone..."
-          className="pl-9"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchInput
+        placeholder="Search by name, email, or phone..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        onClear={() => setSearch("")}
+        containerClassName="max-w-md"
+      />
 
       {/* Customers Table */}
       <Card>

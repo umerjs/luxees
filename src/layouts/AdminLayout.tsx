@@ -39,6 +39,17 @@ import {
     Shield,
     Moon,
     Sun,
+    Briefcase,
+    UserPlus,
+    Mail,
+    FileText,
+    MessageSquare,
+    Star,
+    HelpCircle,
+    PenTool,
+    Percent,
+    Ticket as TicketStart,
+    Megaphone,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -53,7 +64,12 @@ interface NavItem {
     to: string;
     label: string;
     icon: React.ElementType;
-    badge?: number;
+    badge?: number | string; // Updated to allow string for "New" etc
+}
+
+interface NavGroup {
+    label: string;
+    items: NavItem[];
 }
 
 const SIDEBAR_COLLAPSED_KEY = "admin_sidebar_collapsed";
@@ -65,6 +81,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
         return saved === "true";
     });
+    // Track open groups (by label)
+    const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+        "Store Management": true,
+        "Operations": true,
+        "Human Resources": false,
+        "Content": false,
+        "Communications": false,
+        "Customer Support": false,
+    });
+
     const [mobileOpen, setMobileOpen] = useState(false);
     const [adminEmail, setAdminEmail] = useState("");
     const [isDark, setIsDark] = useState(() =>
@@ -82,7 +108,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             if (error) throw error;
             return count || 0;
         },
-        refetchInterval: 30000, // Refetch every 30 seconds
+        refetchInterval: 30000,
     });
 
     useEffect(() => {
@@ -100,6 +126,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     useEffect(() => {
         setMobileOpen(false);
     }, [location.pathname]);
+
+    const toggleGroup = (label: string) => {
+        setOpenGroups(prev => ({ ...prev, [label]: !prev[label] }));
+    };
 
     const toggleDarkMode = () => {
         const html = document.documentElement;
@@ -121,14 +151,63 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         }
     };
 
-    const navItems: NavItem[] = [
-        { to: "/admin", label: "Overview", icon: LayoutDashboard },
-        { to: "/admin/products", label: "Products", icon: Package },
-        { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrdersCount },
-        { to: "/admin/customers", label: "Customers", icon: Users },
-        { to: "/admin/categories", label: "Categories", icon: Tag },
-        { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-        { to: "/admin/settings", label: "Settings", icon: Settings },
+    const navGroups: NavGroup[] = [
+        {
+            label: "Store Management",
+            items: [
+                { to: "/admin", label: "Overview", icon: LayoutDashboard },
+                { to: "/admin/products", label: "Products", icon: Package },
+                { to: "/admin/categories", label: "Categories", icon: Tag },
+                { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+            ]
+        },
+        {
+            label: "Operations",
+            items: [
+                { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrdersCount },
+                { to: "/admin/returns", label: "Returns", icon: LogOut },
+                { to: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingCart },
+                { to: "/admin/sale", label: "Sales & Promos", icon: Percent },
+                { to: "/admin/discount-codes", label: "Discount Codes", icon: TicketStart },
+                { to: "/admin/advertisements", label: "Ads", icon: Megaphone },
+            ]
+        },
+        {
+            label: "Human Resources",
+            items: [
+                { to: "/admin/employees", label: "Employees", icon: Shield },
+                { to: "/admin/job-postings", label: "Job Postings", icon: Briefcase },
+                { to: "/admin/job-applications", label: "Applications", icon: UserPlus },
+            ]
+        },
+        {
+            label: "Communications",
+            items: [
+                { to: "/admin/emails", label: "Email Logs", icon: Mail },
+                { to: "/admin/email-templates", label: "Templates", icon: FileText },
+                { to: "/admin/messages", label: "Messages", icon: MessageSquare },
+                { to: "/admin/reviews", label: "Reviews", icon: Star },
+                { to: "/admin/faq", label: "FAQ", icon: HelpCircle },
+            ]
+        },
+        {
+            label: "Customer Support",
+            items: [
+                { to: "/admin/customers", label: "Customers", icon: Users },
+            ]
+        },
+        {
+            label: "Content",
+            items: [
+                { to: "/admin/blog", label: "Blog", icon: PenTool },
+            ]
+        },
+        {
+            label: "System",
+            items: [
+                { to: "/admin/settings", label: "Settings", icon: Settings },
+            ]
+        }
     ];
 
     const isActive = (path: string) => {
@@ -141,10 +220,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     const getInitials = (email: string) => email.slice(0, 2).toUpperCase();
 
     const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full bg-card">
             {/* Header */}
             <div className={cn(
-                "flex items-center gap-3 px-4 py-5 border-b border-border/50",
+                "flex items-center gap-3 px-4 py-5 border-b border-border/50 bg-card z-20 sticky top-0",
                 collapsed && !isMobile && "justify-center px-2"
             )}>
                 <Link to="/admin" className="flex items-center gap-3">
@@ -164,61 +243,94 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
             {/* Command Palette - only when expanded */}
             {(!collapsed || isMobile) && (
-                <div className="px-3 py-3 border-b border-border/50">
+                <div className="px-3 py-3 border-b border-border/50 bg-card z-10 sticky top-[73px]">
                     <AdminCommandPalette />
                 </div>
             )}
 
             {/* Navigation */}
-            <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-                {navItems.map((item) => {
-                    const active = isActive(item.to);
-                    const Icon = item.icon;
-
-                    const linkContent = (
-                        <Link
-                            to={item.to}
-                            className={cn(
-                                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
-                                active
-                                    ? "bg-gradient-to-r from-indigo-500/10 to-purple-500/10 text-foreground shadow-sm"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-                                collapsed && !isMobile && "justify-center px-2"
-                            )}
-                        >
-                            <Icon className={cn("h-5 w-5 flex-shrink-0", active && "text-indigo-600 dark:text-indigo-400")} />
-                            {(!collapsed || isMobile) && (
-                                <>
-                                    <span className="flex-1">{item.label}</span>
-                                    {item.badge && item.badge > 0 && (
-                                        <Badge className="h-5 min-w-[20px] px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold">
-                                            {item.badge > 99 ? "99+" : item.badge}
-                                        </Badge>
-                                    )}
-                                </>
-                            )}
-                        </Link>
-                    );
+            <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-4 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+                {navGroups.map((group) => {
+                    const hasActiveChild = group.items.some(item => isActive(item.to));
+                    const isOpen = openGroups[group.label] || hasActiveChild;
 
                     if (collapsed && !isMobile) {
                         return (
-                            <Tooltip key={item.to} delayDuration={0}>
-                                <TooltipTrigger asChild>
-                                    {linkContent}
-                                </TooltipTrigger>
-                                <TooltipContent side="right" className="flex items-center gap-2">
-                                    {item.label}
-                                    {item.badge && item.badge > 0 && (
-                                        <Badge className="h-4 px-1 bg-rose-500 text-white border-0 text-[9px]">
-                                            {item.badge}
-                                        </Badge>
-                                    )}
-                                </TooltipContent>
-                            </Tooltip>
+                            <div key={group.label} className="space-y-1 pt-2 border-t border-border/30 first:border-0 first:pt-0">
+                                {group.items.map(item => (
+                                    <Tooltip key={item.to} delayDuration={0}>
+                                        <TooltipTrigger asChild>
+                                            <Link
+                                                to={item.to}
+                                                className={cn(
+                                                    "flex items-center justify-center p-2 rounded-xl transition-all",
+                                                    isActive(item.to)
+                                                        ? "bg-indigo-500/10 text-indigo-600"
+                                                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                                                )}
+                                            >
+                                                <item.icon className="h-5 w-5" />
+                                            </Link>
+                                        </TooltipTrigger>
+                                        <TooltipContent side="right" className="flex items-center gap-2">
+                                            {item.label}
+                                            {item.badge && (
+                                                <Badge className="h-4 px-1 bg-rose-500 text-white border-0 text-[9px]">
+                                                    {item.badge}
+                                                </Badge>
+                                            )}
+                                        </TooltipContent>
+                                    </Tooltip>
+                                ))}
+                            </div>
                         );
                     }
 
-                    return <div key={item.to}>{linkContent}</div>;
+                    return (
+                        <div key={group.label} className="space-y-1">
+                            <button
+                                onClick={() => toggleGroup(group.label)}
+                                className="flex items-center justify-between w-full px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors group"
+                            >
+                                <span>{group.label}</span>
+                                <ChevronRight
+                                    className={cn(
+                                        "h-3 w-3 transition-transform duration-200 opacity-50 group-hover:opacity-100",
+                                        isOpen && "transform rotate-90"
+                                    )}
+                                />
+                            </button>
+
+                            {isOpen && (
+                                <div className="space-y-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    {group.items.map((item) => {
+                                        const active = isActive(item.to);
+                                        const Icon = item.icon;
+                                        return (
+                                            <Link
+                                                key={item.to}
+                                                to={item.to}
+                                                className={cn(
+                                                    "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ml-1",
+                                                    active
+                                                        ? "bg-gradient-to-r from-indigo-500/10 to-purple-500/10 text-indigo-700 dark:text-indigo-300 shadow-sm border border-indigo-500/10"
+                                                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+                                                )}
+                                            >
+                                                <Icon className={cn("h-4 w-4 flex-shrink-0", active && "text-indigo-600 dark:text-indigo-400")} />
+                                                <span className="flex-1 truncate">{item.label}</span>
+                                                {item.badge && (
+                                                    <Badge className="h-5 min-w-[20px] px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold shadow-sm">
+                                                        {item.badge}
+                                                    </Badge>
+                                                )}
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    );
                 })}
             </nav>
 

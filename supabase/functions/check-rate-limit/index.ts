@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts"
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts'
 
 // Generate device fingerprint from multiple request attributes
@@ -8,10 +8,10 @@ async function generateFingerprint(req: Request, ipAddress: string): Promise<str
   const userAgent = req.headers.get("user-agent") || "unknown";
   const acceptLanguage = req.headers.get("accept-language") || "unknown";
   const acceptEncoding = req.headers.get("accept-encoding") || "unknown";
-  
+
   // Combine multiple factors for fingerprinting
   const fingerprintString = `${ipAddress}|${userAgent}|${acceptLanguage}|${acceptEncoding}`;
-  
+
   // Hash the fingerprint for consistent length
   const encoder = new TextEncoder();
   const data = encoder.encode(fingerprintString);
@@ -54,14 +54,14 @@ serve(async (req) => {
       req.headers.get("x-forwarded-for")?.split(",")[0] ||
       req.headers.get("x-real-ip") ||
       "unknown";
-    
+
     // Basic IP validation
     const ipRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$|^[0-9a-fA-F:]+$/;
     const ipAddress = (rawIp !== "unknown" && ipRegex.test(rawIp)) ? rawIp : "unknown";
 
     // Generate device fingerprint
     const fingerprint = await generateFingerprint(req, ipAddress);
-    
+
     console.log(`Rate limit check for ${email} from IP ${ipAddress}, fingerprint: ${fingerprint.substring(0, 16)}..., action: ${action}`)
 
     const supabaseClient = createClient(
@@ -99,9 +99,9 @@ serve(async (req) => {
     if (emailAttempt?.blocked_until && new Date(emailAttempt.blocked_until) > now) {
       const blockedUntil = new Date(emailAttempt.blocked_until)
       const minutesLeft = Math.ceil((blockedUntil.getTime() - now.getTime()) / 60000)
-      
+
       console.log(`Email ${email} is blocked for ${minutesLeft} more minutes`)
-      
+
       return new Response(
         JSON.stringify({
           allowed: false,
@@ -117,9 +117,9 @@ serve(async (req) => {
     if (ipAttempt?.blocked_until && new Date(ipAttempt.blocked_until) > now) {
       const blockedUntil = new Date(ipAttempt.blocked_until)
       const minutesLeft = Math.ceil((blockedUntil.getTime() - now.getTime()) / 60000)
-      
+
       console.log(`IP ${ipAddress} is blocked for ${minutesLeft} more minutes`)
-      
+
       return new Response(
         JSON.stringify({
           allowed: false,
@@ -135,9 +135,9 @@ serve(async (req) => {
     if (fingerprintAttempt?.blocked_until && new Date(fingerprintAttempt.blocked_until) > now) {
       const blockedUntil = new Date(fingerprintAttempt.blocked_until)
       const minutesLeft = Math.ceil((blockedUntil.getTime() - now.getTime()) / 60000)
-      
+
       console.log(`Device fingerprint is blocked for ${minutesLeft} more minutes`)
-      
+
       return new Response(
         JSON.stringify({
           allowed: false,
@@ -155,7 +155,7 @@ serve(async (req) => {
       await recordFailedAttempt(supabaseClient, email.toLowerCase(), 'email', null, email, ipAddress)
       await recordFailedAttempt(supabaseClient, ipAddress, 'ip', null, email, ipAddress)
       await recordFailedAttempt(supabaseClient, fingerprint, 'fingerprint', fingerprint, email, ipAddress)
-      
+
       console.log(`Recorded failed attempt for ${email}, IP ${ipAddress}, and device fingerprint`)
     } else if (action === 'reset') {
       // Reset attempts on successful login for all identifiers
@@ -205,7 +205,7 @@ serve(async (req) => {
   } catch (error) {
     const errorId = crypto.randomUUID();
     console.error(`[${errorId}] Error in check-rate-limit:`, error);
-    
+
     if (error instanceof z.ZodError) {
       return new Response(
         JSON.stringify({ error: "Invalid request data" }),
@@ -215,7 +215,7 @@ serve(async (req) => {
         }
       );
     }
-    
+
     return new Response(
       JSON.stringify({
         error: "Unable to process request",
@@ -263,13 +263,13 @@ async function recordFailedAttempt(
     let blockedUntil = null
     if (newAttempts >= MAX_ATTEMPTS) {
       blockedUntil = new Date(now.getTime() + BLOCK_DURATION_MINUTES * 60000).toISOString()
-      
+
       // Send lockout notification email when account is first locked
       if (!existing.blocked_until && email && attemptType === 'email') {
         try {
           const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
           const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-          
+
           await fetch(`${supabaseUrl}/functions/v1/send-lockout-notification`, {
             method: 'POST',
             headers: {
@@ -284,7 +284,7 @@ async function recordFailedAttempt(
               attemptCount: newAttempts,
             }),
           });
-          
+
           console.log(`Lockout notification sent to ${email}`);
         } catch (emailError) {
           console.error('Failed to send lockout notification:', emailError);

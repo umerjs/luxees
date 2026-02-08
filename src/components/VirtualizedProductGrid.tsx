@@ -23,7 +23,7 @@ interface VirtualizedProductGridProps {
 
 // Calculate columns based on viewport width
 const getColumns = (width: number): number => {
-  if (width < 640) return 1;  // sm
+  if (width < 480) return 2;  // High density mobile
   if (width < 1024) return 2; // md
   return 3;                   // lg+
 };
@@ -56,7 +56,7 @@ export const VirtualizedProductGrid = memo(({
       setColumns(getColumns(window.innerWidth));
       setContainerHeight(window.innerHeight - 200); // Account for header/footer
     };
-    
+
     updateDimensions();
     window.addEventListener("resize", updateDimensions, { passive: true });
     return () => window.removeEventListener("resize", updateDimensions);
@@ -86,13 +86,13 @@ export const VirtualizedProductGrid = memo(({
     const rowHeight = itemHeight + gap;
     const rowCount = Math.ceil(products.length / columns);
     const totalHeight = rowCount * rowHeight;
-    
+
     const startRow = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
     const visibleRowCount = Math.ceil(containerHeight / rowHeight) + overscan * 2;
     const endRow = Math.min(rowCount - 1, startRow + visibleRowCount);
 
     const visibleItems: Array<{ product: Product; index: number; row: number; col: number }> = [];
-    
+
     for (let row = startRow; row <= endRow; row++) {
       for (let col = 0; col < columns; col++) {
         const index = row * columns + col;
@@ -188,8 +188,8 @@ export const StandardProductGrid = memo(({
   }
 
   return (
-    <div 
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+    <div
+      className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"
       role="list"
       aria-label="Products"
     >

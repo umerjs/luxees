@@ -1,7 +1,7 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
-import { Resend } from "https://esm.sh/resend@2.0.0";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
+import { Resend } from "resend";
+import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -34,20 +34,20 @@ async function checkRateLimit(supabaseService: any, identifier: string, fingerpr
   const actualId = data === identifierData ? identifier : fingerprint;
 
   const now = new Date();
-  
+
   if (data) {
     const lastAttempt = new Date(data.last_attempt_at);
     const minutesAgo = (now.getTime() - lastAttempt.getTime()) / 60000;
-    
+
     if (data.blocked_until && new Date(data.blocked_until) > now) {
       return { allowed: false };
     }
-    
+
     if (minutesAgo > windowMinutes) {
       await supabaseService.from("login_attempts").update({ attempts: 1, last_attempt_at: now.toISOString(), blocked_until: null, fingerprint }).eq("identifier", actualId).eq("attempt_type", actualType);
       return { allowed: true };
     }
-    
+
     if (data.attempts >= limit) {
       const blockedUntil = new Date(now.getTime() + windowMinutes * 60000);
       await supabaseService
@@ -57,7 +57,7 @@ async function checkRateLimit(supabaseService: any, identifier: string, fingerpr
         .eq("attempt_type", "contact_form");
       return { allowed: false };
     }
-    
+
     await supabaseService
       .from("login_attempts")
       .update({ attempts: data.attempts + 1, last_attempt_at: now.toISOString() })
@@ -65,7 +65,7 @@ async function checkRateLimit(supabaseService: any, identifier: string, fingerpr
       .eq("attempt_type", "contact_form");
     return { allowed: true };
   }
-  
+
   await supabaseService
     .from("login_attempts")
     .insert({ identifier, attempt_type: "contact_form", attempts: 1 });
@@ -95,9 +95,9 @@ serve(async (req) => {
     if (!resend) {
       console.warn("RESEND_API_KEY not configured - email sending disabled");
       return new Response(
-        JSON.stringify({ 
-          success: true, 
-          message: "Your message has been received. We will get back to you soon." 
+        JSON.stringify({
+          success: true,
+          message: "Your message has been received. We will get back to you soon."
         }),
         {
           status: 200,
@@ -114,25 +114,25 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-    
-    const ipAddress = req.headers.get("cf-connecting-ip") || 
-                      req.headers.get("x-forwarded-for") || 
-                      req.headers.get("x-real-ip") || 
-                      "unknown";
-    
+
+    const ipAddress = req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-forwarded-for") ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+
     const fingerprint = await generateFingerprint(req, ipAddress);
     const { allowed } = await checkRateLimit(supabaseService, ipAddress, fingerprint, 10, 60);
-    
+
     if (!allowed) {
       return new Response(
         JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
-        { 
-          status: 429, 
-          headers: { 
-            ...corsHeaders, 
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
             "Content-Type": "application/json",
             "Retry-After": "3600"
-          } 
+          }
         }
       );
     }
@@ -177,7 +177,7 @@ serve(async (req) => {
     });
 
     console.log("Admin email sent:", adminEmail.data?.id);
-    
+
     if (adminEmail.error) {
       console.error("Admin email error:", adminEmail.error);
       throw new Error(`Failed to send admin email: ${JSON.stringify(adminEmail.error)}`);
@@ -222,7 +222,7 @@ serve(async (req) => {
     });
 
     console.log("Customer email sent:", customerEmail.data?.id);
-    
+
     if (customerEmail.error) {
       console.error("Customer email error:", customerEmail.error);
       throw new Error(`Failed to send customer email: ${JSON.stringify(customerEmail.error)}`);
@@ -252,7 +252,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: "Unable to send message. Please try again later."
       }),
       {

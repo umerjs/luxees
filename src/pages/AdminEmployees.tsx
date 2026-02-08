@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, Search, Shield, UserPlus, Trash2, Truck, Package, MessageSquare, Briefcase, Plus } from "lucide-react";
+import { Users, Shield, UserPlus, Trash2, Truck, Package, MessageSquare, Briefcase, Plus } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -171,15 +172,13 @@ export default function AdminEmployees() {
               <CardDescription>View and manage all staff members across different departments</CardDescription>
 
               <div className="flex gap-2 mt-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search by name, email or role..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
+                <SearchInput
+                  placeholder="Search by name, email or role..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onClear={() => setSearchQuery("")}
+                  containerClassName="flex-1"
+                />
               </div>
             </CardHeader>
             <CardContent>

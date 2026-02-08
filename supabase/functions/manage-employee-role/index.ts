@@ -1,10 +1,10 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1';
+import { createClient } from "@supabase/supabase-js";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 Deno.serve(async (req) => {
     const origin = req.headers.get('origin');
     const corsHeaders = getCorsHeaders(origin);
-    
+
     if (req.method === 'OPTIONS') {
         return new Response(null, { headers: corsHeaders });
     }

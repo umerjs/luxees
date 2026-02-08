@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AlertCircle, Package, ShoppingCart, Heart } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
 import { logger } from "@/lib/logger";
+import { formatCurrency } from "@/lib/utils";
 
 interface DbProductCardProps {
   id: string;
@@ -20,28 +21,24 @@ interface DbProductCardProps {
 // Fallback placeholder image (base64 1x1 gray pixel)
 const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='533' viewBox='0 0 400 533'%3E%3Crect fill='%23e5e7eb' width='400' height='533'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%239ca3af'%3ENo Image%3C/text%3E%3C/svg%3E";
 
-export const DbProductCard = ({ 
-  id, 
-  name, 
-  price, 
+export const DbProductCard = ({
+  id,
+  name,
+  price,
   originalPrice,
-  imageUrl, 
-  category, 
+  imageUrl,
+  category,
   stock = 10,
   onAddToCart
 }: DbProductCardProps) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
 
-  // Validate and format price
-  const formattedPrice = (() => {
-    const numPrice = Number(price);
-    if (isNaN(numPrice) || numPrice < 0) {
-      logger.error(`Invalid price for product ${id}: ${price}`);
-      return "0.00";
-    }
-    return numPrice.toFixed(2);
-  })();
+  // Validate price
+  const isValidPrice = !isNaN(Number(price)) && Number(price) >= 0;
+  if (!isValidPrice) {
+    logger.error(`Invalid price for product ${id}: ${price}`);
+  }
 
   // Stock status with better typing
   const getStockStatus = () => {
@@ -90,13 +87,13 @@ export const DbProductCard = ({
   };
 
   return (
-    <Card 
+    <Card
       className="card-modern border-0 overflow-hidden group gradient-card h-full flex flex-col transition-all duration-300 hover:shadow-md"
       role="article"
       aria-label={`${name} product card`}
     >
       {/* Image Section */}
-      <Link 
+      <Link
         to={`/product/${id}`}
         className="block relative"
         aria-label={`View details for ${name}`}
@@ -112,21 +109,20 @@ export const DbProductCard = ({
             src={displayImage}
             alt={`${name} - ${category}`}
             loading="lazy"
-            className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-110 ${
-              imageLoading ? 'opacity-0' : 'opacity-100'
-            }`}
+            className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-110 ${imageLoading ? 'opacity-0' : 'opacity-100'
+              }`}
             onLoad={handleImageLoad}
             onError={handleImageError}
           />
 
           {/* Hover overlay */}
-          <div 
+          <div
             className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
             aria-hidden="true"
           />
 
           {/* Stock Badge - Responsive sizing */}
-          <div 
+          <div
             className={`absolute top-2 sm:top-3 right-2 sm:right-3 text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold ${stockStatus.color} backdrop-blur-md shadow-lg flex items-center gap-1 transition-all`}
             aria-label={`Stock status: ${stockStatus.label}`}
           >
@@ -147,21 +143,20 @@ export const DbProductCard = ({
             aria-label={isFavorite(id) ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={isFavorite(id)}
           >
-            <Heart 
-              className={`h-4 w-4 sm:h-5 sm:w-5 transition-all ${
-                isFavorite(id) ? "fill-primary text-primary scale-110" : "text-foreground"
-              }`}
+            <Heart
+              className={`h-4 w-4 sm:h-5 sm:w-5 transition-all ${isFavorite(id) ? "fill-primary text-primary scale-110" : "text-foreground"
+                }`}
               aria-hidden="true"
             />
           </button>
 
           {/* Hover Buttons - Mobile optimized, only show if in stock */}
           {stockStatus.available && onAddToCart && (
-            <div 
+            <div
               className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0"
             >
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
                 onClick={(e) => {
                   e.preventDefault();
                   onAddToCart();
@@ -177,7 +172,7 @@ export const DbProductCard = ({
 
           {/* Out of stock overlay */}
           {!stockStatus.available && (
-            <div 
+            <div
               className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center"
               aria-hidden="true"
             >
@@ -199,11 +194,11 @@ export const DbProductCard = ({
             </p>
 
             {/* Product Name - Responsive font size */}
-            <Link 
+            <Link
               to={`/products/${id}`}
               className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
             >
-              <h3 
+              <h3
                 className="font-semibold text-sm sm:text-base md:text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
                 title={name}
               >
@@ -215,11 +210,11 @@ export const DbProductCard = ({
           {/* Price - Responsive sizing */}
           <div className="flex-shrink-0 text-right">
             <p className="font-bold text-base sm:text-lg md:text-xl text-gradient whitespace-nowrap">
-              ${formattedPrice}
+              {formatCurrency(price)}
             </p>
             {originalPrice && originalPrice > price && (
               <p className="text-xs sm:text-sm text-muted-foreground line-through whitespace-nowrap">
-                ${originalPrice.toFixed(2)}
+                {formatCurrency(originalPrice)}
               </p>
             )}
           </div>

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Zap, Gift, Percent, Clock, Sparkles, Tag } from "lucide-react";
 import { Button } from "./ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { formatCurrency } from "@/lib/utils";
 
 interface PromoBanner {
   id: string;
@@ -54,7 +55,7 @@ const defaultPromos: PromoBanner[] = [
   {
     id: "3",
     title: "Free Shipping",
-    subtitle: "On all orders over PKR 5,000 — No code needed",
+    subtitle: `On all orders over ${formatCurrency(5000)} — No code needed`,
     cta_text: "Start Shopping",
     cta_link: "/products",
     bg_gradient: "from-emerald-500 via-teal-500 to-cyan-500",
@@ -146,7 +147,7 @@ export const PromoBannerSlider = () => {
 
   useEffect(() => {
     if (isPaused || promos.length <= 1) return;
-    
+
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
   }, [isPaused, nextSlide, promos.length]);
@@ -166,7 +167,7 @@ export const PromoBannerSlider = () => {
   const IconComponent = iconMap[currentPromo.icon_type] || Zap;
 
   return (
-    <div 
+    <div
       className="relative overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -254,11 +255,10 @@ export const PromoBannerSlider = () => {
                   <button
                     key={index}
                     onClick={() => setCurrentIndex(index)}
-                    className={`transition-all duration-300 rounded-full ${
-                      index === currentIndex
+                    className={`transition-all duration-300 rounded-full ${index === currentIndex
                         ? "w-6 h-1.5 bg-white"
                         : "w-1.5 h-1.5 bg-white/40 hover:bg-white/60"
-                    }`}
+                      }`}
                     aria-label={`Go to promotion ${index + 1}`}
                   />
                 ))}

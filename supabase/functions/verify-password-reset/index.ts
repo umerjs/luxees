@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
@@ -33,13 +33,13 @@ serve(async (req) => {
 
     const body = await req.json();
     const validationResult = VerifyResetSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       return new Response(
         JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors, valid: false }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -63,13 +63,13 @@ serve(async (req) => {
     if (fetchError || !codeData) {
       logger.warn('Invalid or expired password reset code attempt', { email, error: fetchError });
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Invalid or expired reset code',
           valid: false
         }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -81,13 +81,13 @@ serve(async (req) => {
     if (!user) {
       logger.error('User not found during password reset', { email });
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'User not found',
           valid: false
         }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -125,27 +125,27 @@ serve(async (req) => {
     logger.info('Password reset completed successfully', { email });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         valid: true,
         message: 'Password has been reset successfully'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200
       }
     );
 
   } catch (error: any) {
     logger.error('Unhandled error in verify-password-reset', error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: error.message || 'Failed to reset password',
         valid: false
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500
       }
     );
   }

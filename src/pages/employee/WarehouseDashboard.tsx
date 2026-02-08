@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import {
     Package,
-    Search,
     Barcode,
     ArrowRight,
     ClipboardList,
@@ -14,7 +13,9 @@ import {
     History,
     CheckCircle
 } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
+import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 
 const WarehouseDashboard = () => {
@@ -22,6 +23,7 @@ const WarehouseDashboard = () => {
     const [lowStockCount, setLowStockCount] = useState(0);
     const [shippedToday, setShippedToday] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState("");
 
     const fetchData = async () => {
         try {
@@ -179,7 +181,7 @@ const WarehouseDashboard = () => {
                                             <div>
                                                 <p className="font-semibold">{order.order_number || `Order #${order.id.substring(0, 8)}`}</p>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {format(new Date(order.created_at), 'MMM dd, h:mm a')} • {order.total_amount} PKR
+                                                    {format(new Date(order.created_at), 'MMM dd, h:mm a')} • {formatCurrency(order.total_amount)}
                                                 </p>
                                                 {order.notes && (
                                                     <p className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded mt-1 border border-amber-100 italic">
@@ -209,11 +211,13 @@ const WarehouseDashboard = () => {
                         <CardTitle>Inventory Lookup</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="flex gap-2 mb-6">
-                            <Input placeholder="Search SKU, Name or Barcode..." />
-                            <Button>
-                                <Search className="h-4 w-4" />
-                            </Button>
+                        <div className="mb-6">
+                            <SearchInput
+                                placeholder="Search SKU, Name or Barcode..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onClear={() => setSearchQuery("")}
+                            />
                         </div>
 
                         <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-xl">

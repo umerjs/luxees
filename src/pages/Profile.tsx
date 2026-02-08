@@ -13,6 +13,7 @@ import { Loader2, User, Package, MapPin, Edit2, Check, X, Settings, Shield, LogO
 import { useNavigate, Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
+import { formatCurrency } from "@/lib/utils";
 
 interface ProfileData {
   full_name?: string;
@@ -554,7 +555,7 @@ export default function Profile() {
                                   <span className="text-foreground/80">
                                     {item.product_name} <span className="text-muted-foreground">× {item.quantity}</span>
                                   </span>
-                                  <span className="font-medium">Rs. {(Number(item.price) * item.quantity).toLocaleString()}</span>
+                                  <span className="font-medium">{formatCurrency(Number(item.price) * item.quantity)}</span>
                                 </div>
                               ))}
                               {order.order_items && order.order_items.length > 2 && (
@@ -566,7 +567,7 @@ export default function Profile() {
                               <div>
                                 <span className="text-xs text-muted-foreground uppercase tracking-wider">Total</span>
                                 <p className="font-bold text-xl bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent">
-                                  Rs. {Number(order.total_amount).toLocaleString()}
+                                  {formatCurrency(Number(order.total_amount))}
                                 </p>
                               </div>
                               <Button

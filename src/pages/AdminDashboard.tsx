@@ -25,6 +25,7 @@ import {
 import { OrderDetailsDialog } from "@/components/admin/OrderDetailsDialog";
 import { format } from "date-fns";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { formatCurrency } from "@/lib/utils";
 
 
 interface DashboardStats {
@@ -257,11 +258,11 @@ export default function AdminDashboard() {
               ) : (
                 <>
                   <div className="text-3xl font-bold text-white">
-                    PKR {stats.revenue.toLocaleString()}
+                    {formatCurrency(stats.revenue)}
                   </div>
                   <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
                     <ArrowUpRight className="h-4 w-4" />
-                    <span className="font-semibold">PKR {stats.todayRevenue.toLocaleString()}</span> today
+                    <span className="font-semibold">{formatCurrency(stats.todayRevenue)}</span> today
                   </p>
                 </>
               )}
@@ -355,7 +356,7 @@ export default function AdminDashboard() {
                 <Skeleton className="h-9 w-20 bg-white/20" />
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-white">PKR {stats.avgOrderValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                  <div className="text-3xl font-bold text-white">{formatCurrency(stats.avgOrderValue)}</div>
                   <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
                     <TrendingUp className="h-4 w-4" />
                     Per order
@@ -420,7 +421,7 @@ export default function AdminDashboard() {
                     <Tooltip
                       contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px' }}
                       labelStyle={{ color: '#334155' }}
-                      formatter={(value: number) => [`PKR ${value.toLocaleString()}`, 'Revenue']}
+                      formatter={(value: number) => [formatCurrency(value), 'Revenue']}
                     />
                     <Area type="monotone" dataKey="revenue" stroke="#6366f1" fillOpacity={1} fill="url(#colorRevenue)" strokeWidth={2} />
                   </AreaChart>
@@ -525,7 +526,7 @@ export default function AdminDashboard() {
                         <p className="text-xs text-slate-500">{order.customer_name}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-emerald-600 text-sm">PKR {Number(order.total_amount).toLocaleString()}</p>
+                        <p className="font-semibold text-emerald-600 text-sm">{formatCurrency(order.total_amount)}</p>
                         <Badge variant="outline" className={`text-xs ${getStatusColor(order.status)}`}>
                           {order.status}
                         </Badge>
@@ -580,7 +581,7 @@ export default function AdminDashboard() {
                         <p className={`font-bold text-sm ${product.stock <= 10 ? 'text-rose-500' : product.stock <= 50 ? 'text-amber-500' : 'text-emerald-500'}`}>
                           {product.stock} units
                         </p>
-                        <p className="text-xs text-slate-500">PKR {product.price.toLocaleString()}</p>
+                        <p className="text-xs text-slate-500">{formatCurrency(product.price)}</p>
                       </div>
                     </div>
                   ))}

@@ -23,7 +23,6 @@ import {
   MoreHorizontal,
   Edit,
   Trash2,
-  Search,
   Tag,
   Percent,
   Ticket,
@@ -33,6 +32,7 @@ import {
   XCircle,
   Copy,
 } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DiscountCodeDialog } from "@/components/admin/DiscountCodeDialog";
@@ -375,15 +375,13 @@ const AdminDiscountCodes = () => {
           <Card className="mb-6 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
             <CardContent className="p-4">
               <div className="flex flex-col sm:flex-row gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Search by code..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
-                  />
-                </div>
+                <SearchInput
+                  placeholder="Search by code..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onClear={() => setSearchTerm("")}
+                  containerClassName="flex-1"
+                />
                 <div className="flex gap-2">
                   {(["all", "active", "expired", "inactive"] as const).map((status) => (
                     <Button

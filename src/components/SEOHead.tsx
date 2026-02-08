@@ -207,7 +207,7 @@ export const generateLocalBusinessSchema = () => ({
     height: 630,
   },
   image: DEFAULT_IMAGE,
-  priceRange: "$$",
+  priceRange: "Rs.",
   currenciesAccepted: "PKR",
   paymentAccepted: "Credit Card, Debit Card, Cash on Delivery",
   address: {

@@ -1,5 +1,5 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   checkCombinedRateLimit,
@@ -41,7 +41,7 @@ const handler = async (req: Request): Promise<Response> => {
     } catch (parseError) {
       console.log("No valid JSON body provided, using defaults");
     }
-    
+
     const { user_id, session_id, product_id, limit = 6 } = requestData;
 
     console.log("Getting recommendations for:", { user_id, session_id, product_id, limit });
@@ -123,7 +123,7 @@ const handler = async (req: Request): Promise<Response> => {
 
       // Collect categories from purchase and view history
       const categories = new Set<string>();
-      
+
       if (purchases) {
         purchases.forEach((order: any) => {
           order.order_items?.forEach((item: any) => {
@@ -233,10 +233,10 @@ const handler = async (req: Request): Promise<Response> => {
   } catch (error: any) {
     const errorId = crypto.randomUUID();
     console.error(`[${errorId}] Error in get-recommendations:`, error);
-    
+
     // Return empty recommendations on error instead of failing
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         recommendations: [],
         strategy: "fallback",
         count: 0,

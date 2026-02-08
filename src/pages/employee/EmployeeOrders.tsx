@@ -26,8 +26,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, Eye, Package, Loader2 } from "lucide-react";
+import { Eye, Package, Loader2 } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
+import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 
 interface Order {
@@ -158,15 +160,13 @@ const EmployeeOrders = () => {
       </div>
 
       {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search by order # or city..."
-          className="pl-9"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchInput
+        placeholder="Search by order # or city..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        onClear={() => setSearch("")}
+        containerClassName="max-w-md"
+      />
 
       {/* Tabs */}
       <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab}>
@@ -207,7 +207,7 @@ const EmployeeOrders = () => {
                               {order.status}
                             </span>
                           </TableCell>
-                          <TableCell>${order.total_amount.toFixed(2)}</TableCell>
+                          <TableCell>{formatCurrency(order.total_amount)}</TableCell>
                           <TableCell className="text-muted-foreground">
                             {order.shipping_city}, {order.shipping_state}
                           </TableCell>
@@ -251,7 +251,7 @@ const EmployeeOrders = () => {
                 </div>
                 <div>
                   <p className="text-muted-foreground">Total</p>
-                  <p className="font-medium">${selectedOrder.total_amount.toFixed(2)}</p>
+                  <p className="font-medium">{formatCurrency(selectedOrder.total_amount)}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Location</p>
@@ -306,7 +306,7 @@ const EmployeeOrders = () => {
                             {[item.size, item.color].filter(Boolean).join(" • ") || "No variants"} × {item.quantity}
                           </p>
                         </div>
-                        <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                        <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
                       </div>
                     ))}
                   </div>

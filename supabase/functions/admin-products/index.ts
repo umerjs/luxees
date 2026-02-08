@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 const success = (data: unknown, corsHeaders: any, status = 200) =>
@@ -29,13 +29,13 @@ const ProductSchema = z.object({
 
 const UpdateProductSchema = ProductSchema.partial();
 
-class UnauthorizedError extends Error {}
-class ForbiddenError extends Error {}
+class UnauthorizedError extends Error { }
+class ForbiddenError extends Error { }
 
 async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase: SupabaseClient; user: any }> {
   const authHeader = req.headers.get("Authorization");
   console.log("Auth header present:", !!authHeader);
-  
+
   if (!authHeader) {
     throw new UnauthorizedError("Missing authorization header");
   }
@@ -45,7 +45,7 @@ async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase:
   }
 
   const token = authHeader.substring(7);
-  
+
   if (!token || token.length < 10 || token.length > 5000) {
     throw new UnauthorizedError("Invalid token");
   }
@@ -63,12 +63,12 @@ async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase:
 
   const { data: { user }, error } = await supabase.auth.getUser(token);
   console.log("User authenticated:", !!user);
-  
+
   if (error) {
     console.error("Authentication error:", error);
     throw new UnauthorizedError("Authentication failed");
   }
-  
+
   if (!user) {
     console.error("No user found");
     throw new UnauthorizedError("No user found");
@@ -84,7 +84,7 @@ async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase:
     .maybeSingle();
 
   console.log("Role check completed");
-  
+
   if (roleError) {
     console.error("Role check error:", roleError);
     throw new Error(roleError.message);
@@ -105,17 +105,17 @@ async function handleListProducts(supabase: SupabaseClient, corsHeaders: any) {
     .select("*")
     .order("created_at", { ascending: false });
 
-    if (error) {
-      const errorId = crypto.randomUUID();
-      console.error(`[${errorId}] Admin products error:`, error);
-      throw error;
-    }
+  if (error) {
+    const errorId = crypto.randomUUID();
+    console.error(`[${errorId}] Admin products error:`, error);
+    throw error;
+  }
   return success({ products: data || [] }, corsHeaders);
 }
 
 async function handleCreateProduct(supabase: SupabaseClient, body: unknown, corsHeaders: any) {
   const data = ProductSchema.parse(body);
-  
+
   const { data: product, error } = await supabase
     .from("products")
     .insert(data)
@@ -162,7 +162,7 @@ async function handleDeleteProduct(supabase: SupabaseClient, productId: string, 
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
-  
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -181,18 +181,18 @@ serve(async (req) => {
     switch (action) {
       case "list":
         return await handleListProducts(supabase, corsHeaders);
-      
+
       case "create":
         return await handleCreateProduct(supabase, body, corsHeaders);
-      
+
       case "update":
         if (!productId) return fail("Product ID required", corsHeaders, 400);
         return await handleUpdateProduct(supabase, productId, body, corsHeaders);
-      
+
       case "delete":
         if (!productId) return fail("Product ID required", corsHeaders, 400);
         return await handleDeleteProduct(supabase, productId, corsHeaders);
-      
+
       default:
         return fail("Invalid action", corsHeaders, 400);
     }

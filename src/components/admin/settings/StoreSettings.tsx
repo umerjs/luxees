@@ -145,9 +145,6 @@ export function StoreSettings() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="PKR">Pakistani Rupee (PKR)</SelectItem>
-                  <SelectItem value="USD">US Dollar (USD)</SelectItem>
-                  <SelectItem value="EUR">Euro (EUR)</SelectItem>
-                  <SelectItem value="GBP">British Pound (GBP)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

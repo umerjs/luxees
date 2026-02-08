@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 // Comprehensive validation schema
@@ -36,7 +36,7 @@ const jobApplicationSchema = z.object({
   resumeFile: z.object({
     name: z.string().max(255, { message: "File name too long" }),
     type: z.string().refine(
-      (type) => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type),
+      (type: string) => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type),
       { message: "Only PDF and Word documents are allowed" }
     ),
     data: z.string().min(1, { message: "File data is required" }),
@@ -165,7 +165,7 @@ serve(async (req) => {
     const validationResult = jobApplicationSchema.safeParse(requestData);
 
     if (!validationResult.success) {
-      const errors = validationResult.error.errors.map(e => e.message).join(', ');
+      const errors = validationResult.error.errors.map((e: any) => e.message).join(', ');
       console.log('Validation failed:', errors);
       return new Response(
         JSON.stringify({ error: 'Invalid application data. Please check your inputs.' }),

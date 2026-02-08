@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageSquare, Search } from "lucide-react";
+import { MessageSquare } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
@@ -27,6 +28,8 @@ const SupportDashboard = () => {
         avgResponse: "4m 30s",
         satisfaction: "4.8/5"
     });
+    const [ticketSearch, setTicketSearch] = useState("");
+    const [userSearch, setUserSearch] = useState("");
 
     const fetchTickets = async () => {
         try {
@@ -96,12 +99,14 @@ const SupportDashboard = () => {
                         <CardHeader className="pb-3">
                             <div className="flex justify-between items-center">
                                 <CardTitle>Return Requests</CardTitle>
-                                <div className="flex w-[300px] gap-2">
-                                    <Input placeholder="Search requests..." className="h-9" />
-                                    <Button size="sm" variant="outline">
-                                        <Search className="h-4 w-4" />
-                                    </Button>
-                                </div>
+                                <SearchInput
+                                    placeholder="Search requests..."
+                                    className="h-9"
+                                    containerClassName="w-[300px]"
+                                    value={ticketSearch}
+                                    onChange={(e) => setTicketSearch(e.target.value)}
+                                    onClear={() => setTicketSearch("")}
+                                />
                             </div>
                         </CardHeader>
                         <CardContent>
@@ -176,12 +181,12 @@ const SupportDashboard = () => {
                             <CardTitle className="text-lg">Look up User</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="flex gap-2">
-                                <Input placeholder="Email or Phone..." />
-                                <Button size="icon">
-                                    <Search className="h-4 w-4" />
-                                </Button>
-                            </div>
+                            <SearchInput
+                                placeholder="Email or Phone..."
+                                value={userSearch}
+                                onChange={(e) => setUserSearch(e.target.value)}
+                                onClear={() => setUserSearch("")}
+                            />
                             <p className="text-xs text-muted-foreground text-center">
                                 Find customer to view history & orders
                             </p>

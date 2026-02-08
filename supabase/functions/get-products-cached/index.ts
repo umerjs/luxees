@@ -1,5 +1,5 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
 import { createLogger } from "../_shared/logger.ts";
 
@@ -23,10 +23,10 @@ try {
  */
 function sanitizeCategory(category: string | null): string | null {
   if (!category) return null;
-  
+
   // Remove any non-alphanumeric characters except spaces, hyphens, and underscores
   const sanitized = category.trim().replace(/[^a-zA-Z0-9\s\-_]/g, '');
-  
+
   // Limit length
   return sanitized.slice(0, 50);
 }
@@ -84,13 +84,13 @@ serve(async (req) => {
     if (!supabaseUrl || !supabaseKey) {
       logger.error('Missing required environment variables');
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: "Server configuration error",
           message: "Required environment variables are not set"
         }),
-        { 
+        {
           status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" } 
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
         }
       );
     }
@@ -104,9 +104,9 @@ serve(async (req) => {
     } catch (error) {
       return new Response(
         JSON.stringify({ error: "Invalid request URL" }),
-        { 
+        {
           status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" } 
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
         }
       );
     }
@@ -121,13 +121,13 @@ serve(async (req) => {
     if (invalidate) {
       if (!invalidateCache) {
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             error: "Cache invalidation not available",
             message: "Redis cache is not configured"
           }),
-          { 
+          {
             status: 503,
-            headers: { ...corsHeaders, "Content-Type": "application/json" } 
+            headers: { ...corsHeaders, "Content-Type": "application/json" }
           }
         );
       }
@@ -145,7 +145,7 @@ serve(async (req) => {
         }
 
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             message: "Cache invalidated successfully",
             category: category || "all"
           }),
@@ -154,21 +154,21 @@ serve(async (req) => {
       } catch (error) {
         logger.error('Cache invalidation failed', error, { category });
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             error: "Failed to invalidate cache",
             message: error instanceof Error ? error.message : "Unknown error"
           }),
-          { 
+          {
             status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" } 
+            headers: { ...corsHeaders, "Content-Type": "application/json" }
           }
         );
       }
     }
 
     // Build cache key
-    const cacheKey = category 
-      ? `products:category:${category}` 
+    const cacheKey = category
+      ? `products:category:${category}`
       : "products:all";
 
     let products: any[];
@@ -178,7 +178,7 @@ serve(async (req) => {
     if (withCache) {
       try {
         logger.debug('Attempting cache fetch', { cacheKey });
-        
+
         products = await withCache(
           cacheKey,
           async () => {
@@ -187,7 +187,7 @@ serve(async (req) => {
           },
           300 // 5 minutes TTL
         );
-        
+
         fromCache = true;
         logger.info('Data fetched successfully', { fromCache, count: products.length });
       } catch (cacheError) {
@@ -204,24 +204,24 @@ serve(async (req) => {
     }
 
     const duration = Date.now() - startTime;
-    logger.info('Request completed', { 
+    logger.info('Request completed', {
       duration: `${duration}ms`,
-      productsCount: products.length, 
+      productsCount: products.length,
       fromCache,
       category: category || 'all'
     });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         products,
         cached: fromCache,
         count: products.length,
         category: category || "all",
         timestamp: new Date().toISOString()
       }),
-      { 
-        headers: { 
-          ...corsHeaders, 
+      {
+        headers: {
+          ...corsHeaders,
           "Content-Type": "application/json",
           // Add browser cache header (5 minutes)
           "Cache-Control": "public, max-age=300, stale-while-revalidate=60",
@@ -229,21 +229,21 @@ serve(async (req) => {
           "X-Response-Time": `${duration}ms`,
           // Indicate cache status
           "X-Cache-Status": fromCache ? "HIT" : "MISS"
-        } 
+        }
       }
     );
 
   } catch (error) {
     const duration = Date.now() - startTime;
     logger.error('Unhandled error in get-products-cached', error, { duration: `${duration}ms` });
-    
+
     // Determine error type and status code
     let statusCode = 500;
     let errorMessage = "An unexpected error occurred";
-    
+
     if (error instanceof Error) {
       errorMessage = error.message;
-      
+
       // Check for specific error types
       if (error.message.includes("timeout") || error.message.includes("abort")) {
         statusCode = 504;
@@ -257,18 +257,18 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: errorMessage,
         timestamp: new Date().toISOString(),
         duration: `${duration}ms`
       }),
-      { 
+      {
         status: statusCode,
-        headers: { 
-          ...corsHeaders, 
+        headers: {
+          ...corsHeaders,
           "Content-Type": "application/json",
           "X-Response-Time": `${duration}ms`
-        } 
+        }
       }
     );
   }

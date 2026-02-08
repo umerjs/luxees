@@ -1,6 +1,6 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
@@ -64,15 +64,15 @@ serve(async (req) => {
 
     try {
       const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-      
+
       if (userError) {
         logger.warn('User verification failed', { error: userError.message });
-        
-        if (userError.message.includes('expired') || 
-            userError.message.includes('invalid') ||
-            userError.message.includes('JWT')) {
+
+        if (userError.message.includes('expired') ||
+          userError.message.includes('invalid') ||
+          userError.message.includes('JWT')) {
           return new Response(
-            JSON.stringify({ 
+            JSON.stringify({
               error: 'Session expired. Please sign in again.',
               valid: false,
               code: 'SESSION_EXPIRED'
@@ -80,7 +80,7 @@ serve(async (req) => {
             { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
-        
+
         return new Response(
           JSON.stringify({ error: 'Unauthorized', valid: false }),
           { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -105,13 +105,13 @@ serve(async (req) => {
 
     const body = await req.json();
     const validationResult = VerifyCodeSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       return new Response(
         JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors, valid: false }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -143,13 +143,13 @@ serve(async (req) => {
     if (fetchError || !codeData) {
       logger.warn('Invalid or expired 2FA code attempt', { userId });
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: 'Invalid or expired verification code',
           valid: false
         }),
-        { 
+        {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
+          status: 400
         }
       );
     }
@@ -175,27 +175,27 @@ serve(async (req) => {
     logger.info('2FA code verified successfully', { userId });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         valid: true,
         message: 'Code verified successfully'
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200
       }
     );
 
   } catch (error: any) {
     logger.error('Unhandled error in verify-2fa-code', error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: 'Failed to verify code',
         valid: false
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500
       }
     );
   }

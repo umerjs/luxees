@@ -1,7 +1,7 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import Stripe from "https://esm.sh/stripe@18.5.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { serve } from "std/http/server.ts";
+import Stripe from "stripe";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   checkCombinedRateLimit,
@@ -47,13 +47,13 @@ serve(async (req) => {
     // Parse and validate request body
     const body = await req.json();
     const validationResult = VerifyPaymentSchema.safeParse(body);
-    
+
     if (!validationResult.success) {
       logStep("Validation failed", { errors: validationResult.error.errors });
       return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: "Invalid request data" 
+        JSON.stringify({
+          success: false,
+          error: "Invalid request data"
         }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -82,7 +82,7 @@ serve(async (req) => {
     );
 
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
-    
+
     if (userError || !user) {
       throw new Error("User not authenticated");
     }
@@ -90,7 +90,7 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id });
 
     // Initialize Stripe
-    const stripe = new Stripe(stripeKey, { 
+    const stripe = new Stripe(stripeKey, {
       apiVersion: "2025-08-27.basil" as any
     });
 
@@ -99,10 +99,10 @@ serve(async (req) => {
       expand: ['line_items', 'customer', 'shipping_details'],
     });
 
-    logStep("Stripe session retrieved", { 
-      sessionId: session.id, 
+    logStep("Stripe session retrieved", {
+      sessionId: session.id,
       paymentStatus: session.payment_status,
-      status: session.status 
+      status: session.status
     });
 
     // Verify payment was successful
@@ -120,10 +120,10 @@ serve(async (req) => {
     if (existingOrder) {
       logStep("Order already exists", { orderNumber: existingOrder.order_number });
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           success: true,
           orderNumber: existingOrder.order_number,
-          alreadyProcessed: true 
+          alreadyProcessed: true
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -228,17 +228,17 @@ serve(async (req) => {
     for (const item of cartItems as any[]) {
       const variantData = Array.isArray(item.variant) ? item.variant[0] : item.variant;
       const productData = Array.isArray(item.product) ? item.product[0] : item.product;
-      
+
       if (variantData) {
         const { error: variantError } = await supabaseAdmin
           .from("product_variants")
           .update({ stock: variantData.stock - item.quantity })
           .eq("id", variantData.id);
-        
+
         if (variantError) {
-          logStep("Warning: Failed to update variant stock", { 
-            variantId: variantData.id, 
-            error: variantError 
+          logStep("Warning: Failed to update variant stock", {
+            variantId: variantData.id,
+            error: variantError
           });
         }
       } else {
@@ -246,11 +246,11 @@ serve(async (req) => {
           .from("products")
           .update({ stock: productData.stock - item.quantity })
           .eq("id", productData.id);
-        
+
         if (productError) {
-          logStep("Warning: Failed to update product stock", { 
-            productId: productData.id, 
-            error: productError 
+          logStep("Warning: Failed to update product stock", {
+            productId: productData.id,
+            error: productError
           });
         }
       }
@@ -282,10 +282,10 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         orderNumber: order.order_number,
-        orderId: order.id 
+        orderId: order.id
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -297,11 +297,11 @@ serve(async (req) => {
     const errorId = crypto.randomUUID();
     const errorMessage = error instanceof Error ? error.message : String(error);
     logStep(`[${errorId}] ERROR`, { message: errorMessage });
-    
+
     // Map errors to user-friendly messages
     let userMessage = "Unable to verify payment. Please contact support.";
     let statusCode = 500;
-    
+
     if (errorMessage.includes("not authenticated")) {
       userMessage = "Please log in to verify your payment.";
       statusCode = 401;
@@ -315,13 +315,13 @@ serve(async (req) => {
       userMessage = "Shipping information is missing. Please contact support.";
       statusCode = 400;
     }
-    
+
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: false,
         error: userMessage,
-        errorId 
-      }), 
+        errorId
+      }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: statusCode,

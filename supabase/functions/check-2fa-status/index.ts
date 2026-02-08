@@ -1,5 +1,5 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { serve } from "std/http/server.ts";
+import { createClient } from "@supabase/supabase-js";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateAuth, authErrorResponse } from '../_shared/authHelper.ts';
@@ -21,7 +21,7 @@ serve(async (req) => {
   try {
     // Validate authentication using shared helper
     const authResult = await validateAuth(req);
-    
+
     if (authResult.error || !authResult.user) {
       // For 2FA status check, return enabled: false if session expired
       if (authResult.isExpired) {
@@ -39,7 +39,7 @@ serve(async (req) => {
     );
 
     let userId: string;
-    
+
     try {
       const body = await req.json();
       userId = body.userId;
@@ -76,27 +76,27 @@ serve(async (req) => {
     logger.info('2FA status retrieved', { userId: targetUserId, enabled });
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         enabled,
         email,
         success: true
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+        status: 200
       }
     );
 
   } catch (error: any) {
     logger.error('Unhandled error in check-2fa-status', error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: error.message || 'Failed to check 2FA status',
         enabled: false
       }),
-      { 
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500
       }
     );
   }

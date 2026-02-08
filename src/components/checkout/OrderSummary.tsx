@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Zap, CreditCard, ShieldCheck } from "lucide-react";
 import { PromoCodeInput } from "@/components/PromoCodeInput";
+import { formatCurrency } from "@/lib/utils";
 
 interface CartItem {
     id: string;
@@ -56,7 +57,7 @@ export const OrderSummary = ({
                                 {item.variant && `${item.variant.size || ""} ${item.variant.color || ""}`}
                             </div>
                         </span>
-                        <span>${(((item.product?.price || 0) + (item.variant?.price_adjustment || 0)) * item.quantity).toFixed(2)}</span>
+                        <span>{formatCurrency(((item.product?.price || 0) + (item.variant?.price_adjustment || 0)) * item.quantity)}</span>
                     </div>
                 ))}
             </div>
@@ -74,19 +75,19 @@ export const OrderSummary = ({
             <div className="space-y-3 mb-6">
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
-                    <span className="font-semibold text-foreground">${subtotal.toFixed(2)}</span>
+                    <span className="font-semibold text-foreground">{formatCurrency(subtotal)}</span>
                 </div>
                 {appliedDiscount && (
                     <div className="flex justify-between text-amber-600 bg-amber-50 p-2 rounded-lg">
                         <span className="font-medium flex items-center gap-1"><Zap className="h-3 w-3" /> Discount ({appliedDiscount.code})</span>
-                        <span>-${discountAmount.toFixed(2)}</span>
+                        <span>-{formatCurrency(discountAmount)}</span>
                     </div>
                 )}
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">
                         Shipping ({selectedShippingMethod?.name || 'Standard'})
                     </span>
-                    <span className="font-semibold text-foreground">${shipping.toFixed(2)}</span>
+                    <span className="font-semibold text-foreground">{formatCurrency(shipping)}</span>
                 </div>
                 {selectedShippingMethod && (
                     <div className="text-xs text-muted-foreground text-right -mt-1">
@@ -95,12 +96,12 @@ export const OrderSummary = ({
                 )}
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">Tax (8%)</span>
-                    <span className="font-semibold text-foreground">${tax.toFixed(2)}</span>
+                    <span className="font-semibold text-foreground">{formatCurrency(tax)}</span>
                 </div>
                 <div className="border-t border-gray-200 pt-4 mt-2 flex justify-between items-end">
                     <span className="font-bold text-lg">Total</span>
                     <span className="font-bold text-3xl bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent">
-                        ${total.toFixed(2)}
+                        {formatCurrency(total)}
                     </span>
                 </div>
             </div>

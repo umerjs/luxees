@@ -9,9 +9,9 @@ import { format, subDays, addDays } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { DateRange } from "react-day-picker";
 import { Calendar as CalendarIcon, Filter } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
+import { cn, formatCurrency } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
@@ -194,7 +194,7 @@ const AdminAnalytics = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    PKR {analytics?.totalRevenue.toLocaleString()}
+                    {formatCurrency(analytics?.totalRevenue || 0)}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     Last 30 days
@@ -235,7 +235,7 @@ const AdminAnalytics = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    PKR {analytics?.avgOrderValue.toLocaleString()}
+                    {formatCurrency(analytics?.avgOrderValue || 0)}
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     Per order
@@ -268,7 +268,7 @@ const AdminAnalytics = () => {
                             </p>
                           </div>
                         </div>
-                        <p className="font-semibold">PKR {product.revenue.toLocaleString()}</p>
+                        <p className="font-semibold">{formatCurrency(product.revenue)}</p>
                       </div>
                     ))}
                   </div>

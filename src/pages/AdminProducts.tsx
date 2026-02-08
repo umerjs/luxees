@@ -34,8 +34,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Plus, Search, Edit, Trash2, X, ChevronDown, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Plus, Edit, Trash2, X, ChevronDown, Loader2 } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { cn, formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/layouts/AdminLayout";
@@ -137,8 +138,8 @@ const AdminProducts = () => {
       const [field, direction] = filters.sortBy.includes("price")
         ? ["price", filters.sortBy === "price-high" ? false : true]
         : filters.sortBy.includes("stock")
-        ? ["stock", filters.sortBy === "stock-high" ? false : true]
-        : ["created_at", filters.sortBy === "newest" ? false : true];
+          ? ["stock", filters.sortBy === "stock-high" ? false : true]
+          : ["created_at", filters.sortBy === "newest" ? false : true];
 
       q = q.order(field, { ascending: direction });
 
@@ -281,13 +282,13 @@ const AdminProducts = () => {
         {/* Filters */}
         <Card className="p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="relative md:col-span-2">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
+            <div className="md:col-span-2">
+              <SearchInput
                 placeholder="Search products..."
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                className="pl-10"
+                onClear={() => setFilters({ ...filters, search: "" })}
+                containerClassName="w-full"
               />
             </div>
 
@@ -308,11 +309,11 @@ const AdminProducts = () => {
               className="border rounded-md px-3 py-2 bg-background"
             >
               <option value="all">All Prices</option>
-              <option value="0-500">Under PKR 500</option>
-              <option value="500-1000">PKR 500 - 1,000</option>
-              <option value="1000-3000">PKR 1,000 - 3,000</option>
-              <option value="3000-10000">PKR 3,000 - 10,000</option>
-              <option value="10000+">PKR 10,000+</option>
+              <option value="0-500">Under {formatCurrency(500)}</option>
+              <option value="500-1000">{formatCurrency(500)} - {formatCurrency(1000)}</option>
+              <option value="1000-3000">{formatCurrency(1000)} - {formatCurrency(3000)}</option>
+              <option value="3000-10000">{formatCurrency(3000)} - {formatCurrency(10000)}</option>
+              <option value="10000+">{formatCurrency(10000)}+</option>
             </select>
 
             <select
@@ -378,11 +379,11 @@ const AdminProducts = () => {
                         <td className="p-4">
                           {product.sale_price ? (
                             <div>
-                              <span className="line-through text-muted-foreground">PKR {product.price.toLocaleString()}</span>
-                              <span className="font-semibold ml-2 text-emerald-600">PKR {product.sale_price.toLocaleString()}</span>
+                              <span className="line-through text-muted-foreground">{formatCurrency(product.price)}</span>
+                              <span className="font-semibold ml-2 text-emerald-600">{formatCurrency(product.sale_price)}</span>
                             </div>
                           ) : (
-                            <span className="font-semibold">PKR {product.price.toLocaleString()}</span>
+                            <span className="font-semibold">{formatCurrency(product.price)}</span>
                           )}
                         </td>
                         <td className="p-4">

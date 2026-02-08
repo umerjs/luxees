@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Mail, Phone, MapPin, ShoppingBag, Eye, Heart, ShoppingCart, UserCheck } from "lucide-react";
+import { Mail, Phone, MapPin, ShoppingBag, Eye, Heart, ShoppingCart, UserCheck, Search } from "lucide-react";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ import { Link } from "react-router-dom";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
 import { Calendar as CalendarIcon, Filter, DollarSign, Calendar as CalIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import {
     Popover,
@@ -211,16 +212,13 @@ const AdminUsers = () => {
                         </CardHeader>
                         <CardContent>
                             <div className="flex flex-col md:flex-row gap-4">
-                                <div className="relative flex-grow">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                        type="text"
-                                        placeholder="Search by name or email..."
-                                        className="pl-10 h-11 rounded-xl bg-muted/30 border-none"
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
-                                </div>
+                                <SearchInput
+                                    placeholder="Search by name or email..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onClear={() => setSearchQuery("")}
+                                    containerClassName="flex-grow"
+                                />
 
                                 <Popover>
                                     <PopoverTrigger asChild>
@@ -307,7 +305,7 @@ const AdminUsers = () => {
                                                     )}
                                                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
                                                         <DollarSign className="h-3 w-3" />
-                                                        <span>Spent: PKR {(userStatsMap[user.id]?.totalSpent || 0).toLocaleString()}</span>
+                                                        <span>Spent: {formatCurrency(userStatsMap[user.id]?.totalSpent || 0)}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1.5 text-muted-foreground/70">
                                                         <CalIcon className="h-3.5 w-3.5" />
@@ -423,11 +421,11 @@ const AdminUsers = () => {
                                                                 </div>
                                                                 <div className="bg-white/50 backdrop-blur-sm p-4 rounded-xl border border-primary/10">
                                                                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">Total Lifetime Spent</p>
-                                                                    <p className="text-3xl font-black text-primary">PKR {stats.totalSpent.toLocaleString()}</p>
+                                                                    <p className="text-3xl font-black text-primary">{formatCurrency(stats.totalSpent)}</p>
                                                                 </div>
                                                                 <div className="bg-white/50 backdrop-blur-sm p-4 rounded-xl border border-primary/10">
                                                                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">Average Order</p>
-                                                                    <p className="text-3xl font-black text-primary">PKR {stats.avgOrderValue.toLocaleString()}</p>
+                                                                    <p className="text-3xl font-black text-primary">{formatCurrency(stats.avgOrderValue)}</p>
                                                                 </div>
                                                             </div>
                                                         );
@@ -455,7 +453,7 @@ const AdminUsers = () => {
                                                                 </div>
                                                                 <div className="text-right">
                                                                     <p className="text-xs text-muted-foreground uppercase font-bold">Total Amount</p>
-                                                                    <p className="text-xl font-black text-primary">PKR {(order.total_amount || 0).toLocaleString()}</p>
+                                                                    <p className="text-xl font-black text-primary">{formatCurrency(order.total_amount || 0)}</p>
                                                                 </div>
                                                             </div>
 
@@ -465,7 +463,7 @@ const AdminUsers = () => {
                                                                         <span className="font-medium text-foreground/80">
                                                                             {item.product_name} <span className="text-muted-foreground font-normal ml-2">x{item.quantity}</span>
                                                                         </span>
-                                                                        <span className="font-semibold">PKR {(item.price * item.quantity).toLocaleString()}</span>
+                                                                        <span className="font-semibold">{formatCurrency(item.price * item.quantity)}</span>
                                                                     </div>
                                                                 ))}
                                                             </div>
@@ -508,15 +506,15 @@ const AdminUsers = () => {
                                                                         <p className="text-xs text-muted-foreground">Quantity: {item.quantity}</p>
                                                                     </div>
                                                                     <div className="text-right">
-                                                                        <p className="font-black text-primary">PKR {(item.products?.price * item.quantity).toLocaleString()}</p>
-                                                                        <p className="text-[10px] text-muted-foreground">PKR {item.products?.price?.toLocaleString()} each</p>
+                                                                        <p className="font-black text-primary">{formatCurrency(item.products?.price * item.quantity)}</p>
+                                                                        <p className="text-[10px] text-muted-foreground">{formatCurrency(item.products?.price || 0)} each</p>
                                                                     </div>
                                                                 </div>
                                                             ))}
                                                             <div className="p-4 bg-muted/50 flex justify-between items-center">
                                                                 <span className="text-sm font-bold text-muted-foreground uppercase">Estimated Total</span>
                                                                 <span className="text-xl font-black text-primary">
-                                                                    PKR {userCart.reduce((sum: number, item: any) => sum + (item.products?.price * item.quantity), 0).toLocaleString()}
+                                                                    {formatCurrency(userCart.reduce((sum: number, item: any) => sum + (item.products?.price * item.quantity), 0))}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -549,7 +547,7 @@ const AdminUsers = () => {
                                                                     </div>
                                                                     <div className="flex-grow">
                                                                         <p className="font-bold text-sm text-foreground line-clamp-1">{item.products?.name || "Unknown Product"}</p>
-                                                                        <p className="font-black text-primary">PKR {(item.products?.price || 0).toLocaleString()}</p>
+                                                                        <p className="font-black text-primary">{formatCurrency(item.products?.price || 0)}</p>
                                                                     </div>
                                                                 </div>
                                                             ))}

@@ -39,45 +39,17 @@ const EmployeeDashboard = () => {
 
   const fetchDashboardData = useCallback(async () => {
     try {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const { data, error } = await supabase.functions.invoke("get-dashboard-stats");
 
-      // Parallel fetches
-      const [todayRes, pendingRes, lowStockRes, recentRes] = await Promise.all([
-        // Today's orders count
-        supabase
-          .from("orders")
-          .select("*", { count: "exact", head: true })
-          .gte("created_at", today.toISOString()),
+      if (error) throw error;
 
-        // Pending orders count
-        supabase
-          .from("orders")
-          .select("*", { count: "exact", head: true })
-          .in("status", ["pending", "processing"]),
-
-        // Low stock products
-        supabase
-          .from("products")
-          .select("id, name, stock, category")
-          .lt("stock", 10)
-          .order("stock", { ascending: true })
-          .limit(8),
-
-        // Recent orders
-        supabase
-          .from("orders")
-          .select("id, order_number, status, total_amount, created_at")
-          .order("created_at", { ascending: false })
-          .limit(5),
-      ]);
-
-      setTodayOrdersCount(todayRes.count || 0);
-      setPendingOrdersCount(pendingRes.count || 0);
-      setLowStockProducts(lowStockRes.data || []);
-      setRecentOrders(recentRes.data || []);
+      setTodayOrdersCount(data.todayOrdersCount);
+      setPendingOrdersCount(data.pendingOrdersCount);
+      setLowStockProducts(data.lowStockProducts);
+      setRecentOrders(data.recentOrders);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unknown error";
+      const message = error instanceof Error ? error.message : "Errors fetching dashboard stats";
+      console.error("Dashboard error:", error);
       toast.error("Failed to load dashboard: " + message);
     } finally {
       setLoading(false);
@@ -207,9 +179,8 @@ const EmployeeDashboard = () => {
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-medium">${order.total_amount.toFixed(2)}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
-                          statusColors[order.status] || "bg-muted"
-                        }`}
+                        className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${statusColors[order.status] || "bg-muted"
+                          }`}
                       >
                         {order.status}
                       </span>

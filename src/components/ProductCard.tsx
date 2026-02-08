@@ -6,6 +6,7 @@ import { Badge } from "./ui/badge";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useState, useRef } from "react";
 import { logger } from "@/lib/logger";
+import { formatCurrency } from "@/lib/utils";
 
 interface ProductCardProps {
   id: string | number;
@@ -38,15 +39,11 @@ export const ProductCard = ({
   // Ref to prevent race conditions
   const isMountedRef = useRef(true);
 
-  // Validate and format price
-  const formattedPrice = (() => {
-    const numPrice = Number(price);
-    if (isNaN(numPrice) || numPrice < 0) {
-      logger.error(`Invalid price for product ${id}: ${price}`);
-      return "0.00";
-    }
-    return numPrice.toFixed(2);
-  })();
+  // Validate price
+  const isValidPrice = !isNaN(Number(price)) && Number(price) >= 0;
+  if (!isValidPrice) {
+    logger.error(`Invalid price for product ${id}: ${price}`);
+  }
 
   // Stock status
   const getStockStatus = () => {
@@ -143,11 +140,10 @@ export const ProductCard = ({
 
           {/* Stock Badge */}
           <div
-            className={`absolute top-2 sm:top-3 right-2 sm:right-3 text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full backdrop-blur-md font-semibold transition-all ${
-              stockStatus.variant === 'destructive'
-                ? 'bg-red-500/90 text-white border-0 shadow-lg'
-                : 'bg-background/80 border border-border/50 text-foreground'
-            }`}
+            className={`absolute top-2 sm:top-3 right-2 sm:right-3 text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full backdrop-blur-md font-semibold transition-all ${stockStatus.variant === 'destructive'
+              ? 'bg-red-500/90 text-white border-0 shadow-lg'
+              : 'bg-background/80 border border-border/50 text-foreground'
+              }`}
             aria-label={`Stock status: ${stockStatus.label}`}
           >
             {stockStatus.label}
@@ -171,12 +167,12 @@ export const ProductCard = ({
           {/* Quick Add Button - Mobile optimized */}
           {stock > 0 && (
             <div
-              className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0"
+              className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-500 transform translate-y-0 sm:translate-y-4 sm:group-hover:translate-y-0"
               aria-hidden="true"
             >
               <Button
                 size="sm"
-                className="w-full gradient-primary btn-glow text-xs sm:text-sm h-8 sm:h-10"
+                className="w-full gradient-primary btn-glow text-xs sm:text-sm h-8 sm:h-10 shadow-lg"
                 onClick={handleQuickAdd}
                 disabled={isAddingToCart}
               >
@@ -212,11 +208,11 @@ export const ProductCard = ({
       </Link>
 
       {/* Product Info Section - Responsive spacing */}
-      <div className="p-3 sm:p-4 md:p-5 space-y-2 sm:space-y-3 flex-1 flex flex-col">
-        <div className="flex items-start justify-between gap-2 sm:gap-3 flex-1">
+      <div className="p-2 sm:p-4 md:p-5 space-y-1 sm:space-y-3 flex-1 flex flex-col">
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-1 sm:gap-3 flex-1">
           <div className="flex-1 min-w-0">
             {/* Category */}
-            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-medium mb-0.5 sm:mb-1">
+            <p className="text-[9px] sm:text-xs text-muted-foreground uppercase tracking-widest font-medium mb-0.5 sm:mb-1">
               {category}
             </p>
 
@@ -226,7 +222,7 @@ export const ProductCard = ({
               className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
             >
               <h3
-                className="font-semibold text-sm sm:text-base md:text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
+                className="font-semibold text-xs sm:text-base md:text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
                 title={name}
               >
                 {name}
@@ -236,8 +232,8 @@ export const ProductCard = ({
 
           {/* Price - Responsive sizing */}
           <div className="flex-shrink-0">
-            <p className="font-bold text-base sm:text-lg md:text-xl text-gradient whitespace-nowrap">
-              ${formattedPrice}
+            <p className="font-bold text-sm sm:text-lg md:text-xl text-gradient whitespace-nowrap">
+              {formatCurrency(price)}
             </p>
           </div>
         </div>
