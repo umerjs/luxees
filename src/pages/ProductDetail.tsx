@@ -1,6 +1,5 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { logger } from "@/lib/logger";
 import { RelatedProducts } from "@/components/RelatedProducts";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ReviewsList } from "@/components/ReviewsList";
@@ -18,20 +17,13 @@ import {
   Heart,
   Minus,
   Plus,
-  Ruler,
   ZoomIn,
   X,
-  ChevronLeft,
-  ChevronRight,
-  Truck,
-  Shield,
-  RotateCcw,
   Star,
   Check,
   Package,
-  Sparkles,
 } from "lucide-react";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -44,104 +36,43 @@ import { SEOHead, generateProductSchema, generateBreadcrumbSchema } from "@/comp
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { useProductView } from "@/hooks/useProductView";
-import { trackViewItem, trackAddToCart, formatProduct } from "@/lib/analytics";
+import { trackAddToCart, formatProduct } from "@/lib/analytics";
+import { useProductDetails } from "@/hooks/useProductDetails";
+import { ProductDetailSkeleton } from "@/components/ProductSkeleton";
+import { EmptyState } from "@/components/EmptyState";
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addToCart: addToCartDb } = useCart();
-  const { isFavorite, toggleFavorite, loading: favoritesLoading } = useFavorites();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
-  const [product, setProduct] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [addingToCart, setAddingToCart] = useState(false);
-  const [addedToCart, setAddedToCart] = useState(false);
-  const [aggregateRating, setAggregateRating] = useState<{ rating: number; count: number }>();
-  const [variants, setVariants] = useState<any[]>([]);
-  const [productImages, setProductImages] = useState<string[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [reviewRefreshTrigger, setReviewRefreshTrigger] = useState(0);
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+
+  // Hook handles all data fetching
+  const { data: productData, isLoading, isError, refetch } = useProductDetails(id);
 
   useProductView(id);
 
-  // Fetch product, images, variants
+  // Sync variant selection when data loads
   useEffect(() => {
-    if (!id) {
-      setLoading(false);
-      return;
+    if (productData?.variants?.length) {
+      const inStock = productData.variants.find((v: any) => v.stock > 0);
+      setSelectedVariant(inStock || productData.variants[0]);
     }
+  }, [productData?.variants]);
 
-    const fetchData = async () => {
-      try {
-        // Product
-        const { data: productData, error: productError } = await supabase
-          .from("products")
-          .select("*")
-          .eq("id", id)
-          .maybeSingle();
-
-        if (productError) throw productError;
-        if (!productData) {
-          toast.error("Product not found");
-          setProduct(null);
-          setLoading(false);
-          return;
-        }
-
-        setProduct(productData);
-
-        // Images
-        const { data: imagesData } = await supabase
-          .from("product_images")
-          .select("image_url")
-          .eq("product_id", id)
-          .order("position", { ascending: true });
-
-        const images = imagesData?.map((img) => img.image_url) ?? [];
-        setProductImages(images.length > 0 ? images : [productData.image_url || ""]);
-
-        // Variants
-        const { data: variantsData } = await supabase
-          .from("product_variants")
-          .select("*")
-          .eq("product_id", id);
-
-        if (variantsData && variantsData.length > 0) {
-          setVariants(variantsData);
-          // Auto-select first in-stock variant
-          const inStock = variantsData.find((v) => v.stock > 0);
-          setSelectedVariant(inStock || variantsData[0]);
-        }
-
-        // Analytics
-        const productForAnalytics = formatProduct(productData, 1);
-        trackViewItem(productForAnalytics, productData.sale_price || productData.price);
-      } catch (error) {
-        logger.error("Error fetching product data", error);
-        toast.error("Failed to load product");
-        setProduct(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-
-    // Auth state
+  // Auth state
+  useEffect(() => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setIsAuthenticated(!!session);
@@ -153,53 +84,30 @@ const ProductDetail = () => {
     });
 
     return () => subscription.unsubscribe();
-  }, [id]);
+  }, []);
 
-  // Aggregate rating
+  // Structured Data Effect
   useEffect(() => {
-    if (!product?.id) return;
+    if (!productData?.product) return;
+    const { product, images, rating } = productData;
+    const baseUrl = window.location.origin;
 
-    const fetchRating = async () => {
-      const { data: reviews } = await supabase
-        .from("reviews")
-        .select("rating")
-        .eq("product_id", product.id);
-
-      if (reviews?.length) {
-        const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-        setAggregateRating({ rating: avg, count: reviews.length });
-      }
-    };
-
-    fetchRating();
-  }, [product?.id]);
-
-  // Structured data
-  useEffect(() => {
-    if (!product) return;
-
-    const baseUrl = "https://luxee-store.vercel.app";
-
-    // Build product structured data object compatible with generateProductSchema
-    const stockStatus: "InStock" | "OutOfStock" = (product.stock && product.stock > 0) ? "InStock" : "OutOfStock";
-    
-    const productSchemaObject = {
-      name: String(product.name),
-      description: String(product.description || ""),
-      image: String(productImages[0] || product.image_url || ""),
-      price: Number(product.price || 0),
-      salePrice: product.sale_price ? Number(product.sale_price) : undefined,
-      currency: String(product.currency || "PKR"),
-      sku: String(product.sku || product.id),
-      brand: String(product.brand || "LUXEES"),
-      availability: stockStatus,
-      category: String(product.category),
-      rating: aggregateRating?.rating,
-      reviewCount: aggregateRating?.count,
+    const schema = generateProductSchema({
+      name: product.name,
+      description: product.description || "",
+      image: images[0],
+      price: product.price,
+      salePrice: product.sale_price,
+      currency: "PKR",
+      sku: product.id,
+      brand: "LUXEE",
+      availability: (product.stock || 0) > 0 ? "InStock" : "OutOfStock",
+      category: product.category,
+      rating: rating.average,
+      reviewCount: rating.count,
       url: `${baseUrl}/products/${product.id}`,
-    };
+    });
 
-    const schema = generateProductSchema(productSchemaObject);
     const breadcrumb = generateBreadcrumbSchema([
       { name: "Home", url: baseUrl },
       { name: "Products", url: `${baseUrl}/products` },
@@ -217,17 +125,22 @@ const ProductDetail = () => {
       document.getElementById("product-schema")?.remove();
       document.getElementById("breadcrumb-schema")?.remove();
     };
-  }, [product, productImages, aggregateRating]);
+  }, [productData]);
 
-  const hasDiscount = product && product.sale_price && product.sale_price < product.price;
+  const product = productData?.product;
+  const variants = productData?.variants || [];
+  const productImages = productData?.images || [];
+  const aggregateRating = productData?.rating;
+
+  const hasDiscount = product?.sale_price && product.sale_price < product.price;
   const discountPercent = hasDiscount ? Math.round((1 - product.sale_price / product.price) * 100) : 0;
 
   const finalPrice = useMemo(() => {
     if (!product) return 0;
     const base = selectedVariant?.price_adjustment
-      ? product.price + Number(selectedVariant.price_adjustment)
-      : product.price;
-    return hasDiscount ? product.sale_price : base;
+      ? Number(product.price) + Number(selectedVariant.price_adjustment)
+      : Number(product.price);
+    return hasDiscount ? Number(product.sale_price) : base;
   }, [product, selectedVariant, hasDiscount]);
 
   const displayStock = useMemo(() => {
@@ -236,305 +149,236 @@ const ProductDetail = () => {
   }, [product, selectedVariant]);
 
   const handleAddToCart = async () => {
-    if (!product) return toast.error("Product not available");
+    if (!product) return;
     if (variants.length > 0 && !selectedVariant) return toast.error("Please select a variant");
     if (quantity > displayStock) return toast.error(`Only ${displayStock} available`);
-    if (displayStock <= 0) return toast.error("Out of stock");
-
-    setAddingToCart(true);
 
     try {
       await addToCartDb(product.id, selectedVariant?.id || null, quantity);
-
       trackAddToCart(formatProduct(product, quantity), finalPrice * quantity);
-      setAddedToCart(true);
-      toast.success(`Added ${quantity} item(s) to cart`);
-      setTimeout(() => setAddedToCart(false), 2000);
+      toast.success("Added to cart!");
     } catch (err) {
-      logger.error("Add to cart failed", err);
       toast.error("Failed to add to cart");
-    } finally {
-      setAddingToCart(false);
     }
   };
 
-  const handleQuantityChange = (delta: number) => {
-    setQuantity((prev) => {
-      const next = prev + delta;
-      if (next < 1) return 1;
-      if (next > displayStock) {
-        toast.error(`Only ${displayStock} available`);
-        return displayStock;
-      }
-      return next;
-    });
-  };
+  const mainImage = productImages[selectedImageIndex] || "";
 
-  const handleVariantChange = (variant: any) => {
-    setSelectedVariant(variant);
-  };
+  if (isLoading) return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <Navigation />
+      <ProductDetailSkeleton />
+      <Footer />
+    </div>
+  );
 
-  const availableVariants = useMemo(() => {
-    // Group by size or show all if no common attribute
-    return variants;
-  }, [variants]);
-
-  const mainImage = productImages[selectedImageIndex] || "https://via.placeholder.com/400x533?text=No+Image";
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navigation />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-muted-foreground">Loading product...</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!product) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navigation />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center space-y-6">
-            <Package className="w-24 h-24 mx-auto text-muted-foreground" />
-            <h2 className="text-2xl font-bold">Product Not Found</h2>
-            <Button onClick={() => navigate("/products")}>Browse Products</Button>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
+  if (isError || !product) return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+      <Navigation />
+      <main className="flex-1 flex items-center justify-center p-4">
+        <EmptyState
+          icon={Package}
+          title="Product not found"
+          description="We couldn't locate this piece in our collection. It may have been moved or removed."
+          action={{ label: "Browse Collection", onClick: () => navigate("/products") }}
+        />
+      </main>
+      <Footer />
+    </div>
+  );
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       <SEOHead
         title={`${product.name} | LUXE Premium Fashion`}
         description={product.description || `Shop ${product.name} at LUXE.`}
-        keywords={`${product.name}, ${product.category}, luxury fashion`}
-        canonicalUrl={`/products/${product.id}`}
         ogImage={mainImage}
         ogType="product"
       />
-
       <Navigation />
 
       <main className="flex-1">
-        <div className="container mx-auto px-4 pt-6">
+        <div className="container mx-auto px-4 pt-8">
           <Breadcrumbs productName={product.name} category={product.category} />
         </div>
 
-        <section className="container mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-            {/* Images */}
-            <div className="space-y-4">
-              {/* Main Image - Desktop */}
-              <div className="hidden md:block relative aspect-[3/4] rounded-2xl overflow-hidden bg-muted shadow-lg group cursor-zoom-in"
-                onMouseMove={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const x = ((e.clientX - rect.left) / rect.width) * 100;
-                  const y = ((e.clientY - rect.top) / rect.height) * 100;
-                  setMousePosition({ x, y });
-                }}
+        <section className="container mx-auto px-4 py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+            {/* Gallery Section */}
+            <div className="space-y-6">
+              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
                 onClick={() => setIsZoomOpen(true)}
               >
-                <img
+                <motion.img
+                  layoutId="product-main-image"
                   src={mainImage}
                   alt={product.name}
                   className="w-full h-full object-cover transition-transform duration-700"
-                  style={{ transform: isHovering ? `scale(1.6)` : 'scale(1)' }}
+                  style={{ transform: isHovering ? `scale(1.15)` : 'scale(1)' }}
                 />
 
-                <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <div className="bg-white/90 px-5 py-3 rounded-full flex items-center gap-2 shadow-lg">
-                    <ZoomIn className="w-5 h-5" /> Click to zoom
-                  </div>
+                <div className="absolute top-4 right-4">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={(e) => { e.stopPropagation(); toggleFavorite(product.id); }}
+                    className={`rounded-full shadow-lg backdrop-blur-md ${isFavorite(product.id) ? "bg-pink-500 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
+                  >
+                    <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
+                  </Button>
                 </div>
               </div>
 
-              {/* Thumbnails */}
               {productImages.length > 1 && (
-                <div className="flex gap-3 overflow-x-auto pb-2">
+                <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
                   {productImages.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-20 h-24 rounded-xl overflow-hidden border-2 transition-all ${
-                        idx === selectedImageIndex ? "border-primary" : "border-transparent hover:border-primary/60"
-                      }`}
+                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex ? "border-indigo-600 ring-4 ring-indigo-600/5" : "border-transparent opacity-60 hover:opacity-100"
+                        }`}
                     >
                       <img src={img} alt="" className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
               )}
-
-              {/* Zoom Dialog */}
-              <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
-                <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black">
-                  <button
-                    className="absolute top-4 right-4 z-10 text-white bg-black/40 p-2 rounded-full"
-                    onClick={() => setIsZoomOpen(false)}
-                  >
-                    <X className="w-6 h-6" />
-                  </button>
-                  <img
-                    src={productImages[selectedImageIndex] || mainImage}
-                    alt={product.name}
-                    className="w-full h-full object-contain"
-                  />
-                </DialogContent>
-              </Dialog>
             </div>
 
-            {/* Info */}
-            <div className="space-y-8">
-              <div>
-                <p className="text-sm uppercase tracking-wider text-primary font-medium">{product.category}</p>
-                <h1 className="text-3xl md:text-4xl font-bold mt-2">{product.name}</h1>
+            {/* Info Section */}
+            <div className="space-y-10">
+              <div className="space-y-4">
+                <Badge variant="secondary" className="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full px-4 py-1 border-indigo-100 dark:border-indigo-800">
+                  {product.category}
+                </Badge>
+                <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight">
+                  {product.name}
+                </h1>
 
-                {aggregateRating && (
-                  <div className="flex items-center gap-2 mt-3">
-                    <div className="flex">
+                {aggregateRating && aggregateRating.count > 0 && (
+                  <div className="flex items-center gap-3">
+                    <div className="flex bg-yellow-400/10 px-2 py-1 rounded-lg">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Star
                           key={n}
-                          className={`w-5 h-5 ${n <= Math.round(aggregateRating.rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
+                          className={`w-4 h-4 ${n <= Math.round(aggregateRating.average) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 dark:text-slate-700"}`}
                         />
                       ))}
                     </div>
-                    <span className="text-sm text-muted-foreground">
-                      {aggregateRating.rating.toFixed(1)} ({aggregateRating.count})
+                    <span className="text-sm font-medium text-slate-500">
+                      {aggregateRating.average.toFixed(1)} / 5.0 ({aggregateRating.count} reviews)
                     </span>
                   </div>
                 )}
 
-                <div className="mt-4 flex items-baseline gap-3">
-                  <span className="text-3xl md:text-4xl font-bold">
+                <div className="flex items-baseline gap-4 pt-2">
+                  <span className="text-4xl font-bold text-slate-900 dark:text-white">
                     {formatCurrency(finalPrice)}
                   </span>
                   {hasDiscount && (
-                    <>
-                      <span className="text-xl text-muted-foreground line-through">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl text-slate-400 line-through font-light">
                         {formatCurrency(product.price)}
                       </span>
-                      <Badge variant="destructive">-{discountPercent}%</Badge>
-                    </>
+                      <Badge className="bg-rose-500 text-white rounded-full">-{discountPercent}% OFF</Badge>
+                    </div>
                   )}
                 </div>
 
-                <div className="mt-2">
-                  <StockIndicator stock={displayStock} />
-                </div>
+                <StockIndicator stock={displayStock} />
               </div>
 
-              {/* Variants */}
+              {/* Variants Selector */}
               {variants.length > 0 && (
-                <div className="space-y-6">
-                  <h3 className="font-semibold text-lg">Select Variant</h3>
+                <div className="space-y-4">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">Select Signature Size</h3>
                   <div className="flex flex-wrap gap-3">
-                    {availableVariants.map((variant) => (
+                    {variants.map((v) => (
                       <Button
-                        key={variant.id}
-                        variant={selectedVariant?.id === variant.id ? "default" : "outline"}
+                        key={v.id}
+                        variant={selectedVariant?.id === v.id ? "default" : "outline"}
                         size="lg"
-                        className={`min-w-[80px] ${selectedVariant?.id === variant.id ? "ring-2 ring-primary" : ""}`}
-                        onClick={() => handleVariantChange(variant)}
-                        disabled={variant.stock <= 0}
+                        className={`min-w-[80px] rounded-2xl h-14 font-bold border-2 transition-all ${selectedVariant?.id === v.id
+                          ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400"
+                          }`}
+                        onClick={() => setSelectedVariant(v)}
+                        disabled={v.stock <= 0}
                       >
-                        {variant.size || variant.color || variant.name || "Default"}
-                        {variant.stock <= 0 && <span className="ml-2 text-xs">(Out)</span>}
+                        {v.size || v.color || "Standard"}
+                        {v.stock <= 0 && <span className="ml-2 opacity-50 text-[10px] italic">Sold</span>}
                       </Button>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Quantity */}
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg">Quantity</h3>
-                <div className="flex items-center gap-6">
-                  <div className="flex border rounded-lg overflow-hidden">
-                    <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(-1)} disabled={quantity <= 1}>
+              {/* Controls */}
+              <div className="flex gap-6 items-end">
+                <div className="space-y-4">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">Quantity</h3>
+                  <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl h-14 p-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                      className="rounded-xl h-12 w-12 hover:bg-slate-50"
+                    >
                       <Minus className="h-4 w-4" />
                     </Button>
-                    <div className="w-16 flex items-center justify-center font-medium text-lg">
-                      {quantity}
-                    </div>
-                    <Button variant="ghost" size="icon" onClick={() => handleQuantityChange(1)} disabled={quantity >= displayStock}>
+                    <div className="w-12 text-center font-bold text-lg">{quantity}</div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setQuantity(q => Math.min(displayStock, q + 1))}
+                      className="rounded-xl h-12 w-12 hover:bg-slate-50"
+                    >
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>
-                  {displayStock < 10 && displayStock > 0 && (
-                    <span className="text-red-600 font-medium">Only {displayStock} left!</span>
-                  )}
                 </div>
+
+                <Button
+                  size="lg"
+                  className="flex-1 h-16 rounded-2xl text-lg font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]"
+                  onClick={handleAddToCart}
+                  disabled={displayStock <= 0}
+                >
+                  {displayStock <= 0 ? (
+                    "Join Waiting List"
+                  ) : (
+                    <span className="flex items-center gap-3">
+                      <ShoppingCart className="h-6 w-6" /> Add to Collection
+                    </span>
+                  )}
+                </Button>
               </div>
 
-              {/* CTA */}
-              <Button
-                size="lg"
-                className="w-full h-14 text-lg font-semibold"
-                onClick={handleAddToCart}
-                disabled={addingToCart || displayStock <= 0 || (variants.length > 0 && !selectedVariant)}
-              >
-                {addingToCart ? (
-                  <span className="flex items-center gap-2">
-                    <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
-                    Adding...
-                  </span>
-                ) : addedToCart ? (
-                  <span className="flex items-center gap-2">
-                    <Check className="h-5 w-5" /> Added!
-                  </span>
-                ) : displayStock <= 0 ? (
-                  "Out of Stock"
-                ) : (
-                  <span className="flex items-center gap-2">
-                    <ShoppingCart className="h-5 w-5" /> Add to Cart
-                  </span>
-                )}
-              </Button>
-
-              <SocialShare productName={product.name} productUrl={`/products/${product.id}`} />
-
-              {/* Trust */}
               <TrustBadges />
 
-              {/* Tabs */}
-              <Tabs defaultValue="details" className="mt-10">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="details">Details</TabsTrigger>
-                  <TabsTrigger value="shipping">Shipping</TabsTrigger>
-                  <TabsTrigger value="reviews">Reviews</TabsTrigger>
+              <Tabs defaultValue="details" className="mt-12">
+                <TabsList className="w-full justify-start bg-transparent border-b border-slate-200 dark:border-slate-800 h-auto p-0 gap-8">
+                  <TabsTrigger value="details" className="text-base font-bold pb-4 data-[state=active]:border-indigo-600 data-[state=active]:text-indigo-600 border-b-2 border-transparent rounded-none bg-transparent">Story</TabsTrigger>
+                  <TabsTrigger value="shipping" className="text-base font-bold pb-4 data-[state=active]:border-indigo-600 data-[state=active]:text-indigo-600 border-b-2 border-transparent rounded-none bg-transparent">Shipping</TabsTrigger>
+                  <TabsTrigger value="reviews" className="text-base font-bold pb-4 data-[state=active]:border-indigo-600 data-[state=active]:text-indigo-600 border-b-2 border-transparent rounded-none bg-transparent">Reviews</TabsTrigger>
                 </TabsList>
-
-                <TabsContent value="details" className="mt-6">
-                  <p className="text-muted-foreground leading-relaxed">
-                    {product.description || "Premium quality product description..."}
-                  </p>
+                <TabsContent value="details" className="py-8 text-slate-500 dark:text-slate-400 leading-relaxed list-disc">
+                  {product.description || "Every stitch is a promise of quality and luxury..."}
                 </TabsContent>
-
-                <TabsContent value="shipping" className="mt-6">
-                  <p className="text-muted-foreground">Free shipping on orders over $100. 30-day returns.</p>
+                <TabsContent value="shipping" className="py-8 text-slate-500 dark:text-slate-400">
+                  <div className="flex gap-4 items-center mb-4">
+                    <Package className="h-5 w-5 text-indigo-500" />
+                    <span>Free shipping in Pakistan on orders over PKR 5,000</span>
+                  </div>
+                  <p>Estimated delivery: 2-4 business days.</p>
                 </TabsContent>
-
-                <TabsContent value="reviews" className="mt-6">
+                <TabsContent value="reviews" className="py-8">
                   {isAuthenticated ? (
-                    <ReviewForm
-                      productId={product.id}
-                      onReviewSubmitted={() => setReviewRefreshTrigger((p) => p + 1)}
-                    />
+                    <ReviewForm productId={product.id} onReviewSubmitted={() => setReviewRefreshTrigger(t => t + 1)} />
                   ) : (
-                    <p className="text-center text-muted-foreground">Log in to write a review</p>
+                    <p className="text-center py-6 text-slate-500">Please sign in to share your experience.</p>
                   )}
                   <ReviewsList productId={product.id} refreshTrigger={reviewRefreshTrigger} />
                 </TabsContent>
@@ -544,7 +388,6 @@ const ProductDetail = () => {
         </section>
 
         <ProductRecommendations currentProductId={product.id} />
-        <RelatedProducts currentProductId={product.id} category={product.category} price={finalPrice} />
         <RecentlyViewed />
       </main>
 
@@ -553,8 +396,13 @@ const ProductDetail = () => {
         price={finalPrice}
         onAddToCart={handleAddToCart}
       />
-
       <Footer />
+
+      <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
+        <DialogContent className="max-w-4xl p-0 border-none bg-transparent shadow-none [&>button]:text-white">
+          <img src={mainImage} alt={product.name} className="w-full h-auto rounded-3xl" />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

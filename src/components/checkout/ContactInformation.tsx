@@ -11,49 +11,39 @@ interface ContactInformationProps {
 }
 
 export const ContactInformation = ({ register, errors }: ContactInformationProps) => {
-    const inputClasses = "bg-white/50 border-white/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all backdrop-blur-sm";
-    const labelClasses = "text-sm font-semibold text-gray-700 pl-1";
+    const inputClasses = "h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-indigo-500/20 transition-all rounded-xl";
+    const labelClasses = "text-xs font-bold text-slate-400 uppercase tracking-widest pl-1";
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
-        >
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">1</div>
-                Contact Information
-            </h2>
-            <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="email" className={labelClasses}>Email *</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            placeholder="you@example.com"
-                            {...register("email")}
-                            className={errors.email ? `${inputClasses} border-destructive` : inputClasses}
-                        />
-                        {errors.email && (
-                            <p className="text-sm text-destructive mt-1 flex items-center gap-1">
-                                <AlertCircle className="h-3 w-3" />
-                                {errors.email.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="phone" className={labelClasses}>Phone</Label>
-                        <Input
-                            id="phone"
-                            type="tel"
-                            placeholder="+1 (555) 000-0000"
-                            {...register("phone")}
-                            className={inputClasses}
-                        />
-                    </div>
+        <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-3">
+                    <Label htmlFor="email" className={labelClasses}>Email Address</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        placeholder="excellence@luxee.com"
+                        {...register("email")}
+                        className={errors.email ? `${inputClasses} border-rose-500` : inputClasses}
+                    />
+                    {errors.email && (
+                        <p className="text-[10px] text-rose-500 font-bold uppercase tracking-wider mt-1 flex items-center gap-1">
+                            <AlertCircle className="h-3 w-3" />
+                            {errors.email.message}
+                        </p>
+                    )}
+                </div>
+                <div className="space-y-3">
+                    <Label htmlFor="phone" className={labelClasses}>Phone Number</Label>
+                    <Input
+                        id="phone"
+                        type="tel"
+                        placeholder="+92 300 1234567"
+                        {...register("phone")}
+                        className={inputClasses}
+                    />
                 </div>
             </div>
-        </motion.div>
+        </div>
     );
 };

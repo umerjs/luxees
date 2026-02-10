@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,7 @@ import { EmailTwoFactorSetup } from "@/components/EmailTwoFactorSetup";
 import { NotificationPreferences } from "@/components/NotificationPreferences";
 import {
   Mail, Phone, ShieldCheck, Lock, Bell, Trash2, CheckCircle2, AlertCircle,
-  ArrowLeft, Settings, Eye, EyeOff, User,
-  Loader2
+  ArrowLeft, Settings, Eye, EyeOff, User, Loader2, ChevronRight, Shield, RefreshCw
 } from "lucide-react";
 import { PageLoader, Spinner } from "@/components/ui/loading";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -98,7 +97,7 @@ const AccountSettings = () => {
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success("Password updated successfully!");
+      toast.success("Security update successful: Password has been changed");
       setNewPassword("");
       setConfirmPassword("");
     }
@@ -108,7 +107,7 @@ const AccountSettings = () => {
   const handleEmailChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newEmail === user.email) {
-      toast.info("This is already your current email");
+      toast.info("This is already your current email address");
       return;
     }
     setSavingEmail(true);
@@ -117,7 +116,7 @@ const AccountSettings = () => {
         body: { identifier: newEmail, otp_type: 'email_change', action: 'check' }
       });
       if (rateLimitCheck && !rateLimitCheck.allowed) {
-        toast.error(rateLimitCheck.message || "Too many attempts. Try again later.");
+        toast.error(rateLimitCheck.message || "Too many attempts. Please try again later.");
         setSavingEmail(false);
         return;
       }
@@ -131,7 +130,7 @@ const AccountSettings = () => {
 
       setPendingEmail(newEmail);
       setNeedsEmailVerification(true);
-      toast.success("Verification code sent to your new email!");
+      toast.success("A verification code has been dispatched to your new email");
     } catch (error: any) {
       toast.error(error.message);
     }
@@ -141,7 +140,7 @@ const AccountSettings = () => {
   const handleVerifyEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (emailOtp.length !== 6) {
-      toast.error("Enter a 6-digit code");
+      toast.error("Please enter the 6-digit verification code");
       return;
     }
     try {
@@ -156,15 +155,14 @@ const AccountSettings = () => {
         body: { identifier: pendingEmail, otp_type: 'email_change', action: 'reset' }
       });
 
-      toast.success("Email updated successfully!");
+      toast.success("Identity verified: Your email has been updated");
       setNeedsEmailVerification(false);
       setEmailOtp("");
       setPendingEmail("");
-      // Refresh user data
       const { data: { user: updatedUser } } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
     } catch (error: any) {
-      toast.error("Invalid code. Please try again.");
+      toast.error("Invalid verification code. Please request a new one if needed.");
     }
   };
 
@@ -176,7 +174,7 @@ const AccountSettings = () => {
         body: { identifier: newPhone, otp_type: 'phone_change', action: 'check' }
       });
       if (rateLimitCheck && !rateLimitCheck.allowed) {
-        toast.error(rateLimitCheck.message || "Too many attempts. Try again later.");
+        toast.error(rateLimitCheck.message || "Security limit reached. Please try again later.");
         setSavingPhone(false);
         return;
       }
@@ -190,7 +188,7 @@ const AccountSettings = () => {
 
       setPendingPhone(newPhone);
       setNeedsPhoneVerification(true);
-      toast.success("Verification code sent via SMS!");
+      toast.success("SMS verification code has been sent");
     } catch (error: any) {
       toast.error(error.message);
     }
@@ -200,7 +198,7 @@ const AccountSettings = () => {
   const handleVerifyPhone = async (e: React.FormEvent) => {
     e.preventDefault();
     if (phoneOtp.length !== 6) {
-      toast.error("Enter a 6-digit code");
+      toast.error("Please enter the 6-digit code received via SMS");
       return;
     }
     try {
@@ -221,30 +219,16 @@ const AccountSettings = () => {
         .update({ phone: pendingPhone })
         .eq("id", user.id);
 
-      if (profileError) {
-        console.error("Error syncing phone to profile:", profileError);
-      }
+      if (profileError) console.error("Profile sync error:", profileError);
 
-      // Sync to default address if exists
-      const { data: addresses } = await supabase
-        .from("customer_addresses")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("is_default", true);
-
-      if (addresses && addresses.length > 0) {
-        await supabase
-          .from("customer_addresses")
-          .update({ phone: pendingPhone })
-          .eq("id", addresses[0].id);
-      }
-
-      toast.success("Phone updated successfully!");
+      toast.success("Communication update: Phone number verified");
       setNeedsPhoneVerification(false);
       setPhoneOtp("");
       setPendingPhone("");
+      const { data: { user: updatedUser } } = await supabase.auth.getUser();
+      if (updatedUser) setUser(updatedUser);
     } catch (error: any) {
-      toast.error("Invalid code. Please try again.");
+      toast.error("Verification failed. Please check the code and try again.");
     }
   };
 
@@ -253,7 +237,7 @@ const AccountSettings = () => {
     try {
       const { error } = await supabase.auth.resend({ type: 'email_change', email: pendingEmail });
       if (error) throw error;
-      toast.success("New code sent!");
+      toast.success("A fresh verification code has been sent");
       setEmailResendCooldown(60);
     } catch (error: any) {
       toast.error(error.message);
@@ -265,7 +249,7 @@ const AccountSettings = () => {
     try {
       const { error } = await supabase.auth.resend({ type: 'phone_change', phone: pendingPhone });
       if (error) throw error;
-      toast.success("New code sent via SMS!");
+      toast.success("A new SMS code has been dispatched");
       setPhoneResendCooldown(60);
     } catch (error: any) {
       toast.error(error.message);
@@ -282,14 +266,12 @@ const AccountSettings = () => {
         .maybeSingle();
 
       if (error) {
-        console.error("Error checking newsletter status:", error);
-        // Don't change the state if there's an error, just keep the current one
+        console.error("Newsletter check error:", error);
         return;
       }
-
       setIsSubscribedToNewsletter(data?.subscribed ?? false);
     } catch (error) {
-      console.error("Catch in checkNewsletterStatus:", error);
+      console.error("Newsletter catch error:", error);
     } finally {
       setCheckingSubscription(false);
     }
@@ -301,87 +283,82 @@ const AccountSettings = () => {
       const { error } = await supabase.functions.invoke(fn, { body: { email: user.email } });
       if (error) throw error;
       setIsSubscribedToNewsletter(subscribe);
-      toast.success(subscribe ? "Subscribed to newsletter!" : "Unsubscribed from newsletter");
+      toast.success(subscribe ? "Subscription activated! Welcome to Luxee news" : "You have been unsubscribed from our newsletter");
     } catch (error: any) {
       toast.error(error.message);
     }
   };
 
   const handleDeleteAccount = () => {
-    if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-      toast.info("Please contact support at support@luxee.pk to delete your account.");
-    }
+    const toastId = toast(
+      <div className="flex flex-col gap-3">
+        <p className="font-bold text-slate-900">Confirm Account Deletion</p>
+        <p className="text-sm text-slate-500">This action is permanent and cannot be undone.</p>
+        <div className="flex gap-2">
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              toast.dismiss(toastId);
+              toast.info("Please contact support@luxee.pk for manual account verification and deletion.");
+            }}
+          >
+            Confirm Delete
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => toast.dismiss(toastId)}>Cancel</Button>
+        </div>
+      </div>
+      , { duration: 10000 });
   };
 
-  // Loading state
-  if (loading) {
-    return <PageLoader />;
-  }
+  if (loading) return <PageLoader />;
 
-  // Email Verification Screen
-  if (needsEmailVerification) {
+  // VERIFICATION SCREENS (Using same theme)
+  if (needsEmailVerification || needsPhoneVerification) {
+    const isEmail = needsEmailVerification;
+    const pendingVal = isEmail ? pendingEmail : pendingPhone;
+
     return (
-      <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
+      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
         <Navigation />
-        <main className="flex-grow container mx-auto px-4 py-16 flex items-center justify-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md"
-          >
-            <Card className="bg-white/80 backdrop-blur-xl shadow-2xl border-amber-100 rounded-2xl overflow-hidden">
-              <CardHeader className="text-center pb-6 bg-gradient-to-r from-amber-50 to-orange-50">
-                <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <Mail className="h-8 w-8 text-white" />
+        <main className="flex-grow container mx-auto px-4 py-16 flex items-center justify-center relative z-10">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
+            <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+              <CardHeader className="text-center pb-8 border-b border-slate-100 dark:border-slate-800">
+                <div className="w-16 h-16 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-indigo-500/20">
+                  {isEmail ? <Mail className="h-8 w-8 text-white" /> : <Phone className="h-8 w-8 text-white" />}
                 </div>
-                <CardTitle className="text-2xl font-display">Verify Your Email</CardTitle>
-                <CardDescription className="text-base">
-                  We sent a code to <span className="font-semibold text-amber-700">{pendingEmail}</span>
+                <CardTitle className="text-2xl font-display font-bold">Verify {isEmail ? "Email" : "Phone"}</CardTitle>
+                <CardDescription className="text-base mt-2">
+                  Security code dispatched to <span className="font-bold text-indigo-600 dark:text-indigo-400">{pendingVal}</span>
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pt-6">
-                <form onSubmit={handleVerifyEmail} className="space-y-6">
+              <CardContent className="pt-8 space-y-8 text-center">
+                <form onSubmit={isEmail ? handleVerifyEmail : handleVerifyPhone} className="space-y-8">
                   <div className="flex justify-center">
-                    <InputOTP maxLength={6} value={emailOtp} onChange={setEmailOtp}>
+                    <InputOTP maxLength={6} value={isEmail ? emailOtp : phoneOtp} onChange={isEmail ? setEmailOtp : setPhoneOtp}>
                       <InputOTPGroup className="gap-2">
                         {[0, 1, 2, 3, 4, 5].map((i) => (
-                          <InputOTPSlot
-                            key={i}
-                            index={i}
-                            className="h-14 w-12 text-2xl font-bold border-2 border-amber-200 bg-amber-50/50 rounded-xl focus:border-amber-500"
-                          />
+                          <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
                         ))}
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
 
-                  <div className="flex gap-3">
-                    <Button
-                      type="submit"
-                      disabled={emailOtp.length !== 6}
-                      className="flex-1 h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl"
-                    >
+                  <div className="flex flex-col gap-3">
+                    <Button type="submit" className="h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20">
                       <CheckCircle2 className="mr-2 h-5 w-5" />
-                      Verify Email
+                      Verify Security Code
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => { setNeedsEmailVerification(false); setEmailOtp(""); }}
-                      className="h-12 rounded-xl"
-                    >
-                      Cancel
+                    <Button type="button" variant="ghost" onClick={() => isEmail ? setNeedsEmailVerification(false) : setNeedsPhoneVerification(false)} className="h-12 rounded-xl text-slate-500 font-semibold">
+                      Back to Settings
                     </Button>
                   </div>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={handleResendEmailOtp}
-                    disabled={emailResendCooldown > 0}
-                    className="w-full text-amber-600 hover:text-amber-700"
-                  >
-                    {emailResendCooldown > 0 ? `Resend in ${emailResendCooldown}s` : "Resend Code"}
+                  <Button type="button" variant="ghost" onClick={isEmail ? handleResendEmailOtp : handleResendPhoneOtp} disabled={(isEmail ? emailResendCooldown : phoneResendCooldown) > 0} className="w-full text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-widest">
+                    {(isEmail ? emailResendCooldown : phoneResendCooldown) > 0
+                      ? `Resend available in ${isEmail ? emailResendCooldown : phoneResendCooldown}s`
+                      : "Request New Code"}
                   </Button>
                 </form>
               </CardContent>
@@ -393,404 +370,226 @@ const AccountSettings = () => {
     );
   }
 
-  // Phone Verification Screen
-  if (needsPhoneVerification) {
-    return (
-      <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
-        <Navigation />
-        <main className="flex-grow container mx-auto px-4 py-16 flex items-center justify-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md"
-          >
-            <Card className="bg-white/80 backdrop-blur-xl shadow-2xl border-pink-100 rounded-2xl overflow-hidden">
-              <CardHeader className="text-center pb-6 bg-gradient-to-r from-pink-50 to-rose-50">
-                <div className="w-16 h-16 bg-gradient-to-br from-pink-500 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <Phone className="h-8 w-8 text-white" />
-                </div>
-                <CardTitle className="text-2xl font-display">Verify Your Phone</CardTitle>
-                <CardDescription className="text-base">
-                  SMS sent to <span className="font-semibold text-pink-700">{pendingPhone}</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <form onSubmit={handleVerifyPhone} className="space-y-6">
-                  <div className="flex justify-center">
-                    <InputOTP maxLength={6} value={phoneOtp} onChange={setPhoneOtp}>
-                      <InputOTPGroup className="gap-2">
-                        {[0, 1, 2, 3, 4, 5].map((i) => (
-                          <InputOTPSlot
-                            key={i}
-                            index={i}
-                            className="h-14 w-12 text-2xl font-bold border-2 border-pink-200 bg-pink-50/50 rounded-xl focus:border-pink-500"
-                          />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <Button
-                      type="submit"
-                      disabled={phoneOtp.length !== 6}
-                      className="flex-1 h-12 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl"
-                    >
-                      <CheckCircle2 className="mr-2 h-5 w-5" />
-                      Verify Phone
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => { setNeedsPhoneVerification(false); setPhoneOtp(""); }}
-                      className="h-12 rounded-xl"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={handleResendPhoneOtp}
-                    disabled={phoneResendCooldown > 0}
-                    className="w-full text-pink-600 hover:text-pink-700"
-                  >
-                    {phoneResendCooldown > 0 ? `Resend in ${phoneResendCooldown}s` : "Resend SMS"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  // Main Settings Page
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
-      {/* Animated Background */}
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+      {/* Background Decor */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <motion.div
-          className="absolute top-20 right-10 w-72 h-72 bg-amber-400/20 rounded-full blur-3xl"
-          animate={{ y: [0, -20, 0], scale: [1, 1.1, 1] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute bottom-32 left-10 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl"
-          animate={{ y: [0, 20, 0], scale: [1, 1.05, 1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-slate-500/5 rounded-full blur-[120px]" />
       </div>
 
       <Navigation />
 
-      <main className="flex-grow container mx-auto px-4 py-8 md:py-12 relative z-10">
-        <div className="max-w-3xl mx-auto">
+      <main className="flex-grow container mx-auto px-4 py-12 relative z-10">
+        <div className="max-w-4xl mx-auto">
           {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <Link
-              to="/profile"
-              className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Profile
-            </Link>
-
-            <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-xl border border-white/60">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500 to-pink-500 flex items-center justify-center shadow-lg">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <Link to="/profile" className="inline-flex items-center gap-2 text-slate-500 hover:text-indigo-600 transition-colors mb-4 font-semibold text-sm">
+                <ArrowLeft className="h-4 w-4" />
+                Return to Profile
+              </Link>
+              <div className="flex items-center gap-5">
+                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-600 to-slate-800 flex items-center justify-center shadow-xl shadow-indigo-500/20">
                   <Settings className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
-                    Account Settings
-                  </h1>
-                  <p className="text-muted-foreground">Manage your security and preferences</p>
+                  <h1 className="text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-white">Account Control</h1>
+                  <p className="text-slate-500 mt-1 font-medium">Manage your security architecture & preferences</p>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Settings Cards */}
-          <div className="space-y-6">
-            {/* Email Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <Card className="bg-white/70 backdrop-blur-xl border-white/40 shadow-xl rounded-2xl overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-amber-50/50 to-orange-50/50 border-b border-amber-100/50">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                        <Mail className="h-5 w-5 text-white" />
+          {/* Grid Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            {/* LEFT COLUMN: Security & Identification */}
+            <div className="lg:col-span-12 space-y-8">
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Email Section */}
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+                    <div className="flex justify-between items-start">
+                      <div className="flex gap-4 items-center">
+                        <div className="p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl text-indigo-600">
+                          <Mail className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg font-display font-bold">Email Address</CardTitle>
+                          <CardDescription className="text-xs">Your primary identification</CardDescription>
+                        </div>
                       </div>
-                      Email Address
-                    </CardTitle>
-                    {user.email_confirmed_at ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Verified
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200">
-                        <AlertCircle className="h-3.5 w-3.5" />
-                        Unverified
-                      </span>
-                    )}
-                  </div>
-                  <CardDescription>
-                    Current: <span className="font-medium text-foreground">{user.email}</span>
-                    {!user.email_confirmed_at && (
-                      <span className="ml-2 text-amber-600 text-xs">(Verification required)</span>
-                    )}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  <form onSubmit={handleEmailChange} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="newEmail">New Email</Label>
-                      <Input
-                        id="newEmail"
-                        type="email"
-                        value={newEmail}
-                        onChange={(e) => setNewEmail(e.target.value)}
-                        placeholder="your@email.com"
-                        className="h-12 bg-white/50 border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-500/20"
-                      />
+                      {user.email_confirmed_at ? (
+                        <span className="text-[10px] font-bold uppercase tracking-widest bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full border border-emerald-200">Verified</span>
+                      ) : (
+                        <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-100 text-amber-700 px-2 py-1 rounded-full border border-amber-200">Pending</span>
+                      )}
                     </div>
-                    <Button
-                      type="submit"
-                      disabled={savingEmail || newEmail === user.email}
-                      className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl"
-                    >
-                      {savingEmail ? <Spinner size="sm" className="mr-2 border-white/30 border-t-white" /> : null}
-                      Update Email
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </motion.div>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    <form onSubmit={handleEmailChange} className="space-y-4">
+                      <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 mb-4">
+                        <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Currently Active</Label>
+                        <p className="font-bold text-slate-900 dark:text-white mt-1">{user.email}</p>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="newEmail" className="text-xs font-bold pl-1">New email address</Label>
+                        <Input id="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Enter new email" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-1 focus:ring-indigo-500" />
+                      </div>
+                      <Button type="submit" disabled={savingEmail || newEmail === user.email} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all">
+                        {savingEmail ? <Loader2 className="h-4 w-4 animate-spin" /> : "Initiate Transfer"}
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
 
-            {/* Phone Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-            >
-              <Card className="bg-white/70 backdrop-blur-xl border-white/40 shadow-xl rounded-2xl overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-pink-50/50 to-rose-50/50 border-b border-pink-100/50">
-                  <CardTitle className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center">
-                      <Phone className="h-5 w-5 text-white" />
+                {/* Phone Section */}
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+                    <div className="flex gap-4 items-center">
+                      <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl text-slate-900 dark:text-slate-100">
+                        <Phone className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg font-display font-bold">Phone Network</CardTitle>
+                        <CardDescription className="text-xs">For SMS alerts & delivery</CardDescription>
+                      </div>
                     </div>
-                    Phone Number
-                  </CardTitle>
-                  <CardDescription>Current: <span className="font-medium text-foreground">{user.user_metadata?.phone || "Not set"}</span></CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  <form onSubmit={handlePhoneChange} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="newPhone">Phone Number</Label>
-                      <Input
-                        id="newPhone"
-                        type="tel"
-                        value={newPhone}
-                        onChange={(e) => setNewPhone(e.target.value)}
-                        placeholder="+92 300 0000000"
-                        className="h-12 bg-white/50 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500/20"
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      disabled={savingPhone}
-                      className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold rounded-xl"
-                    >
-                      {savingPhone ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Update Phone
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </motion.div>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    <form onSubmit={handlePhoneChange} className="space-y-4">
+                      <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 mb-4">
+                        <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Registered Number</Label>
+                        <p className="font-bold text-slate-900 dark:text-white mt-1">{user.user_metadata?.phone || "Registry empty"}</p>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="newPhone" className="text-xs font-bold pl-1">Updated number</Label>
+                        <Input id="newPhone" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="+92 300 0000000" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-1 focus:ring-slate-500" />
+                      </div>
+                      <Button type="submit" disabled={savingPhone} className="w-full h-11 bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white font-semibold rounded-xl transition-all">
+                        {savingPhone ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Identity"}
+                      </Button>
+                    </form>
+                  </CardContent>
+                </Card>
+              </section>
 
-            {/* Password Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              <Card className="bg-white/70 backdrop-blur-xl border-white/40 shadow-xl rounded-2xl overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-amber-50/50 to-pink-50/50 border-b border-amber-100/50">
-                  <CardTitle className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-600 to-pink-600 flex items-center justify-center">
-                      <Lock className="h-5 w-5 text-white" />
+              {/* Security Core: Password & 2FA */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* 2FA SETUP (Already refactored) */}
+                <div className="md:col-span-1">
+                  <EmailTwoFactorSetup />
+                </div>
+
+                {/* Password Section */}
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+                    <div className="flex gap-4 items-center">
+                      <div className="p-3 bg-slate-900 text-white rounded-2xl">
+                        <Lock className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg font-display font-bold">Account Shield</CardTitle>
+                        <CardDescription className="text-xs">Cryptographic access control</CardDescription>
+                      </div>
                     </div>
-                    Change Password
-                  </CardTitle>
-                  <CardDescription>Update your account password</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  <form onSubmit={handlePasswordChange} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="newPassword">New Password</Label>
-                      <div className="relative">
-                        <Input
-                          id="newPassword"
-                          type={showPassword ? "text" : "password"}
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className="h-12 bg-white/50 border-gray-200 rounded-xl pr-12 focus:ring-2 focus:ring-amber-500/20"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                        >
-                          {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    <form onSubmit={handlePasswordChange} className="space-y-4">
+                      <div className="space-y-1.5 relative">
+                        <Label htmlFor="newPassword" className="text-xs font-bold pl-1">Generate new password</Label>
+                        <Input id="newPassword" type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl pr-10" />
+                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[34px] text-slate-400 hover:text-indigo-600">
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Confirm Password</Label>
-                      <Input
-                        id="confirmPassword"
-                        type={showPassword ? "text" : "password"}
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="h-12 bg-white/50 border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-500/20"
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      disabled={savingPassword || !newPassword || !confirmPassword}
-                      className="bg-gradient-to-r from-amber-600 to-pink-600 hover:from-amber-700 hover:to-pink-700 text-white font-semibold rounded-xl"
-                    >
-                      {savingPassword ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Update Password
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* 2FA Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
-            >
-              <EmailTwoFactorSetup />
-            </motion.div>
-
-            {/* Notification Preferences */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <NotificationPreferences />
-            </motion.div>
-
-            {/* Newsletter Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-            >
-              <Card className="bg-white/70 backdrop-blur-xl border-white/40 shadow-xl rounded-2xl overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-amber-50/50 to-pink-50/50 border-b border-amber-100/50">
-                  <CardTitle className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-pink-500 flex items-center justify-center">
-                      <Bell className="h-5 w-5 text-white" />
-                    </div>
-                    Newsletter
-                  </CardTitle>
-                  <CardDescription>Stay updated with our latest offers</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  {checkingSubscription ? (
-                    <div className="flex items-center gap-3 text-muted-foreground">
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      <span>Checking subscription status...</span>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-amber-50/50 to-pink-50/50 border border-amber-100/50">
-                        <div>
-                          <p className="font-semibold">Luxee Updates</p>
-                          <p className="text-sm text-muted-foreground">
-                            {isSubscribedToNewsletter ? "You're receiving our newsletter" : "Get exclusive deals and updates"}
-                          </p>
-                        </div>
-                        <div className={`px-4 py-1.5 rounded-full text-sm font-semibold ${isSubscribedToNewsletter
-                          ? 'bg-green-100 text-green-700 border border-green-200'
-                          : 'bg-gray-100 text-gray-600 border border-gray-200'
-                          }`}>
-                          {isSubscribedToNewsletter ? '✓ Subscribed' : 'Not Subscribed'}
-                        </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="confirmPassword" className="text-xs font-bold pl-1">Confirm hash</Label>
+                        <Input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl" />
                       </div>
-
-                      <Button
-                        onClick={() => handleNewsletterToggle(!isSubscribedToNewsletter)}
-                        variant={isSubscribedToNewsletter ? "outline" : "default"}
-                        className={isSubscribedToNewsletter
-                          ? "w-full rounded-xl"
-                          : "w-full bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white rounded-xl"
-                        }
-                      >
-                        {isSubscribedToNewsletter ? "Unsubscribe" : "Subscribe Now"}
+                      <Button type="submit" disabled={savingPassword || !newPassword || !confirmPassword} className="w-full h-11 bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white font-semibold rounded-xl">
+                        {savingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Security Hash"}
                       </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
+                    </form>
+                  </CardContent>
+                </Card>
+              </div>
 
-            {/* Danger Zone */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <Card className="bg-white/70 backdrop-blur-xl border-red-200/50 shadow-xl rounded-2xl overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-red-50/50 to-rose-50/50 border-b border-red-100/50">
-                  <CardTitle className="flex items-center gap-3 text-red-600">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-rose-500 flex items-center justify-center">
-                      <AlertCircle className="h-5 w-5 text-white" />
+              {/* Preferences: Notifications & Newsletter */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* PREFERENCES (Already refactored) */}
+                <div className="md:col-span-1">
+                  <NotificationPreferences />
+                </div>
+
+                {/* Newsletter Section */}
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden self-start">
+                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+                    <div className="flex gap-4 items-center">
+                      <div className="p-3 bg-amber-100 text-amber-600 rounded-2xl">
+                        <Bell className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg font-display font-bold">Luxee Insiders</CardTitle>
+                        <CardDescription className="text-xs">Flash sales & new collection drops</CardDescription>
+                      </div>
                     </div>
-                    Danger Zone
-                  </CardTitle>
-                  <CardDescription>Permanent actions that cannot be undone</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  <Alert className="border-red-200 bg-red-50/50 mb-4">
-                    <AlertCircle className="h-4 w-4 text-red-600" />
-                    <AlertDescription className="text-red-700">
-                      Deleting your account will permanently remove all your data, orders, and preferences.
-                    </AlertDescription>
-                  </Alert>
-                  <Button
-                    variant="destructive"
-                    onClick={handleDeleteAccount}
-                    className="bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 font-semibold rounded-xl"
-                  >
-                    <Trash2 className="mr-2 h-5 w-5" />
-                    Delete Account
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    {checkingSubscription ? (
+                      <div className="flex items-center justify-center py-6 gap-3 text-slate-500">
+                        <RefreshCw className="h-5 w-5 animate-spin" />
+                        <span className="font-semibold text-sm">Querying status...</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        <div className="flex items-center justify-between p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
+                          <div>
+                            <p className="font-bold text-slate-900 dark:text-white">Broadcast Status</p>
+                            <p className="text-xs text-slate-500">{isSubscribedToNewsletter ? "Actively receiving updates" : "Muted broadcast"}</p>
+                          </div>
+                          <div className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-current shadow-sm ${isSubscribedToNewsletter ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
+                            {isSubscribedToNewsletter ? 'Subscribed' : 'Off'}
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => handleNewsletterToggle(!isSubscribedToNewsletter)}
+                          className={`w-full h-11 rounded-xl font-bold transition-all shadow-lg ${isSubscribedToNewsletter
+                            ? "bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
+                            : "bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:shadow-amber-500/20"
+                            }`}
+                        >
+                          {isSubscribedToNewsletter ? "Deactivate Subscription" : "Join the Collective"}
+                        </Button>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Danger Zone */}
+              <section>
+                <Card className="border-red-100 dark:border-red-900/30 bg-red-50/5 dark:bg-red-950/5 rounded-3xl overflow-hidden shadow-xl shadow-red-500/5">
+                  <header className="p-8 border-b border-red-50 dark:border-red-900/20 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="flex gap-5 items-start">
+                      <div className="p-4 bg-red-600 text-white rounded-2xl shadow-lg shadow-red-500/20">
+                        <AlertCircle className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-display font-bold text-red-600">Administrative Termination</h3>
+                        <p className="text-red-700/60 dark:text-red-400/60 text-sm mt-1 max-w-md font-medium">Once initiated, account removal deletes all orders, addresses, and history with no path for recovery.</p>
+                      </div>
+                    </div>
+                    <Button variant="destructive" onClick={handleDeleteAccount} className="h-12 px-8 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-500/20 transition-all active:scale-95">
+                      <Trash2 className="mr-2 h-5 w-5" />
+                      Delete Luxee Identity
+                    </Button>
+                  </header>
+                </Card>
+              </section>
+
+            </div>
           </div>
         </div>
       </main>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Loader2, Mail, Lock, ArrowRight, ArrowLeft, KeyRound, Check, X, RefreshCw, ShieldCheck } from "lucide-react";
+import { Loader2, Mail, Lock, ArrowRight, ArrowLeft, KeyRound, Check, X, RefreshCw, ShieldCheck, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -24,32 +24,30 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
 
   const strength = requirements.filter(r => r.met).length;
   const strengthLabel = strength <= 2 ? "Weak" : strength <= 4 ? "Good" : "Strong";
-  const strengthColor = strength <= 2 ? "bg-red-500" : strength <= 4 ? "bg-amber-500" : "bg-green-500";
+  const strengthColor = strength <= 2 ? "bg-red-500" : strength <= 4 ? "bg-amber-500" : "bg-emerald-500";
 
   return (
-    <div className="space-y-2 mt-2">
-      <div className="flex gap-1">
+    <div className="space-y-3 mt-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+      <div className="flex gap-1.5">
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-muted"}`}
+            className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${i <= strength ? strengthColor : "bg-slate-200 dark:bg-slate-700"}`}
           />
         ))}
       </div>
       <div className="flex items-center justify-between">
-        <span className={`text-xs font-medium ${strength <= 2 ? "text-red-500" : strength <= 4 ? "text-amber-500" : "text-green-500"}`}>
-          {strengthLabel}
+        <span className={`text-[10px] font-bold uppercase tracking-wider ${strength <= 2 ? "text-red-500" : strength <= 4 ? "text-amber-500" : "text-emerald-500"}`}>
+          Security Rank: {strengthLabel}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-1">
+      <div className="grid grid-cols-2 gap-2">
         {requirements.map((req, i) => (
-          <div key={i} className="flex items-center gap-1.5 text-xs">
-            {req.met ? (
-              <Check className="h-3 w-3 text-green-500" />
-            ) : (
-              <X className="h-3 w-3 text-muted-foreground" />
-            )}
-            <span className={req.met ? "text-green-600" : "text-muted-foreground"}>
+          <div key={i} className="flex items-center gap-2 text-[10px] font-medium">
+            <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${req.met ? "bg-emerald-500/10 text-emerald-500" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+              {req.met ? <Check className="h-2.5 w-2.5" /> : <X className="h-2.5 w-2.5" />}
+            </div>
+            <span className={req.met ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}>
               {req.label}
             </span>
           </div>
@@ -94,28 +92,21 @@ export default function ForgotPassword() {
 
   const handleSendCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
-
     if (!email) {
       toast.error("Please enter your email address");
       return;
     }
-
     setLoading(true);
     try {
-      const response = await supabase.functions.invoke('send-password-reset', {
+      const { data, error } = await supabase.functions.invoke('send-password-reset', {
         body: { email }
       });
-
-      if (response.error) {
-        toast.error(response.error.message || "Failed to send reset code");
-        return;
-      }
-
-      toast.success("If an account exists, a reset code has been sent to your email.");
+      if (error) throw error;
+      toast.success("Security code dispatched to your email");
       setStep('code');
       setCountdown(60);
     } catch (error: any) {
-      toast.error("Failed to send reset code");
+      toast.error(error.message || "Failed to send reset code");
     } finally {
       setLoading(false);
     }
@@ -123,19 +114,13 @@ export default function ForgotPassword() {
 
   const handleResendCode = async () => {
     if (countdown > 0) return;
-    
     setResending(true);
     try {
-      const response = await supabase.functions.invoke('send-password-reset', {
+      const { error } = await supabase.functions.invoke('send-password-reset', {
         body: { email }
       });
-
-      if (response.error) {
-        toast.error(response.error.message || "Failed to resend code");
-        return;
-      }
-
-      toast.success("Reset code sent!");
+      if (error) throw error;
+      toast.success("Verification token refreshed");
       setCountdown(60);
       setCode("");
     } catch (error: any) {
@@ -150,402 +135,264 @@ export default function ForgotPassword() {
       toast.error("Please enter the 6-digit code");
       return;
     }
-
     setStep('password');
   };
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (newPassword !== confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
-
-    // Validate password strength
-    const requirements = [
-      newPassword.length >= 8,
-      /[a-z]/.test(newPassword),
-      /[A-Z]/.test(newPassword),
-      /\d/.test(newPassword),
-      /[@$!%*?&#^()_+=\-[\]{}|;:,.<>]/.test(newPassword),
-    ];
-
-    if (!requirements.every(Boolean)) {
-      toast.error("Please meet all password requirements");
-      return;
-    }
-
     setLoading(true);
     try {
-      const response = await supabase.functions.invoke('verify-password-reset', {
+      const { data, error } = await supabase.functions.invoke('verify-password-reset', {
         body: { email, code, newPassword }
       });
-
-      if (response.error || response.data?.error) {
-        toast.error(response.error?.message || response.data?.error || "Failed to reset password");
-        if (response.data?.error?.includes('expired') || response.data?.error?.includes('Invalid')) {
-          setStep('code');
-          setCode("");
-        }
-        return;
-      }
-
-      toast.success("Password reset successfully!");
+      if (error || data?.error) throw new Error(error?.message || data?.error || "Failed to reset password");
+      toast.success("Access restored: Password reset complete");
       setStep('success');
     } catch (error: any) {
-      toast.error("Failed to reset password");
+      toast.error(error.message);
+      if (error.message.includes('expired') || error.message.includes('Invalid')) {
+        setStep('code');
+        setCode("");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-amber-50 to-orange-50">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center"
-        >
-          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </motion.div>
-      </div>
-    );
-  }
-
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       <Navigation />
 
-      <main className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50 relative overflow-hidden">
-        {/* Floating Decorative Orbs */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <motion.div
-            className="absolute top-20 left-10 w-72 h-72 bg-amber-400/20 rounded-full blur-3xl"
-            animate={{
-              y: [0, -20, 0],
-              scale: [1, 1.1, 1],
-            }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="absolute bottom-32 right-16 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl"
-            animate={{
-              y: [0, 20, 0],
-              scale: [1, 1.05, 1],
-            }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          />
+      <main className="flex-grow flex items-center justify-center p-4 relative overflow-hidden">
+        {/* Decorative Background */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-slate-500/5 rounded-full blur-[120px]" />
         </div>
 
-        <div className="relative z-10 py-16 px-4 min-h-[calc(100vh-80px)] flex items-center justify-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-md"
-          >
-            <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl shadow-amber-500/10 border border-white/50 p-8">
-              <AnimatePresence mode="wait">
-                {step === 'email' && (
-                  <motion.div
-                    key="email"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                    className="space-y-6"
-                  >
-                    <div className="text-center space-y-2">
-                      <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-500 to-pink-500 rounded-full shadow-lg shadow-amber-500/30 mb-4">
-                        <KeyRound className="h-8 w-8 text-white" />
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md relative z-10"
+        >
+          <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl shadow-indigo-500/5 border border-slate-200 dark:border-slate-800">
+            <AnimatePresence mode="wait">
+              {step === 'email' && (
+                <motion.div
+                  key="email"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  className="space-y-8"
+                >
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-indigo-500/20">
+                      <KeyRound className="h-8 w-8 text-white" />
+                    </div>
+                    <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+                      Lost Access?
+                    </h1>
+                    <p className="text-sm text-slate-500 mt-2">
+                      Enter your email to receive recovery instructions
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSendCode} className="space-y-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="email" className="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Account Email</Label>
+                      <div className="relative group">
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 transition-colors group-focus-within:text-indigo-600" />
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="name@company.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="pl-12 h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-indigo-500/20"
+                          required
+                        />
                       </div>
-                      <h1 className="text-2xl font-display font-bold text-foreground">
-                        Forgot Password?
-                      </h1>
-                      <p className="text-muted-foreground">
-                        Enter your email and we'll send you a reset code.
-                      </p>
                     </div>
 
-                    <form onSubmit={handleSendCode} className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="email">Email Address</Label>
-                        <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input
-                            id="email"
-                            type="email"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="pl-10 h-12 rounded-xl"
-                            required
-                          />
-                        </div>
-                      </div>
+                    <Button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20 transition-all active:scale-[0.98]"
+                    >
+                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Initiate Recovery"}
+                    </Button>
+                  </form>
 
-                      <Button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full h-12 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
-                      >
-                        {loading ? (
-                          <>
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                            Sending...
-                          </>
-                        ) : (
-                          <>
-                            Send Reset Code
-                            <ArrowRight className="ml-2 h-5 w-5" />
-                          </>
-                        )}
-                      </Button>
-                    </form>
-
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                     <Button
                       variant="ghost"
                       onClick={() => navigate('/auth')}
-                      className="w-full text-muted-foreground hover:text-foreground"
+                      className="w-full text-sm font-bold text-slate-500 hover:text-indigo-600 rounded-2xl"
                     >
                       <ArrowLeft className="mr-2 h-4 w-4" />
                       Back to Sign In
                     </Button>
-                  </motion.div>
-                )}
+                  </div>
+                </motion.div>
+              )}
 
-                {step === 'code' && (
-                  <motion.div
-                    key="code"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-6 text-center"
-                  >
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-500 to-pink-500 rounded-full shadow-lg shadow-amber-500/30">
-                      <Mail className="h-8 w-8 text-white" />
+              {step === 'code' && (
+                <motion.div
+                  key="code"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="space-y-8 text-center"
+                >
+                  <div className="flex flex-col items-center">
+                    <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-2xl flex items-center justify-center mb-6">
+                      <Mail className="h-8 w-8" />
+                    </div>
+                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Verify Identity</h2>
+                    <p className="text-sm text-slate-500 mt-2">
+                      Code dispatched to <span className="font-bold text-indigo-600">{email}</span>
+                    </p>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="flex justify-center">
+                      <InputOTP maxLength={6} value={code} onChange={setCode}>
+                        <InputOTPGroup className="gap-2">
+                          {[0, 1, 2, 3, 4, 5].map((i) => (
+                            <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-indigo-500/20" />
+                          ))}
+                        </InputOTPGroup>
+                      </InputOTP>
                     </div>
 
-                    <div className="space-y-2">
-                      <h2 className="text-2xl font-display font-bold text-foreground">
-                        Check Your Email
-                      </h2>
-                      <p className="text-muted-foreground">
-                        We've sent a 6-digit code to
-                      </p>
-                      <p className="font-semibold text-foreground bg-muted/50 px-4 py-2 rounded-lg inline-block">
-                        {email}
-                      </p>
-                    </div>
+                    <Button
+                      onClick={handleVerifyCode}
+                      disabled={code.length !== 6}
+                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20"
+                    >
+                      Verify Token
+                    </Button>
 
-                    <div className="space-y-4 pt-2">
-                      <div className="flex justify-center">
-                        <InputOTP
-                          maxLength={6}
-                          value={code}
-                          onChange={(value) => setCode(value)}
-                        >
-                          <InputOTPGroup>
-                            {[0, 1, 2, 3, 4, 5].map((index) => (
-                              <InputOTPSlot
-                                key={index}
-                                index={index}
-                                className="w-12 h-14 text-xl border-muted-foreground/30"
-                              />
-                            ))}
-                          </InputOTPGroup>
-                        </InputOTP>
-                      </div>
-
-                      <Button
-                        onClick={handleVerifyCode}
-                        disabled={code.length !== 6}
-                        className="w-full h-12 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
-                      >
-                        Verify Code
-                        <ArrowRight className="ml-2 h-5 w-5" />
-                      </Button>
-
-                      <p className="text-sm text-muted-foreground">
-                        Code expires in 15 minutes
-                      </p>
-
+                    <div className="space-y-3">
                       <Button
                         variant="outline"
                         onClick={handleResendCode}
                         disabled={countdown > 0 || resending}
-                        className="w-full h-12 rounded-xl border-2 hover:bg-muted/50"
+                        className="w-full h-12 rounded-2xl border-slate-200 dark:border-slate-800"
                       >
-                        {resending ? (
-                          <>
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                            Sending...
-                          </>
-                        ) : countdown > 0 ? (
-                          <>
-                            <RefreshCw className="mr-2 h-5 w-5" />
-                            Resend in {countdown}s
-                          </>
-                        ) : (
-                          <>
-                            <RefreshCw className="mr-2 h-5 w-5" />
-                            Resend Code
-                          </>
-                        )}
+                        {resending ? <Loader2 className="h-4 w-4 animate-spin" /> : countdown > 0 ? `Resend available in ${countdown}s` : "Request New Token"}
                       </Button>
-
-                      <Button
-                        variant="ghost"
-                        onClick={() => setStep('email')}
-                        className="w-full text-muted-foreground hover:text-foreground"
-                      >
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Change Email
+                      <Button variant="ghost" onClick={() => setStep('email')} className="w-full text-slate-500 text-xs font-bold uppercase tracking-widest">
+                        Change Address
                       </Button>
                     </div>
-                  </motion.div>
-                )}
+                  </div>
+                </motion.div>
+              )}
 
-                {step === 'password' && (
-                  <motion.div
-                    key="password"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-6"
-                  >
-                    <div className="text-center space-y-2">
-                      <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-500 to-pink-500 rounded-full shadow-lg shadow-amber-500/30 mb-4">
-                        <Lock className="h-8 w-8 text-white" />
-                      </div>
-                      <h2 className="text-2xl font-display font-bold text-foreground">
-                        Set New Password
-                      </h2>
-                      <p className="text-muted-foreground">
-                        Create a strong password for your account.
-                      </p>
+              {step === 'password' && (
+                <motion.div
+                  key="password"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="space-y-8"
+                >
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-900 text-white rounded-2xl mb-6 shadow-xl">
+                      <Lock className="h-8 w-8" />
                     </div>
+                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Secure Access</h2>
+                    <p className="text-sm text-slate-500 mt-2">Create a new cryptographic password</p>
+                  </div>
 
-                    <form onSubmit={handleResetPassword} className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="newPassword">New Password</Label>
-                        <div className="relative">
-                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input
-                            id="newPassword"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Enter new password"
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            className="pl-10 pr-10 h-12 rounded-xl"
-                            required
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                          >
-                            {showPassword ? <X className="h-5 w-5" /> : <Check className="h-5 w-5" />}
-                          </button>
-                        </div>
-                        {newPassword && <PasswordStrengthIndicator password={newPassword} />}
+                  <form onSubmit={handleResetPassword} className="space-y-6">
+                    <div className="space-y-4">
+                      <div className="space-y-2 relative">
+                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">New Password</Label>
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className="h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl pr-12"
+                          required
+                        />
+                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-10 text-slate-400">
+                          {showPassword ? <X className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                        </button>
                       </div>
+
+                      {newPassword && <PasswordStrengthIndicator password={newPassword} />}
 
                       <div className="space-y-2">
-                        <Label htmlFor="confirmPassword">Confirm Password</Label>
-                        <div className="relative">
-                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                          <Input
-                            id="confirmPassword"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Confirm new password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="pl-10 h-12 rounded-xl"
-                            required
-                          />
-                        </div>
-                        {confirmPassword && newPassword !== confirmPassword && (
-                          <p className="text-xs text-red-500 flex items-center gap-1">
-                            <X className="h-3 w-3" />
-                            Passwords do not match
-                          </p>
-                        )}
-                        {confirmPassword && newPassword === confirmPassword && (
-                          <p className="text-xs text-green-500 flex items-center gap-1">
-                            <Check className="h-3 w-3" />
-                            Passwords match
-                          </p>
-                        )}
+                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">Confirm Password</Label>
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          className="h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl"
+                          required
+                        />
                       </div>
-
-                      <Button
-                        type="submit"
-                        disabled={loading || newPassword !== confirmPassword}
-                        className="w-full h-12 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
-                      >
-                        {loading ? (
-                          <>
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                            Resetting...
-                          </>
-                        ) : (
-                          <>
-                            Reset Password
-                            <ArrowRight className="ml-2 h-5 w-5" />
-                          </>
-                        )}
-                      </Button>
-                    </form>
-
-                    <Button
-                      variant="ghost"
-                      onClick={() => setStep('code')}
-                      className="w-full text-muted-foreground hover:text-foreground"
-                    >
-                      <ArrowLeft className="mr-2 h-4 w-4" />
-                      Back
-                    </Button>
-                  </motion.div>
-                )}
-
-                {step === 'success' && (
-                  <motion.div
-                    key="success"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="space-y-6 text-center"
-                  >
-                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full shadow-lg shadow-green-500/30">
-                      <ShieldCheck className="h-10 w-10 text-white" />
-                    </div>
-
-                    <div className="space-y-2">
-                      <h2 className="text-2xl font-display font-bold text-foreground">
-                        Password Reset Complete!
-                      </h2>
-                      <p className="text-muted-foreground">
-                        Your password has been successfully reset. You can now sign in with your new password.
-                      </p>
                     </div>
 
                     <Button
-                      onClick={() => navigate('/auth')}
-                      className="w-full h-12 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
+                      type="submit"
+                      disabled={loading || newPassword !== confirmPassword || newPassword.length < 8}
+                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20"
                     >
-                      Sign In Now
-                      <ArrowRight className="ml-2 h-5 w-5" />
+                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Update Credentials"}
                     </Button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-        </div>
+                  </form>
+                </motion.div>
+              )}
+
+              {step === 'success' && (
+                <motion.div
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="space-y-8 text-center"
+                >
+                  <div className="flex justify-center">
+                    <div className="w-20 h-20 bg-emerald-500 text-white rounded-[24px] flex items-center justify-center shadow-xl shadow-emerald-500/20">
+                      <ShieldCheck className="h-10 w-10" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Account Restored</h2>
+                    <p className="text-sm text-slate-500 mt-3">
+                      Your identity has been verified and your password updated successfully.
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={() => navigate('/auth')}
+                    className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl transition-all"
+                  >
+                    Return to Login
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.div>
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
+
+// Re-using Eye/EyeOff for the button toggle in step password
+const Eye = ({ className }: { className?: string }) => (
+  <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z" /><circle cx="12" cy="12" r="3" /></svg>
+);

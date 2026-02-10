@@ -1,4 +1,4 @@
-# 🏗️ LUXE Store - Complete Architecture & System Design
+# 🏗️ LUXEE Store - Complete Architecture & System Design
 
 ## The Engineering Philosophy & Comprehensive Technical Reference
 

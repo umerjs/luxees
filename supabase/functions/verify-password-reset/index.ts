@@ -1,34 +1,40 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { createLogger } from '../_shared/logger.ts';
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { createLogger } from "../_shared/logger.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
-const logger = createLogger('verify-password-reset');
+const logger = createLogger("verify-password-reset");
 
 const VerifyResetSchema = z.object({
   email: z.string().email({ message: "Invalid email format" }).max(255),
-  code: z.string().length(6, { message: "Code must be 6 digits" }).regex(/^\d+$/, { message: "Code must contain only digits" }),
-  newPassword: z.string()
+  code: z
+    .string()
+    .length(6, { message: "Code must be 6 digits" })
+    .regex(/^\d+$/, { message: "Code must contain only digits" }),
+  newPassword: z
+    .string()
     .min(8, { message: "Password must be at least 8 characters" })
     .regex(/[a-z]/, { message: "Password must contain a lowercase letter" })
     .regex(/[A-Z]/, { message: "Password must contain an uppercase letter" })
     .regex(/\d/, { message: "Password must contain a number" })
-    .regex(/[@$!%*?&#^()_+=\-[\]{}|;:,.<>]/, { message: "Password must contain a special character" })
+    .regex(/[@$!%*?&#^()_+=\-[\]{}|;:,.<>]/, {
+      message: "Password must contain a special character",
+    }),
 });
 
 serve(async (req) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
-  if (req.method === 'OPTIONS') {
+  if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const body = await req.json();
@@ -36,117 +42,123 @@ serve(async (req) => {
 
     if (!validationResult.success) {
       return new Response(
-        JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors, valid: false }),
+        JSON.stringify({
+          error: "Invalid request data",
+          details: validationResult.error.errors,
+          valid: false,
+        }),
         {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400
-        }
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 400,
+        },
       );
     }
 
     const { email, code, newPassword } = validationResult.data;
 
-    logger.info('Verifying password reset code', { email });
+    logger.info("Verifying password reset code", { email });
 
     // Find the valid code for this email
     const { data: codeData, error: fetchError } = await supabase
-      .from('password_reset_codes')
-      .select('*')
-      .eq('email', email)
-      .eq('code', code)
-      .eq('used', false)
-      .gt('expires_at', new Date().toISOString())
-      .order('created_at', { ascending: false })
+      .from("password_reset_codes")
+      .select("*")
+      .eq("email", email)
+      .eq("code", code)
+      .eq("used", false)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
       .limit(1)
       .single();
 
     if (fetchError || !codeData) {
-      logger.warn('Invalid or expired password reset code attempt', { email, error: fetchError });
+      logger.warn("Invalid or expired password reset code attempt", {
+        email,
+        error: fetchError,
+      });
       return new Response(
         JSON.stringify({
-          error: 'Invalid or expired reset code',
-          valid: false
+          error: "Invalid or expired reset code",
+          valid: false,
         }),
         {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400
-        }
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 400,
+        },
       );
     }
 
-    // Find user by email
-    const { data: userData, error: userError } = await supabase.auth.admin.listUsers();
-    const user = userData?.users?.find(u => u.email === email);
+    // Find user by email via profiles table (avoids expensive listUsers)
+    const { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
 
-    if (!user) {
-      logger.error('User not found during password reset', { email });
+    if (profileError || !profileData) {
+      logger.error("User not found during password reset", { email });
       return new Response(
         JSON.stringify({
-          error: 'User not found',
-          valid: false
+          error: "User not found",
+          valid: false,
         }),
         {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400
-        }
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 400,
+        },
       );
     }
 
     // Update the user's password using admin API
     const { error: updateError } = await supabase.auth.admin.updateUserById(
-      user.id,
-      { password: newPassword }
+      profileData.id,
+      { password: newPassword },
     );
 
     if (updateError) {
-      logger.error('Failed to update password', updateError, { email });
+      logger.error("Failed to update password", updateError, { email });
       throw updateError;
     }
 
     // Mark the code as used
     await supabase
-      .from('password_reset_codes')
+      .from("password_reset_codes")
       .update({ used: true })
-      .eq('id', codeData.id);
+      .eq("id", codeData.id);
 
     // Delete all codes for this email
-    await supabase
-      .from('password_reset_codes')
-      .delete()
-      .eq('email', email);
+    await supabase.from("password_reset_codes").delete().eq("email", email);
 
     // Clear rate limit for this email
     await supabase
-      .from('otp_rate_limits')
+      .from("otp_rate_limits")
       .delete()
-      .eq('identifier', email)
-      .eq('otp_type', 'password_reset');
+      .eq("identifier", email)
+      .eq("otp_type", "password_reset");
 
-    logger.info('Password reset completed successfully', { email });
+    logger.info("Password reset completed successfully", { email });
 
     return new Response(
       JSON.stringify({
         success: true,
         valid: true,
-        message: 'Password has been reset successfully'
+        message: "Password has been reset successfully",
       }),
       {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200
-      }
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      },
     );
-
   } catch (error: any) {
-    logger.error('Unhandled error in verify-password-reset', error);
+    logger.error("Unhandled error in verify-password-reset", error);
     return new Response(
       JSON.stringify({
-        error: error.message || 'Failed to reset password',
-        valid: false
+        error: error.message || "Failed to reset password",
+        valid: false,
       }),
       {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500
-      }
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      },
     );
   }
 });

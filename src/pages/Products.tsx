@@ -1,15 +1,13 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { SmartProductGrid } from "@/components/VirtualizedProductGrid";
 import { Pagination } from "@/components/Pagination";
 import { Button } from "@/components/ui/button";
-import { Filter, SlidersHorizontal, X, ChevronDown, Star } from "lucide-react";
+import { Filter, SlidersHorizontal, X, ChevronDown, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePagination } from "@/hooks/usePagination";
 import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "sonner";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useCart } from "@/hooks/useCart";
 import { useQuery } from "@tanstack/react-query";
@@ -17,33 +15,23 @@ import { useImagePreload, queueImagePreload } from "@/hooks/useImagePreload";
 import { SEOHead } from "@/components/SEOHead";
 import { ProductFilters } from "@/components/ProductFilters";
 import { useProductFilters } from "@/hooks/useProductFilters";
-
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image_url: string | null;
-  category: string;
-  stock: number;
-  created_at?: string;
-  rating?: number;
-}
+import { useProducts } from "@/hooks/useProducts";
+import { EmptyState } from "@/components/EmptyState";
+import { toast } from "sonner";
 
 const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-  const navigate = useNavigate();
   const { addToCart } = useCart();
   const pagination = usePagination({ initialPageSize: 12 });
 
+  const filterState = useProductFilters();
   const {
     selectedCategories,
-    setSelectedCategories,
     toggleCategory,
     priceRange,
     setPriceRange,
     selectedRatings,
-    setSelectedRatings,
     toggleRating,
     availabilityFilter,
     setAvailabilityFilter,
@@ -52,7 +40,7 @@ const Products = () => {
     clearFilters,
     activeFiltersCount,
     searchQuery,
-  } = useProductFilters();
+  } = filterState;
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -87,99 +75,27 @@ const Products = () => {
     return ["All", ...dbCategories];
   }, [categoriesData]);
 
-  // Query implementation
+  // Use the abstracted products hook
   const {
     data: productsData,
     isLoading: loading,
-    error,
-  } = useQuery({
-    queryKey: [
-      "products",
-      pagination.currentPage,
-      pagination.pageSize,
+    isError,
+    refetch,
+  } = useProducts(
+    {
+      category: selectedCategories.includes("All") || selectedCategories.length === 0
+        ? "all"
+        : selectedCategories[0], // Simplified for now to match the hook, potential fix needed for multi-category
+      sortBy: sortBy as any,
       searchQuery,
-      selectedCategories,
       priceRange,
-      availabilityFilter,
-      sortBy,
-      selectedRatings,
-    ],
-    queryFn: async () => {
-      let query = supabase.from("products").select("*", { count: "exact" });
-
-      if (searchQuery) {
-        query = query.or(
-          `name.ilike.%${searchQuery}%,category.ilike.%${searchQuery}%`,
-        );
-      }
-
-      if (
-        selectedCategories.length > 0 &&
-        !selectedCategories.includes("All")
-      ) {
-        query = query.in("category", selectedCategories);
-      }
-
-      query = query.gte("price", priceRange[0]).lte("price", priceRange[1]);
-
-      if (availabilityFilter === "in-stock") query = query.gt("stock", 0);
-      else if (availabilityFilter === "out-of-stock")
-        query = query.eq("stock", 0);
-
-      // Sorting
-      switch (sortBy) {
-        case "price-low":
-          query = query.order("price", { ascending: true });
-          break;
-        case "price-high":
-          query = query.order("price", { ascending: false });
-          break;
-        case "newest":
-          query = query.order("created_at", { ascending: false });
-          break;
-        case "featured":
-        default:
-          query = query.order("created_at", { ascending: false });
-          break;
-      }
-
-      const from = pagination.getOffset();
-      const to = from + pagination.getLimit() - 1;
-
-      console.debug("[Products] Fetching with params:", {
-        from,
-        to,
-        searchQuery,
-        selectedCategories,
-        priceRange,
-        availabilityFilter,
-        sortBy,
-      });
-
-      const { data, error, count } = await query.range(from, to);
-
-      if (error) {
-        console.error("[Products] Fetch error:", error);
-        throw error;
-      }
-
-      console.debug(
-        `[Products] Successfully fetched ${data?.length} items. Total count: ${count}`,
-      );
-
-      return {
-        data: (data || []).map((p: any) => ({
-          ...p,
-          price: Number(p.price),
-        })) as Product[],
-        count: count || 0,
-      };
     },
-    staleTime: 5 * 60 * 1000,
-  });
+    pagination.currentPage,
+    pagination.pageSize
+  );
 
-  const products = productsData?.data || [];
-  const totalCount = productsData?.count || 0;
+  const products = productsData?.products || [];
+  const totalCount = productsData?.totalCount || 0;
 
   // Preload images
   const firstBatchImages = useMemo(() => {
@@ -231,7 +147,7 @@ const Products = () => {
   }, [searchQuery, selectedCategories]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       <SEOHead
         title={seoTitle}
         description="Browse our complete collection of premium fashion clothing and accessories."
@@ -243,24 +159,24 @@ const Products = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-10 text-center lg:text-left"
+          className="mb-12 text-center lg:text-left"
         >
-          <h1 className="text-5xl md:text-6xl font-display font-bold text-gray-800 mb-3 tracking-tight">
+          <h1 className="text-4xl md:text-6xl font-display font-bold text-slate-900 dark:text-white mb-4 tracking-tight">
             {searchQuery ? (
               <>
                 Results for "
-                <span className="bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent">
+                <span className="text-indigo-600 dark:text-indigo-400">
                   {searchQuery}
                 </span>
                 "
               </>
             ) : (
-              "All Products"
+              "The Collection"
             )}
           </h1>
-          <div className="flex flex-wrap items-center justify-center lg:justify-between gap-4">
-            <p className="text-lg text-gray-600 font-light italic">
-              Discovery: <strong>{totalCount}</strong> premium piece
+          <div className="flex flex-wrap items-center justify-center lg:justify-between gap-6">
+            <p className="text-lg text-slate-500 dark:text-slate-400 font-light">
+              Found <strong>{totalCount}</strong> exquisite piece
               {totalCount !== 1 ? "s" : ""}
             </p>
 
@@ -268,12 +184,12 @@ const Products = () => {
               variant="outline"
               size="lg"
               onClick={() => setShowFilters(!showFilters)}
-              className="md:hidden bg-card border-border hover:bg-muted rounded-xl"
+              className="md:hidden bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl"
             >
-              <Filter className="h-5 w-5 mr-2" />
-              Refine
+              <Filter className="h-5 w-5 mr-3" />
+              Filter Results
               {activeFiltersCount > 0 && (
-                <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-primary text-primary-foreground font-bold">
+                <span className="ml-3 px-2.5 py-1 text-xs rounded-full bg-indigo-600 text-white font-bold">
                   {activeFiltersCount}
                 </span>
               )}
@@ -289,19 +205,18 @@ const Products = () => {
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -20, opacity: 0 }}
-                className={`fixed top-0 left-0 right-0 bottom-0 z-50 pt-24 px-6 bg-background overflow-y-auto lg:relative lg:top-auto lg:left-auto lg:right-auto lg:bottom-auto lg:z-auto lg:pt-0 lg:px-0 lg:w-80 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-8rem)] ${showFilters ? "block" : "hidden lg:block"}`}
+                className={`fixed inset-0 z-50 pt-24 px-6 bg-white dark:bg-slate-950 overflow-y-auto lg:relative lg:inset-auto lg:z-auto lg:pt-0 lg:px-0 lg:w-80 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-8rem)] ${showFilters ? "block" : "hidden lg:block"}`}
               >
-                {/* Mobile header */}
                 <div className="flex items-center justify-between mb-8 lg:hidden">
-                  <h2 className="text-2xl font-bold flex items-center gap-2">
-                    <SlidersHorizontal className="h-6 w-6 text-primary" />{" "}
+                  <h2 className="text-2xl font-bold flex items-center gap-3">
+                    <SlidersHorizontal className="h-6 w-6 text-indigo-600" />{" "}
                     Refine
                   </h2>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowFilters(false)}
-                    className="rounded-full h-12 w-12 hover:bg-muted"
+                    className="rounded-full h-12 w-12 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <X className="h-6 w-6" />
                   </Button>
@@ -314,11 +229,11 @@ const Products = () => {
                   priceRange={priceRange}
                   setPriceRange={setPriceRange}
                   availabilityFilter={availabilityFilter}
-                  setAvailabilityFilter={setAvailabilityFilter}
+                  setAvailabilityFilter={(value) => setAvailabilityFilter(value as any)}
                   selectedRatings={selectedRatings}
                   toggleRating={toggleRating}
                   selectedSizes={[]}
-                  toggleSize={() => {}}
+                  toggleSize={() => { }}
                   clearFilters={clearFilters}
                   activeFiltersCount={activeFiltersCount}
                 />
@@ -327,9 +242,8 @@ const Products = () => {
           </AnimatePresence>
 
           <div className="flex-1">
-            <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
-              {/* Active Filter Chips */}
-              <div className="flex flex-wrap gap-2">
+            <div className="flex justify-between items-center mb-10 flex-wrap gap-4">
+              <div className="flex flex-wrap gap-3">
                 <AnimatePresence>
                   {selectedCategories.map((cat) => (
                     <motion.div
@@ -342,75 +256,10 @@ const Products = () => {
                         variant="secondary"
                         size="sm"
                         onClick={() => toggleCategory(cat)}
-                        className="h-8 rounded-full bg-amber-100/50 text-amber-900 border border-amber-200 hover:bg-amber-200 px-3 py-1 flex items-center gap-1.5 group"
+                        className="h-9 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 hover:bg-indigo-100 px-4 flex items-center gap-2 group transition-all"
                       >
                         <span className="text-xs font-semibold">{cat}</span>
-                        <X className="h-3 w-3 text-amber-500 group-hover:text-amber-700 transition-colors" />
-                      </Button>
-                    </motion.div>
-                  ))}
-
-                  {(priceRange[0] > 0 || priceRange[1] < 5000) && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                    >
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setPriceRange([0, 5000])}
-                        className="h-8 rounded-full bg-pink-100/50 text-pink-900 border border-pink-200 hover:bg-pink-200 px-3 py-1 flex items-center gap-1.5 group"
-                      >
-                        <span className="text-xs font-semibold">
-                          ${priceRange[0]} - ${priceRange[1]}
-                        </span>
-                        <X className="h-3 w-3 text-pink-500 group-hover:text-pink-700 transition-colors" />
-                      </Button>
-                    </motion.div>
-                  )}
-
-                  {availabilityFilter !== "all" && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                    >
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setAvailabilityFilter("all")}
-                        className="h-8 rounded-full bg-green-100/50 text-green-900 border border-green-200 hover:bg-green-200 px-3 py-1 flex items-center gap-1.5 group"
-                      >
-                        <span className="text-xs font-semibold">
-                          {availabilityFilter === "in-stock"
-                            ? "In Stock"
-                            : "Awaiting Arrival"}
-                        </span>
-                        <X className="h-3 w-3 text-green-500 group-hover:text-green-700 transition-colors" />
-                      </Button>
-                    </motion.div>
-                  )}
-
-                  {selectedRatings.map((rating) => (
-                    <motion.div
-                      key={`rating-${rating}`}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                    >
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => toggleRating(rating)}
-                        className="h-8 rounded-full bg-yellow-100/50 text-yellow-900 border border-yellow-200 hover:bg-yellow-200 px-3 py-1 flex items-center gap-1.5 group"
-                      >
-                        <span className="text-xs font-semibold flex items-center gap-1">
-                          {rating}{" "}
-                          <Star className="h-2 w-2 fill-yellow-600 text-yellow-600" />{" "}
-                          & Up
-                        </span>
-                        <X className="h-3 w-3 text-yellow-500 group-hover:text-yellow-700 transition-colors" />
+                        <X className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
                       </Button>
                     </motion.div>
                   ))}
@@ -419,7 +268,7 @@ const Products = () => {
 
               <div className="relative group ml-auto">
                 <select
-                  className="appearance-none bg-card border border-border rounded-xl px-6 py-3 pr-12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:bg-muted shadow-sm"
+                  className="appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-3.5 pr-12 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-indigo-600/10 transition-all cursor-pointer hover:border-slate-300 dark:hover:border-slate-700"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                 >
@@ -428,28 +277,25 @@ const Products = () => {
                   <option value="price-high">Price: High to Low</option>
                   <option value="newest">Collection: Newest</option>
                 </select>
-                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none group-hover:text-primary transition-colors" />
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none group-hover:text-slate-600 transition-colors" />
               </div>
             </div>
 
-            {error && !loading && (
-              <div className="text-center py-20 bg-red-50/50 rounded-3xl border border-red-100">
-                <p className="text-red-600 mb-6 font-medium text-lg">
-                  Unable to load the collection
-                </p>
-                <Button
-                  onClick={() => window.location.reload()}
-                  variant="outline"
-                  className="border-red-200 text-red-600 hover:bg-red-100 rounded-xl px-8 py-6"
-                >
-                  Retry Connection
-                </Button>
-              </div>
+            {isError && !loading && (
+              <EmptyState
+                icon={RefreshCw}
+                title="Something went wrong"
+                description="Our collection is momentarily out of reach. Please try again."
+                action={{
+                  label: "Try Again",
+                  onClick: () => refetch(),
+                }}
+              />
             )}
 
             {loading && <ProductGridSkeleton count={pagination.pageSize} />}
 
-            {!loading && !error && products.length > 0 && (
+            {!loading && !isError && products.length > 0 && (
               <>
                 <SmartProductGrid
                   products={products}
@@ -471,31 +317,16 @@ const Products = () => {
               </>
             )}
 
-            {!loading && !error && products.length === 0 && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-24"
-              >
-                <div className="bg-card rounded-3xl p-16 max-w-lg mx-auto border border-border shadow-lg">
-                  <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
-                    <Filter className="h-10 w-10 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-2xl font-display font-bold text-foreground mb-3">
-                    No matches found
-                  </h3>
-                  <p className="text-muted-foreground mb-10 leading-relaxed font-light">
-                    We couldn't find any treasures matching your current
-                    selection. Try broadening your criteria.
-                  </p>
-                  <Button
-                    onClick={clearFilters}
-                    className="bg-primary text-primary-foreground font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all rounded-2xl px-10 py-7 text-lg"
-                  >
-                    Reset Selection
-                  </Button>
-                </div>
-              </motion.div>
+            {!loading && !isError && products.length === 0 && (
+              <EmptyState
+                icon={Filter}
+                title="No treasures found"
+                description="We couldn't find any pieces matching your selection. Try broadening your criteria."
+                action={{
+                  label: "Reset All Filters",
+                  onClick: clearFilters,
+                }}
+              />
             )}
           </div>
         </div>

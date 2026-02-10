@@ -16,6 +16,7 @@ export interface CartItem {
     name: string;
     price: number;
     image_url: string | null;
+    category: string | null;
   };
   variant?: {
     id: string;
@@ -64,7 +65,8 @@ export const useCart = () => {
             id,
             name,
             price,
-            image_url
+            image_url,
+            category
           ),
           variant:product_variants!cart_items_variant_id_fkey (
             id,
@@ -109,7 +111,7 @@ export const useCart = () => {
       const [productsResult, variantsResult] = await Promise.all([
         supabase
           .from("products")
-          .select("id, name, price, image_url")
+          .select("id, name, price, image_url, category")
           .in("id", productIds),
         variantIds.length > 0
           ? supabase

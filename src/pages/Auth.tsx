@@ -6,14 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Loader2, Mail, Lock, User, ArrowRight, Sparkles, ShoppingBag, Heart, Star, Check, X, Eye, EyeOff, RefreshCw, KeyRound, Phone } from "lucide-react";
+import { Loader2, Loader, Mail, Lock, User, ArrowRight, Sparkles, ShoppingBag, Heart, Star, Check, X, Eye, EyeOff, RefreshCw, KeyRound, Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { signUpSchema, signInSchema } from "@/lib/validation/schemas";
 import { Login2FAView } from "@/components/auth/Login2FAView";
-import { trackLogin, trackSignUp } from "@/lib/analytics";
+import { useAuthFlow } from "@/hooks/useAuthFlow";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -35,26 +33,26 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-muted"
+            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-slate-200 dark:bg-slate-800"
               }`}
           />
         ))}
       </div>
       <div className="flex items-center justify-between">
-        <span className={`text-xs font-medium ${strength <= 2 ? "text-red-500" : strength <= 4 ? "text-amber-500" : "text-green-500"
+        <span className={`text-[10px] font-bold uppercase tracking-wider ${strength <= 2 ? "text-red-500" : strength <= 4 ? "text-amber-500" : "text-green-500"
           }`}>
           {strengthLabel}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-1">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1">
         {requirements.map((req, i) => (
-          <div key={i} className="flex items-center gap-1.5 text-xs">
+          <div key={i} className="flex items-center gap-1.5 text-[10px]">
             {req.met ? (
               <Check className="h-3 w-3 text-green-500" />
             ) : (
-              <X className="h-3 w-3 text-muted-foreground" />
+              <X className="h-3 w-3 text-slate-400" />
             )}
-            <span className={req.met ? "text-green-600" : "text-muted-foreground"}>
+            <span className={req.met ? "text-green-600 font-medium" : "text-slate-400"}>
               {req.label}
             </span>
           </div>
@@ -64,21 +62,17 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
   );
 };
 
-// OTP Email Verification Component
+// OTP Email Verification Component (Indigo Theme)
 const OTPVerificationView = ({
   email,
   password,
-  fullName,
-  phone,
   onResend,
   onBackToSignUp,
   onVerified,
   resending
 }: {
   email: string;
-  password: string;
-  fullName: string;
-  phone?: string;
+  password?: string;
   onResend: () => void;
   onBackToSignUp: () => void;
   onVerified: () => void;
@@ -112,59 +106,35 @@ const OTPVerificationView = ({
 
     setVerifying(true);
     try {
-      // First verify the OTP code using our custom edge function
       const { data: verifyData, error: verifyError } = await supabase.functions.invoke('verify-email-code', {
         body: { email, code: otp }
       });
 
       if (verifyError || !verifyData?.valid) {
         toast.error(verifyData?.error || "Invalid or expired verification code");
-        setVerifying(false);
         return;
       }
 
-      // OTP verified, now sign in the user with their credentials
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+      toast.success("Account verified successfully!");
 
-      if (signInError) {
-        // If sign-in fails, the user account might not be confirmed yet
-        // Try to use Supabase's verifyOtp as fallback
-        const { data: otpData, error: otpError } = await supabase.auth.verifyOtp({
+      // Auto sign-in after email verification if password is available
+      if (password) {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
-          token: otp,
-          type: 'signup'
+          password,
         });
 
-        if (otpError) {
-          toast.error("Account verified but sign-in failed. Please try signing in.");
+        if (signInError) {
+          console.error("Auto sign-in failed after verification:", signInError);
+          toast.info("Email verified! Please sign in to continue.");
           onVerified();
           navigate("/auth", { replace: true });
           return;
         }
 
-        if (otpData.session) {
-          // Send welcome email after successful signup
-          await sendWelcomeEmail(email, fullName);
-          toast.success("Account created and verified successfully!");
-          onVerified();
-          // Redirect to address onboarding instead of home
-          navigate("/complete-profile", { replace: true });
-          return;
-        }
-      }
-
-      if (signInData?.session) {
-        // Send welcome email after successful signup
-        await sendWelcomeEmail(email, fullName);
-        toast.success("Account verified successfully! Welcome!");
         onVerified();
-        // Redirect to address onboarding instead of home
         navigate("/complete-profile", { replace: true });
       } else {
-        toast.success("Verification successful! Please sign in.");
         onVerified();
         navigate("/auth", { replace: true });
       }
@@ -176,37 +146,24 @@ const OTPVerificationView = ({
     }
   };
 
-  // Helper function to send welcome email
-  const sendWelcomeEmail = async (userEmail: string, userName: string) => {
-    try {
-      await supabase.functions.invoke('send-welcome-email', {
-        body: { email: userEmail, fullName: userName }
-      });
-      console.log("Welcome email sent successfully");
-    } catch (error) {
-      console.error("Failed to send welcome email:", error);
-      // Don't block the flow if email fails
-    }
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       className="text-center space-y-6"
     >
-      <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-500 to-pink-500 rounded-full shadow-lg shadow-amber-500/30">
+      <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-full shadow-lg shadow-indigo-500/30">
         <KeyRound className="h-10 w-10 text-white" />
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-2xl font-display font-bold text-foreground">
+        <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
           Verify Your Email
         </h2>
-        <p className="text-muted-foreground">
+        <p className="text-slate-500">
           We've sent a 6-digit code to
         </p>
-        <p className="font-semibold text-foreground bg-muted/50 px-4 py-2 rounded-lg inline-block">
+        <p className="font-semibold text-indigo-700 bg-indigo-50 dark:bg-indigo-900/20 px-4 py-2 rounded-lg inline-block">
           {email}
         </p>
       </div>
@@ -218,13 +175,14 @@ const OTPVerificationView = ({
             value={otp}
             onChange={(value) => setOtp(value)}
           >
-            <InputOTPGroup>
-              <InputOTPSlot index={0} className="w-12 h-14 text-xl border-muted-foreground/30" />
-              <InputOTPSlot index={1} className="w-12 h-14 text-xl border-muted-foreground/30" />
-              <InputOTPSlot index={2} className="w-12 h-14 text-xl border-muted-foreground/30" />
-              <InputOTPSlot index={3} className="w-12 h-14 text-xl border-muted-foreground/30" />
-              <InputOTPSlot index={4} className="w-12 h-14 text-xl border-muted-foreground/30" />
-              <InputOTPSlot index={5} className="w-12 h-14 text-xl border-muted-foreground/30" />
+            <InputOTPGroup className="gap-2">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <InputOTPSlot
+                  key={i}
+                  index={i}
+                  className="w-12 h-14 text-xl border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                />
+              ))}
             </InputOTPGroup>
           </InputOTP>
         </div>
@@ -232,7 +190,7 @@ const OTPVerificationView = ({
         <Button
           onClick={handleVerify}
           disabled={otp.length !== 6 || verifying}
-          className="w-full h-12 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
+          className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
         >
           {verifying ? (
             <>
@@ -247,41 +205,33 @@ const OTPVerificationView = ({
           )}
         </Button>
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-slate-400">
           Code expires in 10 minutes
         </p>
 
-        <Button
-          variant="outline"
-          onClick={handleResend}
-          disabled={countdown > 0 || resending}
-          className="w-full h-12 rounded-xl border-2 hover:bg-muted/50"
-        >
-          {resending ? (
-            <>
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Sending...
-            </>
-          ) : countdown > 0 ? (
-            <>
-              <RefreshCw className="mr-2 h-5 w-5" />
-              Resend in {countdown}s
-            </>
-          ) : (
-            <>
-              <RefreshCw className="mr-2 h-5 w-5" />
-              Resend Code
-            </>
-          )}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="ghost"
+            onClick={handleResend}
+            disabled={countdown > 0 || resending}
+            className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/10"
+          >
+            {resending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            {countdown > 0 ? `Resend in ${countdown}s` : "Resend Code"}
+          </Button>
 
-        <Button
-          variant="ghost"
-          onClick={onBackToSignUp}
-          className="w-full text-muted-foreground hover:text-foreground"
-        >
-          Back to Sign Up
-        </Button>
+          <Button
+            variant="ghost"
+            onClick={onBackToSignUp}
+            className="text-slate-500 hover:text-slate-700"
+          >
+            Back to Sign Up
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
@@ -290,298 +240,56 @@ const OTPVerificationView = ({
 export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, isLoading } = useAuth();
+  const [isSignUp, setIsSignUp] = useState(searchParams.get("tab") === "signup");
+  const [showPassword, setShowPassword] = useState(false);
 
+  // Input states
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(searchParams.get("tab") === "signup");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [showVerification, setShowVerification] = useState(false);
-  const [verificationEmail, setVerificationEmail] = useState("");
-  const [verificationPassword, setVerificationPassword] = useState("");
-  const [verificationFullName, setVerificationFullName] = useState("");
-  const [resendingEmail, setResendingEmail] = useState(false);
-  const [showLogin2FA, setShowLogin2FA] = useState(false);
-  const [login2FAEmail, setLogin2FAEmail] = useState("");
-  const [login2FAUserId, setLogin2FAUserId] = useState("");
+
+  const {
+    loading,
+    errors,
+    handleSignIn,
+    handleSignUp,
+    handleResendVerification,
+    // Verification state
+    showVerification,
+    verificationEmail,
+    verificationPassword,
+    resetVerificationStates,
+    // 2FA state
+    showLogin2FA,
+    login2FAEmail,
+    login2FAUserId,
+  } = useAuthFlow();
 
   useEffect(() => {
-    document.title = isSignUp ? "Create Account | Cozy Threads Emporium" : "Sign In | Cozy Threads Emporium";
+    document.title = isSignUp ? "Create Account | LUXE" : "Sign In | LUXE";
   }, [isSignUp]);
 
-  useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      navigate('/', { replace: true });
-    }
-  }, [isAuthenticated, isLoading, navigate]);
-
-  // Clear errors when switching modes
-  useEffect(() => {
-    setErrors({});
-    setShowVerification(false);
-  }, [isSignUp]);
-
-  const handleResendVerification = async () => {
-    setResendingEmail(true);
-    try {
-      // Use our custom edge function to send verification code
-      const { data, error } = await supabase.functions.invoke('send-email-verification', {
-        body: { email: verificationEmail }
-      });
-
-      if (error || !data?.success) {
-        toast.error(data?.error || "Failed to send verification code");
-      } else {
-        toast.success("Verification code sent! Please check your inbox.");
-      }
-    } catch (error) {
-      toast.error("Failed to resend verification code");
-    } finally {
-      setResendingEmail(false);
-    }
-  };
-
-  const handleBackToSignUp = () => {
-    setShowVerification(false);
-    setEmail(verificationEmail);
-    setPassword(verificationPassword);
-    setFullName(verificationFullName);
-  };
-
-  const handleVerificationComplete = () => {
-    setShowVerification(false);
-    setEmail("");
-    setPassword("");
-    setFullName("");
-    setVerificationEmail("");
-    setVerificationPassword("");
-    setVerificationFullName("");
-  };
-
-  const handleSignIn = async (e: React.FormEvent) => {
+  const onSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrors({});
-
-    // Validate input
-    const validation = signInSchema.safeParse({ email, password });
-    if (!validation.success) {
-      const fieldErrors: Record<string, string> = {};
-      validation.error.issues.forEach((issue) => {
-        const field = issue.path[0] as string;
-        fieldErrors[field] = issue.message;
-      });
-      setErrors(fieldErrors);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { data: signInData, error } = await supabase.auth.signInWithPassword({
-        email: validation.data.email,
-        password: validation.data.password,
-      });
-
-      if (error) {
-        if (error.message.includes("Invalid login credentials")) {
-          toast.error("Invalid email or password");
-        } else if (error.message.includes("Email not confirmed")) {
-          toast.success("Account created! Please verify your email.");
-          trackSignUp('email'); // Track successful signup
-          // Show verification screen with resend option
-          setVerificationEmail(validation.data.email);
-          setShowVerification(true);
-          toast.info("Please verify your email before signing in");
-        } else {
-          toast.error(error.message);
-        }
-        setLoading(false);
-        return;
-      }
-
-      if (!signInData?.user) {
-        toast.error("An unexpected error occurred. Please try again.");
-        setLoading(false);
-        return;
-      }
-
-      // Check if periodic email verification is needed (30 days threshold)
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('last_email_verified_at')
-        .eq('id', signInData.user.id)
-        .single();
-
-      if (!profileError && profileData) {
-        const lastVerified = (profileData as any).last_email_verified_at as string | null;
-        const needsVerification = !lastVerified ||
-          (new Date().getTime() - new Date(lastVerified).getTime()) > (30 * 24 * 60 * 60 * 1000); // 30 days in milliseconds
-
-        if (needsVerification) {
-          // Send verification email
-          const { error: verifyError } = await supabase.functions.invoke('send-email-verification', {
-            body: { email: validation.data.email }
-          });
-
-          if (verifyError) {
-            console.error("Failed to send verification email:", verifyError);
-            toast.error("Failed to send verification email. Please try again.");
-            await supabase.auth.signOut();
-            setLoading(false);
-            return;
-          }
-
-          // Store credentials for auto-login after verification
-          setVerificationEmail(validation.data.email);
-          setVerificationPassword(validation.data.password);
-          setShowVerification(true);
-          toast.info("For security, please verify your email address to continue.");
-          setLoading(false);
-          return;
-        }
-      }
-
-      // Check if 2FA is enabled for this user
-      const { data: statusData, error: statusError } = await supabase.functions.invoke('check-2fa-status', {
-        body: { userId: signInData.user.id }
-      });
-
-      if (statusError) {
-        console.error("Error checking 2FA status:", statusError);
-        // Fallback: proceed to home if 2FA check fails, but log it
-        toast.success("Welcome back!");
-        navigate("/", { replace: true });
-        return;
-      }
-
-      if (statusData?.enabled) {
-        // 2FA is enabled, trigger the code send
-        const { error: sendError } = await supabase.functions.invoke('send-2fa-code', {
-          body: {
-            userId: signInData.user.id,
-            email: statusData.email || signInData.user.email,
-            type: 'login'
-          }
-        });
-
-        if (sendError) {
-          toast.error("Failed to send verification code. Please try again.");
-          await supabase.auth.signOut();
-          setLoading(false);
-          return;
-        }
-
-        setLogin2FAEmail(statusData.email || signInData.user.email || "");
-        setLogin2FAUserId(signInData.user.id);
-        setShowLogin2FA(true);
-      } else {
-        toast.success("Welcome back!");
-        trackLogin('email'); // Track successful login
-        navigate("/", { replace: true });
-      }
-    } catch (error: any) {
-      toast.error("An error occurred during sign in");
-    } finally {
-      setLoading(false);
-    }
+    handleSignIn(email, password);
   };
 
-  const handle2FAVerified = () => {
-    setShowLogin2FA(false);
-    toast.success("Welcome back!");
-    navigate("/", { replace: true });
-  };
-
-  const handle2FACancel = async () => {
-    setShowLogin2FA(false);
-    await supabase.auth.signOut();
-  };
-
-  const handleSignUp = async (e: React.FormEvent) => {
+  const onSignUpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrors({});
-
-    // Validate input
-    const validation = signUpSchema.safeParse({ email, password, fullName, phone });
-    if (!validation.success) {
-      const fieldErrors: Record<string, string> = {};
-      validation.error.issues.forEach((issue) => {
-        const field = issue.path[0] as string;
-        fieldErrors[field] = issue.message;
-      });
-      setErrors(fieldErrors);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const redirectUrl = `${window.location.origin}/`;
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email: validation.data.email,
-        password: validation.data.password,
-        options: {
-          emailRedirectTo: redirectUrl,
-          data: {
-            full_name: validation.data.fullName,
-            phone: validation.data.phone,
-          },
-        },
-      });
-
-      if (signUpError) {
-        if (signUpError.message.includes("User already registered")) {
-          toast.error("An account with this email already exists. Please sign in.");
-        } else {
-          toast.error(signUpError.message);
-        }
-        return;
-      }
-
-      // Check if session is null, which indicates email confirmation is required
-      if (signUpData && !signUpData.session) {
-        // Send our custom OTP email for verification
-        const { data: otpData, error: otpError } = await supabase.functions.invoke('send-email-verification', {
-          body: { email: validation.data.email }
-        });
-
-        if (otpError || !otpData?.success) {
-          console.error("Failed to send OTP:", otpError || otpData?.error);
-          // Still show verification screen, user can resend
-        }
-
-        setVerificationEmail(validation.data.email);
-        setVerificationPassword(validation.data.password);
-        setVerificationFullName(validation.data.fullName);
-        setShowVerification(true);
-        toast.info("Please verify your email address. Check your inbox for the OTP code.");
-      } else {
-        // If session exists, user is signed in (email confirmation might be off)
-        toast.success("Account created successfully! Welcome to LUXEE!");
-        navigate("/", { replace: true });
-      }
-    } catch (error: any) {
-      console.error("Sign up error:", error);
-      toast.error("An error occurred during sign up");
-    } finally {
-      setLoading(false);
-    }
+    handleSignUp({ email, password, fullName, phone });
   };
 
-  if (isLoading) {
+  if (loading && !showVerification && !showLogin2FA) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-amber-50 to-orange-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="text-center"
         >
-          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
+          <Loader2 className="h-12 w-12 animate-spin text-indigo-600 mx-auto mb-4" />
+          <p className="text-slate-500 font-medium">Authenticating...</p>
         </motion.div>
       </div>
     );
@@ -591,11 +299,11 @@ export default function Auth() {
     <>
       <Navigation />
 
-      <main className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50 relative overflow-hidden">
-        {/* Floating Decorative Orbs (Matching Landing Page) */}
+      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 relative overflow-hidden">
+        {/* Floating Decorative Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
-            className="absolute top-20 left-10 w-72 h-72 bg-amber-400/20 rounded-full blur-3xl"
+            className="absolute top-20 left-10 w-72 h-72 bg-indigo-400/10 rounded-full blur-3xl dark:bg-indigo-600/5"
             animate={{
               y: [0, -20, 0],
               scale: [1, 1.1, 1],
@@ -603,7 +311,7 @@ export default function Auth() {
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="absolute bottom-32 right-16 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl"
+            className="absolute bottom-32 right-16 w-96 h-96 bg-slate-400/10 rounded-full blur-3xl dark:bg-slate-700/5"
             animate={{
               y: [0, 20, 0],
               scale: [1, 1.05, 1],
@@ -628,22 +336,22 @@ export default function Auth() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/40 backdrop-blur-md rounded-full border border-white/50 shadow-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800 shadow-sm"
                   >
-                    <Sparkles className="h-4 w-4 text-amber-600" />
-                    <span className="text-sm font-medium text-amber-800">Premium Fashion Experience</span>
+                    <Sparkles className="h-4 w-4 text-indigo-600" />
+                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Premium Fashion Experience</span>
                   </motion.div>
 
                   <h1 className="text-5xl font-display font-bold leading-tight">
-                    <span className="bg-gradient-to-r from-amber-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-indigo-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
                       Your Style,
                     </span>
                     <br />
-                    <span className="text-foreground">Your Story</span>
+                    <span className="text-slate-900 dark:text-white">Your Story</span>
                   </h1>
 
-                  <p className="text-lg text-muted-foreground max-w-md">
-                    Join thousands of fashion enthusiasts who trust Cozy Threads for their wardrobe essentials.
+                  <p className="text-lg text-slate-500 max-w-md">
+                    Join thousands of fashion enthusiasts who trust LUXEE for their wardrobe essentials.
                   </p>
                 </div>
 
@@ -658,11 +366,11 @@ export default function Auth() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 + i * 0.1 }}
-                      className="text-center p-4 bg-white/40 backdrop-blur-md rounded-2xl border border-white/50 shadow-sm hover:bg-white/60 transition-colors"
+                      className="text-center p-4 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
                     >
-                      <stat.icon className="h-6 w-6 mx-auto mb-2 text-amber-600" />
-                      <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                      <p className="text-xs text-muted-foreground">{stat.label}</p>
+                      <stat.icon className="h-6 w-6 mx-auto mb-2 text-indigo-600" />
+                      <p className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</p>
+                      <p className="text-xs text-slate-500 font-medium">{stat.label}</p>
                     </motion.div>
                   ))}
                 </div>
@@ -675,63 +383,64 @@ export default function Auth() {
                 transition={{ duration: 0.6 }}
                 className="w-full max-w-md mx-auto lg:mx-0"
               >
-                <div className="bg-white/70 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl shadow-amber-500/10 border border-white/60">
+                <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl shadow-indigo-500/5 border border-slate-200 dark:border-slate-800">
                   {showLogin2FA ? (
                     <Login2FAView
                       email={login2FAEmail}
                       userId={login2FAUserId}
-                      onVerified={handle2FAVerified}
-                      onCancel={handle2FACancel}
+                      onVerified={() => navigate("/", { replace: true })}
+                      onCancel={async () => {
+                        await supabase.auth.signOut();
+                        window.location.reload();
+                      }}
                     />
                   ) : showVerification ? (
                     <OTPVerificationView
                       email={verificationEmail}
                       password={verificationPassword}
-                      fullName={verificationFullName}
-                      phone={phone}
                       onResend={handleResendVerification}
-                      onBackToSignUp={handleBackToSignUp}
-                      onVerified={handleVerificationComplete}
-                      resending={resendingEmail}
+                      onBackToSignUp={resetVerificationStates}
+                      onVerified={resetVerificationStates}
+                      resending={loading}
                     />
                   ) : (
                     <>
-                      {/* Logo */}
+                      {/* Logo Area */}
                       <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-500 to-pink-500 rounded-2xl mb-4 shadow-lg shadow-amber-500/30">
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-2xl mb-4 shadow-lg shadow-indigo-500/20">
                           <ShoppingBag className="h-8 w-8 text-white" />
                         </div>
-                        <h2 className="text-2xl font-display font-bold text-foreground">
+                        <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
                           {isSignUp ? "Create Account" : "Welcome Back"}
                         </h2>
-                        <p className="text-sm text-muted-foreground mt-1">
+                        <p className="text-sm text-slate-500 mt-1">
                           {isSignUp ? "Start your fashion journey today" : "Sign in to continue shopping"}
                         </p>
                       </div>
 
                       {/* Toggle */}
-                      <div className="flex p-1 bg-muted/30 rounded-xl mb-6 border border-white/20">
+                      <div className="flex p-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl mb-6 border border-slate-200 dark:border-slate-700">
                         <button
                           onClick={() => setIsSignUp(false)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${!isSignUp
-                            ? "bg-white text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${!isSignUp
+                            ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                            : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                             }`}
                         >
                           Sign In
                         </button>
                         <button
                           onClick={() => setIsSignUp(true)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${isSignUp
-                            ? "bg-white text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${isSignUp
+                            ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                            : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                             }`}
                         >
                           Sign Up
                         </button>
                       </div>
 
-                      {/* Form */}
+                      {/* Unified Form */}
                       <AnimatePresence mode="wait">
                         <motion.form
                           key={isSignUp ? "signup" : "signin"}
@@ -739,135 +448,166 @@ export default function Auth() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
                           transition={{ duration: 0.2 }}
-                          onSubmit={isSignUp ? handleSignUp : handleSignIn}
+                          onSubmit={isSignUp ? onSignUpSubmit : onSignInSubmit}
                           className="space-y-5"
                         >
                           {isSignUp && (
                             <div className="space-y-2">
-                              <Label htmlFor="fullName" className="text-sm font-medium pl-1">Full Name</Label>
-                              <div className="relative">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Label htmlFor="fullName" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Full Name</Label>
+                              <div className="relative group">
+                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                                 <Input
                                   id="fullName"
                                   type="text"
                                   placeholder="John Doe"
                                   value={fullName}
                                   onChange={(e) => setFullName(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 border-white/60 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:bg-white transition-all ${errors.fullName ? 'ring-2 ring-red-500/50' : ''}`}
+                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.fullName ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                   required
                                 />
                               </div>
                               {errors.fullName && (
-                                <p className="text-xs text-red-500 pl-1">{errors.fullName}</p>
+                                <p className="text-xs font-medium text-red-500 pl-1">{errors.fullName}</p>
                               )}
                             </div>
                           )}
 
                           {isSignUp && (
                             <div className="space-y-2">
-                              <Label htmlFor="phone" className="text-sm font-medium pl-1">Phone Number</Label>
-                              <div className="relative">
-                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Label htmlFor="phone" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Phone Number</Label>
+                              <div className="relative group">
+                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                                 <Input
                                   id="phone"
                                   type="tel"
                                   placeholder="+92 300 0000000"
                                   value={phone}
                                   onChange={(e) => setPhone(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 border-white/60 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:bg-white transition-all ${errors.phone ? 'ring-2 ring-red-500/50' : ''}`}
+                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.phone ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                   required
                                 />
                               </div>
                               {errors.phone && (
-                                <p className="text-xs text-red-500 pl-1">{errors.phone}</p>
+                                <p className="text-xs font-medium text-red-500 pl-1">{errors.phone}</p>
                               )}
                             </div>
                           )}
 
                           <div className="space-y-2">
-                            <Label htmlFor="email" className="text-sm font-medium pl-1">Email Address</Label>
-                            <div className="relative">
-                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Label htmlFor="email" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Email Address</Label>
+                            <div className="relative group">
+                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                               <Input
                                 id="email"
                                 type="email"
                                 placeholder="you@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className={`pl-11 h-12 bg-white/50 border-white/60 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:bg-white transition-all ${errors.email ? 'ring-2 ring-red-500/50' : ''}`}
+                                className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.email ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                 required
                               />
                             </div>
                             {errors.email && (
-                              <p className="text-xs text-red-500 pl-1">{errors.email}</p>
+                              <p className="text-xs font-medium text-red-500 pl-1">{errors.email}</p>
                             )}
                           </div>
 
                           <div className="space-y-2">
-                            <Label htmlFor="password" className="text-sm font-medium pl-1">Password</Label>
-                            <div className="relative">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <div className="flex items-center justify-between pl-1">
+                              <Label htmlFor="password" title="Password" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Password</Label>
+                              {!isSignUp && (
+                                <Link
+                                  to="/forgot-password"
+                                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                                >
+                                  Forgot password?
+                                </Link>
+                              )}
+                            </div>
+                            <div className="relative group">
+                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                               <Input
                                 id="password"
                                 type={showPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className={`pl-11 pr-11 h-12 bg-white/50 border-white/60 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:bg-white transition-all ${errors.password ? 'ring-2 ring-red-500/50' : ''}`}
+                                className={`pl-11 pr-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.password ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                 required
                               />
                               <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                               >
                                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                               </button>
                             </div>
                             {errors.password && (
-                              <p className="text-xs text-red-500 pl-1">{errors.password}</p>
+                              <p className="text-xs font-medium text-red-500 pl-1">{errors.password}</p>
                             )}
                             {isSignUp && password.length > 0 && (
                               <PasswordStrengthIndicator password={password} />
-                            )}
-                            {!isSignUp && (
-                              <div className="text-right">
-                                <Link
-                                  to="/forgot-password"
-                                  className="text-xs text-amber-600 hover:text-amber-700 hover:underline"
-                                >
-                                  Forgot password?
-                                </Link>
-                              </div>
                             )}
                           </div>
 
                           <Button
                             type="submit"
-                            className="w-full h-12 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30 transition-all hover:shadow-xl hover:shadow-amber-500/40"
                             disabled={loading}
+                            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] mt-2"
                           >
                             {loading ? (
-                              <>
+                              <div className="flex items-center justify-center">
                                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                {isSignUp ? "Creating account..." : "Signing in..."}
-                              </>
+                                {isSignUp ? "Creating Account..." : "Signing In..."}
+                              </div>
                             ) : (
-                              <>
-                                {isSignUp ? "Create Account" : "Sign In"}
+                              <div className="flex items-center justify-center">
+                                {isSignUp ? "Create My Account" : "Sign In to My Account"}
                                 <ArrowRight className="ml-2 h-5 w-5" />
-                              </>
+                              </div>
                             )}
                           </Button>
                         </motion.form>
                       </AnimatePresence>
 
-                      <p className="text-center text-xs text-muted-foreground mt-6">
-                        By continuing, you agree to our{" "}
-                        <a href="/terms" className="text-amber-600 hover:underline">Terms</a>
-                        {" "}and{" "}
-                        <a href="/privacy" className="text-amber-600 hover:underline">Privacy Policy</a>
-                      </p>
+                      <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+                        <p className="text-sm text-slate-500 mb-4">Or continue with</p>
+                        <div className="flex gap-4">
+                          <Button
+                            variant="outline"
+                            className="flex-1 h-12 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold"
+                            onClick={() => toast.info("Google Login coming soon!")}
+                          >
+                            <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
+                              <path
+                                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                fill="#4285F4"
+                              />
+                              <path
+                                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                fill="#34A853"
+                              />
+                              <path
+                                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                fill="#FBBC05"
+                              />
+                              <path
+                                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                fill="#EA4335"
+                              />
+                            </svg>
+                            Google
+                          </Button>
+                        </div>
+
+                        <p className="text-center text-xs text-slate-400 mt-6">
+                          By continuing, you agree to our{" "}
+                          <a href="/terms" className="text-indigo-600 hover:underline font-medium">Terms</a>
+                          {" "}and{" "}
+                          <a href="/privacy" className="text-indigo-600 hover:underline font-medium">Privacy Policy</a>
+                        </p>
+                      </div>
                     </>
                   )}
                 </div>

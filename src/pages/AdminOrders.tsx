@@ -1,7 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Eye, Package } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/SearchInput";
 import {
   Breadcrumb,
@@ -23,7 +21,18 @@ import { useAdminOrderTracking } from "@/hooks/useAdminOrderTracking";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
-import { Calendar as CalendarIcon, Filter, CheckSquare, Square, ChevronDown } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  Filter,
+  Package,
+  Eye,
+  ChevronDown,
+  CheckSquare,
+  Square,
+  ArrowUpDown,
+  Download,
+  MoreVertical
+} from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -39,6 +48,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { motion, AnimatePresence } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
 
 const AdminOrders = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,8 +61,7 @@ const AdminOrders = () => {
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const { isAdmin } = useAdminAuth();
 
-  // Enable real-time order tracking for admins
-  const { recentOrders } = useAdminOrderTracking(isAdmin);
+  const { isAdmin: trackingAdmin } = useAdminOrderTracking(isAdmin);
 
   const { data: ordersData = [], isLoading, refetch } = useQuery({
     queryKey: ["admin-orders"],
@@ -62,7 +73,6 @@ const AdminOrders = () => {
 
       if (ordersError) throw ordersError;
 
-      // Fetch profiles separately
       const userIds = [...new Set(ordersData.map(o => o.user_id))];
       const { data: profilesData, error: profilesError } = await supabase
         .from("profiles")
@@ -71,7 +81,6 @@ const AdminOrders = () => {
 
       if (profilesError) throw profilesError;
 
-      // Fetch order items counts
       const orderIds = ordersData.map(o => o.id);
       const { data: itemsData, error: itemsError } = await supabase
         .from("order_items")
@@ -85,7 +94,6 @@ const AdminOrders = () => {
         return acc;
       }, {} as Record<string, number>);
 
-      // Combine data
       return ordersData.map(order => ({
         ...order,
         profile: profilesData.find(p => p.id === order.user_id),
@@ -94,7 +102,6 @@ const AdminOrders = () => {
     },
   });
 
-  // Refetch orders when realtime updates occur
   useEffect(() => {
     if (!isAdmin) return;
 
@@ -130,7 +137,7 @@ const AdminOrders = () => {
     if (date?.from) {
       const orderDate = new Date(order.created_at);
       if (date.to) {
-        matchesDate = orderDate >= date.from && orderDate <= addDays(date.to, 1); // Inclusive end date
+        matchesDate = orderDate >= date.from && orderDate <= addDays(date.to, 1);
       } else {
         matchesDate = isSameDay(orderDate, date.from);
       }
@@ -175,249 +182,264 @@ const AdminOrders = () => {
 
   const getPaymentStatus = (status: string) => {
     if (["completed", "processing", "shipped"].includes(status)) return "Paid";
-    if (status === "cancelled") return "Refunded"; // Or Cancelled
+    if (status === "cancelled") return "Refunded";
     return "Pending";
-  };
-
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case "Paid": return "text-emerald-600 bg-emerald-100 dark:bg-emerald-500/10";
-      case "Refunded": return "text-slate-600 bg-slate-100 dark:bg-slate-500/10";
-      default: return "text-amber-600 bg-amber-100 dark:bg-amber-500/10";
-    }
   };
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8">
-        <Breadcrumb className="mb-6">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link to="/admin">Admin</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Orders</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+      <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <Breadcrumb className="mb-4">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/admin" className="font-bold text-slate-400 hover:text-indigo-600 transition-colors">Admin Console</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="font-bold text-slate-900 dark:text-white">Order Vault</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+            <h1 className="text-4xl font-display font-black tracking-tight text-slate-900 dark:text-white">
+              Revenue <span className="text-indigo-600 dark:text-indigo-400">Pipeline</span>
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Managing fulfillment and customer satisfaction across {ordersData.length} records</p>
+          </motion.div>
 
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">
-            Orders Management
-          </h1>
-          {isLoading ? (
-            <Skeleton className="h-5 w-32" />
-          ) : (
-            <p className="text-slate-500">{filteredOrders.length} total orders</p>
-          )}
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex gap-3">
+            <Button variant="outline" className="rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm gap-2">
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+          </motion.div>
         </div>
 
         {/* Search and Filters */}
-        <Card className="p-4 mb-6 shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-            <div className="flex flex-1 gap-4 w-full md:w-auto">
-              <SearchInput
-                placeholder="Search orders..."
-                className="bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-800 dark:text-white placeholder:text-slate-400"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onClear={() => setSearchQuery("")}
-                containerClassName="flex-1 md:max-w-xs"
-              />
+        <Card className="border-none shadow-xl shadow-slate-200/40 dark:shadow-none bg-white dark:bg-slate-900 rounded-[2.5rem] overflow-hidden">
+          <CardContent className="p-8">
+            <div className="flex flex-col lg:flex-row gap-6 items-center justify-between">
+              <div className="flex flex-col md:flex-row flex-1 gap-4 w-full">
+                <SearchInput
+                  placeholder="Search by order #, email, or name..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onClear={() => setSearchQuery("")}
+                  containerClassName="flex-1 md:max-w-md"
+                  className="bg-slate-50 dark:bg-slate-800 border-none h-14 rounded-2xl px-6 font-medium shadow-inner"
+                />
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    id="date"
-                    variant={"outline"}
-                    className={cn(
-                      "w-[260px] justify-start text-left font-normal bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600",
-                      !date && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date?.from ? (
-                      date.to ? (
-                        <>
-                          {format(date.from, "LLL dd, y")} -{" "}
-                          {format(date.to, "LLL dd, y")}
-                        </>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "h-14 px-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none justify-start text-left font-bold shadow-inner",
+                        !date && "text-slate-400"
+                      )}
+                    >
+                      <CalendarIcon className="mr-3 h-5 w-5 text-indigo-500" />
+                      {date?.from ? (
+                        date.to ? (
+                          <>
+                            {format(date.from, "LLL dd, y")} - {format(date.to, "LLL dd, y")}
+                          </>
+                        ) : (
+                          format(date.from, "LLL dd, y")
+                        )
                       ) : (
-                        format(date.from, "LLL dd, y")
-                      )
-                    ) : (
-                      <span>Pick a date range</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    initialFocus
-                    mode="range"
-                    defaultMonth={date?.from}
-                    selected={date}
-                    onSelect={setDate}
-                    numberOfMonths={2}
-                  />
-                </PopoverContent>
-              </Popover>
-
-              <select
-                className="px-4 py-2 rounded-md border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-white"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="processing">Processing</option>
-                <option value="shipped">Shipped</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </div>
-
-            {selectedOrders.length > 0 && (
-              <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-md animate-in fade-in">
-                <span className="text-sm font-medium text-primary">
-                  {selectedOrders.length} selected
-                </span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="ml-2 border-primary/20 hover:bg-primary/20">
-                      Change Status <ChevronDown className="ml-2 h-4 w-4" />
+                        <span>Filtering by Date Range</span>
+                      )}
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleBulkStatusChange("processing")}>
-                      Mark as Processing
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleBulkStatusChange("shipped")}>
-                      Mark as Shipped
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleBulkStatusChange("completed")}>
-                      Mark as Completed
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleBulkStatusChange("cancelled")}>
-                      Mark as Cancelled
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <Button variant="ghost" size="icon" onClick={() => setSelectedOrders([])}>
-                  <Square className="h-4 w-4 text-muted-foreground" />
-                </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0 border-none shadow-2xl rounded-3xl overflow-hidden" align="start">
+                    <Calendar
+                      initialFocus
+                      mode="range"
+                      defaultMonth={date?.from}
+                      selected={date}
+                      onSelect={setDate}
+                      numberOfMonths={2}
+                      className="p-4"
+                    />
+                  </PopoverContent>
+                </Popover>
+
+                <div className="relative">
+                  <select
+                    className="h-14 pl-6 pr-12 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white appearance-none cursor-pointer focus:ring-2 ring-indigo-500 shadow-inner min-w-[180px]"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="all">Every State</option>
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
+                </div>
               </div>
-            )}
-          </div>
+
+              <AnimatePresence>
+                {selectedOrders.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 20 }}
+                    className="flex items-center gap-3 bg-indigo-50 dark:bg-indigo-500/10 p-3 rounded-2xl border border-indigo-100 dark:border-indigo-500/20"
+                  >
+                    <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 px-2 uppercase tracking-widest">
+                      {selectedOrders.length} Active Segments
+                    </span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 shadow-lg shadow-indigo-500/20">
+                          Bulk Action <ChevronDown className="ml-2 h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="rounded-xl border-slate-200 dark:border-slate-800">
+                        <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("processing")}>Record Processing</DropdownMenuItem>
+                        <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("shipped")}>Initiate Dispatch</DropdownMenuItem>
+                        <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("delivered")}>Confirm Delivery</DropdownMenuItem>
+                        <DropdownMenuItem className="py-2 text-rose-500" onClick={() => handleBulkStatusChange("cancelled")}>Void Orders</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button variant="ghost" size="icon" onClick={() => setSelectedOrders([])} className="h-10 w-10 text-slate-400 hover:text-rose-500">
+                      <Square className="h-5 w-5" />
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </CardContent>
         </Card>
 
         {/* Orders Table */}
-        <Card className="overflow-hidden shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+        <Card className="border-none shadow-xl shadow-slate-200/40 dark:shadow-none bg-white dark:bg-slate-900 rounded-[2.5rem] overflow-hidden">
           {isLoading ? (
-            <div className="p-8 space-y-4">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+            <div className="p-12 space-y-6">
+              <Skeleton className="h-16 w-full rounded-2xl" />
+              {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
             </div>
           ) : filteredOrders.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <Package className="h-16 w-16 text-slate-300 dark:text-slate-600 mb-4" />
-              <h3 className="text-xl font-semibold text-slate-800 dark:text-white mb-2">No orders found</h3>
-              <p className="text-slate-500">
+            <div className="flex flex-col items-center justify-center py-24 text-center">
+              <div className="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-3xl flex items-center justify-center mb-6">
+                <Package className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+              </div>
+              <h3 className="text-2xl font-display font-black text-slate-900 dark:text-white mb-2">Order Archive Empty</h3>
+              <p className="text-slate-500 max-w-sm font-medium">
                 {searchQuery || statusFilter !== "all"
-                  ? "Try adjusting your filters"
-                  : "Orders will appear here once customers make purchases"}
+                  ? "We couldn't find any segments matching your current filtering parameters."
+                  : "New orders will be displayed here as customers initiate purchase cycles."}
               </p>
+              <Button
+                variant="outline"
+                className="mt-8 rounded-2xl border-slate-200 dark:border-slate-800 px-8 h-12 font-bold"
+                onClick={() => { setSearchQuery(""); setStatusFilter("all"); setDate(undefined); }}
+              >
+                Reset Filter Parameters
+              </Button>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-slate-50 dark:bg-slate-700/50">
-                  <tr>
-                    <th className="w-12 py-4 px-6">
+                <thead>
+                  <tr className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                    <th className="w-16 py-6 px-8">
                       <Checkbox
                         checked={filteredOrders.length > 0 && selectedOrders.length === filteredOrders.length}
                         onCheckedChange={(checked) => handleSelectAll(!!checked)}
                       />
                     </th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Order Number</th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Customer</th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Items</th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Amount</th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Payment</th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</th>
-                    <th className="text-left py-4 px-6 font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Date</th>
-                    <th className="text-right py-4 px-4 font-semibold text-slate-500 dark:text-slate-400">Actions</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Order ID</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Merchant/Client</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400 text-center">SKU Qty</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Net Value</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Status</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Timestamp</th>
+                    <th className="text-right py-6 px-8 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Operations</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {filteredOrders.map((order) => (
-                    <tr key={order.id} className={cn(
-                      "border-t border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors",
-                      selectedOrders.includes(order.id) && "bg-slate-50 dark:bg-slate-700/60"
-                    )}>
-                      <td className="py-4 px-6">
-                        <Checkbox
-                          checked={selectedOrders.includes(order.id)}
-                          onCheckedChange={(checked) => handleSelectOrder(order.id, !!checked)}
-                        />
-                      </td>
-                      <td className="py-4 px-4">
-                        <p className="font-medium text-slate-800 dark:text-white">{order.order_number}</p>
-                      </td>
-                      <td className="py-4 px-4">
-                        <div>
-                          <p className="font-medium text-slate-800 dark:text-white">{order.profile?.full_name || "Guest"}</p>
-                          <p className="text-sm text-slate-500">{order.profile?.email}</p>
-                        </div>
-                      </td>
-                      <td className="py-4 px-4 text-slate-600 dark:text-slate-400">{order.itemsCount}</td>
-                      <td className="py-4 px-4 font-semibold text-emerald-600 dark:text-emerald-400">{formatCurrency(order.total_amount)}</td>
-                      <td className="py-4 px-4">
-                        {(() => {
-                          const paymentStatus = getPaymentStatus(order.status);
-                          return (
-                            <span className={cn(
-                              "px-2 py-0.5 rounded-full text-[10px] font-medium border",
-                              getPaymentStatusColor(paymentStatus)
-                            )}>
-                              {paymentStatus}
-                            </span>
-                          );
-                        })()}
-                      </td>
-                      <td className="py-4 px-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${order.status === "completed" ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400" :
-                          order.status === "processing" ? "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400" :
-                            order.status === "shipped" ? "bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-400" :
-                              order.status === "cancelled" ? "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400" :
-                                "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400"
-                          }`}>
-                          {order.status}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 text-slate-600 dark:text-slate-400">
-                        {format(new Date(order.created_at), "MMM dd, yyyy")}
-                      </td>
-                      <td className="py-4 px-4">
-                        <div className="flex items-center justify-end">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10"
-                            onClick={() => {
-                              setSelectedOrderId(order.id);
-                              setOrderDialogOpen(true);
-                            }}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                  <AnimatePresence mode="popLayout">
+                    {filteredOrders.map((order) => (
+                      <motion.tr
+                        layout
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        key={order.id}
+                        className={cn(
+                          "group transition-all duration-300 hover:bg-slate-50/80 dark:hover:bg-slate-800/30",
+                          selectedOrders.includes(order.id) && "bg-indigo-50/30 dark:bg-indigo-500/5"
+                        )}
+                      >
+                        <td className="py-6 px-8">
+                          <Checkbox
+                            checked={selectedOrders.includes(order.id)}
+                            onCheckedChange={(checked) => handleSelectOrder(order.id, !!checked)}
+                          />
+                        </td>
+                        <td className="py-6 px-4">
+                          <p className="font-display font-black text-slate-900 dark:text-white tracking-widest">{order.order_number}</p>
+                        </td>
+                        <td className="py-6 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center font-black text-indigo-600">
+                              {order.profile?.full_name?.[0]?.toUpperCase() || "G"}
+                            </div>
+                            <div>
+                              <p className="font-bold text-slate-900 dark:text-white capitalize text-sm">{order.profile?.full_name || "Guest Segment"}</p>
+                              <p className="text-[11px] font-bold text-slate-400">{order.profile?.email || "No contact info"}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-6 px-4 text-center">
+                          <Badge variant="outline" className="rounded-lg font-black text-[10px] px-2 py-0.5 border-slate-200 dark:border-slate-800 text-slate-500">
+                            {order.itemsCount} SKU
+                          </Badge>
+                        </td>
+                        <td className="py-6 px-4">
+                          <p className="font-display font-black text-slate-900 dark:text-white">{formatCurrency(order.total_amount)}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Captured</p>
+                        </td>
+                        <td className="py-6 px-4">
+                          <StatusBadge status={order.status} />
+                        </td>
+                        <td className="py-6 px-4">
+                          <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{format(new Date(order.created_at), "MMM dd, yyyy")}</p>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{format(new Date(order.created_at), "HH:mm")}</p>
+                        </td>
+                        <td className="py-6 px-8 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-10 w-10 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all"
+                              onClick={() => {
+                                setSelectedOrderId(order.id);
+                                setOrderDialogOpen(true);
+                              }}
+                            >
+                              <Eye className="h-5 w-5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-10 w-10 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-xl transition-all"
+                            >
+                              <MoreVertical className="h-5 w-5" />
+                            </Button>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </AnimatePresence>
                 </tbody>
               </table>
             </div>
@@ -430,8 +452,7 @@ const AdminOrders = () => {
           onOpenChange={setOrderDialogOpen}
         />
       </div>
-
-    </AdminLayout >
+    </AdminLayout>
   );
 };
 

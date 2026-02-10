@@ -1,5 +1,6 @@
-import { Truck, Zap } from "lucide-react";
+import { Truck, Zap, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { formatCurrency } from "@/lib/utils";
 
 interface ShippingMethod {
     id: string;
@@ -11,57 +12,52 @@ interface ShippingMethod {
 }
 
 interface DeliveryMethodProps {
-    shippingMethods: ShippingMethod[];
-    selectedMethod?: ShippingMethod;
-    onSelect: (method: ShippingMethod) => void;
+    shippingMethods: any[];
+    selectedMethod?: any;
+    onSelect: (method: any) => void;
 }
 
 export const DeliveryMethod = ({ shippingMethods, selectedMethod, onSelect }: DeliveryMethodProps) => {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
-        >
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">3</div>
-                Delivery Method
-            </h2>
-            <div className="space-y-3">
-                {shippingMethods.map((method) => (
-                    <div
-                        key={method.id}
-                        className={`border rounded-xl p-4 cursor-pointer transition-all ${selectedMethod?.id === method.id
-                            ? "border-primary bg-primary/5 shadow-sm"
-                            : "border-border/50 bg-white/40 hover:bg-white/60 hover:border-border"
-                            }`}
-                        onClick={() => onSelect(method)}
-                    >
-                        <div className="flex items-center gap-3">
-                            <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${selectedMethod?.id === method.id ? "border-primary" : "border-gray-300"}`}>
-                                {selectedMethod?.id === method.id && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
-                            </div>
-                            <div className="flex-1">
-                                <div className="flex items-center gap-2">
-                                    {method.name.toLowerCase().includes('express') ? (
-                                        <Zap className="h-4 w-4 text-amber-500 fill-amber-500/20" />
-                                    ) : (
-                                        <Truck className="h-4 w-4 text-blue-500 fill-blue-500/20" />
-                                    )}
-                                    <h3 className="font-semibold">{method.name}</h3>
-                                    <span className="ml-auto font-bold text-primary">
-                                        ${method.base_cost.toFixed(2)}
-                                    </span>
-                                </div>
-                                <p className="text-sm text-muted-foreground mt-1 ml-6">
-                                    {method.description} ({method.estimated_days_min}-{method.estimated_days_max} business days)
-                                </p>
-                            </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {shippingMethods.map((method) => (
+                <button
+                    key={method.id}
+                    type="button"
+                    className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${selectedMethod?.id === method.id
+                        ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
+                        : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
+                        }`}
+                    onClick={() => onSelect(method)}
+                >
+                    <div className="flex items-center justify-between w-full mb-4">
+                        <div className={`p-3 rounded-xl ${selectedMethod?.id === method.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                            {method.name.toLowerCase().includes('express') ? (
+                                <Zap className="h-6 w-6" />
+                            ) : (
+                                <Truck className="h-6 w-6" />
+                            )}
                         </div>
+                        {selectedMethod?.id === method.id && (
+                            <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                                <CheckCircle2 className="h-4 w-4" />
+                            </div>
+                        )}
                     </div>
-                ))}
-            </div>
-        </motion.div>
+
+                    <div className="w-full">
+                        <div className="flex justify-between items-start mb-1">
+                            <h3 className="font-bold text-lg">{method.name}</h3>
+                            <span className="font-bold text-indigo-600">
+                                {method.base_cost === 0 ? 'FREE' : formatCurrency(method.base_cost)}
+                            </span>
+                        </div>
+                        <p className="text-xs text-slate-500 leading-relaxed pr-8">
+                            {method.description} • Est. {method.estimated_days_min}-{method.estimated_days_max} business days
+                        </p>
+                    </div>
+                </button>
+            ))}
+        </div>
     );
 };

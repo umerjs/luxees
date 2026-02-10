@@ -1,653 +1,389 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import AdminLayout from "@/layouts/AdminLayout";
-import { motion } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
+  Users,
   Package,
   ShoppingCart,
-  Users,
-  TrendingUp,
   DollarSign,
+  TrendingUp,
   ArrowUpRight,
+  ArrowDownRight,
   Clock,
-  AlertTriangle,
-  BarChart3,
-  Activity,
-  Zap,
-  RefreshCw,
-  UserPlus
+  AlertCircle,
+  ChevronRight,
 } from "lucide-react";
-import { OrderDetailsDialog } from "@/components/admin/OrderDetailsDialog";
-import { format } from "date-fns";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 import { formatCurrency } from "@/lib/utils";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useAdminDashboardStats } from "@/hooks/useAdminDashboardStats";
+import { motion } from "framer-motion";
 
+const COLORS = ["#4F46E5", "#06B6D4", "#10B981", "#F59E0B", "#EF4444"];
 
-interface DashboardStats {
-  totalProducts: number;
-  totalOrders: number;
-  totalUsers: number;
-  revenue: number;
-  pendingOrders: number;
-  lowStockProducts: number;
-  todayOrders: number;
-  todayRevenue: number;
-  newCustomers: number;
-  avgOrderValue: number;
-}
-
-interface RecentOrder {
-  id: string;
-  order_number: string;
-  total_amount: number;
-  status: string;
-  created_at: string;
-  customer_name?: string;
-}
-
-interface TopProduct {
-  id: string;
-  name: string;
-  category: string;
-  stock: number;
-  price: number;
-}
-
-const CHART_COLORS = ['hsl(var(--primary))', 'hsl(var(--accent))', '#10b981', '#f59e0b', '#ef4444'];
-
-export default function AdminDashboard() {
+const AdminDashboard = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState<DashboardStats>({
-    totalProducts: 0,
-    totalOrders: 0,
-    totalUsers: 0,
-    revenue: 0,
-    pendingOrders: 0,
-    lowStockProducts: 0,
-    todayOrders: 0,
-    todayRevenue: 0,
-    newCustomers: 0,
-    avgOrderValue: 0,
-  });
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [orderDialogOpen, setOrderDialogOpen] = useState(false);
-  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
-  const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
-  const [categoryData, setCategoryData] = useState<{ name: string; value: number }[]>([]);
-  const [revenueData, setRevenueData] = useState<{ date: string; revenue: number; orders: number }[]>([]);
+  const { data, isLoading, error } = useAdminDashboardStats();
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
-
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-
-      // Fetch all stats in parallel
-      const [
-        productsRes,
-        ordersRes,
-        profilesRes,
-        lowStockRes,
-        pendingOrdersRes,
-        recentOrdersRes,
-        topProductsRes,
-      ] = await Promise.all([
-        supabase.from("products").select("*", { count: "exact", head: true }),
-        supabase.from("orders").select("total_amount, created_at, status"),
-        supabase.from("profiles").select("*", { count: "exact", head: true }),
-        supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 10),
-        supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
-        supabase.from("products").select("id, name, stock, price, categories(name)").order("stock", { ascending: true }).limit(5),
-      ]);
-
-      // Calculate revenue and order stats
-      const allOrders = ordersRes.data || [];
-      const revenue = allOrders.reduce((sum, order) => sum + (order.total_amount || 0), 0);
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const todayOrders = allOrders.filter(o => new Date(o.created_at) >= today);
-      const todayRevenue = todayOrders.reduce((sum, order) => sum + (order.total_amount || 0), 0);
-
-      // New customers today
-      const { count: newCustomersCount } = await supabase
-        .from("profiles")
-        .select("*", { count: "exact", head: true })
-        .gte("created_at", today.toISOString());
-
-      const avgOrderValue = allOrders.length > 0 ? revenue / allOrders.length : 0;
-
-      setStats({
-        totalProducts: productsRes.count || 0,
-        totalOrders: allOrders.length,
-        totalUsers: profilesRes.count || 0,
-        revenue,
-        pendingOrders: pendingOrdersRes.count || 0,
-        lowStockProducts: lowStockRes.count || 0,
-        todayOrders: todayOrders.length,
-        todayRevenue,
-        newCustomers: newCustomersCount || 0,
-        avgOrderValue,
-      });
-
-      // Fetch customer names for recent orders
-      if (recentOrdersRes.data && recentOrdersRes.data.length > 0) {
-        const userIds = [...new Set(recentOrdersRes.data.map(o => o.user_id))];
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("id, full_name")
-          .in("id", userIds);
-
-        const ordersWithNames = recentOrdersRes.data.map(order => ({
-          ...order,
-          customer_name: profiles?.find(p => p.id === order.user_id)?.full_name || "Guest"
-        }));
-        setRecentOrders(ordersWithNames);
-      } else {
-        setRecentOrders([]);
-      }
-
-      const mappedTopProducts = (topProductsRes.data || []).map((p: any) => ({
-        id: p.id,
-        name: p.name,
-        category: p.categories?.name || "Uncategorized",
-        stock: p.stock,
-        price: p.price
-      }));
-      setTopProducts(mappedTopProducts);
-
-      // Fetch category distribution
-      const { data: categoryProducts } = await supabase.from("products").select("categories(name)");
-      if (categoryProducts) {
-        const categoryCounts = categoryProducts.reduce((acc, p: any) => {
-          const catName = p.categories?.name || "Uncategorized";
-          acc[catName] = (acc[catName] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
-        setCategoryData(Object.entries(categoryCounts).map(([name, value]) => ({ name, value })));
-      }
-
-      // Generate revenue chart data (last 7 days)
-      const last7Days = [];
-      for (let i = 6; i >= 0; i--) {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        date.setHours(0, 0, 0, 0);
-        const nextDate = new Date(date);
-        nextDate.setDate(nextDate.getDate() + 1);
-
-        const dayOrders = allOrders.filter(o => {
-          const orderDate = new Date(o.created_at);
-          return orderDate >= date && orderDate < nextDate;
-        });
-
-        last7Days.push({
-          date: format(date, "MMM dd"),
-          revenue: dayOrders.reduce((sum, o) => sum + (o.total_amount || 0), 0),
-          orders: dayOrders.length,
-        });
-      }
-      setRevenueData(last7Days);
-
-    } catch (error) {
-      console.error("Error fetching dashboard data:", error);
-    } finally {
-      setLoading(false);
-    }
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "completed": return "bg-green-500/10 text-green-600 border-green-500/20";
-      case "processing": return "bg-blue-500/10 text-blue-600 border-blue-500/20";
-      case "shipped": return "bg-purple-500/10 text-purple-600 border-purple-500/20";
-      case "cancelled": return "bg-red-500/10 text-red-600 border-red-500/20";
-      default: return "bg-yellow-500/10 text-yellow-600 border-yellow-500/20";
-    }
+  const item = {
+    hidden: { opacity: 0, y: 10 },
+    show: { opacity: 1, y: 0 },
   };
+
+  if (error) {
+    return (
+      <AdminLayout>
+        <div className="container mx-auto px-4 py-8">
+          <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 p-8 rounded-3xl text-center">
+            <AlertCircle className="h-12 w-12 text-rose-500 mx-auto mb-4" />
+            <h2 className="text-xl font-bold text-rose-700 dark:text-rose-400">Failed to load dashboard</h2>
+            <p className="text-rose-600 dark:text-rose-300 mt-2">There was an error fetching the latest statistics. Please try refreshing the page.</p>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
     <AdminLayout>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
         {/* Header */}
-        <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white flex items-center gap-4">
-              <div className="p-3 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-2xl shadow-lg shadow-indigo-500/30">
-                <Activity className="h-7 w-7 text-white" />
-              </div>
-              Dashboard
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <h1 className="text-3xl lg:text-4xl font-display font-black tracking-tight text-slate-900 dark:text-white">
+              Enterprise <span className="text-indigo-600 dark:text-indigo-400">Insights</span>
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">Welcome back! Here's your store performance</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0 px-4 py-2">
-              <span className="relative flex h-2 w-2 mr-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-              </span>
-              Store Online
-            </Badge>
-          </div>
+            <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Monitoring your store&apos;s performance in real-time</p>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex gap-3">
+            <div className="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center gap-3 shadow-sm shadow-slate-200 dark:shadow-none">
+              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Live Analytics</span>
+            </div>
+          </motion.div>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500 to-green-600 border-0 shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 transition-all hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-white/80 flex items-center gap-2">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <DollarSign className="h-4 w-4 text-white" />
-                </div>
-                Total Revenue
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-9 w-28 bg-white/20" />
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-white">
-                    {formatCurrency(stats.revenue)}
+        <motion.div
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {isLoading ? (
+            Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)
+          ) : (
+            <>
+              <StatCard
+                title="Total Revenue"
+                value={formatCurrency(data?.stats.revenue || 0)}
+                icon={DollarSign}
+                trend="+12.5%"
+                trendUp={true}
+                color="indigo"
+              />
+              <StatCard
+                title="Active Orders"
+                value={data?.stats.totalOrders.toString() || "0"}
+                icon={ShoppingCart}
+                trend="+3.2%"
+                trendUp={true}
+                color="cyan"
+              />
+              <StatCard
+                title="Total Customers"
+                value={data?.stats.totalUsers.toString() || "0"}
+                icon={Users}
+                trend="+5.4%"
+                trendUp={true}
+                color="emerald"
+              />
+              <StatCard
+                title="Inventory Status"
+                value={data?.stats.totalProducts.toString() || "0"}
+                icon={Package}
+                trend={data?.stats.lowStockProducts ? `${data.stats.lowStockProducts} Low` : "Healthy"}
+                trendUp={false}
+                color="slate"
+              />
+            </>
+          )}
+        </motion.div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Revenue Chart */}
+          <motion.div variants={item} className="lg:col-span-2">
+            <Card className="border-none shadow-xl shadow-indigo-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="p-8 pb-0">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl">
+                      <TrendingUp className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-xl font-display font-bold">Revenue Dynamics</CardTitle>
+                      <p className="text-sm text-slate-500 font-medium">Last 7 days performance</p>
+                    </div>
                   </div>
-                  <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
-                    <ArrowUpRight className="h-4 w-4" />
-                    <span className="font-semibold">{formatCurrency(stats.todayRevenue)}</span> today
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 border-0 shadow-lg shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30 transition-all hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-white/80 flex items-center gap-2">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <ShoppingCart className="h-4 w-4 text-white" />
+                  <div className="text-right">
+                    <p className="text-2xl font-display font-black text-slate-900 dark:text-white">
+                      {formatCurrency(data?.stats.todayRevenue || 0)}
+                    </p>
+                    <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mt-1">Today&apos;s Intake</p>
+                  </div>
                 </div>
-                Total Orders
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-9 w-20 bg-white/20" />
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-white">{stats.totalOrders}</div>
-                  <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    <span className="font-semibold">{stats.pendingOrders}</span> pending
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500 to-purple-600 border-0 shadow-lg shadow-violet-500/20 hover:shadow-xl hover:shadow-violet-500/30 transition-all hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-white/80 flex items-center gap-2">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <Package className="h-4 w-4 text-white" />
+              </CardHeader>
+              <CardContent className="p-8">
+                <div className="h-[400px] w-full mt-4">
+                  {isLoading ? (
+                    <Skeleton className="h-full w-full rounded-2xl" />
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={data?.revenueData}>
+                        <defs>
+                          <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.1} />
+                            <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.5} />
+                        <XAxis
+                          dataKey="date"
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }}
+                          dy={10}
+                        />
+                        <YAxis
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }}
+                          tickFormatter={(value) => `₨${value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value}`}
+                        />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: '#fff', borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
+                          itemStyle={{ color: '#4F46E5', fontWeight: 700 }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="revenue"
+                          stroke="#4F46E5"
+                          strokeWidth={4}
+                          fillOpacity={1}
+                          fill="url(#colorRev)"
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
-                Products
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-9 w-20 bg-white/20" />
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-white">{stats.totalProducts}</div>
-                  <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
-                    <AlertTriangle className="h-4 w-4" />
-                    <span className="font-semibold">{stats.lowStockProducts}</span> low stock
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card className="relative overflow-hidden bg-gradient-to-br from-pink-500 to-rose-600 border-0 shadow-lg shadow-pink-500/20 hover:shadow-xl hover:shadow-pink-500/30 transition-all hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-white/80 flex items-center gap-2">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <Users className="h-4 w-4 text-white" />
+          {/* Category Pie Chart */}
+          <motion.div variants={item}>
+            <Card className="border-none shadow-xl shadow-cyan-500/5 bg-white dark:bg-slate-900 overflow-hidden h-full rounded-[2.5rem]">
+              <CardHeader className="p-8 pb-0">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-cyan-50 dark:bg-cyan-500/10 rounded-2xl">
+                    <Package className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-xl font-display font-bold">Category Distribution</CardTitle>
+                    <p className="text-sm text-slate-500 font-medium">Inventory share by type</p>
+                  </div>
                 </div>
-                Customers
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-9 w-20 bg-white/20" />
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-white">{stats.totalUsers}</div>
-                  <p className="text-sm text-white/80 mt-2">Registered users</p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 border-0 shadow-lg shadow-emerald-500/20 hover:shadow-xl hover:shadow-emerald-500/30 transition-all hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-white/80 flex items-center gap-2">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <DollarSign className="h-4 w-4 text-white" />
+              </CardHeader>
+              <CardContent className="p-8 flex flex-col items-center justify-center">
+                <div className="h-[300px] w-full">
+                  {isLoading ? (
+                    <Skeleton className="h-full w-full rounded-full" />
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={data?.categoryData}
+                          innerRadius={80}
+                          outerRadius={110}
+                          paddingAngle={8}
+                          dataKey="value"
+                        >
+                          {data?.categoryData.map((_, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} cornerRadius={8} />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
-                Avg Order Value
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-9 w-20 bg-white/20" />
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-white">{formatCurrency(stats.avgOrderValue)}</div>
-                  <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
-                    <TrendingUp className="h-4 w-4" />
-                    Per order
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500 to-purple-600 border-0 shadow-lg shadow-violet-500/20 hover:shadow-xl hover:shadow-violet-500/30 transition-all hover:-translate-y-1">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16" />
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-white/80 flex items-center gap-2">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <Users className="h-4 w-4 text-white" />
+                <div className="grid grid-cols-2 gap-4 w-full mt-6">
+                  {data?.categoryData.map((cat, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                      <span className="text-xs font-bold text-slate-600 dark:text-slate-400 capitalize">{cat.name}</span>
+                    </div>
+                  ))}
                 </div>
-                New Customers
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-9 w-20 bg-white/20" />
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-white">{stats.newCustomers}</div>
-                  <p className="text-sm text-white/80 mt-2 flex items-center gap-1">
-                    <UserPlus className="h-4 w-4" />
-                    Today
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
 
-        {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Revenue Chart */}
-          <Card className="lg:col-span-2 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-slate-800 dark:text-white flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-indigo-500" />
-                Revenue Overview
-              </CardTitle>
-              <CardDescription className="text-slate-500">Last 7 days performance</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-64 w-full" />
-              ) : (
-                <ResponsiveContainer width="100%" height={280}>
-                  <AreaChart data={revenueData}>
-                    <defs>
-                      <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} />
-                    <YAxis stroke="#94a3b8" fontSize={12} />
-                    <Tooltip
-                      contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-                      labelStyle={{ color: '#334155' }}
-                      formatter={(value: number) => [formatCurrency(value), 'Revenue']}
-                    />
-                    <Area type="monotone" dataKey="revenue" stroke="#6366f1" fillOpacity={1} fill="url(#colorRevenue)" strokeWidth={2} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Category Distribution */}
-          <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-slate-800 dark:text-white flex items-center gap-2">
-                <Package className="h-5 w-5 text-violet-500" />
-                Categories
-              </CardTitle>
-              <CardDescription className="text-slate-500">Product distribution</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-48 w-full" />
-              ) : categoryData.length > 0 ? (
-                <>
-                  <ResponsiveContainer width="100%" height={180}>
-                    <PieChart>
-                      <Pie
-                        data={categoryData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={40}
-                        outerRadius={70}
-                        paddingAngle={2}
-                        dataKey="value"
-                      >
-                        {categoryData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px' }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {categoryData.map((cat, index) => (
-                      <span key={cat.name} className="text-xs text-slate-500 flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}></span>
-                        {cat.name} ({cat.value})
-                      </span>
+        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Recent Orders List */}
+          <motion.div variants={item}>
+            <Card className="border-none shadow-xl shadow-slate-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="p-8 border-b border-slate-50 dark:border-slate-800">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl">
+                      <Clock className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-xl font-display font-bold">Recent Pipeline</CardTitle>
+                      <p className="text-sm text-slate-500 font-medium">Latest customer activity</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => navigate("/admin/orders")}
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors group"
+                  >
+                    <ChevronRight className="h-6 w-6 text-slate-400 group-hover:text-indigo-600" />
+                  </button>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {isLoading ? (
+                  Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
+                ) : (
+                  <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                    {data?.recentOrders.map((order) => (
+                      <div key={order.id} className="p-6 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center font-black text-indigo-600 dark:text-indigo-400">
+                            {order.customer_name?.[0].toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="font-bold text-slate-900 dark:text-white capitalize">{order.customer_name}</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{order.order_number}</p>
+                          </div>
+                        </div>
+                        <div className="text-right flex flex-col items-end gap-2">
+                          <p className="font-display font-black text-slate-900 dark:text-white">{formatCurrency(order.total_amount)}</p>
+                          <StatusBadge status={order.status} />
+                        </div>
+                      </div>
                     ))}
                   </div>
-                </>
-              ) : (
-                <div className="h-48 flex items-center justify-center text-slate-400">
-                  No products yet
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
 
-        {/* Recent Orders & Low Stock */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Recent Orders */}
-          <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-slate-800 dark:text-white flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5 text-blue-500" />
-                  Recent Orders
-                </CardTitle>
-                <CardDescription className="text-slate-500">Latest customer orders</CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/admin/orders")}
-                className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
-              >
-                View All
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <div className="space-y-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
-                  ))}
-                </div>
-              ) : recentOrders.length > 0 ? (
-                <div className="space-y-3">
-                  {recentOrders.map((order) => (
-                    <div
-                      key={order.id}
-                      className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600 hover:border-indigo-300 transition-colors cursor-pointer"
-                      onClick={() => {
-                        setSelectedOrderId(order.id);
-                        setOrderDialogOpen(true);
-                      }}
-                    >
-                      <div className="flex-1">
-                        <p className="font-medium text-slate-800 dark:text-white text-sm">{order.order_number}</p>
-                        <p className="text-xs text-slate-500">{order.customer_name}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-emerald-600 text-sm">{formatCurrency(order.total_amount)}</p>
-                        <Badge variant="outline" className={`text-xs ${getStatusColor(order.status)}`}>
-                          {order.status}
-                        </Badge>
-                      </div>
+          {/* Top Selling / Stock Alert List */}
+          <motion.div variants={item}>
+            <Card className="border-none shadow-xl shadow-rose-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="p-8 border-b border-slate-50 dark:border-slate-800">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-rose-50 dark:bg-rose-500/10 rounded-2xl">
+                      <AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400" />
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-slate-400">
-                  <ShoppingCart className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p>No orders yet</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Low Stock Alert */}
-          <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-slate-800 dark:text-white flex items-center gap-2">
-                  <AlertTriangle className="h-5 w-5 text-amber-500" />
-                  Low Stock Alert
-                </CardTitle>
-                <CardDescription className="text-slate-500">Products needing restock</CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/admin/products")}
-                className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
-              >
-                Manage
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <div className="space-y-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
-                  ))}
-                </div>
-              ) : topProducts.length > 0 ? (
-                <div className="space-y-3">
-                  {topProducts.map((product) => (
-                    <div key={product.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
-                      <div className="flex-1">
-                        <p className="font-medium text-slate-800 dark:text-white text-sm truncate">{product.name}</p>
-                        <p className="text-xs text-slate-500">{product.category}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className={`font-bold text-sm ${product.stock <= 10 ? 'text-rose-500' : product.stock <= 50 ? 'text-amber-500' : 'text-emerald-500'}`}>
-                          {product.stock} units
-                        </p>
-                        <p className="text-xs text-slate-500">{formatCurrency(product.price)}</p>
-                      </div>
+                    <div>
+                      <CardTitle className="text-xl font-display font-bold">Priority Stock</CardTitle>
+                      <p className="text-sm text-slate-500 font-medium">Items requiring attention</p>
                     </div>
-                  ))}
+                  </div>
+                  <button
+                    onClick={() => navigate("/admin/products")}
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors group"
+                  >
+                    <ChevronRight className="h-6 w-6 text-slate-400 group-hover:text-rose-600" />
+                  </button>
                 </div>
-              ) : (
-                <div className="text-center py-8 text-slate-400">
-                  <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p>No products yet</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardHeader>
+              <CardContent className="p-0">
+                {isLoading ? (
+                  Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
+                ) : (
+                  <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                    {data?.topProducts.map((product) => (
+                      <div key={product.id} className="p-6 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <div className="flex items-center gap-4">
+                          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black ${product.stock <= 5 ? 'bg-rose-500/10 text-rose-600' : 'bg-amber-500/10 text-amber-600'}`}>
+                            <Package className="h-6 w-6" />
+                          </div>
+                          <div>
+                            <p className="font-bold text-slate-900 dark:text-white line-clamp-1">{product.name}</p>
+                            <p className="text-xs font-bold text-slate-400 capitalize">{product.category}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-display font-black text-slate-900 dark:text-white">{formatCurrency(product.price)}</p>
+                          <p className={`text-xs font-black uppercase mt-1 ${product.stock <= 5 ? 'text-rose-600' : 'text-amber-600'}`}>
+                            {product.stock} in stock
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
-
-        {/* Quick Actions */}
-        <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-slate-800 dark:text-white flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-indigo-500" />
-              Quick Actions
-            </CardTitle>
-            <CardDescription className="text-slate-500">Manage your store efficiently</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <Button
-                onClick={() => navigate("/admin/products")}
-                className="h-20 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold"
-              >
-                <Package className="mr-2 h-5 w-5" />
-                Products
-              </Button>
-              <Button
-                onClick={() => navigate("/admin/orders")}
-                variant="outline"
-                className="h-20 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700"
-              >
-                <ShoppingCart className="mr-2 h-5 w-5" />
-                Orders
-              </Button>
-              <Button
-                onClick={() => navigate("/admin/customers")}
-                variant="outline"
-                className="h-20 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700"
-              >
-                <Users className="mr-2 h-5 w-5" />
-                Customers
-              </Button>
-              <Button
-                onClick={() => navigate("/admin/analytics")}
-                variant="outline"
-                className="h-20 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700"
-              >
-                <BarChart3 className="mr-2 h-5 w-5" />
-                Analytics
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </main>
-
-      <OrderDetailsDialog
-        orderId={selectedOrderId}
-        open={orderDialogOpen}
-        onOpenChange={setOrderDialogOpen}
-      />
+      </div>
     </AdminLayout>
   );
-}
+};
+
+const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: any) => (
+  <Card className="border-none bg-white dark:bg-slate-900 shadow-xl shadow-slate-200/40 dark:shadow-none overflow-hidden rounded-[2.5rem] group hover:scale-[1.02] transition-all duration-300">
+    <CardContent className="p-8 relative">
+      <div className={`absolute -right-4 -top-4 w-24 h-24 bg-${color}-500/5 rounded-full group-hover:scale-150 transition-transform duration-700`} />
+      <div className="flex justify-between items-start relative z-10">
+        <div className={`p-4 bg-${color}-500/10 rounded-3xl group-hover:rotate-12 transition-transform duration-500`}>
+          <Icon className={`h-8 w-8 text-${color}-600 dark:text-${color}-400`} />
+        </div>
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider ${trendUp ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+          {trendUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+          {trend}
+        </div>
+      </div>
+      <div className="mt-8 relative z-10">
+        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">{title}</p>
+        <p className="text-4xl font-display font-black text-slate-900 dark:text-white mt-1.5 leading-none">
+          {value}
+        </p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+export default AdminDashboard;

@@ -167,12 +167,12 @@ export function ShippingSettings() {
                 <Input
                   value={editingMethod.description || ""}
                   onChange={(e) => setEditingMethod({ ...editingMethod, description: e.target.value })}
-                  placeholder="e.g. Free shipping on orders over $50"
+                  placeholder="e.g. Free shipping on orders over PKR 5000"
                 />
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label>Base Cost ($)</Label>
+                  <Label>Base Cost (PKR)</Label>
                   <Input
                     type="number"
                     min="0"
@@ -228,7 +228,7 @@ export function ShippingSettings() {
                   <div className="flex items-center gap-2">
                     <h4 className="font-semibold text-sm">{method.name}</h4>
                     <Badge variant={method.active ? "default" : "secondary"}>
-                      ${method.base_cost.toFixed(2)}
+                      PKR {method.base_cost.toLocaleString()}
                     </Badge>
                     {!method.active && (
                       <Badge variant="outline" className="text-xs">Disabled</Badge>
@@ -244,17 +244,17 @@ export function ShippingSettings() {
                   checked={method.active ?? true}
                   onCheckedChange={(checked) => handleToggleActive(method.id, checked)}
                 />
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => { setEditingMethod(method); setDialogOpen(true); }}
                 >
                   <Edit className="h-4 w-4" />
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-red-500 hover:text-red-600 hover:bg-red-50" 
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-red-500 hover:text-red-600 hover:bg-red-50"
                   onClick={() => handleDeleteMethod(method.id)}
                 >
                   <Trash2 className="h-4 w-4" />

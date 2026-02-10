@@ -87,7 +87,7 @@ const Index = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="LUXE - Premium Fashion Store | Shop Luxury Clothing & Accessories"
-        description="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at LUXE. Free shipping on orders over $100."
+        description="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at LUXE. Free shipping on orders over PKR 5,000."
         keywords="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals, cozy style, online fashion store"
         canonicalUrl="/"
         structuredData={generateLocalBusinessSchema()}

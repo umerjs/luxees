@@ -5,8 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { Bell, Mail, Package, Truck, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
+import { Bell, Mail, Package, Truck, CheckCircle, BellRing, Settings2, Sparkles, Loader2 } from "lucide-react";
 import { Spinner } from "@/components/ui/loading";
 import { Separator } from "@/components/ui/separator";
 
@@ -20,7 +20,6 @@ interface NotificationPrefs {
 }
 
 export const NotificationPreferences = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [preferences, setPreferences] = useState<Partial<NotificationPrefs>>({
     order_confirmation: true,
@@ -44,7 +43,6 @@ export const NotificationPreferences = () => {
 
       if (error && error.code !== "PGRST116") throw error;
 
-      // If no preferences exist, create default ones
       if (!data) {
         const { data: newPrefs, error: insertError } = await supabase
           .from("notification_preferences")
@@ -83,23 +81,15 @@ export const NotificationPreferences = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notification-preferences"] });
-      toast({
-        title: "Preferences saved",
-        description: "Your notification preferences have been updated.",
-      });
+      toast.success("Preferences updated successfully");
     },
     onError: (error) => {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to update preferences.",
-        variant: "destructive",
-      });
+      toast.error(error instanceof Error ? error.message : "Failed to update preferences");
     },
   });
 
   const handleToggle = (key: keyof NotificationPrefs, value: boolean) => {
-    const newPrefs = { ...preferences, [key]: value };
-    setPreferences(newPrefs);
+    setPreferences(prev => ({ ...prev, [key]: value }));
   };
 
   const handleSave = () => {
@@ -108,162 +98,143 @@ export const NotificationPreferences = () => {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bell className="h-5 w-5" />
-            Email Notifications
-          </CardTitle>
-          <CardDescription>
-            Loading your notification preferences...
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex justify-center py-8">
-            <Spinner />
-          </div>
+      <Card className="border-slate-100 dark:border-slate-800 shadow-sm bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-2xl">
+        <CardContent className="h-40 flex items-center justify-center">
+          <Spinner />
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Bell className="h-5 w-5" />
-          Email Notifications
-        </CardTitle>
-        <CardDescription>
-          Choose which email notifications you want to receive
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Order Updates */}
-        <div className="space-y-4">
-          <div>
-            <h4 className="text-sm font-semibold mb-3">Order Updates</h4>
-            <p className="text-sm text-muted-foreground mb-4">
-              Get notified about your order status changes
-            </p>
+    <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+      <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600">
+            <BellRing className="h-6 w-6" />
           </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between space-x-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Mail className="h-4 w-4 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <Label htmlFor="order-confirmation" className="text-sm font-medium">
-                    Order Confirmation
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Receive confirmation when your order is placed
-                  </p>
-                </div>
-              </div>
-              <Switch
-                id="order-confirmation"
-                checked={preferences.order_confirmation}
-                onCheckedChange={(checked) => handleToggle("order_confirmation", checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between space-x-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Truck className="h-4 w-4 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <Label htmlFor="order-shipped" className="text-sm font-medium">
-                    Shipping Updates
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Get notified when your order ships with tracking details
-                  </p>
-                </div>
-              </div>
-              <Switch
-                id="order-shipped"
-                checked={preferences.order_shipped}
-                onCheckedChange={(checked) => handleToggle("order_shipped", checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between space-x-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <CheckCircle className="h-4 w-4 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <Label htmlFor="order-delivered" className="text-sm font-medium">
-                    Delivery Confirmation
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Know when your order has been delivered
-                  </p>
-                </div>
-              </div>
-              <Switch
-                id="order-delivered"
-                checked={preferences.order_delivered}
-                onCheckedChange={(checked) => handleToggle("order_delivered", checked)}
-              />
-            </div>
+          <div>
+            <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">Communication Preferences</CardTitle>
+            <CardDescription className="text-slate-500">Control how we keep you updated</CardDescription>
           </div>
         </div>
-
-        <Separator />
-
-        {/* Marketing */}
-        <div className="space-y-4">
-          <div>
-            <h4 className="text-sm font-semibold mb-3">Marketing & Promotions</h4>
-            <p className="text-sm text-muted-foreground mb-4">
-              Stay updated with our latest offers and news
-            </p>
+      </CardHeader>
+      <CardContent className="p-8 space-y-8">
+        {/* Order Updates */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Order Lifecycle</h4>
+              <p className="text-xs text-slate-500 mt-1">Real-time alerts for your purchases</p>
+            </div>
+            <div className="px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-indigo-100 dark:border-indigo-800">
+              Transactional
+            </div>
           </div>
 
-          <div className="flex items-center justify-between space-x-4">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <Package className="h-4 w-4 text-primary" />
-              </div>
-              <div className="flex-1">
-                <Label htmlFor="marketing-emails" className="text-sm font-medium">
-                  Promotional Emails
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  Receive news about sales, new arrivals, and exclusive offers
-                </p>
-              </div>
-            </div>
-            <Switch
-              id="marketing-emails"
-              checked={preferences.marketing_emails}
-              onCheckedChange={(checked) => handleToggle("marketing_emails", checked)}
+          <div className="grid gap-4">
+            <PreferenceItem
+              id="order-confirmation"
+              icon={<Mail className="h-4 w-4" />}
+              label="Order Confirmation"
+              description="Immediate receipt of your order placement"
+              checked={preferences.order_confirmation || false}
+              onCheckedChange={(checked) => handleToggle("order_confirmation", checked)}
+            />
+            <PreferenceItem
+              id="order-shipped"
+              icon={<Truck className="h-4 w-4" />}
+              label="Shipping Updates"
+              description="Live tracking details when your order leaves"
+              checked={preferences.order_shipped || false}
+              onCheckedChange={(checked) => handleToggle("order_shipped", checked)}
+            />
+            <PreferenceItem
+              id="order-delivered"
+              icon={<CheckCircle className="h-4 w-4" />}
+              label="Delivery Confirmation"
+              description="Final notification once your style arrives"
+              checked={preferences.order_delivered || false}
+              onCheckedChange={(checked) => handleToggle("order_delivered", checked)}
             />
           </div>
         </div>
 
-        <Separator />
+        <Separator className="bg-slate-100 dark:bg-slate-800" />
 
-        <Button
-          onClick={handleSave}
-          disabled={updateMutation.isPending}
-          className="w-full"
-        >
-          {updateMutation.isPending ? (
-            <>
-              <Spinner size="sm" className="mr-2 border-white/30 border-t-white" />
-              Saving...
-            </>
-          ) : (
-            "Save Preferences"
-          )}
-        </Button>
+        {/* Marketing */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Inspiration & Offers</h4>
+              <p className="text-xs text-slate-500 mt-1">Updates on sales and new collections</p>
+            </div>
+            <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
+              Optional
+            </div>
+          </div>
+
+          <PreferenceItem
+            id="marketing-emails"
+            icon={<Sparkles className="h-4 w-4" />}
+            label="Promotional Content"
+            description="Excluisve sales, early access, and style news"
+            checked={preferences.marketing_emails || false}
+            onCheckedChange={(checked) => handleToggle("marketing_emails", checked)}
+          />
+        </div>
+
+        <div className="pt-4">
+          <Button
+            onClick={handleSave}
+            disabled={updateMutation.isPending}
+            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 transition-all active:scale-95"
+          >
+            {updateMutation.isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Syncing Preferences...
+              </>
+            ) : (
+              <>
+                <Settings2 className="mr-2 h-4 w-4" />
+                Save Preferences
+              </>
+            )}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
 };
+
+interface PreferenceItemProps {
+  id: string;
+  icon: React.ReactNode;
+  label: string;
+  description: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+const PreferenceItem = ({ id, icon, label, description, checked, onCheckedChange }: PreferenceItemProps) => (
+  <div className="flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-indigo-100 dark:hover:border-indigo-900/50 transition-all duration-300">
+    <div className="flex items-center gap-4">
+      <div className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-sm border border-slate-100 dark:border-slate-800" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+        {icon}
+      </div>
+      <div>
+        <Label htmlFor={id} className="text-sm font-bold text-slate-900 dark:text-white cursor-pointer group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+          {label}
+        </Label>
+        <p className="text-[11px] text-slate-500 font-medium">{description}</p>
+      </div>
+    </div>
+    <Switch
+      id={id}
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+      className="data-[state=checked]:bg-indigo-600"
+    />
+  </div>
+);

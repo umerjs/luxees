@@ -11,50 +11,39 @@ interface ShippingAddressProps {
 }
 
 export const ShippingAddress = ({ register, errors }: ShippingAddressProps) => {
-    const inputClasses = "bg-white/50 border-white/60 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all backdrop-blur-sm";
-    const labelClasses = "text-sm font-semibold text-gray-700 pl-1";
+    const inputClasses = "h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-indigo-500/20 transition-all rounded-xl";
+    const labelClasses = "text-xs font-bold text-slate-400 uppercase tracking-widest pl-1";
 
     const fields: Array<{ id: keyof CheckoutFormData; label: string; placeholder: string; fullWidth?: boolean }> = [
-        { id: "firstName", label: "First Name *", placeholder: "John" },
-        { id: "lastName", label: "Last Name *", placeholder: "Doe" },
-        { id: "address", label: "Address *", placeholder: "123 Main St", fullWidth: true },
-        { id: "city", label: "City *", placeholder: "New York" },
-        { id: "state", label: "State *", placeholder: "NY" },
-        { id: "zip", label: "ZIP Code *", placeholder: "10001" },
-        { id: "country", label: "Country *", placeholder: "United States" },
-        { id: "deliveryNotes", label: "Delivery Instructions (Optional)", placeholder: "Gate code, leave at front desk, etc.", fullWidth: true },
+        { id: "firstName", label: "First Name", placeholder: "Umer" },
+        { id: "lastName", label: "Last Name", placeholder: "Memon" },
+        { id: "address", label: "Delivery Address", placeholder: "House #123, Street #1, Phase 6, DHA", fullWidth: true },
+        { id: "city", label: "City", placeholder: "Karachi" },
+        { id: "state", label: "Province", placeholder: "Sindh" },
+        { id: "zip", label: "Postal Code", placeholder: "75500" },
+        { id: "country", label: "Country", placeholder: "Pakistan" },
+        { id: "deliveryNotes", label: "Special Instructions", placeholder: "Near landmark, leave at gate, etc.", fullWidth: true },
     ];
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="bg-white/60 backdrop-blur-md border border-white/60 rounded-2xl p-8 shadow-sm"
-        >
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-sm">2</div>
-                Shipping Address
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {fields.map((field) => (
-                    <div key={field.id} className={`${field.fullWidth ? "md:col-span-2" : ""} space-y-2`}>
-                        <Label htmlFor={field.id} className={labelClasses}>{field.label}</Label>
-                        <Input
-                            id={field.id}
-                            placeholder={field.placeholder}
-                            {...register(field.id)}
-                            className={errors[field.id] ? `${inputClasses} border-destructive` : inputClasses}
-                        />
-                        {errors[field.id] && (
-                            <p className="text-sm text-destructive mt-1 flex items-center gap-1">
-                                <AlertCircle className="h-3 w-3" />
-                                {errors[field.id]?.message}
-                            </p>
-                        )}
-                    </div>
-                ))}
-            </div>
-        </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {fields.map((field) => (
+                <div key={field.id} className={`${field.fullWidth ? "md:col-span-2" : ""} space-y-3`}>
+                    <Label htmlFor={field.id} className={labelClasses}>{field.label}</Label>
+                    <Input
+                        id={field.id}
+                        placeholder={field.placeholder}
+                        {...register(field.id)}
+                        className={errors[field.id] ? `${inputClasses} border-rose-500` : inputClasses}
+                    />
+                    {errors[field.id] && (
+                        <p className="text-[10px] text-rose-500 font-bold uppercase tracking-wider mt-1 flex items-center gap-1">
+                            <AlertCircle className="h-3 w-3" />
+                            {errors[field.id]?.message}
+                        </p>
+                    )}
+                </div>
+            ))}
+        </div>
     );
 };

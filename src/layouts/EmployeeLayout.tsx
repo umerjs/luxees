@@ -65,33 +65,37 @@ const EmployeeLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col md:flex-row">
       {/* Mobile Header */}
-      <header className="md:hidden bg-card border-b p-4 flex items-center justify-between sticky top-0 z-50">
-        <div className="flex items-center gap-2 font-bold text-lg text-primary">
-          <Package className="h-6 w-6" />
-          <span>LUXE Staff</span>
+      <header className="md:hidden bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-lg">
+            <Package className="h-5 w-5 text-white" />
+          </div>
+          <span className="font-bold text-lg text-slate-800 dark:text-slate-100">LUXE Staff</span>
         </div>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <Menu className="h-6 w-6" />
+            <Button variant="ghost" size="icon" className="rounded-xl">
+              <Menu className="h-6 w-6 text-slate-600 dark:text-slate-400" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-0">
+          <SheetContent side="left" className="w-[280px] p-0 border-r-indigo-500/10">
             <EmployeeNavigation role={role} onNavigate={() => setIsMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
       </header>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-card border-r min-h-screen sticky top-0 h-screen">
+      <aside className="hidden md:flex flex-col w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 min-h-screen sticky top-0 h-screen shadow-xl shadow-slate-200/50 dark:shadow-none">
         <EmployeeNavigation role={role} />
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <Outlet />
+      <main className="flex-1 overflow-auto custom-scrollbar">
+        <div className="min-h-full">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

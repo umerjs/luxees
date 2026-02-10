@@ -2,16 +2,11 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "@/hooks/useCart";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { trackBeginCheckout, formatProduct, trackAddShippingInfo, trackAddPaymentInfo } from "@/lib/analytics";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Lock, CreditCard, Truck } from "lucide-react";
 import { motion } from "framer-motion";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { checkoutSchema, CheckoutFormData } from "@/lib/validation/checkout";
+import { useCheckout } from "@/hooks/useCheckout";
+import { CheckoutSkeleton } from "@/components/ProductSkeleton";
+import { SEOHead } from "@/components/SEOHead";
 
 // Sub-components
 import { ContactInformation } from "@/components/checkout/ContactInformation";
@@ -20,307 +15,170 @@ import { DeliveryMethod } from "@/components/checkout/DeliveryMethod";
 import { PaymentMethod } from "@/components/checkout/PaymentMethod";
 import { OrderSummary } from "@/components/checkout/OrderSummary";
 
-interface ShippingMethod {
-  id: string;
-  name: string;
-  description: string;
-  base_cost: number;
-  estimated_days_min: number;
-  estimated_days_max: number;
-}
-
 const Checkout = () => {
   const navigate = useNavigate();
-  const { cartItems, loading } = useCart();
-  const [processing, setProcessing] = useState(false);
-  const [appliedDiscount, setAppliedDiscount] = useState<any>();
-  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("cod");
-  const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
-  const [selectedShippingMethod, setSelectedShippingMethod] = useState<ShippingMethod | null>(null);
-
   const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-    getValues
-  } = useForm<CheckoutFormData>({
-    resolver: zodResolver(checkoutSchema),
-    defaultValues: {
-      email: "",
-      phone: "",
-      firstName: "",
-      lastName: "",
-      address: "",
-      city: "",
-      state: "",
-      zip: "",
-      country: "United States",
-    }
-  });
+    form,
+    cartItems,
+    cartLoading,
+    processing,
+    appliedDiscount,
+    setAppliedDiscount,
+    paymentMethod,
+    setPaymentMethod,
+    shippingMethods,
+    selectedShippingMethod,
+    setSelectedShippingMethod,
+    subtotal,
+    shipping,
+    discountAmount,
+    tax,
+    total,
+    handleStripeCheckout,
+    handlePlaceOrder
+  } = useCheckout();
 
-  // Fetch shipping methods
-  useEffect(() => {
-    const fetchShippingMethods = async () => {
-      const { data, error } = await supabase
-        .from('shipping_methods')
-        .select('*')
-        .eq('active', true)
-        .order('base_cost', { ascending: true });
+  const { register, formState: { errors } } = form;
 
-      if (!error && data) {
-        setShippingMethods(data);
-        if (data.length > 0) {
-          setSelectedShippingMethod(data[0]);
-        }
-      }
-    };
-
-    fetchShippingMethods();
-  }, []);
-
-  // Auto-fill user data
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) return;
-
-        const [{ data: profile }, { data: addresses }] = await Promise.all([
-          supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle(),
-          supabase.from('customer_addresses')
-            .select('*')
-            .eq('user_id', session.user.id)
-            .order('is_default', { ascending: false })
-            .limit(1)
-        ]);
-
-        const defaultAddress = addresses?.[0];
-        if (profile || defaultAddress) {
-          const fullName = defaultAddress?.full_name || profile?.full_name || "";
-          const [firstName = "", ...lastNameParts] = fullName.split(" ");
-
-          reset({
-            email: profile?.email || session.user.email || "",
-            phone: defaultAddress?.phone || profile?.phone || "",
-            firstName,
-            lastName: lastNameParts.join(" "),
-            address: defaultAddress?.address_line1 || profile?.address_line1 || "",
-            city: defaultAddress?.city || profile?.city || "",
-            state: defaultAddress?.state || profile?.state || "",
-            zip: defaultAddress?.postal_code || profile?.postal_code || "",
-            country: defaultAddress?.country || profile?.country || "United States",
-          });
-          toast.success("Profile information loaded");
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-
-    fetchUserData();
-  }, [reset]);
-
-  useEffect(() => {
-    if (!loading && cartItems.length > 0) {
-      const items = cartItems.map((item, index) =>
-        formatProduct({
-          id: item.product?.id,
-          name: item.product?.name,
-          price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
-        }, item.quantity, index)
-      );
-      trackBeginCheckout(subtotal, items);
-    }
-  }, [loading, cartItems.length === 0]);
-
-  useEffect(() => {
-    if (!loading && cartItems.length === 0) {
-      toast.error("Your cart is empty");
-      navigate("/cart");
-    }
-  }, [loading, cartItems, navigate]);
-
-  const subtotal = cartItems.reduce((sum, item) => {
-    const price = item.product?.price || 0;
-    const adjustment = item.variant?.price_adjustment || 0;
-    return sum + (price + adjustment) * item.quantity;
-  }, 0);
-
-  const shipping = selectedShippingMethod?.base_cost ?? 0;
-  const discountAmount = appliedDiscount?.amount ?? 0;
-  const tax = (subtotal - discountAmount) * 0.08;
-  const total = subtotal - discountAmount + shipping + tax;
-
-  const handleStripeCheckout = async () => {
-    setProcessing(true);
-
-    const items = cartItems.map((item, index) =>
-      formatProduct({
-        id: item.product?.id,
-        name: item.product?.name,
-        price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
-      }, item.quantity, index)
-    );
-    trackAddPaymentInfo(total, "Stripe", items);
-    trackAddShippingInfo(total, selectedShippingMethod?.name || "Standard", items);
-
-    let isValid = false;
-    await handleSubmit(
-      () => { isValid = true; },
-      () => { isValid = false; }
-    )();
-    if (!isValid) return;
-
-    const formData = getValues();
-
-    try {
-      const { data, error } = await supabase.functions.invoke('stripe-checkout', {
-        body: {
-          guest_shipping: {
-            email: formData.email,
-            phone: formData.phone,
-            full_name: `${formData.firstName} ${formData.lastName}`.trim(),
-            address_line1: formData.address,
-            city: formData.city,
-            state: formData.state,
-            postal_code: formData.zip,
-            country: formData.country,
-            delivery_notes: formData.deliveryNotes,
-          },
-        },
-      });
-
-      if (error) throw error;
-      if (data?.url) window.location.href = data.url;
-    } catch (error: any) {
-      toast.error(error.message || "Stripe checkout failed");
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const handlePlaceOrder = async () => {
-    setProcessing(true);
-
-    const items = cartItems.map((item, index) =>
-      formatProduct({
-        id: item.product?.id,
-        name: item.product?.name,
-        price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
-      }, item.quantity, index)
-    );
-    trackAddPaymentInfo(total, "Cash on Delivery", items);
-    trackAddShippingInfo(total, selectedShippingMethod?.name || "Standard", items);
-
-    let isValid = false;
-    await handleSubmit(
-      () => { isValid = true; },
-      () => { isValid = false; }
-    )();
-    if (!isValid) return;
-
-    const formData = getValues();
-
-    try {
-      const items = cartItems.map(item => ({
-        product_id: item.product_id,
-        variant_id: item.variant_id,
-        quantity: item.quantity,
-        price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
-      }));
-
-      const { data, error } = await supabase.functions.invoke("checkout", {
-        body: {
-          items,
-          guest_shipping: {
-            email: formData.email,
-            phone: formData.phone,
-            full_name: `${formData.firstName} ${formData.lastName}`.trim(),
-            address_line1: formData.address,
-            city: formData.city,
-            state: formData.state,
-            postal_code: formData.zip,
-            country: formData.country,
-          },
-          discount_code: appliedDiscount?.code,
-          shipping_method_id: selectedShippingMethod?.id,
-          delivery_notes: formData.deliveryNotes,
-        },
-      });
-
-      if (error) throw error;
-
-      toast.success("Order placed successfully!");
-      localStorage.removeItem('guest_cart');
-      navigate(`/order-success?order=${data.order_number}`);
-    } catch (error: any) {
-      toast.error(error.message || "Checkout failed");
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  if (loading) {
+  if (cartLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <Navigation />
+        <CheckoutSkeleton />
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <SEOHead
+        title="Checkout | LUXE Secure Payment"
+        description="Complete your purchase with our secure and elegant checkout experience."
+      />
       <Navigation />
 
-      <div className="container mx-auto px-4 py-12 flex-1">
+      <main className="container mx-auto px-4 py-12 flex-1">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-4 mb-8"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-slate-200 dark:border-slate-800 pb-8"
         >
-          <Button variant="ghost" size="icon" className="rounded-full bg-white/40 hover:bg-white/60" onClick={() => navigate("/cart")}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-4xl font-display font-bold">Checkout</h1>
+          <div className="flex items-center gap-5">
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-2xl bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-all h-12 w-12 border-slate-200 dark:border-slate-800"
+              onClick={() => navigate("/cart")}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div>
+              <h1 className="text-4xl font-display font-bold tracking-tight">Checkout</h1>
+              <p className="text-slate-500 font-medium mt-1">Review your selection and secure your pieces</p>
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <span>Secure Transaction</span>
+            </div>
+            <div className="w-1 h-1 rounded-full bg-slate-300" />
+            <div className="flex items-center gap-2">
+              <Lock className="h-4 w-4 text-indigo-500" />
+              <span>Encrypted Data</span>
+            </div>
+          </div>
         </motion.div>
 
-        <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <ContactInformation register={register} errors={errors} />
-            <ShippingAddress register={register} errors={errors} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          {/* Main Checkout Form */}
+          <div className="lg:col-span-8 space-y-10">
+            <section className="space-y-8">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-600/20">1</div>
+                <h2 className="text-xl font-bold uppercase tracking-tight">Contact & Shipping</h2>
+              </div>
 
-            <DeliveryMethod
-              shippingMethods={shippingMethods}
-              selectedMethod={selectedShippingMethod || undefined}
-              onSelect={setSelectedShippingMethod}
-            />
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
+                <ContactInformation register={register} errors={errors} />
+                <div className="h-px bg-slate-100 dark:bg-slate-800" />
+                <ShippingAddress register={register} errors={errors} />
+              </div>
+            </section>
 
-            <PaymentMethod
-              method={paymentMethod}
-              onSelect={setPaymentMethod}
-              processing={processing}
-              onPlaceOrder={handlePlaceOrder}
-              onStripeCheckout={handleStripeCheckout}
-              isCartEmpty={cartItems.length === 0}
-            />
+            <section className="space-y-8">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-600/20">2</div>
+                <h2 className="text-xl font-bold uppercase tracking-tight">Delivery Method</h2>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm">
+                <DeliveryMethod
+                  shippingMethods={shippingMethods}
+                  selectedMethod={selectedShippingMethod || undefined}
+                  onSelect={setSelectedShippingMethod}
+                />
+              </div>
+            </section>
+
+            <section className="space-y-8">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-600/20">3</div>
+                <h2 className="text-xl font-bold uppercase tracking-tight">Payment Selection</h2>
+              </div>
+
+              <PaymentMethod
+                method={paymentMethod}
+                onSelect={setPaymentMethod}
+                processing={processing}
+                onPlaceOrder={handlePlaceOrder}
+                onStripeCheckout={handleStripeCheckout}
+                isCartEmpty={cartItems.length === 0}
+              />
+            </section>
           </div>
 
-          <div className="lg:col-span-1">
-            <OrderSummary
-              cartItems={cartItems}
-              subtotal={subtotal}
-              shipping={shipping}
-              tax={tax}
-              total={total}
-              appliedDiscount={appliedDiscount}
-              discountAmount={discountAmount}
-              setAppliedDiscount={setAppliedDiscount}
-              selectedShippingMethod={selectedShippingMethod}
-            />
+          {/* Sticky Sidebar Summary */}
+          <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
+            <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none overflow-hidden">
+              <div className="p-8 pb-0">
+                <h2 className="text-2xl font-bold mb-6">Order Summary</h2>
+              </div>
+
+              <OrderSummary
+                cartItems={cartItems}
+                subtotal={subtotal}
+                shipping={shipping}
+                tax={tax}
+                total={total}
+                appliedDiscount={appliedDiscount}
+                discountAmount={discountAmount}
+                setAppliedDiscount={setAppliedDiscount}
+                selectedShippingMethod={selectedShippingMethod}
+              />
+
+              <div className="p-8 pt-0 space-y-6">
+                <div className="flex flex-col gap-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                    <Truck className="h-4 w-4 text-indigo-500" />
+                    <span>Est. Delivery: {selectedShippingMethod?.estimated_days_min || 3}-{selectedShippingMethod?.estimated_days_max || 5} Days</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                    <CreditCard className="h-4 w-4 text-indigo-500" />
+                    <span>Payment: {paymentMethod === 'cod' ? 'Cash on Delivery' : 'Secure Card Payment'}</span>
+                  </div>
+                </div>
+
+                <p className="text-[10px] text-center text-slate-400 font-medium px-4">
+                  By confirming selection, you agree to our Terms of Service and Privacy Policy. All prices are inclusive of local taxes where applicable.
+                </p>
+              </div>
+            </div>
           </div>
-        </form>
-      </div>
+        </div>
+      </main>
 
       <Footer />
     </div>

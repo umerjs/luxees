@@ -1,0 +1,245 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { signInSchema, signUpSchema } from "@/lib/validation/schemas";
+import { trackLogin, trackSignUp } from "@/lib/analytics";
+
+/**
+ * useAuthFlow hook abstracts the complexity of sign-in, sign-up, 
+ * email verification, and 2FA flows.
+ */
+export const useAuthFlow = () => {
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    // Verification states
+    const [showVerification, setShowVerification] = useState(false);
+    const [verificationEmail, setVerificationEmail] = useState("");
+    const [verificationPassword, setVerificationPassword] = useState("");
+    const [verificationFullName, setVerificationFullName] = useState("");
+
+    // 2FA states
+    const [showLogin2FA, setShowLogin2FA] = useState(false);
+    const [login2FAEmail, setLogin2FAEmail] = useState("");
+    const [login2FAUserId, setLogin2FAUserId] = useState("");
+
+    const resetVerificationStates = () => {
+        setShowVerification(false);
+        setVerificationEmail("");
+        setVerificationPassword("");
+        setVerificationFullName("");
+    };
+
+    const reset2FAStates = () => {
+        setShowLogin2FA(false);
+        setLogin2FAEmail("");
+        setLogin2FAUserId("");
+    };
+
+    const handleSignIn = async (emailInput: string, passwordInput: string) => {
+        setErrors({});
+        const validation = signInSchema.safeParse({ email: emailInput, password: passwordInput });
+
+        if (!validation.success) {
+            const fieldErrors: Record<string, string> = {};
+            validation.error.issues.forEach((issue) => {
+                const field = issue.path[0] as string;
+                fieldErrors[field] = issue.message;
+            });
+            setErrors(fieldErrors);
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const { data: signInData, error } = await supabase.auth.signInWithPassword({
+                email: validation.data.email,
+                password: validation.data.password,
+            });
+
+            if (error) {
+                if (error.message.includes("Invalid login credentials")) {
+                    toast.error("Invalid email or password");
+                } else if (error.message.includes("Email not confirmed")) {
+                    setVerificationEmail(validation.data.email);
+                    setShowVerification(true);
+                    toast.info("Please verify your email address before signing in");
+                } else {
+                    toast.error(error.message);
+                }
+                return;
+            }
+
+            if (!signInData?.user) {
+                toast.error("An unexpected error occurred. Please try again.");
+                return;
+            }
+
+            // Check if periodic email verification is needed (30 days threshold)
+            const { data: profileData, error: profileError } = await supabase
+                .from('profiles')
+                .select('last_email_verified_at')
+                .eq('id', signInData.user.id)
+                .maybeSingle();
+
+            if (!profileError && profileData) {
+                const lastVerified = profileData.last_email_verified_at;
+                const needsVerification = !lastVerified ||
+                    (new Date().getTime() - new Date(lastVerified).getTime()) > (30 * 24 * 60 * 60 * 1000);
+
+                if (needsVerification) {
+                    const { error: verifyError } = await supabase.functions.invoke('send-email-verification', {
+                        body: { email: validation.data.email }
+                    });
+
+                    if (verifyError) {
+                        toast.error("Security verification required but failed to send. Please try again.");
+                        await supabase.auth.signOut();
+                        return;
+                    }
+
+                    setVerificationEmail(validation.data.email);
+                    setVerificationPassword(validation.data.password);
+                    setShowVerification(true);
+                    toast.info("For security, please verify your email address to continue.");
+                    return;
+                }
+            }
+
+            // Check 2FA status
+            const { data: statusData, error: statusError } = await supabase.functions.invoke('check-2fa-status', {
+                body: { userId: signInData.user.id }
+            });
+
+            if (statusError) {
+                console.error("2FA check error:", statusError);
+                toast.success("Welcome back!");
+                navigate("/", { replace: true });
+                return;
+            }
+
+            if (statusData?.enabled) {
+                const { error: sendError } = await supabase.functions.invoke('send-2fa-code', {
+                    body: {
+                        userId: signInData.user.id,
+                        email: statusData.email || signInData.user.email,
+                        type: 'login'
+                    }
+                });
+
+                if (sendError) {
+                    toast.error("Failed to send 2FA code. Please try again.");
+                    await supabase.auth.signOut();
+                    return;
+                }
+
+                setLogin2FAEmail(statusData.email || signInData.user.email || "");
+                setLogin2FAUserId(signInData.user.id);
+                setShowLogin2FA(true);
+            } else {
+                toast.success("Welcome back!");
+                trackLogin('email');
+                navigate("/", { replace: true });
+            }
+        } catch (err: any) {
+            toast.error("An error occurred during sign in");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSignUp = async (data: { email: string; password: string; fullName: string; phone: string }) => {
+        setErrors({});
+        const validation = signUpSchema.safeParse(data);
+
+        if (!validation.success) {
+            const fieldErrors: Record<string, string> = {};
+            validation.error.issues.forEach((issue) => {
+                const field = issue.path[0] as string;
+                fieldErrors[field] = issue.message;
+            });
+            setErrors(fieldErrors);
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+                email: validation.data.email,
+                password: validation.data.password,
+                options: {
+                    data: {
+                        full_name: validation.data.fullName,
+                        phone: validation.data.phone,
+                    },
+                },
+            });
+
+            if (signUpError) {
+                if (signUpError.message.includes("User already registered")) {
+                    toast.error("Account already exists. Please sign in.");
+                } else {
+                    toast.error(signUpError.message);
+                }
+                return;
+            }
+
+            // Always show OTP verification view for new signups to verify email
+            // This ensures users must verify their email regardless of Supabase config
+            await supabase.functions.invoke('send-email-verification', {
+                body: { email: validation.data.email }
+            });
+
+            setVerificationEmail(validation.data.email);
+            setVerificationPassword(validation.data.password);
+            setVerificationFullName(validation.data.fullName);
+            setShowVerification(true);
+            toast.info("Please verify your email address. OTP sent.");
+            trackSignUp('email');
+        } catch (err: any) {
+            toast.error("An error occurred during sign up");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleResendVerification = async () => {
+        try {
+            const { data, error } = await supabase.functions.invoke('send-email-verification', {
+                body: { email: verificationEmail }
+            });
+
+            if (error || !data?.success) {
+                toast.error(data?.error || "Failed to send code");
+            } else {
+                toast.success("Verification code sent!");
+            }
+        } catch (err) {
+            toast.error("Failed to resend code");
+        }
+    };
+
+    return {
+        loading,
+        errors,
+        setErrors,
+        handleSignIn,
+        handleSignUp,
+        handleResendVerification,
+        // Verification state
+        showVerification,
+        setShowVerification,
+        verificationEmail,
+        verificationPassword,
+        verificationFullName,
+        resetVerificationStates,
+        // 2FA state
+        showLogin2FA,
+        setShowLogin2FA,
+        login2FAEmail,
+        login2FAUserId,
+        reset2FAStates
+    };
+};

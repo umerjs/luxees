@@ -44,13 +44,16 @@ serve(async (req) => {
 
     logger.info('Processing password reset request', { email });
 
-    // Check if user exists
-    const { data: userData, error: userError } = await supabase.auth.admin.listUsers();
-    const userExists = userData?.users?.some(u => u.email === email);
+    // Check if user exists by looking up profile (avoids expensive listUsers)
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
 
     // Always return success to prevent email enumeration attacks
     // But only send email if user exists
-    if (!userExists) {
+    if (!profileData) {
       logger.info('Password reset requested for non-existent email', { email });
       return new Response(
         JSON.stringify({
