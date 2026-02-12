@@ -61,7 +61,7 @@ const AdminOrders = () => {
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const { isAdmin } = useAdminAuth();
 
-  const { isAdmin: trackingAdmin } = useAdminOrderTracking(isAdmin);
+  const { recentOrders } = useAdminOrderTracking(isAdmin);
 
   const { data: ordersData = [], isLoading, refetch } = useQuery({
     queryKey: ["admin-orders"],

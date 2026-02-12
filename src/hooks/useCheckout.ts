@@ -12,10 +12,11 @@ import { trackBeginCheckout, formatProduct, trackAddShippingInfo, trackAddPaymen
 interface ShippingMethod {
     id: string;
     name: string;
-    description: string;
+    description: string | null;
     base_cost: number;
-    estimated_days_min: number;
-    estimated_days_max: number;
+    estimated_days_min: number | null;
+    estimated_days_max: number | null;
+    active?: boolean | null;
 }
 
 export const useCheckout = () => {
@@ -165,6 +166,7 @@ export const useCheckout = () => {
         try {
             const { data, error } = await supabase.functions.invoke('stripe-checkout', {
                 body: {
+                    discount_code: appliedDiscount?.code,
                     guest_shipping: {
                         email: formData.email,
                         phone: formData.phone,

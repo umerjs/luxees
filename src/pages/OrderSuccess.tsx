@@ -13,10 +13,10 @@ interface OrderDetails {
   order_number: string;
   status: string;
   total_amount: number;
-  subtotal: number;
-  shipping_cost: number;
-  tax_amount: number;
-  discount_amount: number;
+  subtotal: number | null;
+  shipping_cost: number | null;
+  tax_amount: number | null;
+  discount_amount: number | null;
   shipping_address_line1: string;
   shipping_city: string;
   shipping_state: string;
@@ -24,7 +24,7 @@ interface OrderDetails {
   shipping_country: string;
   created_at: string;
   order_items: Array<{
-    product_id: string;
+    product_id: string | null;
     product_name: string;
     quantity: number;
     price: number;
@@ -78,7 +78,7 @@ const OrderSuccess = () => {
           if (data && !purchaseTracked) {
             const items = data.order_items.map((item: any, index: number) =>
               formatProduct({
-                id: item.product_id,
+                id: item.product_id || "unknown",
                 name: item.product_name,
                 price: item.price,
               }, item.quantity, index)
@@ -88,8 +88,8 @@ const OrderSuccess = () => {
               data.order_number,
               data.total_amount,
               items,
-              data.tax_amount,
-              data.shipping_cost
+              data.tax_amount || undefined,
+              data.shipping_cost || undefined
             );
             setPurchaseTracked(true);
           }
@@ -174,25 +174,25 @@ const OrderSuccess = () => {
                   <div className="mt-6 pt-4 border-t space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Subtotal</span>
-                      <span>${orderDetails.subtotal.toFixed(2)}</span>
+                      <span>${(orderDetails.subtotal || 0).toFixed(2)}</span>
                     </div>
-                    {orderDetails.discount_amount > 0 && (
+                    {(orderDetails.discount_amount || 0) > 0 && (
                       <div className="flex justify-between text-sm text-green-600">
                         <span>Discount</span>
-                        <span>-${orderDetails.discount_amount.toFixed(2)}</span>
+                        <span>-${(orderDetails.discount_amount || 0).toFixed(2)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Shipping</span>
-                      <span>${orderDetails.shipping_cost.toFixed(2)}</span>
+                      <span>${(orderDetails.shipping_cost || 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Tax</span>
-                      <span>${orderDetails.tax_amount.toFixed(2)}</span>
+                      <span>${(orderDetails.tax_amount || 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-lg font-bold pt-2 border-t">
                       <span>Total</span>
-                      <span>${orderDetails.total_amount.toFixed(2)}</span>
+                      <span>${(orderDetails.total_amount || 0).toFixed(2)}</span>
                     </div>
                   </div>
                 </CardContent>

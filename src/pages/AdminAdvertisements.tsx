@@ -18,12 +18,12 @@ interface Advertisement {
   title: string;
   image_url: string;
   link_url: string | null;
-  active: boolean;
-  priority: number;
+  active: boolean | null;
+  priority: number | null;
   start_date: string | null;
   end_date: string | null;
-  display_frequency: string;
-  created_at: string;
+  display_frequency: string | null;
+  created_at: string | null;
 }
 
 const AdminAdvertisements = () => {
@@ -139,11 +139,11 @@ const AdminAdvertisements = () => {
         title: ad.title,
         image_url: ad.image_url,
         link_url: ad.link_url || "",
-        active: ad.active,
-        priority: ad.priority,
+        active: ad.active ?? true,
+        priority: ad.priority || 0,
         start_date: ad.start_date ? ad.start_date.split('T')[0] : "",
         end_date: ad.end_date ? ad.end_date.split('T')[0] : "",
-        display_frequency: ad.display_frequency,
+        display_frequency: ad.display_frequency || "once_per_session",
       });
     } else {
       setEditingAd(null);
@@ -333,13 +333,13 @@ const AdminAdvertisements = () => {
                       </TableCell>
                       <TableCell>
                         <span className="text-xs px-2 py-1 rounded-full bg-muted">
-                          {ad.display_frequency.replace(/_/g, ' ')}
+                          {(ad.display_frequency || "once_per_session").replace(/_/g, ' ')}
                         </span>
                       </TableCell>
                       <TableCell>{ad.priority}</TableCell>
                       <TableCell>
                         <Switch
-                          checked={ad.active}
+                          checked={!!ad.active}
                           onCheckedChange={(checked) => handleToggleActive(ad.id, checked)}
                         />
                       </TableCell>

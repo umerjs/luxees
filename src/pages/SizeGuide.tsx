@@ -1,9 +1,21 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useEffect } from "react";
 
 const SizeGuide = () => {
+  useEffect(() => {
+    document.title = "Size Guide | Luxee Store";
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
@@ -19,19 +31,22 @@ const SizeGuide = () => {
               <div>
                 <h3 className="font-semibold mb-2">Chest/Bust</h3>
                 <p className="text-muted-foreground">
-                  Measure around the fullest part of your chest, keeping the tape horizontal.
+                  Measure around the fullest part of your chest, keeping the
+                  tape horizontal.
                 </p>
               </div>
               <div>
                 <h3 className="font-semibold mb-2">Waist</h3>
                 <p className="text-muted-foreground">
-                  Measure around your natural waistline, keeping the tape comfortably loose.
+                  Measure around your natural waistline, keeping the tape
+                  comfortably loose.
                 </p>
               </div>
               <div>
                 <h3 className="font-semibold mb-2">Hips</h3>
                 <p className="text-muted-foreground">
-                  Measure around the fullest part of your hips, approximately 8" below your waist.
+                  Measure around the fullest part of your hips, approximately 8"
+                  below your waist.
                 </p>
               </div>
             </CardContent>

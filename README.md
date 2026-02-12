@@ -6,6 +6,7 @@
 [![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&style=flat-square)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/typescript-5-3178C6?logo=typescript&style=flat-square)](https://typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/tailwind-4-06B6D4?logo=tailwindcss&style=flat-square)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)](LICENSE)
 
 ---
 
@@ -136,6 +137,7 @@ The ecosystem is optimized for **Vercel** and **Supabase Edge**.
 
 - **Infrastructure Guide**: [DEPLOYMENT.md](./DEPLOYMENT.md)
 - **Engineering Philosophy**: [ARCHITECTURE.md](./ARCHITECTURE.md)
+- **License**: [LICENSE](./LICENSE)
 
 ---
 

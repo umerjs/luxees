@@ -46,7 +46,7 @@ const BulkUpdateSchema = z.object({
 
 async function getSupabaseClient(req: Request) {
   const authHeader = req.headers.get("Authorization");
-  
+
   if (!authHeader) {
     throw new Error("Missing authorization header");
   }
@@ -56,7 +56,7 @@ async function getSupabaseClient(req: Request) {
   }
 
   const token = authHeader.substring(7);
-  
+
   if (!token || token.length < 10 || token.length > 5000) {
     throw new Error("Invalid token");
   }
@@ -97,7 +97,7 @@ async function getSupabaseClient(req: Request) {
 async function handleViewInventory(supabase: any, corsHeaders: any, threshold = 10) {
   // Validate threshold
   const validThreshold = Math.min(Math.max(1, threshold), 1000);
-  
+
   const { data: products, error: productsError } = await supabase
     .from("products")
     .select("id, name, stock, category")
@@ -141,30 +141,17 @@ async function handleAdjustInventory(supabase: any, user: any, body: unknown, co
 
   if (error) throw error
 
-  const targetTable = data.variant_id ? "product_variants" : "products"
-  const targetId = data.variant_id || data.product_id
+  const rpcName = data.variant_id ? "increment_variant_stock" : "increment_product_stock"
+  const rpcParam = data.variant_id ? { p_variant_id: data.variant_id, p_quantity_change: data.quantity_change } : { p_product_id: data.product_id, p_quantity_change: data.quantity_change }
 
-  const { data: target, error: fetchError } = await supabase
-    .from(targetTable)
-    .select("stock")
-    .eq("id", targetId)
-    .single()
-
-  if (fetchError) throw fetchError
-
-  const newStock = Math.max(0, target.stock + data.quantity_change)
-
-  const { error: updateError } = await supabase
-    .from(targetTable)
-    .update({ stock: newStock })
-    .eq("id", targetId)
+  const { data: newStock, error: updateError } = await supabase.rpc(rpcName, rpcParam)
 
   if (updateError) throw updateError
 
-  console.log(`[ADMIN-INVENTORY] Stock adjusted for ${targetTable}:${targetId} by ${data.quantity_change} to ${newStock}`)
+  console.log(`[ADMIN-INVENTORY] Atomic stock adjusted for ${data.variant_id ? "variant" : "product"}:${data.variant_id || data.product_id} by ${data.quantity_change} to ${newStock}`)
 
   return success({
-    message: `${targetTable === "products" ? "Product" : "Variant"} stock updated.`,
+    message: `${data.variant_id ? "Variant" : "Product"} stock updated.`,
     newStock,
     adjustment,
   }, corsHeaders)
@@ -179,6 +166,23 @@ async function handleBulkUpdate(supabase: any, user: any, body: unknown, corsHea
       const table = update.variant_id ? "product_variants" : "products"
       const id = update.variant_id || update.product_id
 
+      // Fetch current stock to calculate change and avoid redundant updates/logs
+      const { data: current, error: fetchError } = await supabase
+        .from(table)
+        .select("stock")
+        .eq("id", id)
+        .single()
+
+      if (fetchError) throw fetchError
+
+      const quantityChange = update.new_stock - (current?.stock || 0)
+
+      // Skip if no change
+      if (quantityChange === 0) {
+        results.push({ ...update, success: true, message: "No change required" })
+        continue
+      }
+
       const { error } = await supabase
         .from(table)
         .update({ stock: update.new_stock })
@@ -189,7 +193,7 @@ async function handleBulkUpdate(supabase: any, user: any, body: unknown, corsHea
       await supabase.from("inventory_adjustments").insert({
         product_id: update.product_id,
         variant_id: update.variant_id,
-        quantity_change: 0,
+        quantity_change: quantityChange,
         reason: "adjustment",
         notes: "Bulk inventory update",
         admin_user_id: user.id,
@@ -247,7 +251,7 @@ async function handleHistory(supabase: any, search: URLSearchParams, corsHeaders
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
-  
+
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders })
 
   const url = new URL(req.url)

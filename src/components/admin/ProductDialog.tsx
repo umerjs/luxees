@@ -12,12 +12,12 @@ import { supabase } from "@/integrations/supabase/client";
 type Product = {
   id?: string;
   name: string;
-  description: string;
+  description: string | null;
   price: number;
   sale_price?: number | null;
   category: string;
   stock: number;
-  image_url?: string;
+  image_url?: string | null;
   is_featured?: boolean;
   is_new_arrival?: boolean;
   stripe_enabled?: boolean;
@@ -26,8 +26,8 @@ type Product = {
 type ProductImage = {
   id?: string;
   image_url: string;
-  alt_text?: string;
-  position: number;
+  alt_text?: string | null;
+  position?: number | null;
 };
 
 type ProductDialogProps = {
@@ -141,7 +141,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     try {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        
+
         if (!file.type.startsWith('image/')) {
           toast({
             title: "Invalid file",
@@ -212,12 +212,12 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
   const removeImage = async (index: number) => {
     const image = productImages[index];
-    
+
     if (!image.id) {
       try {
         const urlParts = image.image_url.split('/');
         const filePath = `products/${urlParts[urlParts.length - 1]}`;
-        
+
         await supabase.storage
           .from('product-images')
           .remove([filePath]);
@@ -225,7 +225,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         console.error('Error deleting image:', error);
       }
     }
-    
+
     setProductImages(productImages.filter((_, i) => i !== index));
   };
 
@@ -235,16 +235,16 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
-    
+
     if (draggedIndex === null || draggedIndex === index) return;
 
     const newImages = [...productImages];
     const draggedItem = newImages[draggedIndex];
-    
+
     newImages.splice(draggedIndex, 1);
     newImages.splice(index, 0, draggedItem);
     newImages.forEach((img, i) => img.position = i);
-    
+
     setProductImages(newImages);
     setDraggedIndex(index);
   };
@@ -255,7 +255,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    
+
     if (!formData.name || !formData.description || !formData.category || formData.price <= 0 || formData.stock < 0) {
       toast({
         title: "Validation Error",
@@ -279,9 +279,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     try {
       // Use first image as main product image
       const mainImageUrl = productImages[0]?.image_url || '';
-      
+
       const { data, error } = await supabase.functions.invoke('admin-products', {
-        body: product?.id 
+        body: product?.id
           ? { action: 'update', id: product.id, ...formData, image_url: mainImageUrl }
           : { action: 'create', ...formData, image_url: mainImageUrl },
       });
@@ -351,7 +351,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
             <Label htmlFor="description">Description *</Label>
             <Textarea
               id="description"
-              value={formData.description}
+              value={formData.description || ""}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Enter product description"
               rows={4}
@@ -460,14 +460,13 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                     onDragStart={() => handleDragStart(index)}
                     onDragOver={(e) => handleDragOver(e, index)}
                     onDragEnd={handleDragEnd}
-                    className={`group flex items-center gap-3 p-3 bg-gradient-to-r from-card to-muted/50 rounded-xl border-2 transition-all duration-300 cursor-move hover:shadow-md ${
-                      draggedIndex === index 
-                        ? 'border-primary shadow-lg scale-105 opacity-50' 
-                        : 'border-border/50 hover:border-primary/50'
-                    }`}
+                    className={`group flex items-center gap-3 p-3 bg-gradient-to-r from-card to-muted/50 rounded-xl border-2 transition-all duration-300 cursor-move hover:shadow-md ${draggedIndex === index
+                      ? 'border-primary shadow-lg scale-105 opacity-50'
+                      : 'border-border/50 hover:border-primary/50'
+                      }`}
                   >
                     <GripVertical className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-                    
+
                     <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                       <img
                         src={image.image_url}

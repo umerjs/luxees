@@ -6,9 +6,10 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Bell, Mail, Package, Truck, CheckCircle, BellRing, Settings2, Sparkles, Loader2 } from "lucide-react";
+import { Bell, Mail, Package, Truck, CheckCircle, BellRing, Settings2, Sparkles, Loader2, Monitor } from "lucide-react";
 import { Spinner } from "@/components/ui/loading";
 import { Separator } from "@/components/ui/separator";
+import { requestNotificationPermission } from "@/hooks/useOrderNotifications";
 
 interface NotificationPrefs {
   id: string;
@@ -27,6 +28,9 @@ export const NotificationPreferences = () => {
     order_delivered: true,
     marketing_emails: true,
   });
+  const [browserNotificationsEnabled, setBrowserNotificationsEnabled] = useState(
+    typeof Notification !== "undefined" && Notification.permission === "granted"
+  );
 
   // Fetch current preferences
   const { isLoading } = useQuery({
@@ -90,6 +94,21 @@ export const NotificationPreferences = () => {
 
   const handleToggle = (key: keyof NotificationPrefs, value: boolean) => {
     setPreferences(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleBrowserNotificationToggle = async (enabled: boolean) => {
+    if (enabled) {
+      const granted = await requestNotificationPermission();
+      setBrowserNotificationsEnabled(granted);
+      if (granted) {
+        toast.success("Browser notifications enabled! You'll receive real-time updates.");
+      } else {
+        toast.error("Permission denied. Please enable notifications in your browser settings.");
+      }
+    } else {
+      toast.info("Browser notifications disabled. You'll still receive email updates.");
+      setBrowserNotificationsEnabled(false);
+    }
   };
 
   const handleSave = () => {
@@ -158,6 +177,30 @@ export const NotificationPreferences = () => {
               onCheckedChange={(checked) => handleToggle("order_delivered", checked)}
             />
           </div>
+        </div>
+
+        <Separator className="bg-slate-100 dark:bg-slate-800" />
+
+        {/* Browser Notifications */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Desktop Alerts</h4>
+              <p className="text-xs text-slate-500 mt-1">Real-time browser notifications</p>
+            </div>
+            <div className="px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-purple-100 dark:border-purple-800">
+              Browser
+            </div>
+          </div>
+
+          <PreferenceItem
+            id="browser-notifications"
+            icon={<Monitor className="h-4 w-4" />}
+            label="Browser Notifications"
+            description="Get instant desktop alerts for order updates"
+            checked={browserNotificationsEnabled}
+            onCheckedChange={handleBrowserNotificationToggle}
+          />
         </div>
 
         <Separator className="bg-slate-100 dark:bg-slate-800" />

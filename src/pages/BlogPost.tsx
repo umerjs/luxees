@@ -44,11 +44,11 @@ const BlogPostSchema = ({ post }: { post: any }) => {
     },
     image: post.image_url
       ? {
-          "@type": "ImageObject",
-          url: post.image_url,
-          width: 1200,
-          height: 630,
-        }
+        "@type": "ImageObject",
+        url: post.image_url,
+        width: 1200,
+        height: 630,
+      }
       : undefined,
     keywords: post.category
       ? post.category.split(",").map((c: string) => c.trim())
@@ -74,7 +74,7 @@ const BlogPost = () => {
       const { data, error } = await supabase
         .from("blog_posts")
         .select("*")
-        .eq("slug", slug)
+        .eq("slug", slug as string)
         .eq("published", true)
         .single();
 

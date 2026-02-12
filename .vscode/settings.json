@@ -8,5 +8,6 @@
     "deno.suggest.imports.hosts": {
         "https://deno.land": true,
         "https://esm.sh": true
-    }
+    },
+    "git.ignoreLimitWarning": true
 }

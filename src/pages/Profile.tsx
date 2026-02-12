@@ -16,14 +16,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { formatCurrency } from "@/lib/utils";
 
 interface ProfileData {
-  full_name?: string;
-  phone?: string;
-  address_line1?: string;
-  address_line2?: string;
-  city?: string;
-  state?: string;
-  postal_code?: string;
-  country?: string;
+  full_name?: string | null;
+  phone?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
 }
 
 interface Order {
@@ -145,14 +145,14 @@ export default function Profile() {
           const { error: updateError } = await supabase
             .from("customer_addresses")
             .update({
-              full_name: updates.full_name || profile?.full_name,
-              phone: updates.phone || profile?.phone,
-              address_line1: updates.address_line1 || profile?.address_line1,
-              address_line2: updates.address_line2 || profile?.address_line2,
-              city: updates.city || profile?.city,
-              state: updates.state || profile?.state,
-              postal_code: updates.postal_code || profile?.postal_code,
-              country: updates.country || profile?.country || "Pakistan",
+              full_name: updates.full_name ?? profile?.full_name ?? "",
+              phone: updates.phone ?? profile?.phone ?? null,
+              address_line1: updates.address_line1 ?? profile?.address_line1 ?? "",
+              address_line2: updates.address_line2 ?? profile?.address_line2 ?? null,
+              city: updates.city ?? profile?.city ?? "",
+              state: updates.state ?? profile?.state ?? "",
+              postal_code: updates.postal_code ?? profile?.postal_code ?? "",
+              country: updates.country ?? profile?.country ?? "Pakistan",
             })
             .eq("id", existingAddresses[0].id);
 
@@ -162,14 +162,14 @@ export default function Profile() {
             .from("customer_addresses")
             .insert({
               user_id: user.id,
-              full_name: updates.full_name || profile?.full_name || "",
-              phone: updates.phone || profile?.phone || null,
-              address_line1: updates.address_line1 || profile?.address_line1 || "",
-              address_line2: updates.address_line2 || profile?.address_line2 || null,
-              city: updates.city || profile?.city || "",
-              state: updates.state || profile?.state || "",
-              postal_code: updates.postal_code || profile?.postal_code || "",
-              country: updates.country || profile?.country || "Pakistan",
+              full_name: updates.full_name ?? profile?.full_name ?? "",
+              phone: updates.phone ?? profile?.phone ?? null,
+              address_line1: updates.address_line1 ?? profile?.address_line1 ?? "",
+              address_line2: updates.address_line2 ?? profile?.address_line2 ?? null,
+              city: updates.city ?? profile?.city ?? "",
+              state: updates.state ?? profile?.state ?? "",
+              postal_code: updates.postal_code ?? profile?.postal_code ?? "",
+              country: updates.country ?? profile?.country ?? "Pakistan",
               is_default: true,
               address_type: "shipping"
             });

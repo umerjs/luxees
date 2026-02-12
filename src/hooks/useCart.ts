@@ -22,8 +22,8 @@ export interface CartItem {
     id: string;
     size: string | null;
     color: string | null;
-    price_adjustment: number;
-  };
+    price_adjustment: number | null;
+  } | null;
 }
 
 interface GuestCartItem {

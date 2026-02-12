@@ -1,8 +1,8 @@
-import { useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
-import { toast } from 'sonner';
-import { RealtimeChannel } from '@supabase/supabase-js';
+import { useEffect, useCallback, useRef } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { RealtimeChannel } from "@supabase/supabase-js";
 
 interface OrderUpdate {
   id: string;
@@ -11,66 +11,76 @@ interface OrderUpdate {
   tracking_number?: string;
 }
 
-const STATUS_MESSAGES: Record<string, { title: string; message: (orderNumber: string) => string; icon: string }> = {
+const STATUS_MESSAGES: Record<
+  string,
+  { title: string; message: (orderNumber: string) => string; icon: string }
+> = {
   paid: {
-    title: '💳 Payment Confirmed',
-    message: (orderNumber) => `Order ${orderNumber} has been paid successfully!`,
-    icon: '✅',
+    title: "💳 Payment Confirmed",
+    message: (orderNumber) =>
+      `Order ${orderNumber} has been paid successfully!`,
+    icon: "✅",
   },
   processing: {
-    title: '📦 Order Processing',
-    message: (orderNumber) => `Order ${orderNumber} is being prepared for shipment.`,
-    icon: '🔄',
+    title: "📦 Order Processing",
+    message: (orderNumber) =>
+      `Order ${orderNumber} is being prepared for shipment.`,
+    icon: "🔄",
   },
   shipped: {
-    title: '🚚 Order Shipped',
+    title: "🚚 Order Shipped",
     message: (orderNumber) => `Order ${orderNumber} is on its way to you!`,
-    icon: '📬',
+    icon: "📬",
   },
   delivered: {
-    title: '🎉 Order Delivered',
+    title: "🎉 Order Delivered",
     message: (orderNumber) => `Order ${orderNumber} has been delivered. Enjoy!`,
-    icon: '🎁',
+    icon: "🎁",
   },
   cancelled: {
-    title: '❌ Order Cancelled',
+    title: "❌ Order Cancelled",
     message: (orderNumber) => `Order ${orderNumber} has been cancelled.`,
-    icon: '🚫',
+    icon: "🚫",
   },
   refunded: {
-    title: '💰 Refund Processed',
-    message: (orderNumber) => `Refund for order ${orderNumber} has been processed.`,
-    icon: '💵',
+    title: "💰 Refund Processed",
+    message: (orderNumber) =>
+      `Refund for order ${orderNumber} has been processed.`,
+    icon: "💵",
   },
 };
 
 // Request browser notification permission
 export const requestNotificationPermission = async (): Promise<boolean> => {
-  if (!('Notification' in window)) {
-    console.log('Browser does not support notifications');
+  if (!("Notification" in window)) {
+    console.log("Browser does not support notifications");
     return false;
   }
 
-  if (Notification.permission === 'granted') {
+  if (Notification.permission === "granted") {
     return true;
   }
 
-  if (Notification.permission !== 'denied') {
+  if (Notification.permission !== "denied") {
     const permission = await Notification.requestPermission();
-    return permission === 'granted';
+    return permission === "granted";
   }
 
   return false;
 };
 
 // Show browser notification
-const showBrowserNotification = (title: string, body: string, icon?: string) => {
-  if (Notification.permission === 'granted') {
+const showBrowserNotification = (
+  title: string,
+  body: string,
+  icon?: string,
+) => {
+  if (Notification.permission === "granted") {
     const notification = new Notification(title, {
       body,
-      icon: '/favicon.ico',
-      badge: '/favicon.ico',
-      tag: 'order-update',
+      icon: "/favicon.ico",
+      badge: "/favicon.ico",
+      tag: "order-update",
       requireInteraction: false,
     });
 
@@ -94,19 +104,19 @@ const showToastNotification = (status: string, orderNumber: string) => {
 
   const toastConfig = {
     duration: 5000,
-    position: 'top-right' as const,
+    position: "top-right" as const,
   };
 
   switch (status) {
-    case 'paid':
-    case 'delivered':
+    case "paid":
+    case "delivered":
       toast.success(config.message(orderNumber), {
         ...toastConfig,
         description: config.title,
       });
       break;
-    case 'cancelled':
-    case 'refunded':
+    case "cancelled":
+    case "refunded":
       toast.warning(config.message(orderNumber), {
         ...toastConfig,
         description: config.title,
@@ -124,7 +134,9 @@ export function useOrderNotifications() {
   const { user, isAuthenticated } = useAuth();
   const channelRef = useRef<RealtimeChannel | null>(null);
   const notificationsChannelRef = useRef<RealtimeChannel | null>(null);
-  const permissionRequestedRef = useRef(false);
+  const permissionRequestedRef = useRef(
+    sessionStorage.getItem("notification-permission-requested") === "true",
+  );
 
   const handleOrderUpdate = useCallback((payload: any) => {
     const newOrder = payload.new as OrderUpdate;
@@ -133,7 +145,7 @@ export function useOrderNotifications() {
     // Only notify if status changed
     if (newOrder.status !== oldOrder?.status) {
       const config = STATUS_MESSAGES[newOrder.status];
-      
+
       // Show toast notification
       showToastNotification(newOrder.status, newOrder.order_number);
 
@@ -141,11 +153,11 @@ export function useOrderNotifications() {
       if (config) {
         showBrowserNotification(
           config.title,
-          config.message(newOrder.order_number)
+          config.message(newOrder.order_number),
         );
       }
 
-      console.log('Order status updated:', {
+      console.log("Order status updated:", {
         orderNumber: newOrder.order_number,
         oldStatus: oldOrder?.status,
         newStatus: newOrder.status,
@@ -162,13 +174,13 @@ export function useOrderNotifications() {
 
     // Show toast for new notifications
     switch (notification.type) {
-      case 'payment_failed':
+      case "payment_failed":
         toast.error(notification.message, {
           description: notification.title,
           duration: 8000,
         });
         break;
-      case 'dispute_created':
+      case "dispute_created":
         toast.warning(notification.message, {
           description: notification.title,
           duration: 8000,
@@ -186,12 +198,14 @@ export function useOrderNotifications() {
   }, []);
 
   // Request notification permission only once per session
-  useEffect(() => {
-    if (!permissionRequestedRef.current && isAuthenticated) {
-      permissionRequestedRef.current = true;
-      requestNotificationPermission();
-    }
-  }, [isAuthenticated]);
+  // DISABLED: Users should opt-in through notification preferences instead
+  // useEffect(() => {
+  //   if (!permissionRequestedRef.current && isAuthenticated) {
+  //     permissionRequestedRef.current = true;
+  //     sessionStorage.setItem("notification-permission-requested", "true");
+  //     requestNotificationPermission();
+  //   }
+  // }, [isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
@@ -202,34 +216,34 @@ export function useOrderNotifications() {
     channelRef.current = supabase
       .channel(`orders:${user.id}`)
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'orders',
+          event: "UPDATE",
+          schema: "public",
+          table: "orders",
           filter: `user_id=eq.${user.id}`,
         },
-        handleOrderUpdate
+        handleOrderUpdate,
       )
       .subscribe((status) => {
-        console.log('Orders subscription status:', status);
+        console.log("Orders subscription status:", status);
       });
 
     // Subscribe to notifications for this user
     notificationsChannelRef.current = supabase
       .channel(`notifications:${user.id}`)
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
           filter: `user_id=eq.${user.id}`,
         },
-        handleNotification
+        handleNotification,
       )
       .subscribe((status) => {
-        console.log('Notifications subscription status:', status);
+        console.log("Notifications subscription status:", status);
       });
 
     return () => {

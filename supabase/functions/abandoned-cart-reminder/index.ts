@@ -120,30 +120,39 @@ const handler = async (req: Request): Promise<Response> => {
           continue;
         }
 
-        // Fetch product and variant details for all cart items
+        // Fetch product and variant details for all cart items in this user's cart
+        const productIds = [...new Set(cartItems.map(item => item.product_id))];
+        const variantIds = [...new Set(cartItems.filter(item => item.variant_id).map(item => item.variant_id))];
+
+        const [productsResult, variantsResult] = await Promise.all([
+          supabaseAdmin
+            .from("products")
+            .select("id, name, price, image_url")
+            .in("id", productIds),
+          variantIds.length > 0
+            ? supabaseAdmin
+              .from("product_variants")
+              .select("id, size, color, price_adjustment")
+              .in("id", variantIds)
+            : Promise.resolve({ data: [], error: null })
+        ]);
+
+        if (productsResult.error) {
+          console.error(`Error fetching products for user ${userId}:`, productsResult.error);
+          continue;
+        }
+
+        const productsMap = new Map(productsResult.data?.map(p => [p.id, p]));
+        const variantsMap = new Map(variantsResult.data?.map(v => [v.id, v]));
+
         const formattedCartItems = [];
         let totalAmount = 0;
 
         for (const item of cartItems) {
-          // Fetch product
-          const { data: product } = await supabaseAdmin
-            .from("products")
-            .select("name, price, image_url")
-            .eq("id", item.product_id)
-            .single();
-
+          const product = productsMap.get(item.product_id);
           if (!product) continue;
 
-          // Fetch variant if exists
-          let variant = null;
-          if (item.variant_id) {
-            const { data: variantData } = await supabaseAdmin
-              .from("product_variants")
-              .select("size, color, price_adjustment")
-              .eq("id", item.variant_id)
-              .single();
-            variant = variantData;
-          }
+          const variant = item.variant_id ? variantsMap.get(item.variant_id) : null;
 
           const basePrice = product.price;
           const priceAdjustment = variant?.price_adjustment || 0;
@@ -180,7 +189,7 @@ const handler = async (req: Request): Promise<Response> => {
                 : ""
               }
             <p style="color: #666; font-size: 14px; margin: 4px 0;">
-              Quantity: ${item.quantity} × $${item.price.toFixed(2)}
+              Quantity: ${item.quantity} × PKR ${item.price.toFixed(0)}
             </p>
           </div>
         `
@@ -207,33 +216,33 @@ const handler = async (req: Request): Promise<Response> => {
       <p style="color: #333; font-size: 16px; line-height: 26px; margin: 16px 40px;">
         We noticed you left some items in your cart. Don't worry, we've saved them for you!
       </p>
-
+ 
       <div style="margin: 32px 40px; padding: 24px; background-color: #f8f9fa; border-radius: 8px;">
         <h2 style="color: #333; font-size: 24px; font-weight: bold; margin: 20px 0 16px;">Your Cart Items</h2>
         ${itemsHtml}
         <hr style="border-color: #e1e8ed; margin: 20px 0;" />
         <div style="text-align: right;">
           <p style="color: #333; font-size: 18px; margin: 0;">
-            <strong>Total: $${totalAmount.toFixed(2)}</strong>
+            <strong>Total: PKR ${totalAmount.toFixed(0)}</strong>
           </p>
         </div>
       </div>
-
+ 
       <div style="text-align: center; margin: 32px 0;">
         <a href="${req.headers.get("origin") || Deno.env.get("SUPABASE_URL")?.replace("/rest/v1", "")}/cart" 
            style="background-color: #000; border-radius: 8px; color: #fff; font-size: 16px; font-weight: bold; text-decoration: none; display: inline-block; padding: 14px 40px;">
           Complete Your Purchase
         </a>
       </div>
-
+ 
       <p style="color: #333; font-size: 16px; line-height: 26px; margin: 16px 40px;">
         These items are popular and stock is limited. Complete your order soon to make sure you don't miss out!
       </p>
-
+ 
       <p style="color: #666; font-size: 14px; line-height: 24px; margin: 32px 40px 16px;">
         If you have any questions, feel free to reach out to our support team.
       </p>
-
+ 
       <p style="color: #898989; font-size: 12px; line-height: 22px; margin: 32px 40px; text-align: center;">
         © ${new Date().getFullYear()} Your Store. All rights reserved.
       </p>

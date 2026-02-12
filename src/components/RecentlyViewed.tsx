@@ -28,7 +28,7 @@ export const RecentlyViewed = () => {
     const viewedIds = localStorage.getJSON<number[]>(STORAGE_KEYS.RECENTLY_VIEWED, []);
     const products = viewedIds
       .map((id: number) => allProducts.find(p => p.id === id))
-      .filter(Boolean)
+      .filter((p): p is Product => p !== undefined)
       .slice(0, MAX_RECENTLY_VIEWED);
     setRecentProducts(products);
   }, []);

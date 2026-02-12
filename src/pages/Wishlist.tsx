@@ -25,7 +25,7 @@ interface Product {
   id: string;
   name: string;
   price: number;
-  image_url: string;
+  image_url: string | null;
   category: string;
   stock: number;
 }
@@ -67,7 +67,7 @@ export default function Wishlist() {
 
       try {
         setProductsLoading(true);
-        const productIds = favorites.map(fav => fav.product_id);
+        const productIds = favorites.map(fav => fav.product_id).filter((id): id is string => id !== null);
 
         const { data, error } = await supabase
           .from("products")
@@ -177,9 +177,9 @@ export default function Wishlist() {
   const favoritesWithProducts = favorites
     .map(fav => ({
       ...fav,
-      product: products[fav.product_id]
+      product: fav.product_id ? products[fav.product_id] : undefined
     }))
-    .filter(fav => fav.product);
+    .filter((fav): fav is typeof fav & { product: Product } => fav.product !== undefined);
 
   return (
     <div className="min-h-screen flex flex-col bg-background relative overflow-hidden">
@@ -269,11 +269,11 @@ export default function Wishlist() {
                   {/* Action Buttons Overlay - styled to look part of the card system */}
                   <div className="mt-4 grid grid-cols-[1fr,auto] gap-3">
                     <Button
-                      onClick={() => handleMoveToCart(fav.product_id, fav.product.name)}
+                      onClick={() => handleMoveToCart(fav.product.id, fav.product.name)}
                       disabled={actionLoading !== null || fav.product.stock === 0}
                       className={`w-full glass-button hover:bg-primary hover:text-white transition-all duration-300 ${fav.product.stock === 0 ? 'opacity-50' : ''}`}
                     >
-                      {actionLoading === `cart-${fav.product_id}` ? (
+                      {actionLoading === `cart-${fav.product.id}` ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <>
@@ -284,7 +284,7 @@ export default function Wishlist() {
                     </Button>
 
                     <Button
-                      onClick={() => handleRemoveFromWishlist(fav.product_id)}
+                      onClick={() => handleRemoveFromWishlist(fav.product.id)}
                       disabled={actionLoading !== null}
                       variant="outline"
                       size="icon"

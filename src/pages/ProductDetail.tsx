@@ -97,7 +97,7 @@ const ProductDetail = () => {
       description: product.description || "",
       image: images[0],
       price: product.price,
-      salePrice: product.sale_price,
+      salePrice: product.sale_price || undefined,
       currency: "PKR",
       sku: product.id,
       brand: "LUXEE",
@@ -133,7 +133,7 @@ const ProductDetail = () => {
   const aggregateRating = productData?.rating;
 
   const hasDiscount = product?.sale_price && product.sale_price < product.price;
-  const discountPercent = hasDiscount ? Math.round((1 - product.sale_price / product.price) * 100) : 0;
+  const discountPercent = hasDiscount && product ? Math.round((1 - (product.sale_price || 0) / product.price) * 100) : 0;
 
   const finalPrice = useMemo(() => {
     if (!product) return 0;

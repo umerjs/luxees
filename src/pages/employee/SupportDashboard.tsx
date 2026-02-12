@@ -16,7 +16,7 @@ interface ReturnRequest {
     user_id: string;
     reason: string;
     status: string;
-    created_at: string;
+    created_at: string | null;
     admin_notes: string | null;
 }
 
@@ -128,7 +128,7 @@ const SupportDashboard = () => {
                                                     <div className="flex justify-between items-start">
                                                         <h4 className="font-semibold text-gray-900 truncate">Return Request</h4>
                                                         <span className="text-xs text-muted-foreground whitespace-nowrap">
-                                                            {formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true })}
+                                                            {formatDistanceToNow(new Date(ticket.created_at || new Date()), { addSuffix: true })}
                                                         </span>
                                                     </div>
                                                     <p className="text-sm text-gray-500 mt-1">

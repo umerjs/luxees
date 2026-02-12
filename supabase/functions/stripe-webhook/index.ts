@@ -245,21 +245,21 @@ async function handleCheckoutCompleted(
 
   await supabase.from('order_items').insert(orderItems);
 
-  // Update stock
+  // Update stock atomically
   for (const item of cartItems as any[]) {
-    const variantData = Array.isArray(item.variant) ? item.variant[0] : item.variant;
-    const productData = Array.isArray(item.product) ? item.product[0] : item.product;
+    const variantId = item.variant?.id;
+    const productId = item.product?.id;
 
-    if (variantData?.id) {
-      await supabase
-        .from('product_variants')
-        .update({ stock: Math.max(0, (variantData.stock || 0) - item.quantity) })
-        .eq('id', variantData.id);
-    } else if (productData?.id) {
-      await supabase
-        .from('products')
-        .update({ stock: Math.max(0, (productData.stock || 0) - item.quantity) })
-        .eq('id', productData.id);
+    if (variantId) {
+      await supabase.rpc('increment_variant_stock', {
+        p_variant_id: variantId,
+        p_quantity_change: -item.quantity
+      });
+    } else if (productId) {
+      await supabase.rpc('increment_product_stock', {
+        p_product_id: productId,
+        p_quantity_change: -item.quantity
+      });
     }
   }
 
@@ -393,7 +393,7 @@ async function handleDispute(
       user_id: admin.user_id,
       type: 'dispute_created',
       title: 'New Payment Dispute',
-      message: `A customer has disputed a charge of $${(dispute.amount / 100).toFixed(2)}. Reason: ${dispute.reason}`,
+      message: `A customer has disputed a charge of PKR ${(dispute.amount / 100).toFixed(2)}. Reason: ${dispute.reason}`,
       metadata: { disputeId: dispute.id, chargeId: dispute.charge },
     }));
 

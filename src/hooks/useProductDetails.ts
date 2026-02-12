@@ -39,7 +39,7 @@ export const useProductDetails = (id: string | undefined) => {
 
             const ratingCount = reviews?.length || 0;
             const avgRating = ratingCount
-                ? reviews.reduce((sum, r) => sum + r.rating, 0) / ratingCount
+                ? (reviews || []).reduce((sum, r) => sum + r.rating, 0) / ratingCount
                 : 0;
 
             return {

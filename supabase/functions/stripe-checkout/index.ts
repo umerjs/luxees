@@ -115,6 +115,45 @@ serve(async (req) => {
       logStep("Existing customer found", { customerId });
     }
 
+    // Calculate subtotal for discount validation
+    const subtotal = (cartItems as unknown as CartItem[]).reduce((sum, item) => {
+      const price = item.product.price + (item.variant?.price_adjustment || 0);
+      return sum + (price * item.quantity);
+    }, 0);
+
+    let discountAmount = 0;
+    let couponId: string | undefined;
+
+    // Apply discount code if provided
+    const { discount_code } = await req.json().catch(() => ({}));
+    if (discount_code) {
+      logStep("Applying discount code", { code: discount_code });
+      const { data: discountResult, error: discountError } = await supabaseClient
+        .rpc('apply_discount_code', {
+          p_code: discount_code,
+          p_order_amount: subtotal,
+        });
+
+      if (!discountError && discountResult && discountResult.length > 0) {
+        const result = discountResult[0];
+        if (!result.error_message) {
+          discountAmount = result.discount_amount;
+          logStep("Discount applied", { amount: discountAmount });
+
+          // Create an ephemeral Stripe coupon for this discount
+          const coupon = await (stripe as any).coupons.create({
+            amount_off: Math.round(discountAmount * 100),
+            currency: "pkr",
+            duration: "once",
+            name: `Discount: ${discount_code}`,
+          });
+          couponId = coupon.id;
+        } else {
+          logStep("Discount validation failed", { error: result.error_message });
+        }
+      }
+    }
+
     // Create line items from cart
     const lineItems = (cartItems as unknown as CartItem[]).map((item) => {
       const basePrice = item.product.price;
@@ -127,7 +166,7 @@ serve(async (req) => {
 
       return {
         price_data: {
-          currency: "usd",
+          currency: "pkr",
           product_data: {
             name: item.product.name,
             description,
@@ -142,7 +181,7 @@ serve(async (req) => {
     logStep("Line items created", { count: lineItems.length });
 
     // Get origin for redirect URLs
-    const origin = req.headers.get("origin") || "http://localhost:8080";
+    const requestOrigin = req.headers.get("origin") || "http://localhost:8080";
 
     // Create checkout session
     const session = await stripe.checkout.sessions.create({
@@ -150,13 +189,15 @@ serve(async (req) => {
       customer_email: customerId ? undefined : user.email,
       line_items: lineItems,
       mode: "payment",
-      success_url: `${origin}/order-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/cart`,
+      discounts: couponId ? [{ coupon: couponId }] : undefined,
+      success_url: `${requestOrigin}/order-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${requestOrigin}/cart`,
       shipping_address_collection: {
-        allowed_countries: ['US', 'CA', 'GB', 'AU'],
+        allowed_countries: ['PK'], // Primarily Pakistan
       },
       metadata: {
         user_id: user.id,
+        discount_code: discount_code || null,
       },
     });
 

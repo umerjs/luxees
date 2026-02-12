@@ -165,6 +165,7 @@ src/
 ├── stories/               # Storybook stories for UI components
 ├── scripts/               # Utility scripts (db-migrations, uploads, indexing)
 └── supabase/              # Edge functions, migrations, SQL
+```
 
 # Conventions & Patterns
 
@@ -311,45 +312,50 @@ See detailed structure in merged comprehensive document with 250+ file mappings 
 Use these quick commands to locate files by name or content.
 
 PowerShell (Windows):
+
 - Find a file by exact name:
   Get-ChildItem -Path . -Recurse -File -Filter 'ProductCard.tsx' | Select-Object -ExpandProperty FullName
 - Find files by pattern (name contains):
-  Get-ChildItem -Path . -Recurse -File | Where-Object { $_.Name -like '*Auth*' } | Select-Object FullName
+  Get-ChildItem -Path . -Recurse -File | Where-Object { $\_.Name -like '_Auth_' } | Select-Object FullName
 - Search inside files (content):
-  Select-String -Path "./src/**/*.*" -Pattern 'AuthContext' -List | Select-Object Path, LineNumber
+  Select-String -Path "./src/\*_/_.\*" -Pattern 'AuthContext' -List | Select-Object Path, LineNumber
 
 ripgrep (fast search, cross-platform):
+
 - Find files by filename or content:
   rg --hidden --glob '!node_modules' 'AuthContext' src/
 - List files matching a pattern:
   rg --files --hidden --glob '!node_modules' 'ProductCard'
 
 Git index (fast filename lookup):
+
 - git ls-files | rg 'ProductCard'
 
 VS Code (GUI):
+
 - Quick open file: Ctrl/Cmd+P → type filename
 - Search by content: Ctrl/Cmd+Shift+F → type search term
 
 Auto-generate quick index:
+
 - git ls-files > FILE_INDEX.txt
 - Then search that index: rg 'ProductCard' FILE_INDEX.txt
 
 **Common file paths (quick index)**
 
-| Purpose | Path |
-| --- | --- |
-| Auth Context | `src/contexts/AuthContext.tsx` |
-| Admin Auth Context | `src/contexts/AdminAuthContext.tsx` |
-| Ability Context | `src/contexts/AbilityContext.tsx` |
-| Main App Router | `src/App.tsx` |
-| Query Client | `src/lib/queryClient.ts` |
-| Abilities (CASL) | `src/lib/abilities.ts` |
-| Supabase Client | `src/integrations/supabase/client.ts` |
-| Product Card | `src/components/ProductCard.tsx` |
-| Protected Route | `src/components/ProtectedRoute.tsx` |
-| Admin Dashboard | `src/pages/AdminDashboard.tsx` |
-| Employee Dashboard | `src/pages/employee/Dashboard.tsx` |
+| Purpose            | Path                                  |
+| ------------------ | ------------------------------------- |
+| Auth Context       | `src/contexts/AuthContext.tsx`        |
+| Admin Auth Context | `src/contexts/AdminAuthContext.tsx`   |
+| Ability Context    | `src/contexts/AbilityContext.tsx`     |
+| Main App Router    | `src/App.tsx`                         |
+| Query Client       | `src/lib/queryClient.ts`              |
+| Abilities (CASL)   | `src/lib/abilities.ts`                |
+| Supabase Client    | `src/integrations/supabase/client.ts` |
+| Product Card       | `src/components/ProductCard.tsx`      |
+| Protected Route    | `src/components/ProtectedRoute.tsx`   |
+| Admin Dashboard    | `src/pages/AdminDashboard.tsx`        |
+| Employee Dashboard | `src/pages/employee/Dashboard.tsx`    |
 
 (If you want, I can add a small `scripts/find-file.ps1` or an `npm` script that wraps these commands.)
 
@@ -474,4 +480,11 @@ Comprehensive admin interface with:
 >
 > **Last Updated**: February 2026
 > **Philosophy**: Atomic modularity, optimistic performance, absolute data integrity
-```
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+
+> © 2025 Umer Memon. All Rights Reserved.

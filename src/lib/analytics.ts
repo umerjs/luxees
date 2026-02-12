@@ -46,7 +46,7 @@ export const trackPurchase = (
     items: AnalyticsProduct[],
     tax: number = 0,
     shipping: number = 0,
-    currency: string = 'USD'
+    currency: string = 'PKR'
 ) => {
     gtag('event', 'purchase', {
         transaction_id: transactionId,
@@ -58,7 +58,7 @@ export const trackPurchase = (
     });
 };
 
-export const trackBeginCheckout = (value: number, items: AnalyticsProduct[], currency: string = 'USD') => {
+export const trackBeginCheckout = (value: number, items: AnalyticsProduct[], currency: string = 'PKR') => {
     gtag('event', 'begin_checkout', {
         value,
         currency,
@@ -69,7 +69,7 @@ export const trackBeginCheckout = (value: number, items: AnalyticsProduct[], cur
 export const trackAddShippingInfo = (value: number, shippingTier: string, items: AnalyticsProduct[]) => {
     gtag('event', 'add_shipping_info', {
         value,
-        currency: 'USD',
+        currency: 'PKR',
         shipping_tier: shippingTier,
         items,
     });
@@ -78,7 +78,7 @@ export const trackAddShippingInfo = (value: number, shippingTier: string, items:
 export const trackAddPaymentInfo = (value: number, paymentType: string, items: AnalyticsProduct[]) => {
     gtag('event', 'add_payment_info', {
         value,
-        currency: 'USD',
+        currency: 'PKR',
         payment_type: paymentType,
         items,
     });
@@ -88,7 +88,7 @@ export const trackAddPaymentInfo = (value: number, paymentType: string, items: A
 
 export const trackViewItem = (product: AnalyticsProduct, value?: number) => {
     gtag('event', 'view_item', {
-        currency: 'USD',
+        currency: 'PKR',
         value: value || product.price,
         items: [product],
     });
@@ -114,7 +114,7 @@ export const trackSelectItem = (product: AnalyticsProduct, listName: string, lis
 
 export const trackAddToCart = (product: AnalyticsProduct, value?: number) => {
     gtag('event', 'add_to_cart', {
-        currency: 'USD',
+        currency: 'PKR',
         value: value || product.price * (product.quantity || 1),
         items: [product],
     });
@@ -122,7 +122,7 @@ export const trackAddToCart = (product: AnalyticsProduct, value?: number) => {
 
 export const trackRemoveFromCart = (product: AnalyticsProduct, value?: number) => {
     gtag('event', 'remove_from_cart', {
-        currency: 'USD',
+        currency: 'PKR',
         value: value || product.price * (product.quantity || 1),
         items: [product],
     });
@@ -130,7 +130,7 @@ export const trackRemoveFromCart = (product: AnalyticsProduct, value?: number) =
 
 export const trackViewCart = (value: number, items: AnalyticsProduct[]) => {
     gtag('event', 'view_cart', {
-        currency: 'USD',
+        currency: 'PKR',
         value,
         items,
     });
@@ -140,7 +140,7 @@ export const trackViewCart = (value: number, items: AnalyticsProduct[]) => {
 
 export const trackAddToWishlist = (product: AnalyticsProduct, value?: number) => {
     gtag('event', 'add_to_wishlist', {
-        currency: 'USD',
+        currency: 'PKR',
         value: value || product.price,
         items: [product],
     });
@@ -183,7 +183,7 @@ export const trackRefund = (transactionId: string, value: number, items?: Analyt
     gtag('event', 'refund', {
         transaction_id: transactionId,
         value,
-        currency: 'USD',
+        currency: 'PKR',
         items,
     });
 };

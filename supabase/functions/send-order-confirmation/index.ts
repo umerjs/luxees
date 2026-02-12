@@ -131,14 +131,14 @@ serve(async (req) => {
         const itemsList = orderItems.map(item => `
           <tr style="border-bottom: 1px solid #f2eee8;">
             <td style="padding: 15px 0; color: #1a1a2e; font-size: 14px;">${item.product_name} <span style="color: #8a8a9a; font-size: 12px; margin-left: 8px;">× ${item.quantity}</span></td>
-            <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">$${(item.price * item.quantity).toFixed(2)}</td>
+            <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">PKR ${(item.price * item.quantity).toFixed(0)}</td>
           </tr>
         `).join('');
 
         const { subject: s, html: h } = await renderEmail(supabaseClient, "Order Confirmation", {
           userName: userName,
           orderNumber: order.order_number,
-          orderAmount: `$${order.total_amount?.toFixed(2)}`,
+          orderAmount: `PKR ${order.total_amount?.toFixed(0)}`,
           itemsList: itemsList,
         });
         subject = s; html = h;
@@ -200,7 +200,7 @@ serve(async (req) => {
         const { subject: s, html: h } = await renderEmail(supabaseClient, "Return Completed", {
           userName: userName,
           orderNumber: order.order_number,
-          refundAmount: validatedData.refundAmount || `$${order.total_amount?.toFixed(2)}`,
+          refundAmount: validatedData.refundAmount || `PKR ${order.total_amount?.toFixed(0)}`,
         });
         subject = s; html = h;
       }
@@ -225,7 +225,7 @@ serve(async (req) => {
     } else if (validatedData.type === 'admin_order_notification' && validatedData.adminEmails) {
       const { subject: s, html: h } = await renderEmail(supabaseClient, "Admin Order Notification", {
         orderNumber: validatedData.orderNumber || 'N/A',
-        orderAmount: `$${validatedData.orderAmount?.toFixed(2)}`,
+        orderAmount: `PKR ${validatedData.orderAmount?.toFixed(0)}`,
         customerEmail: validatedData.customerEmail || 'N/A',
       });
 

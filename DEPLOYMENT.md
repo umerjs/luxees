@@ -137,3 +137,11 @@ Update your [Auth Settings](https://supabase.com/dashboard/project/_/auth/url-co
 
 > **Elegance is the only beauty that never fades.**  
 > _Deployment complete. LUXE is live._
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+
+> © 2025 Umer Memon. All Rights Reserved.

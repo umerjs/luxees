@@ -76,6 +76,12 @@ export const Login2FAView = ({
         return;
       }
 
+      // Update last_email_verified_at to prevent periodic re-verification
+      await supabase
+        .from('profiles')
+        .update({ last_email_verified_at: new Date().toISOString() })
+        .eq('id', userId);
+
       toast.success("Identity verified successfully!");
       onVerified();
     } catch (error: any) {

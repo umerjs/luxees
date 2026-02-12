@@ -135,7 +135,22 @@ export default function ForgotPassword() {
       toast.error("Please enter the 6-digit code");
       return;
     }
-    setStep('password');
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-password-reset-code', {
+        body: { email, code }
+      });
+      if (error || !data?.valid) {
+        toast.error(data?.error || "Invalid or expired code");
+        setCode("");
+        return;
+      }
+      setStep('password');
+    } catch (error: any) {
+      toast.error("Failed to verify code");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -271,10 +286,10 @@ export default function ForgotPassword() {
 
                     <Button
                       onClick={handleVerifyCode}
-                      disabled={code.length !== 6}
+                      disabled={code.length !== 6 || loading}
                       className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20"
                     >
-                      Verify Token
+                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Verify Token"}
                     </Button>
 
                     <div className="space-y-3">

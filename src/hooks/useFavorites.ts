@@ -10,7 +10,7 @@ import { trackAddToWishlist, formatProduct } from "@/lib/analytics";
 interface Favorite {
   id: string;
   user_id: string;
-  product_id: string;
+  product_id: string | null;
   created_at: string;
 }
 

@@ -3,7 +3,7 @@ import { createContextualCan } from '@casl/react';
 import { AppAbility, defineAbilitiesFor } from '@/lib/abilities';
 import { supabase } from '@/integrations/supabase/client';
 
-export const AbilityContext = createContext<AppAbility | undefined>(undefined);
+export const AbilityContext = createContext<AppAbility>(defineAbilitiesFor('user'));
 export const Can = createContextualCan(AbilityContext.Consumer);
 
 interface AbilityProviderProps {
@@ -17,7 +17,7 @@ export const AbilityProvider = ({ children }: AbilityProviderProps) => {
     const fetchUserRole = async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        
+
         if (!user) {
           setAbility(defineAbilitiesFor('user'));
           return;
@@ -34,7 +34,7 @@ export const AbilityProvider = ({ children }: AbilityProviderProps) => {
         if (error && error.code !== 'PGRST116') {
           console.error('Error fetching user role:', error);
         }
-        
+
         // Default to 'user' role if no role found (expected for non-admin users)
         setAbility(defineAbilitiesFor(userRoles?.role || 'user'));
       } catch (error) {

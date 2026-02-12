@@ -37,8 +37,8 @@ interface SaleProduct {
   image_url: string | null;
   category: string;
   stock: number;
-  is_featured?: boolean;
-  is_new_arrival?: boolean;
+  is_featured: boolean | null;
+  is_new_arrival: boolean | null;
 }
 
 interface ActiveDiscount {
@@ -47,7 +47,7 @@ interface ActiveDiscount {
   description: string | null;
   discount_type: string;
   discount_value: number;
-  applies_to: string;
+  applies_to: string | null;
   minimum_purchase: number | null;
 }
 

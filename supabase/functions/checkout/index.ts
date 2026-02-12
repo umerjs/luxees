@@ -317,6 +317,21 @@ serve(async (req) => {
       throw new Error("Unable to create order items");
     }
 
+    // Update stock atomically
+    for (const item of validatedItems) {
+      if (item.variant_id) {
+        await supabaseService.rpc('increment_variant_stock', {
+          p_variant_id: item.variant_id,
+          p_quantity_change: -item.quantity
+        });
+      } else {
+        await supabaseService.rpc('increment_product_stock', {
+          p_product_id: item.product_id,
+          p_quantity_change: -item.quantity
+        });
+      }
+    }
+
     // Clear user's cart if authenticated
     if (userId) {
       await supabaseService

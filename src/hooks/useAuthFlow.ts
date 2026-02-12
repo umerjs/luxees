@@ -104,6 +104,7 @@ export const useAuthFlow = () => {
                     setVerificationPassword(validation.data.password);
                     setShowVerification(true);
                     toast.info("For security, please verify your email address to continue.");
+                    setLoading(false);
                     return;
                 }
             }
@@ -113,15 +114,15 @@ export const useAuthFlow = () => {
                 body: { userId: signInData.user.id }
             });
 
-            if (statusError) {
+            if (statusError || !statusData?.success) {
                 console.error("2FA check error:", statusError);
-                toast.success("Welcome back!");
-                navigate("/", { replace: true });
+                toast.error("Security check failed. Please try signing in again.");
+                await supabase.auth.signOut();
                 return;
             }
 
             if (statusData?.enabled) {
-                const { error: sendError } = await supabase.functions.invoke('send-2fa-code', {
+                const { data: sendData, error: sendError } = await supabase.functions.invoke('send-2fa-code', {
                     body: {
                         userId: signInData.user.id,
                         email: statusData.email || signInData.user.email,
@@ -129,8 +130,8 @@ export const useAuthFlow = () => {
                     }
                 });
 
-                if (sendError) {
-                    toast.error("Failed to send 2FA code. Please try again.");
+                if (sendError || !sendData?.success) {
+                    toast.error(sendData?.error || "Failed to send 2FA code. Please try again.");
                     await supabase.auth.signOut();
                     return;
                 }
@@ -188,9 +189,15 @@ export const useAuthFlow = () => {
 
             // Always show OTP verification view for new signups to verify email
             // This ensures users must verify their email regardless of Supabase config
-            await supabase.functions.invoke('send-email-verification', {
+            const { data: verifyData, error: verifyError } = await supabase.functions.invoke('send-email-verification', {
                 body: { email: validation.data.email }
             });
+
+            if (verifyError || !verifyData?.success) {
+                toast.error(verifyData?.error || "Failed to send verification code. Please try resending.");
+                // If it failed but user was created, they can still sign in and trigger verification later
+                return;
+            }
 
             setVerificationEmail(validation.data.email);
             setVerificationPassword(validation.data.password);

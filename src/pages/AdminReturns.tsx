@@ -342,7 +342,7 @@ const AdminReturns = () => {
 
                       <div className="flex justify-between items-center pt-2 border-t">
                         <p className="text-sm text-muted-foreground">
-                          Requested: {format(new Date(returnRequest.created_at), "PPp")}
+                          Requested: {format(new Date(returnRequest.created_at || ""), "PPp")}
                         </p>
                         {returnRequest.refund_amount && (
                           <p className="font-semibold">

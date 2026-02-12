@@ -19,8 +19,8 @@ import { TableSkeleton } from "@/components/admin/TableSkeleton";
 
 type SaleSettings = {
   id: string;
-  sale_navbar_visible: boolean;
-  sale_active: boolean;
+  sale_navbar_visible: boolean | null;
+  sale_active: boolean | null;
   sale_title: string | null;
   sale_subtitle: string | null;
 };
@@ -29,13 +29,13 @@ type SaleBanner = {
   id: string;
   title: string;
   subtitle: string | null;
-  cta_text: string;
-  cta_link: string;
-  bg_gradient: string;
+  cta_text: string | null;
+  cta_link: string | null;
+  bg_gradient: string | null;
   badge: string | null;
-  icon_type: string;
-  position: number;
-  active: boolean;
+  icon_type: string | null;
+  position: number | null;
+  active: boolean | null;
 };
 
 type Product = {
@@ -44,7 +44,7 @@ type Product = {
   price: number;
   sale_price: number | null;
   image_url: string | null;
-  stripe_enabled: boolean;
+  stripe_enabled: boolean | null;
 };
 
 const iconOptions = [
@@ -181,12 +181,12 @@ const AdminSale = () => {
     setBannerFormData({
       title: banner.title,
       subtitle: banner.subtitle || "",
-      cta_text: banner.cta_text,
-      cta_link: banner.cta_link,
-      bg_gradient: banner.bg_gradient,
+      cta_text: banner.cta_text || "Shop Now",
+      cta_link: banner.cta_link || "",
+      bg_gradient: banner.bg_gradient || "from-red-500 via-orange-500 to-amber-500",
       badge: banner.badge || "",
-      icon_type: banner.icon_type,
-      active: banner.active,
+      icon_type: banner.icon_type || "zap",
+      active: banner.active ?? true,
     });
     setShowBannerDialog(true);
   };
@@ -399,7 +399,7 @@ const AdminSale = () => {
                         </TableHeader>
                         <TableBody>
                           {banners.map((banner) => {
-                            const IconComponent = getIconComponent(banner.icon_type);
+                            const IconComponent = getIconComponent(banner.icon_type || "");
                             return (
                               <TableRow key={banner.id}>
                                 <TableCell>
@@ -558,7 +558,7 @@ const AdminSale = () => {
                             </TableCell>
                             <TableCell>
                               <Switch
-                                checked={product.stripe_enabled}
+                                checked={!!product.stripe_enabled}
                                 onCheckedChange={(checked) => toggleProductStripe(product.id, checked)}
                               />
                             </TableCell>

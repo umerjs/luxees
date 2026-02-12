@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { z } from "zod";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { renderEmail } from "../_shared/templates.ts";
 
 const logger = createLogger('send-password-reset');
 
@@ -133,62 +134,16 @@ serve(async (req) => {
       });
 
     // Send email with the code
+    const { subject, html } = await renderEmail(supabase, "Password Reset", {
+      resetCode: code,
+      expiryTime: "15 minutes"
+    });
+
     const { error: emailError } = await resend.emails.send({
       from: 'Luxee Store <hello@verification.luxee.store>',
       to: [email],
-      subject: 'Reset Your Password - Luxee Store',
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        </head>
-        <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f8f6f3;">
-          <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f6f3; padding: 40px 20px;">
-            <tr>
-              <td align="center">
-                <table width="600" cellpadding="0" cellspacing="0" style="background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); overflow: hidden;">
-                  <!-- Header -->
-                  <tr>
-                    <td style="background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%); padding: 40px; text-align: center;">
-                      <h1 style="color: #d4af37; margin: 0; font-size: 28px; font-weight: bold;">LUXEE</h1>
-                      <p style="color: rgba(255,255,255,0.7); margin: 8px 0 0; font-size: 14px;">Password Reset</p>
-                    </td>
-                  </tr>
-                  <!-- Content -->
-                  <tr>
-                    <td style="padding: 40px;">
-                      <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Reset Your Password</h2>
-                      <p style="color: #4a4a5a; line-height: 1.7; margin: 0 0 20px;">
-                        We received a request to reset your password. Use the code below to complete the process:
-                      </p>
-                      <div style="background: #f8f6f3; padding: 30px; margin: 25px 0; text-align: center; border-radius: 8px; border: 2px solid #d4af37;">
-                        <p style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #d4af37; margin: 0;">${code}</p>
-                      </div>
-                      <p style="color: #4a4a5a; line-height: 1.7; margin: 0 0 10px;">
-                        This code will expire in <strong>15 minutes</strong>.
-                      </p>
-                      <p style="color: #6a6a7a; font-size: 14px; line-height: 1.7; margin: 20px 0 0;">
-                        If you didn't request a password reset, you can safely ignore this email. Your password will remain unchanged.
-                      </p>
-                    </td>
-                  </tr>
-                  <!-- Footer -->
-                  <tr>
-                    <td style="background: #f8f6f3; padding: 30px; text-align: center; border-top: 1px solid #e8e6e3;">
-                      <p style="color: #6a6a7a; font-size: 12px; margin: 0;">
-                        © 2024 Luxee Store. All rights reserved.
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </body>
-        </html>
-      `,
+      subject: subject,
+      html: html,
     });
 
     if (emailError) {
