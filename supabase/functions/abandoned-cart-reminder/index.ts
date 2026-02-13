@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { getSenderInfo } from '../_shared/templates.ts';
+import { validateAuth, checkAdminRole } from '../_shared/authHelper.ts';
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const INTERNAL_SECRET = Deno.env.get('INTERNAL_FUNCTION_SECRET');
@@ -16,15 +17,33 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Verify internal authentication if secret is configured
+  // Authentication Logic
+  let isAuthorized = false;
+
+  // 1. Check for Internal Secret (service-to-service)
   if (INTERNAL_SECRET) {
     const requestSecret = req.headers.get('x-internal-secret');
-    if (requestSecret !== INTERNAL_SECRET) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (requestSecret === INTERNAL_SECRET) {
+      isAuthorized = true;
     }
+  }
+
+  // 2. If not authorized yet, check for Admin JWT
+  if (!isAuthorized) {
+    const authResult = await validateAuth(req);
+    if (authResult.user) {
+      const isAdmin = await checkAdminRole(authResult.user.id);
+      if (isAdmin) {
+        isAuthorized = true;
+      }
+    }
+  }
+
+  if (!isAuthorized) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   try {

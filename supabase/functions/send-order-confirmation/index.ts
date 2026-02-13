@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { z } from "zod";
 import { renderEmail } from "../_shared/templates.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { validateAuth, checkAdminRole } from '../_shared/authHelper.ts';
 
 // Environment Variables
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -45,14 +46,33 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Authentication Logic
+  let isAuthorized = false;
+
+  // 1. Check for Internal Secret (service-to-service)
   if (INTERNAL_SECRET) {
     const requestSecret = req.headers.get('x-internal-secret');
-    if (requestSecret !== INTERNAL_SECRET) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (requestSecret === INTERNAL_SECRET) {
+      isAuthorized = true;
     }
+  }
+
+  // 2. If not authorized yet, check for Admin JWT
+  if (!isAuthorized) {
+    const authResult = await validateAuth(req);
+    if (authResult.user) {
+      const isAdmin = await checkAdminRole(authResult.user.id);
+      if (isAdmin) {
+        isAuthorized = true;
+      }
+    }
+  }
+
+  if (!isAuthorized) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   try {
