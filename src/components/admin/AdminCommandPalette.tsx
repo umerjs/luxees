@@ -180,6 +180,10 @@ export function AdminCommandPalette() {
                             <BarChart3 className="mr-2 h-4 w-4" />
                             <span>Analytics</span>
                         </CommandItem>
+                        <CommandItem onSelect={() => runCommand(() => navigate("/admin/emails"))}>
+                            <Mail className="mr-2 h-4 w-4" />
+                            <span>Email Marketing</span>
+                        </CommandItem>
                         <CommandItem onSelect={() => runCommand(() => navigate("/admin/settings"))}>
                             <Settings className="mr-2 h-4 w-4" />
                             <span>Settings</span>

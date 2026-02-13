@@ -1,7 +1,7 @@
-import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { SupabaseClient } from "@supabase/supabase-js";
 
 // Default email wrapper template with a modern luxury touch
-const defaultWrapper = (content: string, year: number) => `
+const defaultWrapper = (content: string, year: number, storeName: string) => `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +10,7 @@ const defaultWrapper = (content: string, year: number) => `
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
-  <title>LUXEE STORE</title>
+  <title>${storeName}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
     body {
@@ -28,7 +28,7 @@ const defaultWrapper = (content: string, year: number) => `
       <div style="display: inline-block; padding: 10px 20px; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 100px; margin-bottom: 20px;">
         <span style="color: #d4af37; font-size: 10px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase;">Excellence Defined</span>
       </div>
-      <h1 style="color: #ffffff; margin: 0; font-size: 36px; font-weight: 600; letter-spacing: 8px; text-transform: uppercase;">LUXEE</h1>
+      <h1 style="color: #ffffff; margin: 0; font-size: 36px; font-weight: 600; letter-spacing: 8px; text-transform: uppercase;">${storeName}</h1>
       <div style="width: 40px; height: 1px; background-color: #d4af37; margin: 20px auto;"></div>
     </div>
     
@@ -41,7 +41,7 @@ const defaultWrapper = (content: string, year: number) => `
     
     <!-- Footer -->
     <div style="padding: 40px; text-align: center; background-color: #faf9f7; border-top: 1px solid #f2eee8;">
-      <h2 style="color: #1a1a2e; font-size: 16px; font-weight: 600; letter-spacing: 3px; margin: 0 0 10px; text-transform: uppercase;">LUXEE STORE</h2>
+      <h2 style="color: #1a1a2e; font-size: 16px; font-weight: 600; letter-spacing: 3px; margin: 0 0 10px; text-transform: uppercase;">${storeName}</h2>
       <p style="color: #8a8a9a; font-size: 13px; font-weight: 300; margin: 0 0 25px; line-height: 1.6;">Where luxury meets your lifestyle. Every piece curated for the extraordinary.</p>
       
       <div style="margin-bottom: 25px;">
@@ -51,9 +51,9 @@ const defaultWrapper = (content: string, year: number) => `
       </div>
 
       <div style="border-top: 1px solid #eceae4; padding-top: 25px;">
-        <p style="color: #b5b5c0; font-size: 11px; margin: 0; font-weight: 400; letter-spacing: 0.5px;">&copy; ${year} LUXEE. Designed for the discerning individual.</p>
+        <p style="color: #b5b5c0; font-size: 11px; margin: 0; font-weight: 400; letter-spacing: 0.5px;">&copy; ${year} ${storeName}. Designed for the discerning individual.</p>
         <div style="margin-top: 15px;">
-          <a href="https://luxee-store.vercel.app/unsubscribe" style="color: #9a9ab0; font-size: 11px; text-decoration: underline;">Preference Center</a>
+          <a href="/unsubscribe" style="color: #9a9ab0; font-size: 11px; text-decoration: underline;">Preference Center</a>
         </div>
       </div>
     </div>
@@ -65,7 +65,7 @@ const defaultWrapper = (content: string, year: number) => `
 // Updated fallback templates with elevated copy
 const fallbackTemplates: Record<string, { subject: string; body: string }> = {
   "Welcome Email": {
-    subject: "Welcome to the World of Luxee, {{userName}}",
+    subject: "Welcome to {{company_name}}, {{userName}}",
     body: `
       <h2 style="color: #1a1a2e; margin: 0 0 24px; font-size: 24px; font-weight: 600; line-height: 1.3;">A Great Journey Begins Here.</h2>
       <p style="color: #4a4a5a; font-size: 16px; line-height: 1.8; margin-bottom: 30px;">Hi {{userName}}, it's a pleasure to have you with us. You've just stepped into a world where premium quality and impeccable style are the standard.</p>
@@ -78,12 +78,12 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         </ul>
       </div>
       <div style="text-align: center;">
-        <a href="https://luxee-store.vercel.app/products" style="background-color: #1a1a2e; color: #ffffff; padding: 18px 45px; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 12px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Explore Collection</a>
+        <a href="/products" style="background-color: #1a1a2e; color: #ffffff; padding: 18px 45px; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 12px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Explore Collection</a>
       </div>
     `
   },
   "Order Confirmation": {
-    subject: "Order Confirmation: #{{orderNumber}} - Luxee Store",
+    subject: "Order Confirmation: #{{orderNumber}} - {{company_name}}",
     body: `
       <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Thank you for your acquisition.</h2>
       <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">We have received your order <strong>#{{orderNumber}}</strong>. Our artisans are now preparing your selection with the utmost care.</p>
@@ -103,7 +103,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
     `
   },
   "Order Shipped": {
-    subject: "Your Luxee Selection is on its Way: #{{orderNumber}}",
+    subject: "Your {{company_name}} Selection is on its Way: #{{orderNumber}}",
     body: `
       <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Your selection has been dispatched.</h2>
       <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, we are pleased to inform you that your order <strong>#{{orderNumber}}</strong> is now in transit.</p>
@@ -123,7 +123,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
     `
   },
   "Order Delivered": {
-    subject: "Delivered: Your Luxee Order #{{orderNumber}}",
+    subject: "Delivered: Your {{company_name}} Order #{{orderNumber}}",
     body: `
       <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">Your delivery is complete.</h2>
       <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">Hi {{userName}}, your order <strong>#{{orderNumber}}</strong> has been successfully delivered. We hope your new acquisition brings you immense satisfaction.</p>
@@ -131,7 +131,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       <div style="margin: 35px 0; padding: 30px; border-radius: 16px; background-color: #faf9f7; border: 1px solid #f2eee8; text-align: center;">
         <p style="margin: 0; color: #1a1a2e; font-size: 16px; font-weight: 600;">Share Your Experience</p>
         <p style="margin: 10px 0 20px; color: #8a8a9a; font-size: 14px;">We invite you to share your thoughts on your recent selection.</p>
-        <a href="https://luxee-store.vercel.app/account/orders/{{orderId}}" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 12px 25px; text-decoration: none; font-weight: 600; font-size: 12px; border-radius: 8px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Write a Review</a>
+        <a href="/account/orders/{{orderId}}" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 12px 25px; text-decoration: none; font-weight: 600; font-size: 12px; border-radius: 8px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Write a Review</a>
       </div>
       
       <p style="color: #6a6a7a; font-size: 14px;">Should you require any further assistance, our concierge team remains at your disposal.</p>
@@ -142,7 +142,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
     body: `
       <div style="text-align: center;">
         <h2 style="color: #1a1a2e; margin: 0 0 10px; font-size: 22px;">Security Verification</h2>
-        <p style="color: #6a6a7a; font-size: 14px; margin-bottom: 35px;">Enter the following code to continue to your Luxee account.</p>
+        <p style="color: #6a6a7a; font-size: 14px; margin-bottom: 35px;">Enter the following code to continue to your {{company_name}} account.</p>
         
         <div style="background: linear-gradient(to right, #faf9f7, #ffffff, #faf9f7); padding: 40px; border-radius: 16px; border: 1px dashed #d4af37; margin: 0 auto 35px; display: inline-block; min-width: 250px;">
           <span style="font-size: 42px; font-weight: 600; letter-spacing: 12px; color: #1a1a2e; margin-left: 12px;">{{code}}</span>
@@ -153,10 +153,10 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
     `
   },
   "Newsletter Welcome": {
-    subject: "The Luxee Circle: Welcome Aboard",
+    subject: "{{company_name}}: Welcome Aboard",
     body: `
       <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px; text-align: center;">Welcome to the Inner Circle.</h2>
-      <p style="color: #4a4a5a; line-height: 1.8; font-size: 16px; text-align: center; margin-bottom: 35px;">You've successfully subscribed to the Luxee Digest. Prepare for a curated gallery of inspiration, craft, and exclusivity.</p>
+      <p style="color: #4a4a5a; line-height: 1.8; font-size: 16px; text-align: center; margin-bottom: 35px;">You've successfully subscribed to our digest. Prepare for a curated gallery of inspiration, craft, and exclusivity.</p>
       
       <div style="display: table; width: 100%; border-collapse: separate; border-spacing: 10px;">
         <div style="display: table-cell; width: 50%; background-color: #faf9f7; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #f2eee8;">
@@ -172,7 +172,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       </div>
       
       <div style="margin-top: 40px; text-align: center;">
-        <a href="https://luxee-store.vercel.app/products" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 15px 35px; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 10px; display: inline-block; letter-spacing: 2px; text-transform: uppercase;">View Recent Drops</a>
+        <a href="/products" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 15px 35px; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 10px; display: inline-block; letter-spacing: 2px; text-transform: uppercase;">View Recent Drops</a>
       </div>
     `
   },
@@ -231,7 +231,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
     subject: "New Order Received: #{{orderNumber}}",
     body: `
       <h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 24px;">New Order Notification</h2>
-      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">A new order has been placed on the Luxee Store.</p>
+      <p style="color: #4a4a5a; line-height: 1.7; font-size: 16px;">A new order has been placed on the {{company_name}} Store.</p>
       
       <div style="margin: 35px 0; padding: 30px; border-radius: 16px; background-color: #faf9f7; border: 1px solid #f2eee8;">
         <p style="margin: 0 0 10px; color: #1a1a2e; font-size: 14px;"><strong>Order Number:</strong> #{{orderNumber}}</p>
@@ -243,6 +243,23 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
     `
   }
 };
+
+export async function getSenderInfo(supabaseClient: SupabaseClient) {
+  const { data: storeSettings } = await supabaseClient
+    .from("store_settings")
+    .select("key, value")
+    .in("key", ["store_name", "sender_email"]);
+
+  const settingsMap = (storeSettings || []).reduce((acc: any, s: any) => {
+    acc[s.key] = s.value;
+    return acc;
+  }, {});
+
+  return {
+    storeName: settingsMap.store_name || "Store",
+    senderEmail: settingsMap.sender_email || "no-reply@verification.store"
+  };
+}
 
 export async function renderEmail(
   supabaseClient: SupabaseClient,
@@ -272,9 +289,12 @@ export async function renderEmail(
     body = template.body;
   }
 
+  // Fetch store name for branding
+  const { storeName } = await getSenderInfo(supabaseClient);
+
   const allVariables: Record<string, string> = {
     year: new Date().getFullYear().toString(),
-    company_name: "LUXEE",
+    company_name: storeName,
   };
 
   Object.entries(variables).forEach(([key, value]) => {
@@ -287,15 +307,17 @@ export async function renderEmail(
     body = body.replace(placeholder, value);
   });
 
-  const html = defaultWrapper(body, new Date().getFullYear());
+  const html = defaultWrapper(body, new Date().getFullYear(), storeName);
   return { subject, html };
 }
 
-export function renderSimpleEmail(
+export async function renderSimpleEmail(
+  supabaseClient: SupabaseClient,
   subject: string,
   message: string
-): string {
+): Promise<string> {
+  const { storeName } = await getSenderInfo(supabaseClient);
   const year = new Date().getFullYear();
-  const body = `<h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 22px;">Message from LUXEE</h2><p style="color: #4a4a5a; line-height: 1.8; font-size: 16px;">${message}</p>`;
-  return defaultWrapper(body, year);
+  const body = `<h2 style="color: #1a1a2e; margin: 0 0 20px; font-size: 22px;">Message from ${storeName}</h2><p style="color: #4a4a5a; line-height: 1.8; font-size: 16px;">${message}</p>`;
+  return defaultWrapper(body, year, storeName);
 }

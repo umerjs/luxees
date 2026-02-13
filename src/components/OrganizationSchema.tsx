@@ -1,21 +1,24 @@
 import { useEffect } from "react";
 import { generateOrganizationSchema } from "@/lib/structuredData";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 /**
  * Component that injects organization structured data into the page head
  * Should be included once in the root layout/page
  */
 export const OrganizationSchema = () => {
+  const { settings } = useStoreSettings();
+
   useEffect(() => {
     // Create script element
     const script = document.createElement("script");
     script.type = "application/ld+json";
-    script.text = JSON.stringify(generateOrganizationSchema());
+    script.text = JSON.stringify(generateOrganizationSchema(settings));
     script.id = "organization-schema";
-    
+
     // Append to head
     document.head.appendChild(script);
-    
+
     // Cleanup on unmount
     return () => {
       const existingScript = document.getElementById("organization-schema");
@@ -24,6 +27,6 @@ export const OrganizationSchema = () => {
       }
     };
   }, []);
-  
+
   return null;
 };

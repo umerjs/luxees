@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 interface EmployeeNavigationProps {
   role: string | null;
@@ -37,6 +38,7 @@ const roleSpecificItems = [
 ];
 
 export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps) => {
+  const { settings } = useStoreSettings();
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -70,7 +72,7 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
             <Package className="h-6 w-6 text-white" />
           </div>
           <span className="font-display font-bold text-xl bg-gradient-to-r from-indigo-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
-            LUXE Staff
+            {settings.store_name} Staff
           </span>
         </div>
       </div>

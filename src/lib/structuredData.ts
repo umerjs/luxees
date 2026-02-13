@@ -56,28 +56,31 @@ interface BreadcrumbSchema {
   }>;
 }
 
-export const generateOrganizationSchema = (): OrganizationSchema => {
-  const baseUrl = "https://luxurious-store.vercel.app";
-  
+export const generateOrganizationSchema = (settings?: any): OrganizationSchema => {
+  const baseUrl = window.location.origin;
+  const storeName = settings?.store_name || "LUXE Premium Fashion";
+  const storeEmail = settings?.support_email || "contact@luxefashion.com";
+  const storePhone = settings?.store_phone || "+1-555-LUXE-SHOP";
+
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "LUXE Premium Fashion",
+    name: storeName,
     url: baseUrl,
-    logo: `${baseUrl}/assets/hero-banner-BXWkFNj9.jpg`,
-    description: "Discover timeless pieces that define modern elegance. Premium fashion clothing and accessories.",
+    logo: `${baseUrl}/assets/hero-banner.jpg`, // Adjust this if logo is dynamic
+    description: settings?.footer_description || "Discover timeless pieces that define modern elegance.",
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+1-555-LUXE-SHOP",
+      telephone: storePhone,
       contactType: "Customer Service",
-      email: "contact@luxefashion.com",
+      email: storeEmail,
       availableLanguage: ["English"]
     },
     sameAs: [
-      "https://facebook.com/luxefashion",
-      "https://instagram.com/luxefashion",
-      "https://twitter.com/luxefashion"
-    ]
+      settings?.social_facebook || "#",
+      settings?.social_instagram || "#",
+      settings?.social_x || "#"
+    ].filter(link => link && link !== "#")
   };
 };
 
@@ -95,43 +98,43 @@ export const generateProductSchema = (
 ): ProductSchema => {
   const baseUrl = "https://luxurious-store.vercel.app";
   const productUrl = `${baseUrl}/products/${product.id}`;
-  
+
   // Prepare images array
   const images = [
     product.image_url || `${baseUrl}/placeholder.svg`,
     ...additionalImages
   ].filter(Boolean);
-  
+
   // Determine availability based on stock
-  const availability = product.stock > 0 
-    ? "https://schema.org/InStock" 
+  const availability = product.stock > 0
+    ? "https://schema.org/InStock"
     : "https://schema.org/OutOfStock";
-  
+
   // Price valid for 1 year from now
   const priceValidUntil = new Date();
   priceValidUntil.setFullYear(priceValidUntil.getFullYear() + 1);
-  
+
   const schema: ProductSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     image: images,
-    description: product.description || `Premium ${product.name} from LUXE Fashion`,
+    description: product.description || `Premium ${product.name}`,
     sku: product.id,
     brand: {
       "@type": "Brand",
-      name: "LUXE"
+      name: "LUXEE"
     },
     offers: {
       "@type": "Offer",
       url: productUrl,
-      priceCurrency: "USD",
+      priceCurrency: "PKR",
       price: product.price.toFixed(2),
       availability,
       priceValidUntil: priceValidUntil.toISOString().split('T')[0]
     }
   };
-  
+
   // Add aggregate rating if available
   if (aggregateRating && aggregateRating.count > 0) {
     schema.aggregateRating = {
@@ -140,7 +143,7 @@ export const generateProductSchema = (
       reviewCount: aggregateRating.count.toString()
     };
   }
-  
+
   return schema;
 };
 

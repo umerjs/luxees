@@ -151,14 +151,18 @@ const AppContent = () => {
   );
 };
 
+import { StoreSettingsProvider } from "@/contexts/StoreSettingsContext";
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
+      <StoreSettingsProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </StoreSettingsProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

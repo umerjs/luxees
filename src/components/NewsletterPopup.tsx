@@ -6,8 +6,10 @@ import { toast } from "sonner";
 import { Mail, ArrowRight, CheckCircle2, Sparkles, Gift, X, Star, Crown, Percent } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 export const NewsletterPopup = () => {
+  const { settings } = useStoreSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,7 +41,7 @@ export const NewsletterPopup = () => {
 
       setIsSuccess(true);
       localStorage.setItem("newsletter-popup-seen", "true");
-      toast.success("Welcome to the LUXEES VIP Club!");
+      toast.success(`Welcome to the ${settings.store_name} VIP Club!`);
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
     } finally {
@@ -50,7 +52,7 @@ export const NewsletterPopup = () => {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="max-w-[520px] p-0 border-none bg-transparent shadow-none sm:rounded-3xl overflow-visible">
-        <DialogTitle className="sr-only">Join LUXEES Newsletter</DialogTitle>
+        <DialogTitle className="sr-only">Join {settings.store_name} Newsletter</DialogTitle>
         <DialogDescription className="sr-only">Get an exclusive 15% discount on your next order.</DialogDescription>
 
         <motion.div
@@ -61,7 +63,7 @@ export const NewsletterPopup = () => {
         >
           {/* Premium Gradient Background */}
           <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/5" />
-          
+
           {/* Animated Glow Effects */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <motion.div
@@ -129,7 +131,7 @@ export const NewsletterPopup = () => {
                   {/* Icon */}
                   <div className="mb-6 relative">
                     <motion.div
-                      animate={{ 
+                      animate={{
                         y: [0, -8, 0],
                         rotateZ: [0, 2, -2, 0]
                       }}
@@ -237,7 +239,7 @@ export const NewsletterPopup = () => {
                   >
                     <CheckCircle2 className="w-12 h-12 text-green-500" />
                   </motion.div>
-                  
+
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -248,7 +250,7 @@ export const NewsletterPopup = () => {
                       Check your inbox for your exclusive <span className="text-primary font-semibold">15% OFF</span> code.
                     </p>
                   </motion.div>
-                  
+
                   <Button
                     onClick={handleClose}
                     className="w-full h-12 bg-gradient-to-r from-primary to-accent hover:opacity-90 text-primary-foreground rounded-xl font-semibold shadow-lg"

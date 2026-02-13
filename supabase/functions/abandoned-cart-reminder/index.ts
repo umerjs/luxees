@@ -2,6 +2,7 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { getSenderInfo } from '../_shared/templates.ts';
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const INTERNAL_SECRET = Deno.env.get('INTERNAL_FUNCTION_SECRET');
@@ -174,6 +175,8 @@ const handler = async (req: Request): Promise<Response> => {
           continue;
         }
 
+        const { storeName, senderEmail } = await getSenderInfo(supabaseAdmin);
+
         // Generate email HTML
         const itemsHtml = formattedCartItems
           .map(
@@ -214,7 +217,7 @@ const handler = async (req: Request): Promise<Response> => {
       </p>
       
       <p style="color: #333; font-size: 16px; line-height: 26px; margin: 16px 40px;">
-        We noticed you left some items in your cart. Don't worry, we've saved them for you!
+        We noticed you left some items in your cart at ${storeName}. Don't worry, we've saved them for you!
       </p>
  
       <div style="margin: 32px 40px; padding: 24px; background-color: #f8f9fa; border-radius: 8px;">
@@ -240,11 +243,11 @@ const handler = async (req: Request): Promise<Response> => {
       </p>
  
       <p style="color: #666; font-size: 14px; line-height: 24px; margin: 32px 40px 16px;">
-        If you have any questions, feel free to reach out to our support team.
+        If you have any questions, feel free to reach out to our support team at ${storeName}.
       </p>
  
       <p style="color: #898989; font-size: 12px; line-height: 22px; margin: 32px 40px; text-align: center;">
-        © ${new Date().getFullYear()} Your Store. All rights reserved.
+        © ${new Date().getFullYear()} ${storeName}. All rights reserved.
       </p>
     </div>
   </body>
@@ -253,7 +256,7 @@ const handler = async (req: Request): Promise<Response> => {
 
         // Send email via Resend
         const { error: emailError } = await resend.emails.send({
-          from: "Luxee Store <hello@verification.luxee.store>",
+          from: `${storeName} <${senderEmail}>`,
           to: [profile.email],
           subject: "You left items in your cart! 🛒",
           html,

@@ -2,6 +2,7 @@ import { Banknote, CreditCard, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 interface PaymentMethodProps {
     method: "cod" | "stripe";
@@ -20,60 +21,77 @@ export const PaymentMethod = ({
     onStripeCheckout,
     isCartEmpty
 }: PaymentMethodProps) => {
+    const { settings } = useStoreSettings();
+
+    // Fallback if both are disabled
+    if (!settings.cod_enabled && !settings.stripe_enabled) {
+        return (
+            <Alert variant="destructive">
+                <AlertDescription>
+                    No payment methods are currently available. Please contact support.
+                </AlertDescription>
+            </Alert>
+        );
+    }
+
     return (
         <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button
-                    type="button"
-                    onClick={() => onSelect("cod")}
-                    className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "cod"
-                        ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
-                        : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
-                        }`}
-                >
-                    <div className="flex items-center justify-between w-full mb-4">
-                        <div className={`p-3 rounded-xl ${method === 'cod' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                            <Banknote className="h-6 w-6" />
-                        </div>
-                        {method === 'cod' && (
-                            <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
-                                <CheckCircle2 className="h-4 w-4" />
+                {settings.cod_enabled && (
+                    <button
+                        type="button"
+                        onClick={() => onSelect("cod")}
+                        className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "cod"
+                            ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
+                            : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
+                            }`}
+                    >
+                        <div className="flex items-center justify-between w-full mb-4">
+                            <div className={`p-3 rounded-xl ${method === 'cod' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                                <Banknote className="h-6 w-6" />
                             </div>
-                        )}
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-lg mb-1">Cash on Delivery</h3>
-                        <p className="text-xs text-slate-500 leading-relaxed">
-                            Pay securely upon arrival. Pakistan's most trusted payment preference.
-                        </p>
-                    </div>
-                </button>
+                            {method === 'cod' && (
+                                <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                                    <CheckCircle2 className="h-4 w-4" />
+                                </div>
+                            )}
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-lg mb-1">Cash on Delivery</h3>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                                Pay securely upon arrival. Pakistan's most trusted payment preference.
+                            </p>
+                        </div>
+                    </button>
+                )}
 
-                <button
-                    type="button"
-                    onClick={() => onSelect("stripe")}
-                    className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "stripe"
-                        ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
-                        : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
-                        }`}
-                >
-                    <div className="flex items-center justify-between w-full mb-4">
-                        <div className={`p-3 rounded-xl ${method === 'stripe' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                            <CreditCard className="h-6 w-6" />
-                        </div>
-                        {method === 'stripe' && (
-                            <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
-                                <CheckCircle2 className="h-4 w-4" />
+                {settings.stripe_enabled && (
+                    <button
+                        type="button"
+                        onClick={() => onSelect("stripe")}
+                        className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "stripe"
+                            ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
+                            : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
+                            }`}
+                    >
+                        <div className="flex items-center justify-between w-full mb-4">
+                            <div className={`p-3 rounded-xl ${method === 'stripe' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                                <CreditCard className="h-6 w-6" />
                             </div>
-                        )}
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-lg mb-1">Digital Payment</h3>
-                        <p className="text-xs text-slate-500 leading-relaxed">
-                            Pay with Credit/Debit card via Stripe. 100% secure encrypted gateway.
-                        </p>
-                    </div>
-                </button>
+                            {method === 'stripe' && (
+                                <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                                    <CheckCircle2 className="h-4 w-4" />
+                                </div>
+                            )}
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-lg mb-1">Digital Payment</h3>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                                Pay with Credit/Debit card via Stripe. 100% secure encrypted gateway.
+                            </p>
+                        </div>
+                    </button>
+                )}
             </div>
 
             <AnimatePresence mode="wait">

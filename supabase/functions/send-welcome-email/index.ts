@@ -1,7 +1,7 @@
 import { serve } from "std/http/server.ts";
 import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
-import { renderEmail } from "../_shared/templates.ts";
+import { renderEmail, getSenderInfo } from "../_shared/templates.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -65,8 +65,10 @@ serve(async (req: Request): Promise<Response> => {
       email: userEmail,
     });
 
+    const { storeName, senderEmail } = await getSenderInfo(supabase);
+
     const emailResponse = await resend.emails.send({
-      from: "LUXEE <onboarding@resend.dev>",
+      from: `${storeName} <${senderEmail}>`,
       to: [userEmail],
       subject,
       html,

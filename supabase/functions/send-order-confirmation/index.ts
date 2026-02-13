@@ -61,6 +61,20 @@ serve(async (req) => {
 
     console.log('Processing email:', validatedData);
 
+    // Fetch store settings for sender info
+    const { data: storeSettings } = await supabaseClient
+      .from('store_settings')
+      .select('key, value')
+      .in('key', ['store_name', 'sender_email']);
+
+    const settingsMap = (storeSettings || []).reduce((acc: any, s: any) => {
+      acc[s.key] = s.value;
+      return acc;
+    }, {});
+
+    const storeName = settingsMap.store_name || 'Luxee Store';
+    const senderEmail = settingsMap.sender_email || 'hello@verification.luxee.store';
+
     let subject = '';
     let html = '';
     let toEmail = '';
@@ -214,7 +228,7 @@ serve(async (req) => {
 
       for (const adminEmail of validatedData.adminEmails) {
         await resend.emails.send({
-          from: 'LUXEE Admin <hello@verification.luxee.store>',
+          from: `${storeName} Admin <${senderEmail}>`,
           to: [adminEmail],
           subject: s,
           html: h,
@@ -231,7 +245,7 @@ serve(async (req) => {
 
       for (const adminEmail of validatedData.adminEmails) {
         await resend.emails.send({
-          from: 'LUXEE Admin <hello@verification.luxee.store>',
+          from: `${storeName} Admin <${senderEmail}>`,
           to: [adminEmail],
           subject: s,
           html: h,
@@ -242,7 +256,7 @@ serve(async (req) => {
 
     if (toEmail && subject && html) {
       const emailResponse = await resend.emails.send({
-        from: 'LUXEE <hello@verification.luxee.store>',
+        from: `${storeName} <${senderEmail}>`,
         to: [toEmail],
         subject,
         html,

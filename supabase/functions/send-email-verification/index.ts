@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { z } from "zod";
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { renderEmail } from '../_shared/templates.ts';
+import { renderEmail, getSenderInfo } from '../_shared/templates.ts';
 
 const logger = createLogger('send-email-verification');
 
@@ -116,8 +116,10 @@ serve(async (req) => {
       code: code,
     });
 
+    const { storeName, senderEmail } = await getSenderInfo(supabase);
+
     const { error: emailError } = await resend.emails.send({
-      from: 'LUXEE <hello@verification.luxee.store>',
+      from: `${storeName} <${senderEmail}>`,
       to: [email],
       subject: renderedSubject,
       html: renderedHtml,

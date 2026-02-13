@@ -97,14 +97,14 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         document.documentElement.classList.contains("dark")
     );
 
-    // Fetch pending orders count for badge
-    const { data: pendingOrdersCount = 0 } = useQuery({
-        queryKey: ["admin-pending-orders-count"],
+    // Fetch active orders count for badge (including pending, processing, and shipped)
+    const { data: activeOrdersCount = 0 } = useQuery({
+        queryKey: ["admin-active-orders-count"],
         queryFn: async () => {
             const { count, error } = await supabase
                 .from("orders")
                 .select("*", { count: "exact", head: true })
-                .eq("status", "pending");
+                .in("status", ["pending", "processing", "shipped"]);
             if (error) throw error;
             return count || 0;
         },
@@ -164,7 +164,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         {
             label: "Operations",
             items: [
-                { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrdersCount },
+                { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: activeOrdersCount },
                 { to: "/admin/returns", label: "Returns", icon: LogOut },
                 { to: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingCart },
                 { to: "/admin/sale", label: "Sales & Promos", icon: Percent },
@@ -183,7 +183,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         {
             label: "Communications",
             items: [
-                { to: "/admin/emails", label: "Email Logs", icon: Mail },
+                { to: "/admin/emails", label: "Email Marketing", icon: Mail },
                 { to: "/admin/email-templates", label: "Templates", icon: FileText },
                 { to: "/admin/messages", label: "Messages", icon: MessageSquare },
                 { to: "/admin/reviews", label: "Reviews", icon: Star },

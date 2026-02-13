@@ -9,10 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobApplicationDialog } from "@/components/JobApplicationDialog";
 import { useState } from "react";
 import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 const Careers = () => {
   const [selectedJob, setSelectedJob] = useState<{ id: string; title: string } | null>(null);
   const [isApplicationDialogOpen, setIsApplicationDialogOpen] = useState(false);
+  const { settings } = useStoreSettings();
 
   const { data: openings = [], isLoading } = useQuery({
     queryKey: ["job-postings"],
@@ -47,18 +49,18 @@ const Careers = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
-        title="Careers at LUXE | Join Our Fashion Team"
-        description="Join the LUXE team! Explore exciting career opportunities in fashion retail, design, and more. Competitive benefits and growth opportunities."
-        keywords="fashion jobs, retail careers, luxe careers, fashion industry jobs"
+        title={`Careers at ${settings.store_name} | Join Our Fashion Team`}
+        description={`Join the ${settings.store_name} team! Explore exciting career opportunities in fashion retail, design, and more.`}
+        keywords={`fashion jobs, retail careers, ${settings.store_name.toLowerCase()} careers, fashion industry jobs`}
         canonicalUrl="/careers"
         structuredData={generateWebPageSchema({
-          name: "Careers at LUXE",
+          name: `Careers at ${settings.store_name}`,
           description: "Join our team and be part of redefining modern fashion.",
-          url: "https://luxurious-store.vercel.app/careers",
+          url: `${window.location.origin}/careers`,
         })}
       />
       <Navigation />
-      
+
       {/* Hero Section */}
       <section className="hero-gradient py-20 border-b">
         <div className="container mx-auto px-4 text-center">
@@ -72,10 +74,10 @@ const Careers = () => {
       {/* Why LUXE Section */}
       <section className="container mx-auto px-4 py-20">
         <div className="max-w-4xl mx-auto text-center mb-16">
-          <h2 className="text-4xl font-bold mb-6">Why Work at LUXE?</h2>
+          <h2 className="text-4xl font-bold mb-6">Why Work at {settings.store_name}?</h2>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            At LUXE, we believe in nurturing talent, fostering creativity, and building a culture 
-            where everyone can thrive. Join us in creating exceptional fashion experiences and 
+            At {settings.store_name}, we believe in nurturing talent, fostering creativity, and building a culture
+            where everyone can thrive. Join us in creating exceptional fashion experiences and
             making a positive impact in the industry.
           </p>
         </div>
@@ -122,35 +124,35 @@ const Careers = () => {
               </Card>
             ) : (
               openings.map((job) => (
-              <Card key={job.id} className="p-6 hover:shadow-lg transition-shadow">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold mb-2">{job.title}</h3>
-                    <p className="text-muted-foreground mb-4">{job.description}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Briefcase className="h-4 w-4" />
-                        {job.department}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MapPin className="h-4 w-4" />
-                        {job.location}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
-                        {job.type}
-                      </span>
+                <Card key={job.id} className="p-6 hover:shadow-lg transition-shadow">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold mb-2">{job.title}</h3>
+                      <p className="text-muted-foreground mb-4">{job.description}</p>
+                      <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Briefcase className="h-4 w-4" />
+                          {job.department}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-4 w-4" />
+                          {job.location}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-4 w-4" />
+                          {job.type}
+                        </span>
+                      </div>
                     </div>
+                    <Button
+                      variant="outline"
+                      className="group"
+                      onClick={() => handleApplyClick({ id: job.id, title: job.title })}
+                    >
+                      Apply Now
+                      <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                    </Button>
                   </div>
-                  <Button 
-                    variant="outline" 
-                    className="group"
-                    onClick={() => handleApplyClick({ id: job.id, title: job.title })}
-                  >
-                    Apply Now
-                    <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </div>
                 </Card>
               ))
             )}
@@ -163,7 +165,7 @@ const Careers = () => {
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl font-bold mb-4">Don't see the right role?</h2>
           <p className="text-lg text-muted-foreground mb-8">
-            We're always looking for talented individuals. Send us your resume and we'll keep 
+            We're always looking for talented individuals. Send us your resume and we'll keep
             you in mind for future opportunities.
           </p>
           <Button size="lg" className="gradient-primary btn-glow">Send Your Resume</Button>

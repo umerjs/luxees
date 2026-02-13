@@ -5,8 +5,10 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 export const Footer = () => {
+  const { settings } = useStoreSettings();
   const [email, setEmail] = useState("");
   const { toast } = useToast();
 
@@ -28,35 +30,43 @@ export const Footer = () => {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
             <h3 className="text-2xl font-bold tracking-tighter mb-4">
-              <span className="text-gradient">LUXE</span>
+              <span className="text-gradient">{settings.store_name}</span>
             </h3>
             <p className="text-sm text-muted-foreground mb-6 max-w-xs">
-              Premium fashion for the modern lifestyle. Elevating your everyday look with timeless essentials.
+              {settings.footer_description}
             </p>
             <div className="flex gap-4">
               <a
-                href="#"
+                href={settings.social_facebook}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover-lift hover:text-primary transition-all text-muted-foreground"
                 aria-label="Follow us on Facebook"
               >
                 <FacebookIcon className="h-5 w-5" />
               </a>
               <a
-                href="#"
+                href={settings.social_instagram}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover-lift hover:text-primary transition-all text-muted-foreground"
                 aria-label="Follow us on Instagram"
               >
                 <InstagramIcon className="h-5 w-5" />
               </a>
               <a
-                href="#"
+                href={settings.social_whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover-lift hover:text-primary transition-all text-muted-foreground"
                 aria-label="Chat on WhatsApp"
               >
                 <WhatsAppIcon className="h-5 w-5" />
               </a>
               <a
-                href="#"
+                href={settings.social_x}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover-lift hover:text-primary transition-all text-muted-foreground"
                 aria-label="Follow us on X (formerly Twitter)"
               >
@@ -187,7 +197,7 @@ export const Footer = () => {
         </div>
 
         <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p>© 2025 LUXE. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {settings.store_name}. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,9 @@
 import { serve } from "std/http/server.ts";
 import { Resend } from "resend";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { getSenderInfo } from '../_shared/templates.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
@@ -153,13 +155,13 @@ serve(async (req) => {
 
             <div style="border-top: 1px solid #e6ebf1; padding: 20px 30px; background-color: #f9fafb;">
               <p style="color: #6b7280; font-size: 12px; line-height: 18px; margin: 5px 0; text-align: center;">
-                This is an automated security notification from Luxee Store
+                This is an automated security notification from {{company_name}}
               </p>
               <p style="color: #6b7280; font-size: 12px; line-height: 18px; margin: 5px 0; text-align: center;">
                 Email sent to: ${email}
               </p>
               <p style="color: #9ca3af; font-size: 12px; line-height: 18px; margin: 5px 0; text-align: center;">
-                © ${new Date().getFullYear()} Luxee Store. All rights reserved.
+                © ${new Date().getFullYear()} {{company_name}}. All rights reserved.
               </p>
             </div>
           </div>
@@ -167,11 +169,18 @@ serve(async (req) => {
       </html>
     `;
 
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
+
+    const { storeName, senderEmail } = await getSenderInfo(supabase);
+
     const { data, error } = await resend.emails.send({
-      from: 'Luxee Security <security@verification.luxee.store>',
+      from: `${storeName} Security <${senderEmail}>`,
       to: [email],
       subject,
-      html,
+      html: html.replaceAll('Luxee Store', storeName),
     });
 
     if (error) {

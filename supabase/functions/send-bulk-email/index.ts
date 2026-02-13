@@ -113,8 +113,22 @@ serve(async (req) => {
 
     console.log(`Sending campaign to ${subscribers.length} subscribers`);
 
+    // Fetch store name for sender
+    const { data: storeSettings } = await supabaseClient
+      .from('store_settings')
+      .select('key, value')
+      .in('key', ['store_name', 'sender_email']);
+
+    const settingsMap = (storeSettings || []).reduce((acc: any, s: any) => {
+      acc[s.key] = s.value;
+      return acc;
+    }, {});
+
+    const storeName = settingsMap.store_name || 'Luxee Store';
+    const senderEmail = settingsMap.sender_email || 'hello@verification.luxee.store';
+
     // Generate email HTML
-    const emailHtml = renderSimpleEmail(validatedData.subject, validatedData.message);
+    const emailHtml = await renderSimpleEmail(supabaseClient, validatedData.subject, validatedData.message);
 
     // Split into batches of 50 (Resend limit)
     const emailList = subscribers.map(s => s.email);
@@ -131,7 +145,7 @@ serve(async (req) => {
     for (const batch of batches) {
       try {
         const emailResponse = await resend.emails.send({
-          from: 'Luxee Store <hello@verification.luxee.store>',
+          from: `${storeName} <${senderEmail}>`,
           to: batch,
           subject: validatedData.subject,
           html: emailHtml,

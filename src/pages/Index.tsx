@@ -21,8 +21,9 @@ import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { PromoBannerSlider } from "@/components/PromoBannerSlider";
-import { useImagePreload } from "@/hooks/useImagePreload";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 import { SEOHead, generateLocalBusinessSchema } from "@/components/SEOHead";
+import { useImagePreload } from "@/hooks/useImagePreload";
 
 // Define types outside component
 type DBProduct = {
@@ -83,14 +84,16 @@ const Index = () => {
     transition: { duration: 4, repeat: Infinity as number },
   };
 
+  const { settings } = useStoreSettings();
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
-        title="LUXE - Premium Fashion Store | Shop Luxury Clothing & Accessories"
-        description="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at LUXE. Free shipping on orders over PKR 5,000."
-        keywords="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals, cozy style, online fashion store"
+        title="Premium Fashion Store"
+        description={settings.footer_description || "Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals."}
+        keywords="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals"
         canonicalUrl="/"
-        structuredData={generateLocalBusinessSchema()}
+        structuredData={generateLocalBusinessSchema(settings)}
       />
       <OrganizationSchema />
       <AccessibilityNav />

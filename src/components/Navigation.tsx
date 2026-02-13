@@ -16,7 +16,10 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
+
 export const Navigation = () => {
+  const { settings } = useStoreSettings();
   const { toast } = useToast();
   const { cartCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -145,7 +148,7 @@ export const Navigation = () => {
               <Sparkles className="h-6 w-6 text-amber-500 relative z-10 transition-transform group-hover:rotate-12" />
               <span className="text-2xl font-bold tracking-tighter relative z-10">
                 <span className="bg-gradient-to-r from-amber-600 via-pink-600 to-purple-600 bg-clip-text text-transparent">
-                  LUXE
+                  {settings.store_name}
                 </span>
               </span>
             </motion.div>

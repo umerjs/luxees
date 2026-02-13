@@ -1,18 +1,82 @@
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { CreditCard, Wallet, CheckCircle } from "lucide-react";
+import { CreditCard, Wallet, CheckCircle, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
-/**
- * Payment Settings Component
- * 
- * Note: This uses Stripe integration configured via environment variables.
- * Payment method configuration is handled through Lovable Cloud secrets.
- */
 export function PaymentSettings() {
-  // Stripe is configured via environment secrets
-  const stripeEnabled = true; // Always available via Lovable Cloud
+  const { refreshSettings } = useStoreSettings();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [settings, setSettings] = useState({
+    stripe_enabled: true,
+    cod_enabled: true
+  });
+
+  useEffect(() => {
+    fetchPaymentSettings();
+  }, []);
+
+  const fetchPaymentSettings = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('store_settings')
+        .select('key, value')
+        .in('key', ['stripe_enabled', 'cod_enabled']);
+
+      if (error) throw error;
+
+      if (data) {
+        const mapped = data.reduce((acc: any, item: any) => {
+          acc[item.key] = item.value === 'true';
+          return acc;
+        }, {});
+
+        setSettings({
+          stripe_enabled: mapped.stripe_enabled ?? true,
+          cod_enabled: mapped.cod_enabled ?? true
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching payment settings:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleSetting = async (key: 'stripe_enabled' | 'cod_enabled', value: boolean) => {
+    try {
+      setSaving(true);
+      const { error } = await supabase
+        .from('store_settings')
+        .update({ value: String(value) })
+        .eq('key', key);
+
+      if (error) throw error;
+
+      setSettings(prev => ({ ...prev, [key]: value }));
+      await refreshSettings();
+      toast.success(`${key.replace('_', ' ')} updated`);
+    } catch (err) {
+      console.error('Error updating payment setting:', err);
+      toast.error('Failed to update setting');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -24,10 +88,17 @@ export function PaymentSettings() {
               <CreditCard className="h-5 w-5 text-indigo-500" />
               Stripe Payments
             </CardTitle>
-            <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-              <CheckCircle className="h-3 w-3 mr-1" />
-              Connected
-            </Badge>
+            <div className="flex items-center gap-3">
+              <Label htmlFor="stripe-enable" className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                {settings.stripe_enabled ? 'Active' : 'Disabled'}
+              </Label>
+              <Switch
+                id="stripe-enable"
+                checked={settings.stripe_enabled}
+                onCheckedChange={(val) => toggleSetting('stripe_enabled', val)}
+                disabled={saving}
+              />
+            </div>
           </div>
           <CardDescription>
             Accept credit cards, debit cards, and other payment methods
@@ -43,12 +114,14 @@ export function PaymentSettings() {
                   <p className="text-sm text-muted-foreground">Visa, Mastercard, Amex</p>
                 </div>
               </div>
-              <Switch checked={stripeEnabled} disabled />
+              <Badge className={settings.stripe_enabled ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}>
+                {settings.stripe_enabled ? 'Connected' : 'Offline'}
+              </Badge>
             </div>
 
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                <strong>Note:</strong> Stripe is configured via Lovable Cloud. 
+                <strong>Note:</strong> Stripe is configured via Lovable Cloud.
                 API keys are securely stored as environment secrets.
               </p>
             </div>
@@ -66,9 +139,14 @@ export function PaymentSettings() {
             </CardTitle>
             <div className="flex items-center gap-3">
               <Label htmlFor="cod-enable" className="text-sm font-medium text-slate-600 dark:text-slate-400">
-                Available
+                {settings.cod_enabled ? 'Available' : 'Unavailable'}
               </Label>
-              <Switch id="cod-enable" checked={true} disabled />
+              <Switch
+                id="cod-enable"
+                checked={settings.cod_enabled}
+                onCheckedChange={(val) => toggleSetting('cod_enabled', val)}
+                disabled={saving}
+              />
             </div>
           </div>
           <CardDescription>
@@ -77,7 +155,7 @@ export function PaymentSettings() {
         </CardHeader>
         <CardContent className="pt-6">
           <p className="text-sm text-muted-foreground">
-            Cash on delivery is available for all domestic orders. 
+            Cash on delivery is available for all domestic orders.
             No additional configuration required.
           </p>
         </CardContent>

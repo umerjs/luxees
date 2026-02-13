@@ -43,12 +43,14 @@ import { trackAddToCart, formatProduct } from "@/lib/analytics";
 import { useProductDetails } from "@/hooks/useProductDetails";
 import { ProductDetailSkeleton } from "@/components/ProductSkeleton";
 import { EmptyState } from "@/components/EmptyState";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addToCart: addToCartDb } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { settings } = useStoreSettings();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
@@ -100,7 +102,7 @@ const ProductDetail = () => {
       salePrice: product.sale_price || undefined,
       currency: "PKR",
       sku: product.id,
-      brand: "LUXEE",
+      brand: settings.store_name,
       availability: (product.stock || 0) > 0 ? "InStock" : "OutOfStock",
       category: product.category,
       rating: rating.average,
@@ -190,8 +192,8 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       <SEOHead
-        title={`${product.name} | LUXE Premium Fashion`}
-        description={product.description || `Shop ${product.name} at LUXE.`}
+        title={`${product.name} | ${settings.store_name} Premium Fashion`}
+        description={product.description || `Shop ${product.name} at ${settings.store_name}.`}
         ogImage={mainImage}
         ogType="product"
       />

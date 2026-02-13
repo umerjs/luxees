@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 interface SEOHeadProps {
   title: string;
@@ -15,9 +16,8 @@ interface SEOHeadProps {
   modifiedTime?: string;
 }
 
-const BASE_URL = "https://luxee-store.vercel.app";
-const DEFAULT_IMAGE = `${BASE_URL}/assets/hero-banner-BXWkFNj9.jpg`;
-const SITE_NAME = "LUXEES Premium Fashion";
+const BASE_URL = typeof window !== 'undefined' ? window.location.origin : "";
+const DEFAULT_IMAGE = "/assets/hero-banner-BXWkFNj9.jpg";
 
 /**
  * SEO Head component for managing page-level meta tags
@@ -37,7 +37,9 @@ export const SEOHead = ({
   modifiedTime,
 }: SEOHeadProps) => {
   const location = useLocation();
-  const fullTitle = title.includes("LUXEES") ? title : `${title} | ${SITE_NAME}`;
+  const { settings } = useStoreSettings();
+  const siteName = settings.store_name || "Store";
+  const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
 
   // Use provided canonical URL or default to current path (excluding query params for cleaner SEO)
   const effectiveCanonical = canonicalUrl || location.pathname;
@@ -85,7 +87,7 @@ export const SEOHead = ({
     updateMeta("og:image:width", "1200", true);
     updateMeta("og:image:height", "630", true);
     updateMeta("og:image:alt", fullTitle, true);
-    updateMeta("og:site_name", SITE_NAME, true);
+    updateMeta("og:site_name", siteName, true);
     updateMeta("og:locale", "en_US", true);
 
     // Article specific Open Graph
@@ -97,8 +99,8 @@ export const SEOHead = ({
 
     // Twitter Card
     updateMeta("twitter:card", "summary_large_image");
-    updateMeta("twitter:site", "@luxeesfashion");
-    updateMeta("twitter:creator", "@luxeesfashion");
+    updateMeta("twitter:site", siteName);
+    updateMeta("twitter:creator", siteName);
     updateMeta("twitter:title", fullTitle);
     updateMeta("twitter:description", truncatedDescription);
     updateMeta("twitter:image", ogImage);
@@ -130,7 +132,7 @@ export const SEOHead = ({
       const script = document.getElementById("page-structured-data");
       if (script) script.remove();
     };
-  }, [fullTitle, truncatedDescription, keywords, fullCanonical, ogImage, ogType, structuredData, noIndex, author, publishedTime, modifiedTime]);
+  }, [fullTitle, truncatedDescription, keywords, fullCanonical, ogImage, ogType, structuredData, noIndex, author, publishedTime, modifiedTime, siteName]);
 
   return null;
 };
@@ -193,12 +195,12 @@ export const generateBreadcrumbSchema = (items: Array<{ name: string; url: strin
 /**
  * Generate LocalBusiness/ClothingStore structured data
  */
-export const generateLocalBusinessSchema = () => ({
+export const generateLocalBusinessSchema = (settings?: any) => ({
   "@context": "https://schema.org",
   "@type": "ClothingStore",
   "@id": `${BASE_URL}/#organization`,
-  name: SITE_NAME,
-  description: "Discover timeless pieces that define modern elegance. Premium fashion clothing and accessories for men, women, and kids.",
+  name: settings?.store_name || "Store",
+  description: settings?.footer_description || "Premium fashion store.",
   url: BASE_URL,
   logo: {
     "@type": "ImageObject",
@@ -208,51 +210,29 @@ export const generateLocalBusinessSchema = () => ({
   },
   image: DEFAULT_IMAGE,
   priceRange: "Rs.",
-  currenciesAccepted: "PKR",
+  currenciesAccepted: settings?.currency || "PKR",
   paymentAccepted: "Credit Card, Debit Card, Cash on Delivery",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "123 Fashion Avenue",
+    streetAddress: settings?.store_address || "123 Fashion Avenue",
     addressLocality: "Lahore",
     addressRegion: "Punjab",
     postalCode: "54000",
     addressCountry: "PK",
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 31.5204,
-    longitude: 74.3587,
-  },
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: "+92-300-LUXEES",
+    telephone: settings?.store_phone || "+92-300-LUXEE",
     contactType: "customer service",
-    email: "contact@luxees.com",
+    email: settings?.support_email || "contact@luxee.com",
     availableLanguage: ["English", "Urdu"],
   },
   sameAs: [
-    "https://facebook.com/luxeesfashion",
-    "https://instagram.com/luxeesfashion",
-    "https://twitter.com/luxeesfashion",
-    "https://pinterest.com/luxeesfashion",
-  ],
-  openingHoursSpecification: {
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-    opens: "00:00",
-    closes: "23:59",
-  },
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "LUXEES Fashion Collection",
-    itemListElement: [
-      { "@type": "OfferCatalog", name: "Men's Fashion" },
-      { "@type": "OfferCatalog", name: "Women's Fashion" },
-      { "@type": "OfferCatalog", name: "Kids Fashion" },
-      { "@type": "OfferCatalog", name: "Accessories" },
-      { "@type": "OfferCatalog", name: "Shoes" },
-    ],
-  },
+    settings?.social_facebook,
+    settings?.social_instagram,
+    settings?.social_x,
+    settings?.social_whatsapp,
+  ].filter(Boolean),
 });
 
 /**
@@ -272,7 +252,7 @@ export const generateProductSchema = (product: {
   rating?: number;
   reviewCount?: number;
   url: string;
-}) => ({
+}, siteName?: string) => ({
   "@context": "https://schema.org",
   "@type": "Product",
   "@id": `${product.url}#product`,
@@ -282,7 +262,7 @@ export const generateProductSchema = (product: {
   sku: product.sku || product.name.toLowerCase().replace(/\s+/g, "-"),
   brand: {
     "@type": "Brand",
-    name: product.brand || "LUXEES",
+    name: product.brand || siteName || "Store",
   },
   category: product.category,
   offers: {
@@ -294,7 +274,7 @@ export const generateProductSchema = (product: {
     availability: `https://schema.org/${product.availability || "InStock"}`,
     seller: {
       "@type": "Organization",
-      name: SITE_NAME,
+      name: siteName || "Store",
     },
   },
   ...(product.rating && product.reviewCount && {
@@ -320,7 +300,7 @@ export const generateArticleSchema = (article: {
   dateModified?: string;
   url: string;
   category?: string;
-}) => ({
+}, siteName?: string) => ({
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": `${article.url}#article`,
@@ -333,7 +313,7 @@ export const generateArticleSchema = (article: {
   },
   publisher: {
     "@type": "Organization",
-    name: SITE_NAME,
+    name: siteName || "Store",
     logo: {
       "@type": "ImageObject",
       url: DEFAULT_IMAGE,
@@ -391,11 +371,11 @@ export const generateCollectionSchema = (params: {
 /**
  * Generate SearchAction structured data for site search
  */
-export const generateSearchActionSchema = () => ({
+export const generateSearchActionSchema = (siteName?: string) => ({
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${BASE_URL}/#website`,
-  name: SITE_NAME,
+  name: siteName || "Store",
   url: BASE_URL,
   potentialAction: {
     "@type": "SearchAction",

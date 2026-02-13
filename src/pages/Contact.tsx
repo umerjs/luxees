@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { SEOHead, generateLocalBusinessSchema } from "@/components/SEOHead";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 const contactFormSchema = z.object({
   firstName: z
@@ -70,6 +71,7 @@ const contactFormSchema = z.object({
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 const Contact = () => {
+  const { settings } = useStoreSettings();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<ContactFormValues>({
@@ -88,21 +90,21 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email",
-      content: "support@cozy.pk",
+      content: settings.support_email || "support@luxee.com",
       description: "We'll reply within 24 hours",
       gradient: "from-amber-500 to-orange-500",
     },
     {
       icon: Phone,
       title: "Phone",
-      content: "+92 300 1234567",
+      content: settings.store_phone || "+92 300 1234567",
       description: "Mon-Fri, 9am-6pm PKT",
       gradient: "from-pink-500 to-rose-500",
     },
     {
       icon: MapPin,
       title: "Address",
-      content: "Gulberg III, Lahore, Pakistan",
+      content: settings.store_address || "Gulberg III, Lahore, Pakistan",
       description: "Visit our flagship store",
       gradient: "from-amber-600 to-yellow-600",
     },
@@ -142,11 +144,11 @@ const Contact = () => {
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-pink-50">
       <SEOHead
-        title="Contact Us | LUXE Premium Fashion"
-        description="Get in touch with LUXE customer support. Contact us for orders, shipping, returns, or any questions. Email: support@cozy.pk | Phone: +92 300 1234567"
-        keywords="contact luxe, customer support, fashion store contact, help, customer service"
+        title="Contact Us"
+        description={`Get in touch with ${settings.store_name} customer support. Email: ${settings.support_email} | Phone: ${settings.store_phone}`}
+        keywords={`contact ${settings.store_name.toLowerCase()}, customer support, fashion store contact`}
         canonicalUrl="/contact"
-        structuredData={generateLocalBusinessSchema()}
+        structuredData={generateLocalBusinessSchema(settings)}
       />
       <Navigation />
 

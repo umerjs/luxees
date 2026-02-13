@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Login2FAView } from "@/components/auth/Login2FAView";
 import { useAuthFlow } from "@/hooks/useAuthFlow";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -266,9 +267,11 @@ export default function Auth() {
     login2FAUserId,
   } = useAuthFlow();
 
+  const { settings } = useStoreSettings();
+
   useEffect(() => {
-    document.title = isSignUp ? "Create Account | LUXE" : "Sign In | LUXE";
-  }, [isSignUp]);
+    document.title = isSignUp ? `Create Account | ${settings.store_name}` : `Sign In | ${settings.store_name}`;
+  }, [isSignUp, settings.store_name]);
 
   const onSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -351,7 +354,7 @@ export default function Auth() {
                   </h1>
 
                   <p className="text-lg text-slate-500 max-w-md">
-                    Join thousands of fashion enthusiasts who trust LUXEE for their wardrobe essentials.
+                    Join thousands of fashion enthusiasts who trust {settings.store_name} for their wardrobe essentials.
                   </p>
                 </div>
 

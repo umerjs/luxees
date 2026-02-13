@@ -2,7 +2,7 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { z } from "zod";
-import { renderEmail } from '../_shared/templates.ts';
+import { renderEmail, getSenderInfo } from '../_shared/templates.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
@@ -187,8 +187,10 @@ serve(async (req) => {
         code,
       });
 
+      const { storeName, senderEmail } = await getSenderInfo(supabaseService);
+
       const { error: emailError } = await resend.emails.send({
-        from: 'LUXEE <security@verification.luxee.store>',
+        from: `${storeName} Security <${senderEmail}>`,
         to: [email],
         subject: subject,
         html: html,
@@ -201,7 +203,7 @@ serve(async (req) => {
         if (emailError.message.includes('domain') || emailError.message.includes('verified')) {
           console.log('Retrying with fallback onboarding address...');
           const { error: fallbackError } = await resend.emails.send({
-            from: 'LUXEE <onboarding@resend.dev>',
+            from: `${storeName} Security <onboarding@resend.dev>`,
             to: [email],
             subject: 'Security Code: ' + code,
             html: html

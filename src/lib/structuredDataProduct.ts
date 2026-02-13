@@ -6,24 +6,24 @@ export const generateProductSchema = (product: {
   image_url: string | null;
   category: string;
   stock: number;
-}) => {
+}, storeName: string = "LUXEE") => {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.name,
-    "description": product.description || `${product.name} from LUXE premium fashion collection`,
-    "image": product.image_url || "https://luxurious-store.vercel.app/placeholder.svg",
+    "description": product.description || `${product.name} from ${storeName} premium fashion collection`,
+    "image": product.image_url || `${window.location.origin}/placeholder.svg`,
     "brand": {
       "@type": "Brand",
-      "name": "LUXE"
+      "name": storeName
     },
     "offers": {
       "@type": "Offer",
-      "url": `https://luxurious-store.vercel.app/product/${product.id}`,
-      "priceCurrency": "USD",
+      "url": `${window.location.origin}/product/${product.id}`,
+      "priceCurrency": "PKR",
       "price": product.price,
-      "availability": product.stock > 0 
-        ? "https://schema.org/InStock" 
+      "availability": product.stock > 0
+        ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       "itemCondition": "https://schema.org/NewCondition"
     },
