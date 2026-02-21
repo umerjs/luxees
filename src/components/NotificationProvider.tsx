@@ -28,11 +28,19 @@ export function NotificationPermissionBanner() {
       const currentPermission = Notification.permission;
       setPermissionState(currentPermission);
 
-      // Show banner if permission is default (not yet asked) and user hasn't dismissed
+      // Show banner if permission is default (not yet asked) and user hasn't dismissed OR already granted in our app
       const dismissed = localStorage.getItem('notification-banner-dismissed');
-      if (currentPermission === 'default' && !dismissed) {
+      const previouslyGranted = localStorage.getItem('notification-permission-granted');
+      const shownThisSession = sessionStorage.getItem('notification-banner-shown');
+
+      if (currentPermission === 'default' && !dismissed && !previouslyGranted && !shownThisSession) {
         // Delay showing the banner
-        const timer = setTimeout(() => setShowBanner(true), 3000);
+        const timer = setTimeout(() => {
+          setShowBanner(true);
+          sessionStorage.setItem('notification-banner-shown', 'true');
+          // Automatically mark it as dismissed so it doesn't bother the user on future visits
+          localStorage.setItem('notification-banner-dismissed', 'true');
+        }, 3000);
         return () => clearTimeout(timer);
       }
     }
@@ -43,8 +51,11 @@ export function NotificationPermissionBanner() {
     if (granted) {
       setShowBanner(false);
       setPermissionState('granted');
+      localStorage.setItem('notification-permission-granted', 'true');
     } else {
       setPermissionState('denied');
+      // If denied, we should also probably stop asking
+      localStorage.setItem('notification-banner-dismissed', 'true');
     }
   };
 

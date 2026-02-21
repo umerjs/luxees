@@ -227,12 +227,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 collapsed && !isMobile && "justify-center px-2"
             )}>
                 <Link to="/admin" className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
+                    <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg shadow-amber-500/20">
                         <Shield className="h-5 w-5 text-white" />
                     </div>
                     {(!collapsed || isMobile) && (
                         <div>
-                            <div className="font-bold text-lg bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                            <div className="font-bold text-lg bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
                                 Luxee Admin
                             </div>
                             <div className="text-[10px] text-muted-foreground -mt-0.5">Control Panel</div>
@@ -265,7 +265,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                                 className={cn(
                                                     "flex items-center justify-center p-2 rounded-xl transition-all",
                                                     isActive(item.to)
-                                                        ? "bg-indigo-500/10 text-indigo-600"
+                                                        ? "bg-amber-500/10 text-amber-600"
                                                         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                                                 )}
                                             >
@@ -313,11 +313,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                                 className={cn(
                                                     "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ml-1",
                                                     active
-                                                        ? "bg-gradient-to-r from-indigo-500/10 to-purple-500/10 text-indigo-700 dark:text-indigo-300 shadow-sm border border-indigo-500/10"
+                                                        ? "bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-amber-700 dark:text-amber-300 shadow-sm border border-amber-500/10"
                                                         : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
                                                 )}
                                             >
-                                                <Icon className={cn("h-4 w-4 flex-shrink-0", active && "text-indigo-600 dark:text-indigo-400")} />
+                                                <Icon className={cn("h-4 w-4 flex-shrink-0", active && "text-amber-600 dark:text-amber-400")} />
                                                 <span className="flex-1 truncate">{item.label}</span>
                                                 {item.badge && (
                                                     <Badge className="h-5 min-w-[20px] px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold shadow-sm">
@@ -377,8 +377,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                 collapsed && !isMobile && "justify-center"
                             )}
                         >
-                            <Avatar className="h-9 w-9 border-2 border-indigo-500/30">
-                                <AvatarFallback className="bg-gradient-to-br from-indigo-500/20 to-purple-500/20 text-indigo-600 dark:text-indigo-400 font-semibold text-sm">
+                            <Avatar className="h-9 w-9 border-2 border-amber-500/30">
+                                <AvatarFallback className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-600 dark:text-amber-400 font-semibold text-sm">
                                     {getInitials(adminEmail)}
                                 </AvatarFallback>
                             </Avatar>
@@ -393,7 +393,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <DropdownMenuContent align="end" className="w-56">
                         <DropdownMenuLabel>
                             <div className="flex items-center gap-2">
-                                <Badge className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white border-0 text-xs">
+                                <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 text-xs">
                                     Admin
                                 </Badge>
                             </div>
@@ -416,7 +416,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     );
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/30 to-orange-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
             {/* Desktop Sidebar */}
             <aside
                 className={cn(
@@ -455,10 +455,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 </Sheet>
 
                 <Link to="/admin" className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600">
+                    <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600">
                         <Shield className="h-4 w-4 text-white" />
                     </div>
-                    <span className="font-bold text-lg bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    <span className="font-bold text-lg bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
                         Luxee Admin
                     </span>
                 </Link>

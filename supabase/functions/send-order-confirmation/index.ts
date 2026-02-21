@@ -93,7 +93,7 @@ serve(async (req) => {
     }, {});
 
     const storeName = settingsMap.store_name || 'Luxee Store';
-    const senderEmail = settingsMap.sender_email || 'hello@verification.luxee.store';
+    const senderEmail = settingsMap.sender_email || 'onboarding@resend.dev';
 
     let subject = '';
     let html = '';

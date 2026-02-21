@@ -86,7 +86,7 @@ const Checkout = () => {
             </div>
             <div className="w-1 h-1 rounded-full bg-slate-300" />
             <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-indigo-500" />
+              <Lock className="h-4 w-4 text-amber-500" />
               <span>Encrypted Data</span>
             </div>
           </div>
@@ -97,7 +97,7 @@ const Checkout = () => {
           <div className="lg:col-span-8 space-y-10">
             <section className="space-y-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-600/20">1</div>
+                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">1</div>
                 <h2 className="text-xl font-bold uppercase tracking-tight">Contact & Shipping</h2>
               </div>
 
@@ -110,7 +110,7 @@ const Checkout = () => {
 
             <section className="space-y-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-600/20">2</div>
+                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">2</div>
                 <h2 className="text-xl font-bold uppercase tracking-tight">Delivery Method</h2>
               </div>
 
@@ -125,7 +125,7 @@ const Checkout = () => {
 
             <section className="space-y-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-600/20">3</div>
+                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">3</div>
                 <h2 className="text-xl font-bold uppercase tracking-tight">Payment Selection</h2>
               </div>
 
@@ -162,11 +162,11 @@ const Checkout = () => {
               <div className="p-8 pt-0 space-y-6">
                 <div className="flex flex-col gap-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                    <Truck className="h-4 w-4 text-indigo-500" />
+                    <Truck className="h-4 w-4 text-amber-500" />
                     <span>Est. Delivery: {selectedShippingMethod?.estimated_days_min || 3}-{selectedShippingMethod?.estimated_days_max || 5} Days</span>
                   </div>
                   <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                    <CreditCard className="h-4 w-4 text-indigo-500" />
+                    <CreditCard className="h-4 w-4 text-amber-500" />
                     <span>Payment: {paymentMethod === 'cod' ? 'Cash on Delivery' : 'Secure Card Payment'}</span>
                   </div>
                 </div>

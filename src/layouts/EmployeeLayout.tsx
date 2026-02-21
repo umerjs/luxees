@@ -69,7 +69,7 @@ const EmployeeLayout = () => {
       {/* Mobile Header */}
       <header className="md:hidden bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-lg">
+          <div className="p-1.5 bg-gradient-to-br from-amber-600 to-slate-800 rounded-lg">
             <Package className="h-5 w-5 text-white" />
           </div>
           <span className="font-bold text-lg text-slate-800 dark:text-slate-100">LUXE Staff</span>
@@ -80,7 +80,7 @@ const EmployeeLayout = () => {
               <Menu className="h-6 w-6 text-slate-600 dark:text-slate-400" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-0 border-r-indigo-500/10">
+          <SheetContent side="left" className="w-[280px] p-0 border-r-amber-500/10">
             <EmployeeNavigation role={role} onNavigate={() => setIsMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>

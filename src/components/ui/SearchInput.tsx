@@ -33,7 +33,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 
         const glowClasses = {
             amber: "from-amber-500/20 to-orange-500/20",
-            blue: "from-blue-500/20 to-indigo-500/20",
+            blue: "from-blue-500/20 to-amber-500/20",
             pink: "from-pink-500/20 to-rose-500/20",
             default: "from-amber-500/10 via-pink-500/10 to-purple-500/10",
         };

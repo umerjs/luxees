@@ -48,7 +48,7 @@ const defaultPromos: PromoBanner[] = [
     subtitle: "Fresh styles just dropped — Be the first to shop",
     cta_text: "Discover Now",
     cta_link: "/new-arrivals",
-    bg_gradient: "from-pink-500 via-purple-500 to-indigo-500",
+    bg_gradient: "from-pink-500 via-purple-500 to-amber-500",
     icon_type: "sparkles",
     badge: "NEW"
   },

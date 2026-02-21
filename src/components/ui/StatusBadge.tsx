@@ -29,7 +29,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
     },
     shipped: {
         label: "Shipped",
-        className: "bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20",
+        className: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
     },
     delivered: {
         label: "Delivered",

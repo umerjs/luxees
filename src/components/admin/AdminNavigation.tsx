@@ -19,14 +19,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
 import { AdminCommandPalette } from "./AdminCommandPalette";
 
 export function AdminNavigation() {
@@ -36,7 +32,6 @@ export function AdminNavigation() {
   const [adminEmail, setAdminEmail] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
   const [pendingOrders, setPendingOrders] = useState(0);
-  const [openGroups, setOpenGroups] = useState<string[]>(["Dashboard"]); // Default open: Dashboard
 
   useEffect(() => {
     const getAdminData = async () => {
@@ -96,7 +91,7 @@ export function AdminNavigation() {
       ],
     },
     {
-      label: "Products & Catalog",
+      label: "Catalog",
       icon: Package,
       items: [
         { to: "/admin/products", label: "Products", icon: Package },
@@ -104,7 +99,7 @@ export function AdminNavigation() {
       ],
     },
     {
-      label: "Orders & Fulfillment",
+      label: "Orders",
       icon: ShoppingCart,
       items: [
         { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: pendingOrders },
@@ -113,53 +108,41 @@ export function AdminNavigation() {
       ],
     },
     {
-      label: "Customers & Staff",
+      label: "People",
       icon: Users,
       items: [
-        { to: "/admin/users", label: "Users / Customers", icon: Users },
+        { to: "/admin/users", label: "Customers", icon: Users },
         { to: "/admin/employees", label: "Employees", icon: UserCheck },
-      ],
-    },
-    {
-      label: "Marketing & Promotions",
-      icon: Percent,
-      items: [
-        { to: "/admin/discount-codes", label: "Promo Codes", icon: Percent },
-        { to: "/admin/emails", label: "Email Marketing", icon: Mail },
-        { to: "/admin/email-templates", label: "Email Templates", icon: FileText },
-        { to: "/admin/advertisements", label: "Advertisements", icon: LucideImage },
-        { to: "/admin/reviews", label: "Reviews", icon: Star },
-      ],
-    },
-    {
-      label: "Content Management",
-      icon: Book,
-      items: [
-        { to: "/admin/blog", label: "Blog Posts", icon: Book },
-        { to: "/admin/faq", label: "FAQ", icon: HelpCircle },
-      ],
-    },
-    {
-      label: "Support & Moderation",
-      icon: MessageSquare,
-      items: [
-        { to: "/admin/messages", label: "Messages / Inbox", icon: MessageSquare },
-      ],
-    },
-    {
-      label: "Recruitment",
-      icon: Briefcase,
-      items: [
         { to: "/admin/job-postings", label: "Job Postings", icon: Briefcase },
         { to: "/admin/job-applications", label: "Applications", icon: FileText },
       ],
     },
     {
-      label: "Sales & Settings",
-      icon: Zap,
+      label: "Marketing",
+      icon: Sparkles,
       items: [
-        { to: "/admin/sale", label: "Sale Configuration", icon: Zap },
-        { to: "/admin/account-settings", label: "Account Settings", icon: Settings }, // Moved here
+        { to: "/admin/discount-codes", label: "Promo Codes", icon: Percent },
+        { to: "/admin/emails", label: "Email Marketing", icon: Mail },
+        { to: "/admin/email-templates", label: "Templates", icon: FileText },
+        { to: "/admin/advertisements", label: "Advertisements", icon: LucideImage },
+      ],
+    },
+    {
+      label: "Content",
+      icon: Book,
+      items: [
+        { to: "/admin/blog", label: "Blog Posts", icon: Book },
+        { to: "/admin/faq", label: "FAQ", icon: HelpCircle },
+        { to: "/admin/reviews", label: "Reviews", icon: Star },
+        { to: "/admin/messages", label: "Messages", icon: MessageSquare },
+      ],
+    },
+    {
+      label: "Settings",
+      icon: Settings,
+      items: [
+        { to: "/admin/sale", label: "Sale Config", icon: Zap },
+        { to: "/admin/account-settings", label: "Account Settings", icon: Settings },
       ],
     },
   ];
@@ -208,7 +191,7 @@ export function AdminNavigation() {
       className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
         ? "bg-card/95 backdrop-blur-xl border-b border-border shadow-lg"
         : "bg-card/80 backdrop-blur-md border-b border-border/50"
-      }`}
+        }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
@@ -246,85 +229,55 @@ export function AdminNavigation() {
             <AdminCommandPalette />
           </div>
 
-          {/* Desktop Grouped Navigation */}
-          <div className="hidden xl:flex flex-1 justify-center">
-            <div className="w-full max-w-5xl overflow-y-auto max-h-[80vh] px-4 py-2 space-y-1">
-              {navGroups.map((group) => {
-                const GroupIcon = group.icon;
-                const isGroupOpen = openGroups.includes(group.label);
-                return (
-                  <Collapsible
-                    key={group.label}
-                    open={isGroupOpen}
-                    onOpenChange={(open) => {
-                      setOpenGroups((prev) =>
-                        open
-                          ? [...prev, group.label]
-                          : prev.filter((g) => g !== group.label)
+          {/* Desktop Horizontal Navigation */}
+          <div className="hidden xl:flex flex-1 justify-center items-center gap-1.5 px-4">
+            {navGroups.map((group) => {
+              const GroupIcon = group.icon;
+              return (
+                <DropdownMenu key={group.label}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="flex items-center gap-2 font-medium hover:bg-muted/50 transition-colors h-9 px-3"
+                    >
+                      {GroupIcon && <GroupIcon className="h-4 w-4" />}
+                      <span className="hidden 2xl:inline-block leading-none">{group.label}</span>
+                      {group.items.some(i => i.badge) && (
+                        <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                      )}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-56 bg-card/95 backdrop-blur-xl border-border/50">
+                    <DropdownMenuLabel className="font-semibold text-xs text-muted-foreground uppercase">{group.label}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {group.items.map((link) => {
+                      const LinkIcon = link.icon;
+                      const active = isActive(link.to);
+                      return (
+                        <DropdownMenuItem key={link.to} asChild>
+                          <Link
+                            to={link.to}
+                            className={cn(
+                              "cursor-pointer w-full flex items-center transition-colors",
+                              active && "bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-foreground font-semibold"
+                            )}
+                          >
+                            {LinkIcon && <LinkIcon className="h-4 w-4 mr-2 text-muted-foreground" />}
+                            <span className="flex-1">{link.label}</span>
+                            {link.badge !== undefined && link.badge > 0 && (
+                              <Badge className="ml-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] h-4 px-1.5 py-0 flex items-center justify-center min-w-4">
+                                {link.badge > 99 ? '99+' : link.badge}
+                              </Badge>
+                            )}
+                          </Link>
+                        </DropdownMenuItem>
                       );
-                    }}
-                    className="group"
-                  >
-                    <CollapsibleTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-between text-left hover:bg-muted/50"
-                      >
-                        <div className="flex items-center gap-2">
-                          {GroupIcon && <GroupIcon className="h-4 w-4" />}
-                          <span className="font-medium">{group.label}</span>
-                        </div>
-                        <ChevronDown
-                          className={cn(
-                            "h-4 w-4 transition-transform",
-                            isGroupOpen ? "rotate-180" : ""
-                          )}
-                        />
-                      </Button>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent className="pl-6 space-y-1 pt-1">
-                      {group.items.map((link) => {
-                        const LinkIcon = link.icon;
-                        const active = isActive(link.to);
-                        return (
-                          <Tooltip key={link.to}>
-                            <TooltipTrigger asChild>
-                              <Link to={link.to}>
-                                <motion.div
-                                  whileHover={{ scale: 1.02 }}
-                                  className={cn(
-                                    "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
-                                    active
-                                      ? "bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-foreground"
-                                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                                  )}
-                                >
-                                  {LinkIcon && <LinkIcon className="h-4 w-4" />}
-                                  {link.label}
-                                  {link.badge !== undefined && link.badge > 0 && (
-                                    <Badge className="ml-auto h-5 px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] animate-pulse">
-                                      {link.badge > 99 ? '99+' : link.badge}
-                                    </Badge>
-                                  )}
-                                  {active && (
-                                    <motion.div
-                                      layoutId="activeTab"
-                                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"
-                                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                                    />
-                                  )}
-                                </motion.div>
-                              </Link>
-                            </TooltipTrigger>
-                            <TooltipContent>{link.label}</TooltipContent>
-                          </Tooltip>
-                        );
-                      })}
-                    </CollapsibleContent>
-                  </Collapsible>
-                );
-              })}
-            </div>
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            })}
           </div>
 
           {/* Right side: View Store + Profile + Mobile Toggle */}

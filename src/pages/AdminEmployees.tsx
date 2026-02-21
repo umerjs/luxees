@@ -46,12 +46,12 @@ interface Employee {
 }
 
 const ROLE_CONFIG: Record<string, { icon: any; color: string; label: string }> = {
-  admin: { icon: Shield, color: "bg-purple-100 text-purple-700 border-purple-200", label: "Admin" },
-  delivery: { icon: Truck, color: "bg-blue-100 text-blue-700 border-blue-200", label: "Delivery" },
-  warehouse: { icon: Package, color: "bg-orange-100 text-orange-700 border-orange-200", label: "Warehouse" },
-  support: { icon: MessageSquare, color: "bg-pink-100 text-pink-700 border-pink-200", label: "Support" },
-  product_manager: { icon: Briefcase, color: "bg-green-100 text-green-700 border-green-200", label: "Product Mgr" },
-  content_creator: { icon: Package, color: "bg-indigo-100 text-indigo-700 border-indigo-200", label: "Content" },
+  admin: { icon: Shield, color: "bg-amber-100 text-amber-700 border-amber-200", label: "Admin" },
+  delivery: { icon: Truck, color: "bg-orange-100 text-orange-700 border-orange-200", label: "Delivery" },
+  warehouse: { icon: Package, color: "bg-yellow-100 text-yellow-700 border-yellow-200", label: "Warehouse" },
+  support: { icon: MessageSquare, color: "bg-rose-100 text-rose-700 border-rose-200", label: "Support" },
+  product_manager: { icon: Briefcase, color: "bg-emerald-100 text-emerald-700 border-emerald-200", label: "Product Mgr" },
+  content_creator: { icon: Package, color: "bg-orange-100 text-orange-700 border-orange-200", label: "Content" },
 };
 
 export default function AdminEmployees() {
@@ -118,7 +118,7 @@ export default function AdminEmployees() {
 
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="gap-2">
+                <Button className="gap-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border-0">
                   <UserPlus className="h-4 w-4" />
                   Add Staff Member
                 </Button>

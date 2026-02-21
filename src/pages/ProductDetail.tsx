@@ -239,7 +239,7 @@ const ProductDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex ? "border-indigo-600 ring-4 ring-indigo-600/5" : "border-transparent opacity-60 hover:opacity-100"
+                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex ? "border-amber-600 ring-4 ring-amber-600/5" : "border-transparent opacity-60 hover:opacity-100"
                         }`}
                     >
                       <img src={img} alt="" className="w-full h-full object-cover" />
@@ -252,7 +252,7 @@ const ProductDetail = () => {
             {/* Info Section */}
             <div className="space-y-10">
               <div className="space-y-4">
-                <Badge variant="secondary" className="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full px-4 py-1 border-indigo-100 dark:border-indigo-800">
+                <Badge variant="secondary" className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full px-4 py-1 border-amber-100 dark:border-amber-800">
                   {product.category}
                 </Badge>
                 <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight">
@@ -344,7 +344,7 @@ const ProductDetail = () => {
 
                 <Button
                   size="lg"
-                  className="flex-1 h-16 rounded-2xl text-lg font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]"
+                  className="flex-1 h-16 rounded-2xl text-lg font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-600/20 transition-all active:scale-[0.98]"
                   onClick={handleAddToCart}
                   disabled={displayStock <= 0}
                 >
@@ -362,16 +362,16 @@ const ProductDetail = () => {
 
               <Tabs defaultValue="details" className="mt-12">
                 <TabsList className="w-full justify-start bg-transparent border-b border-slate-200 dark:border-slate-800 h-auto p-0 gap-8">
-                  <TabsTrigger value="details" className="text-base font-bold pb-4 data-[state=active]:border-indigo-600 data-[state=active]:text-indigo-600 border-b-2 border-transparent rounded-none bg-transparent">Story</TabsTrigger>
-                  <TabsTrigger value="shipping" className="text-base font-bold pb-4 data-[state=active]:border-indigo-600 data-[state=active]:text-indigo-600 border-b-2 border-transparent rounded-none bg-transparent">Shipping</TabsTrigger>
-                  <TabsTrigger value="reviews" className="text-base font-bold pb-4 data-[state=active]:border-indigo-600 data-[state=active]:text-indigo-600 border-b-2 border-transparent rounded-none bg-transparent">Reviews</TabsTrigger>
+                  <TabsTrigger value="details" className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent">Story</TabsTrigger>
+                  <TabsTrigger value="shipping" className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent">Shipping</TabsTrigger>
+                  <TabsTrigger value="reviews" className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent">Reviews</TabsTrigger>
                 </TabsList>
                 <TabsContent value="details" className="py-8 text-slate-500 dark:text-slate-400 leading-relaxed list-disc">
                   {product.description || "Every stitch is a promise of quality and luxury..."}
                 </TabsContent>
                 <TabsContent value="shipping" className="py-8 text-slate-500 dark:text-slate-400">
                   <div className="flex gap-4 items-center mb-4">
-                    <Package className="h-5 w-5 text-indigo-500" />
+                    <Package className="h-5 w-5 text-amber-500" />
                     <span>Free shipping in Pakistan on orders over PKR 5,000</span>
                   </div>
                   <p>Estimated delivery: 2-4 business days.</p>

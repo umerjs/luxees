@@ -42,16 +42,16 @@ export const PaymentMethod = ({
                         type="button"
                         onClick={() => onSelect("cod")}
                         className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "cod"
-                            ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
+                            ? "border-amber-600 bg-amber-50/50 dark:bg-amber-900/20"
                             : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
                             }`}
                     >
                         <div className="flex items-center justify-between w-full mb-4">
-                            <div className={`p-3 rounded-xl ${method === 'cod' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                            <div className={`p-3 rounded-xl ${method === 'cod' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
                                 <Banknote className="h-6 w-6" />
                             </div>
                             {method === 'cod' && (
-                                <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                                <div className="h-6 w-6 rounded-full bg-amber-600 text-white flex items-center justify-center">
                                     <CheckCircle2 className="h-4 w-4" />
                                 </div>
                             )}
@@ -70,16 +70,16 @@ export const PaymentMethod = ({
                         type="button"
                         onClick={() => onSelect("stripe")}
                         className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "stripe"
-                            ? "border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20"
+                            ? "border-amber-600 bg-amber-50/50 dark:bg-amber-900/20"
                             : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
                             }`}
                     >
                         <div className="flex items-center justify-between w-full mb-4">
-                            <div className={`p-3 rounded-xl ${method === 'stripe' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                            <div className={`p-3 rounded-xl ${method === 'stripe' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
                                 <CreditCard className="h-6 w-6" />
                             </div>
                             {method === 'stripe' && (
-                                <div className="h-6 w-6 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                                <div className="h-6 w-6 rounded-full bg-amber-600 text-white flex items-center justify-center">
                                     <CheckCircle2 className="h-4 w-4" />
                                 </div>
                             )}
@@ -105,14 +105,14 @@ export const PaymentMethod = ({
                 >
                     <Alert className={`rounded-2xl border shadow-sm ${method === 'cod'
                         ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-800'
-                        : 'bg-indigo-50 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-800'
+                        : 'bg-amber-50 dark:bg-amber-950/20 border-amber-100 dark:border-amber-800'
                         }`}>
                         {method === 'cod' ? (
                             <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                            <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                            <ShieldCheck className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                         )}
-                        <AlertDescription className={`ml-3 font-medium ${method === 'cod' ? 'text-emerald-800 dark:text-emerald-200' : 'text-indigo-800 dark:text-indigo-200'
+                        <AlertDescription className={`ml-3 font-medium ${method === 'cod' ? 'text-emerald-800 dark:text-emerald-200' : 'text-amber-800 dark:text-amber-200'
                             }`}>
                             {method === 'cod'
                                 ? "Hand over the exact amount to the delivery partner upon receiving your package."
@@ -126,7 +126,7 @@ export const PaymentMethod = ({
                         disabled={processing || isCartEmpty}
                         className={`w-full h-16 rounded-2xl text-lg font-bold shadow-xl transition-all active:scale-[0.98] ${method === 'cod'
                             ? 'bg-slate-900 hover:bg-black text-white dark:bg-white dark:hover:bg-slate-100 dark:text-black shadow-slate-200 dark:shadow-none'
-                            : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30'
+                            : 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30'
                             }`}
                         size="lg"
                     >

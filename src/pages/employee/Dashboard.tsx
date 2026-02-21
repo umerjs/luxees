@@ -73,7 +73,7 @@ const EmployeeDashboard = () => {
       <motion.div variants={item} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-            <span className="text-indigo-600 dark:text-indigo-400">{getGreeting()}</span>,{" "}
+            <span className="text-amber-600 dark:text-amber-400">{getGreeting()}</span>,{" "}
             {user?.user_metadata?.full_name || user?.email?.split("@")[0]}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1.5 flex items-center gap-2">
@@ -89,7 +89,7 @@ const EmployeeDashboard = () => {
       {/* Stats */}
       <motion.div variants={item} className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: "Today's Orders", value: todayOrdersCount, icon: TrendingUp, color: "indigo" },
+          { label: "Today's Orders", value: todayOrdersCount, icon: TrendingUp, color: "amber" },
           { label: "Pending", value: pendingOrdersCount, icon: ClipboardList, color: "amber" },
           { label: "Low Stock", value: lowStockProducts.length, icon: AlertTriangle, color: "rose", highlight: lowStockProducts.length > 0 },
           { label: "Products", value: "—", icon: Package, color: "slate" },
@@ -120,7 +120,7 @@ const EmployeeDashboard = () => {
             <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex justify-between items-center">
                 <CardTitle className="text-xl font-display font-bold">Recent Orders</CardTitle>
-                <Link to="/employee/orders" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 flex items-center gap-1 group">
+                <Link to="/employee/orders" className="text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 flex items-center gap-1 group">
                   View all
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
@@ -168,7 +168,7 @@ const EmployeeDashboard = () => {
             <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex justify-between items-center">
                 <CardTitle className="text-xl font-display font-bold">Low Stock Alerts</CardTitle>
-                <Link to="/employee/inventory" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 flex items-center gap-1 group">
+                <Link to="/employee/inventory" className="text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 flex items-center gap-1 group">
                   Full Inventory
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>

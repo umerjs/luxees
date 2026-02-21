@@ -53,7 +53,7 @@ const Cart = () => {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-4 mb-12"
         >
-          <div className="p-4 bg-indigo-600 text-white rounded-2xl shadow-lg shadow-indigo-600/20">
+          <div className="p-4 bg-amber-600 text-white rounded-2xl shadow-lg shadow-amber-600/20">
             <ShoppingBag className="h-7 w-7" />
           </div>
           <div>
@@ -103,8 +103,8 @@ const Cart = () => {
                       <div className="flex-1 flex flex-col justify-between py-1">
                         <div className="space-y-2">
                           <div className="flex justify-between items-start gap-4">
-                            <h3 className="font-bold text-xl text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors uppercase tracking-tight line-clamp-1">{item.product.name}</h3>
-                            <p className="font-bold text-xl text-indigo-600">{formatCurrency(itemTotal)}</p>
+                            <h3 className="font-bold text-xl text-slate-900 dark:text-white group-hover:text-amber-600 transition-colors uppercase tracking-tight line-clamp-1">{item.product.name}</h3>
+                            <p className="font-bold text-xl text-amber-600">{formatCurrency(itemTotal)}</p>
                           </div>
 
                           <div className="flex flex-wrap gap-2">
@@ -112,7 +112,7 @@ const Cart = () => {
                               {item.product.category || 'Collection'}
                             </Badge>
                             {item.variant?.size && (
-                              <Badge variant="outline" className="rounded-full px-3 py-1 bg-indigo-50 dark:bg-indigo-900/20 border-indigo-100 dark:border-indigo-800 text-xs text-indigo-600">
+                              <Badge variant="outline" className="rounded-full px-3 py-1 bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800 text-xs text-amber-600">
                                 Size: {item.variant.size}
                               </Badge>
                             )}
@@ -182,7 +182,7 @@ const Cart = () => {
                     <span className="text-slate-500 font-medium">Delivery</span>
                     <span className="font-bold text-lg">
                       {shipping === 0 ? (
-                        <span className="text-indigo-600 font-bold">COMPLIMENTARY</span>
+                        <span className="text-amber-600 font-bold">COMPLIMENTARY</span>
                       ) : (
                         formatCurrency(shipping)
                       )}
@@ -191,7 +191,7 @@ const Cart = () => {
                   <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
                   <div className="flex justify-between items-end pt-2">
                     <span className="font-bold text-2xl tracking-tighter">Grand Total</span>
-                    <span className="font-display font-bold text-3xl text-indigo-600">
+                    <span className="font-display font-bold text-3xl text-amber-600">
                       {formatCurrency(total)}
                     </span>
                   </div>
@@ -199,7 +199,7 @@ const Cart = () => {
 
                 <Button
                   size="lg"
-                  className="w-full h-16 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-bold shadow-lg shadow-indigo-600/30 transition-all active:scale-[0.98]"
+                  className="w-full h-16 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-lg font-bold shadow-lg shadow-amber-600/30 transition-all active:scale-[0.98]"
                   onClick={handleCheckout}
                 >
                   Confirm Selection
@@ -208,9 +208,9 @@ const Cart = () => {
 
                 <div className="mt-8 flex flex-col items-center gap-4 text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">
                   <div className="flex items-center gap-3">
-                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                     <span>Secure Encryption</span>
-                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                     <span>Premium Packaging</span>
                   </div>
                 </div>

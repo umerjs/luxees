@@ -126,10 +126,10 @@ export const NotificationPreferences = () => {
   }
 
   return (
-    <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+    <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
       <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600">
             <BellRing className="h-6 w-6" />
           </div>
           <div>
@@ -146,7 +146,7 @@ export const NotificationPreferences = () => {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Order Lifecycle</h4>
               <p className="text-xs text-slate-500 mt-1">Real-time alerts for your purchases</p>
             </div>
-            <div className="px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-indigo-100 dark:border-indigo-800">
+            <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Transactional
             </div>
           </div>
@@ -231,7 +231,7 @@ export const NotificationPreferences = () => {
           <Button
             onClick={handleSave}
             disabled={updateMutation.isPending}
-            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 transition-all active:scale-95"
+            className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all active:scale-95"
           >
             {updateMutation.isPending ? (
               <>
@@ -261,13 +261,13 @@ interface PreferenceItemProps {
 }
 
 const PreferenceItem = ({ id, icon, label, description, checked, onCheckedChange }: PreferenceItemProps) => (
-  <div className="flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-indigo-100 dark:hover:border-indigo-900/50 transition-all duration-300">
+  <div className="flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-100 dark:hover:border-amber-900/50 transition-all duration-300">
     <div className="flex items-center gap-4">
-      <div className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-sm border border-slate-100 dark:border-slate-800" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+      <div className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-white dark:bg-slate-900 text-amber-600 shadow-sm border border-slate-100 dark:border-slate-800" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
         {icon}
       </div>
       <div>
-        <Label htmlFor={id} className="text-sm font-bold text-slate-900 dark:text-white cursor-pointer group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+        <Label htmlFor={id} className="text-sm font-bold text-slate-900 dark:text-white cursor-pointer group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
           {label}
         </Label>
         <p className="text-[11px] text-slate-500 font-medium">{description}</p>
@@ -277,7 +277,7 @@ const PreferenceItem = ({ id, icon, label, description, checked, onCheckedChange
       id={id}
       checked={checked}
       onCheckedChange={onCheckedChange}
-      className="data-[state=checked]:bg-indigo-600"
+      className="data-[state=checked]:bg-amber-600"
     />
   </div>
 );

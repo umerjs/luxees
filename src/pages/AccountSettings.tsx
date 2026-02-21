@@ -323,14 +323,14 @@ const AccountSettings = () => {
         <Navigation />
         <main className="flex-grow container mx-auto px-4 py-16 flex items-center justify-center relative z-10">
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
-            <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+            <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
               <CardHeader className="text-center pb-8 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-16 h-16 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-indigo-500/20">
+                <div className="w-16 h-16 bg-gradient-to-br from-amber-600 to-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/20">
                   {isEmail ? <Mail className="h-8 w-8 text-white" /> : <Phone className="h-8 w-8 text-white" />}
                 </div>
                 <CardTitle className="text-2xl font-display font-bold">Verify {isEmail ? "Email" : "Phone"}</CardTitle>
                 <CardDescription className="text-base mt-2">
-                  Security code dispatched to <span className="font-bold text-indigo-600 dark:text-indigo-400">{pendingVal}</span>
+                  Security code dispatched to <span className="font-bold text-amber-600 dark:text-amber-400">{pendingVal}</span>
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-8 space-y-8 text-center">
@@ -339,14 +339,14 @@ const AccountSettings = () => {
                     <InputOTP maxLength={6} value={isEmail ? emailOtp : phoneOtp} onChange={isEmail ? setEmailOtp : setPhoneOtp}>
                       <InputOTPGroup className="gap-2">
                         {[0, 1, 2, 3, 4, 5].map((i) => (
-                          <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                          <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
                         ))}
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <Button type="submit" className="h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20">
+                    <Button type="submit" className="h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20">
                       <CheckCircle2 className="mr-2 h-5 w-5" />
                       Verify Security Code
                     </Button>
@@ -355,7 +355,7 @@ const AccountSettings = () => {
                     </Button>
                   </div>
 
-                  <Button type="button" variant="ghost" onClick={isEmail ? handleResendEmailOtp : handleResendPhoneOtp} disabled={(isEmail ? emailResendCooldown : phoneResendCooldown) > 0} className="w-full text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-widest">
+                  <Button type="button" variant="ghost" onClick={isEmail ? handleResendEmailOtp : handleResendPhoneOtp} disabled={(isEmail ? emailResendCooldown : phoneResendCooldown) > 0} className="w-full text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-widest">
                     {(isEmail ? emailResendCooldown : phoneResendCooldown) > 0
                       ? `Resend available in ${isEmail ? emailResendCooldown : phoneResendCooldown}s`
                       : "Request New Code"}
@@ -374,7 +374,7 @@ const AccountSettings = () => {
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       {/* Background Decor */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px]" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-[120px]" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-slate-500/5 rounded-full blur-[120px]" />
       </div>
 
@@ -385,12 +385,12 @@ const AccountSettings = () => {
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <Link to="/profile" className="inline-flex items-center gap-2 text-slate-500 hover:text-indigo-600 transition-colors mb-4 font-semibold text-sm">
+              <Link to="/profile" className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-600 transition-colors mb-4 font-semibold text-sm">
                 <ArrowLeft className="h-4 w-4" />
                 Return to Profile
               </Link>
               <div className="flex items-center gap-5">
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-600 to-slate-800 flex items-center justify-center shadow-xl shadow-indigo-500/20">
+                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-600 to-slate-800 flex items-center justify-center shadow-xl shadow-amber-500/20">
                   <Settings className="h-8 w-8 text-white" />
                 </div>
                 <div>
@@ -408,11 +408,11 @@ const AccountSettings = () => {
             <div className="lg:col-span-12 space-y-8">
               <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Email Section */}
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
                     <div className="flex justify-between items-start">
                       <div className="flex gap-4 items-center">
-                        <div className="p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl text-indigo-600">
+                        <div className="p-3 bg-amber-50 dark:bg-amber-900/30 rounded-2xl text-amber-600">
                           <Mail className="h-5 w-5" />
                         </div>
                         <div>
@@ -435,9 +435,9 @@ const AccountSettings = () => {
                       </div>
                       <div className="space-y-1.5">
                         <Label htmlFor="newEmail" className="text-xs font-bold pl-1">New email address</Label>
-                        <Input id="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Enter new email" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-1 focus:ring-indigo-500" />
+                        <Input id="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Enter new email" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-1 focus:ring-amber-500" />
                       </div>
-                      <Button type="submit" disabled={savingEmail || newEmail === user.email} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all">
+                      <Button type="submit" disabled={savingEmail || newEmail === user.email} className="w-full h-11 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-all">
                         {savingEmail ? <Loader2 className="h-4 w-4 animate-spin" /> : "Initiate Transfer"}
                       </Button>
                     </form>
@@ -445,7 +445,7 @@ const AccountSettings = () => {
                 </Card>
 
                 {/* Phone Section */}
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
                     <div className="flex gap-4 items-center">
                       <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl text-slate-900 dark:text-slate-100">
@@ -467,7 +467,7 @@ const AccountSettings = () => {
                         <Label htmlFor="newPhone" className="text-xs font-bold pl-1">Updated number</Label>
                         <Input id="newPhone" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="+92 300 0000000" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-1 focus:ring-slate-500" />
                       </div>
-                      <Button type="submit" disabled={savingPhone} className="w-full h-11 bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white font-semibold rounded-xl transition-all">
+                      <Button type="submit" disabled={savingPhone} className="w-full h-11 bg-slate-900 dark:bg-amber-600 hover:bg-slate-800 text-white font-semibold rounded-xl transition-all">
                         {savingPhone ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Identity"}
                       </Button>
                     </form>
@@ -483,7 +483,7 @@ const AccountSettings = () => {
                 </div>
 
                 {/* Password Section */}
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden">
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
                     <div className="flex gap-4 items-center">
                       <div className="p-3 bg-slate-900 text-white rounded-2xl">
@@ -500,7 +500,7 @@ const AccountSettings = () => {
                       <div className="space-y-1.5 relative">
                         <Label htmlFor="newPassword" className="text-xs font-bold pl-1">Generate new password</Label>
                         <Input id="newPassword" type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl pr-10" />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[34px] text-slate-400 hover:text-indigo-600">
+                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[34px] text-slate-400 hover:text-amber-600">
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
@@ -508,7 +508,7 @@ const AccountSettings = () => {
                         <Label htmlFor="confirmPassword" className="text-xs font-bold pl-1">Confirm hash</Label>
                         <Input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl" />
                       </div>
-                      <Button type="submit" disabled={savingPassword || !newPassword || !confirmPassword} className="w-full h-11 bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white font-semibold rounded-xl">
+                      <Button type="submit" disabled={savingPassword || !newPassword || !confirmPassword} className="w-full h-11 bg-slate-900 dark:bg-amber-600 hover:bg-slate-800 text-white font-semibold rounded-xl">
                         {savingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Security Hash"}
                       </Button>
                     </form>
@@ -524,7 +524,7 @@ const AccountSettings = () => {
                 </div>
 
                 {/* Newsletter Section */}
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 rounded-3xl overflow-hidden self-start">
+                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden self-start">
                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
                     <div className="flex gap-4 items-center">
                       <div className="p-3 bg-amber-100 text-amber-600 rounded-2xl">

@@ -180,6 +180,39 @@ const AdminOrders = () => {
     }
   };
 
+  const handleQuickStatus = async (orderId: string, newStatus: string) => {
+    try {
+      const { error } = await supabase
+        .from('orders')
+        .update({ status: newStatus })
+        .eq('id', orderId);
+
+      if (error) throw error;
+
+      toast.success(`Order updated to ${newStatus}`);
+
+      // Trigger email notification
+      const { error: emailError } = await supabase.functions.invoke("send-order-confirmation", {
+        body: {
+          type: newStatus,
+          order_id: orderId,
+        },
+      });
+
+      if (emailError) {
+        console.error("Email send error:", emailError);
+        toast.error(`Status updated, but email failed: ${emailError.message}`);
+      } else {
+        toast.success("Email notification sent");
+      }
+
+      refetch();
+    } catch (error) {
+      console.error('Error updating order:', error);
+      toast.error("Failed to update order");
+    }
+  };
+
   const getPaymentStatus = (status: string) => {
     if (["completed", "processing", "shipped"].includes(status)) return "Paid";
     if (status === "cancelled") return "Refunded";
@@ -195,7 +228,7 @@ const AdminOrders = () => {
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link to="/admin" className="font-bold text-slate-400 hover:text-indigo-600 transition-colors">Admin Console</Link>
+                    <Link to="/admin" className="font-bold text-slate-400 hover:text-amber-600 transition-colors">Admin Console</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
@@ -205,7 +238,7 @@ const AdminOrders = () => {
               </BreadcrumbList>
             </Breadcrumb>
             <h1 className="text-4xl font-display font-black tracking-tight text-slate-900 dark:text-white">
-              Revenue <span className="text-indigo-600 dark:text-indigo-400">Pipeline</span>
+              Revenue <span className="text-amber-600 dark:text-amber-400">Pipeline</span>
             </h1>
             <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Managing fulfillment and customer satisfaction across {ordersData.length} records</p>
           </motion.div>
@@ -241,7 +274,7 @@ const AdminOrders = () => {
                         !date && "text-slate-400"
                       )}
                     >
-                      <CalendarIcon className="mr-3 h-5 w-5 text-indigo-500" />
+                      <CalendarIcon className="mr-3 h-5 w-5 text-amber-500" />
                       {date?.from ? (
                         date.to ? (
                           <>
@@ -270,7 +303,7 @@ const AdminOrders = () => {
 
                 <div className="relative">
                   <select
-                    className="h-14 pl-6 pr-12 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white appearance-none cursor-pointer focus:ring-2 ring-indigo-500 shadow-inner min-w-[180px]"
+                    className="h-14 pl-6 pr-12 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white appearance-none cursor-pointer focus:ring-2 ring-amber-500 shadow-inner min-w-[180px]"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                   >
@@ -291,14 +324,14 @@ const AdminOrders = () => {
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="flex items-center gap-3 bg-indigo-50 dark:bg-indigo-500/10 p-3 rounded-2xl border border-indigo-100 dark:border-indigo-500/20"
+                    className="flex items-center gap-3 bg-amber-50 dark:bg-amber-500/10 p-3 rounded-2xl border border-amber-100 dark:border-amber-500/20"
                   >
-                    <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 px-2 uppercase tracking-widest">
+                    <span className="text-sm font-black text-amber-600 dark:text-amber-400 px-2 uppercase tracking-widest">
                       {selectedOrders.length} Active Segments
                     </span>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 shadow-lg shadow-indigo-500/20">
+                        <Button className="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold h-10 shadow-lg shadow-amber-500/20">
                           Bulk Action <ChevronDown className="ml-2 h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -376,7 +409,7 @@ const AdminOrders = () => {
                         key={order.id}
                         className={cn(
                           "group transition-all duration-300 hover:bg-slate-50/80 dark:hover:bg-slate-800/30",
-                          selectedOrders.includes(order.id) && "bg-indigo-50/30 dark:bg-indigo-500/5"
+                          selectedOrders.includes(order.id) && "bg-amber-50/30 dark:bg-amber-500/5"
                         )}
                       >
                         <td className="py-6 px-8">
@@ -390,7 +423,7 @@ const AdminOrders = () => {
                         </td>
                         <td className="py-6 px-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center font-black text-indigo-600">
+                            <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center font-black text-amber-600">
                               {order.profile?.full_name?.[0]?.toUpperCase() || "G"}
                             </div>
                             <div>
@@ -420,7 +453,7 @@ const AdminOrders = () => {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-10 w-10 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all"
+                              className="h-10 w-10 text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all"
                               onClick={() => {
                                 setSelectedOrderId(order.id);
                                 setOrderDialogOpen(true);
@@ -428,13 +461,58 @@ const AdminOrders = () => {
                             >
                               <Eye className="h-5 w-5" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-10 w-10 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-xl transition-all"
-                            >
-                              <MoreVertical className="h-5 w-5" />
-                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-10 w-10 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-xl transition-all cursor-pointer"
+                                >
+                                  <MoreVertical className="h-5 w-5" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="rounded-xl border-slate-200 dark:border-slate-800 min-w-[180px] z-[100]">
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer"
+                                  onClick={() => {
+                                    setSelectedOrderId(order.id);
+                                    setOrderDialogOpen(true);
+                                  }}
+                                >
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  View Details
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer"
+                                  onClick={() => handleBulkStatusChange("processing").then(() => setSelectedOrders([]))}
+                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "processing"); }}
+                                >
+                                  <Package className="mr-2 h-4 w-4" />
+                                  Mark Processing
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer"
+                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "shipped"); }}
+                                >
+                                  <ArrowUpDown className="mr-2 h-4 w-4" />
+                                  Mark Shipped
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer"
+                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "delivered"); }}
+                                >
+                                  <CheckSquare className="mr-2 h-4 w-4" />
+                                  Mark Delivered
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer text-rose-500 focus:text-rose-500"
+                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "cancelled"); }}
+                                >
+                                  <Square className="mr-2 h-4 w-4" />
+                                  Cancel Order
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </td>
                       </motion.tr>

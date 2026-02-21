@@ -316,7 +316,7 @@ const AdminDiscountCodes = () => {
         >
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white flex items-center gap-4">
-              <div className="p-3 bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 rounded-2xl shadow-lg shadow-purple-500/30">
+              <div className="p-3 bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 rounded-2xl shadow-lg shadow-amber-500/30">
                 <Percent className="h-7 w-7 text-white" />
               </div>
               Promo Codes
@@ -327,7 +327,7 @@ const AdminDiscountCodes = () => {
           </div>
           <Button
             onClick={handleCreate}
-            className="bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white shadow-lg shadow-purple-500/25 border-0"
+            className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/25 border-0"
           >
             <Plus className="mr-2 h-4 w-4" />
             Create New Code
@@ -340,7 +340,7 @@ const AdminDiscountCodes = () => {
             title="Total Codes"
             value={stats.totalCodes}
             icon={Tag}
-            gradient="bg-gradient-to-br from-violet-500 to-purple-600"
+            gradient="bg-gradient-to-br from-amber-500 to-orange-600"
             delay={0.1}
           />
           <StatCard
@@ -361,7 +361,7 @@ const AdminDiscountCodes = () => {
             title="Total Redemptions"
             value={stats.totalUsage}
             icon={TrendingUp}
-            gradient="bg-gradient-to-br from-blue-500 to-indigo-600"
+            gradient="bg-gradient-to-br from-rose-500 to-pink-600"
             delay={0.4}
           />
         </div>
@@ -390,7 +390,7 @@ const AdminDiscountCodes = () => {
                       size="sm"
                       onClick={() => setStatusFilter(status)}
                       className={statusFilter === status
-                        ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white border-0"
+                        ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0"
                         : "border-slate-200 dark:border-slate-600"
                       }
                     >
@@ -420,8 +420,8 @@ const AdminDiscountCodes = () => {
           ) : filteredCodes.length === 0 ? (
             <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
               <CardContent className="text-center py-16">
-                <div className="mx-auto w-16 h-16 bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mb-4">
-                  <Ticket className="h-8 w-8 text-violet-500" />
+                <div className="mx-auto w-16 h-16 bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30 rounded-2xl flex items-center justify-center mb-4">
+                  <Ticket className="h-8 w-8 text-amber-500" />
                 </div>
                 <h3 className="text-xl font-semibold text-slate-800 dark:text-white mb-2">
                   No promo codes found
@@ -434,7 +434,7 @@ const AdminDiscountCodes = () => {
                 {!searchTerm && statusFilter === "all" && (
                   <Button
                     onClick={handleCreate}
-                    className="bg-gradient-to-r from-violet-500 to-purple-600 text-white"
+                    className="bg-gradient-to-r from-amber-500 to-orange-600 text-white"
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Create Your First Code
@@ -468,8 +468,8 @@ const AdminDiscountCodes = () => {
                       >
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30">
-                              <Ticket className="h-4 w-4 text-violet-500" />
+                            <div className="p-2 rounded-lg bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30">
+                              <Ticket className="h-4 w-4 text-amber-500" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
@@ -479,7 +479,7 @@ const AdminDiscountCodes = () => {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 text-slate-400 hover:text-violet-500"
+                                  className="h-6 w-6 text-slate-400 hover:text-amber-500"
                                   onClick={() => handleCopyCode(code.code)}
                                 >
                                   <Copy className="h-3 w-3" />

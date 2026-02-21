@@ -165,7 +165,7 @@ const Products = () => {
             {searchQuery ? (
               <>
                 Results for "
-                <span className="text-indigo-600 dark:text-indigo-400">
+                <span className="text-amber-600 dark:text-amber-400">
                   {searchQuery}
                 </span>
                 "
@@ -189,7 +189,7 @@ const Products = () => {
               <Filter className="h-5 w-5 mr-3" />
               Filter Results
               {activeFiltersCount > 0 && (
-                <span className="ml-3 px-2.5 py-1 text-xs rounded-full bg-indigo-600 text-white font-bold">
+                <span className="ml-3 px-2.5 py-1 text-xs rounded-full bg-amber-600 text-white font-bold">
                   {activeFiltersCount}
                 </span>
               )}
@@ -209,7 +209,7 @@ const Products = () => {
               >
                 <div className="flex items-center justify-between mb-8 lg:hidden">
                   <h2 className="text-2xl font-bold flex items-center gap-3">
-                    <SlidersHorizontal className="h-6 w-6 text-indigo-600" />{" "}
+                    <SlidersHorizontal className="h-6 w-6 text-amber-600" />{" "}
                     Refine
                   </h2>
                   <Button
@@ -256,7 +256,7 @@ const Products = () => {
                         variant="secondary"
                         size="sm"
                         onClick={() => toggleCategory(cat)}
-                        className="h-9 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 hover:bg-indigo-100 px-4 flex items-center gap-2 group transition-all"
+                        className="h-9 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 hover:bg-amber-100 px-4 flex items-center gap-2 group transition-all"
                       >
                         <span className="text-xs font-semibold">{cat}</span>
                         <X className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
@@ -268,7 +268,7 @@ const Products = () => {
 
               <div className="relative group ml-auto">
                 <select
-                  className="appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-3.5 pr-12 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-indigo-600/10 transition-all cursor-pointer hover:border-slate-300 dark:hover:border-slate-700"
+                  className="appearance-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-3.5 pr-12 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-amber-600/10 transition-all cursor-pointer hover:border-slate-300 dark:hover:border-slate-700"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                 >

@@ -59,7 +59,7 @@ const iconOptions = [
 const gradientOptions = [
   { value: "from-red-500 via-orange-500 to-amber-500", label: "Fire", preview: "bg-gradient-to-r from-red-500 via-orange-500 to-amber-500" },
   { value: "from-slate-900 via-slate-800 to-slate-700", label: "Dark", preview: "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700" },
-  { value: "from-pink-500 via-purple-500 to-indigo-500", label: "Purple Dream", preview: "bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500" },
+  { value: "from-pink-500 via-purple-500 to-amber-500", label: "Purple Dream", preview: "bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500" },
   { value: "from-emerald-500 via-teal-500 to-cyan-500", label: "Ocean", preview: "bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" },
   { value: "from-yellow-400 via-orange-500 to-red-500", label: "Sunset", preview: "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500" },
   { value: "from-blue-600 via-blue-500 to-cyan-400", label: "Sky", preview: "bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400" },

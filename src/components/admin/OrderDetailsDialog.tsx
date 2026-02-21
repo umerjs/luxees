@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatCurrency } from "@/lib/utils";
@@ -28,6 +28,16 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
   const [trackingNumber, setTrackingNumber] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
   const [isSending, setIsSending] = useState(false);
+
+  const generateTrackingNumber = () => {
+    return `LUX-TR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+  };
+
+  useEffect(() => {
+    if (newStatus === "shipped" && !trackingNumber) {
+      setTrackingNumber(generateTrackingNumber());
+    }
+  }, [newStatus]);
 
   interface OrderRow {
     id: string;
@@ -203,9 +213,10 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
 
         if (emailError) {
           console.error("Email send error:", emailError);
+          const errorDetail = emailError.message || emailError.context?.message || "Unknown error";
           toast({
-            title: "Status updated",
-            description: "Order status updated but email notification failed to send.",
+            title: "Status updated — email failed",
+            description: `Order status updated to ${newStatus}, but email notification failed: ${errorDetail}`,
             variant: "destructive",
           });
         } else {
@@ -260,7 +271,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             {/* Order Overview */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <div className="w-12 h-12 bg-amber-600 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20">
                   <Package className="h-6 w-6 text-white" />
                 </div>
                 <div>
@@ -279,12 +290,12 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             {/* Order Items */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 px-1">
-                <Package className="h-5 w-5 text-indigo-500" />
+                <Package className="h-5 w-5 text-amber-500" />
                 <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Order Inventory</h3>
               </div>
               <div className="grid gap-3">
                 {orderDetails.items.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:border-indigo-500/30 transition-all">
+                  <div key={item.id} className="flex justify-between items-center p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:border-amber-500/30 transition-all">
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 font-bold text-xs">
                         {item.quantity}x
@@ -314,7 +325,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                 </div>
                 <div className="p-6 bg-slate-50/50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 rounded-3xl space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-xs text-indigo-600">
+                    <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-xs text-amber-600">
                       {orderDetails.profile?.full_name?.[0] || "C"}
                     </div>
                     <p className="font-bold text-slate-900 dark:text-white">{orderDetails.profile?.full_name || "Guest Customer"}</p>
@@ -323,7 +334,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                     <p>{orderDetails.order.shipping_address_line1}</p>
                     {orderDetails.order.shipping_address_line2 && <p>{orderDetails.order.shipping_address_line2}</p>}
                     <p>{orderDetails.order.shipping_city}, {orderDetails.order.shipping_state} {orderDetails.order.shipping_postal_code}</p>
-                    <p className="flex items-center gap-1.5 mt-2 text-indigo-600 dark:text-indigo-400 font-bold uppercase text-[10px] tracking-widest">
+                    <p className="flex items-center gap-1.5 mt-2 text-amber-600 dark:text-amber-400 font-bold uppercase text-[10px] tracking-widest">
                       <Truck className="h-3 w-3" />
                       {orderDetails.order.shipping_country}
                     </p>
@@ -359,7 +370,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                     )}
                   </div>
                   <div className="pt-4 border-t border-white/10 flex justify-between items-end">
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">Total Payable</span>
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Total Payable</span>
                     <span className="text-3xl font-display font-black leading-none">{formatCurrency(Number(orderDetails.order.total_amount || 0))}</span>
                   </div>
                 </div>
@@ -371,12 +382,12 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
               {orderDetails.order.tracking_number && (
                 <div className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 px-1">Tracking Information</h3>
-                  <div className="p-4 bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-500/10 rounded-2xl">
-                    <p className="text-sm font-mono font-bold text-indigo-700 dark:text-indigo-300">
+                  <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl">
+                    <p className="text-sm font-mono font-bold text-amber-700 dark:text-amber-300">
                       {orderDetails.order.tracking_number}
                     </p>
                     {orderDetails.order.shipped_at && (
-                      <p className="text-[10px] font-bold text-indigo-500/70 mt-1 uppercase tracking-wider">
+                      <p className="text-[10px] font-bold text-amber-500/70 mt-1 uppercase tracking-wider">
                         Dispatched: {format(new Date(orderDetails.order.shipped_at), "PPP")}
                       </p>
                     )}
@@ -395,16 +406,16 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             </div>
 
             {/* Admin Actions */}
-            <div className="p-8 bg-slate-900 dark:bg-slate-950 border border-indigo-500/20 rounded-[2rem] shadow-2xl shadow-indigo-500/10 mt-4 overflow-hidden relative group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
+            <div className="p-8 bg-slate-900 dark:bg-slate-950 border border-amber-500/20 rounded-[2rem] shadow-2xl shadow-amber-500/10 mt-4 overflow-hidden relative group">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
 
               <div className="flex items-center gap-4 mb-8 relative z-10">
-                <div className="p-3 bg-indigo-500/20 rounded-2xl">
-                  <Send className="h-6 w-6 text-indigo-400" />
+                <div className="p-3 bg-amber-500/20 rounded-2xl">
+                  <Send className="h-6 w-6 text-amber-400" />
                 </div>
                 <div>
                   <h3 className="text-lg font-display font-bold text-white leading-tight">State Management</h3>
-                  <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest mt-0.5">Control order lifecycle</p>
+                  <p className="text-xs font-bold text-amber-400 uppercase tracking-widest mt-0.5">Control order lifecycle</p>
                 </div>
               </div>
 
@@ -419,13 +430,13 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                       <SelectContent className="rounded-xl border-slate-800 bg-slate-900 text-white">
                         <SelectItem value="processing" className="py-2 hover:bg-white/5">
                           <div className="flex items-center gap-2">
-                            <Package className="h-4 w-4 text-indigo-400" />
+                            <Package className="h-4 w-4 text-amber-400" />
                             Processing Stage
                           </div>
                         </SelectItem>
                         <SelectItem value="shipped" className="py-2 hover:bg-white/5">
                           <div className="flex items-center gap-2">
-                            <Truck className="h-4 w-4 text-indigo-400" />
+                            <Truck className="h-4 w-4 text-amber-400" />
                             Out for Delivery (Notify)
                           </div>
                         </SelectItem>
@@ -457,7 +468,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                 <Button
                   onClick={handleUpdateOrderStatus}
                   disabled={!newStatus || isSending}
-                  className="h-12 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20"
+                  className="h-12 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-lg shadow-amber-600/20"
                 >
                   {isSending ? (
                     "Processing Transition..."
@@ -472,7 +483,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                 </Button>
 
                 {(newStatus === "shipped" || newStatus === "delivered") && (
-                  <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-indigo-400/80 uppercase tracking-widest">
+                  <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-amber-400/80 uppercase tracking-widest">
                     <Send className="h-3 w-3" />
                     Customer will receive verified logistics email
                   </div>

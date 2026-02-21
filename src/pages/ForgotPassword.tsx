@@ -185,7 +185,7 @@ export default function ForgotPassword() {
       <main className="flex-grow flex items-center justify-center p-4 relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px]" />
+          <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-[120px]" />
           <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-slate-500/5 rounded-full blur-[120px]" />
         </div>
 
@@ -194,7 +194,7 @@ export default function ForgotPassword() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md relative z-10"
         >
-          <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl shadow-indigo-500/5 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl shadow-amber-500/5 border border-slate-200 dark:border-slate-800">
             <AnimatePresence mode="wait">
               {step === 'email' && (
                 <motion.div
@@ -205,7 +205,7 @@ export default function ForgotPassword() {
                   className="space-y-8"
                 >
                   <div className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-indigo-500/20">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-amber-500/20">
                       <KeyRound className="h-8 w-8 text-white" />
                     </div>
                     <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
@@ -220,14 +220,14 @@ export default function ForgotPassword() {
                     <div className="space-y-2">
                       <Label htmlFor="email" className="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Account Email</Label>
                       <div className="relative group">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 transition-colors group-focus-within:text-indigo-600" />
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 transition-colors group-focus-within:text-amber-600" />
                         <Input
                           id="email"
                           type="email"
                           placeholder="name@company.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="pl-12 h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-indigo-500/20"
+                          className="pl-12 h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-amber-500/20"
                           required
                         />
                       </div>
@@ -236,7 +236,7 @@ export default function ForgotPassword() {
                     <Button
                       type="submit"
                       disabled={loading}
-                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20 transition-all active:scale-[0.98]"
+                      className="w-full h-14 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98]"
                     >
                       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Initiate Recovery"}
                     </Button>
@@ -246,7 +246,7 @@ export default function ForgotPassword() {
                     <Button
                       variant="ghost"
                       onClick={() => navigate('/auth')}
-                      className="w-full text-sm font-bold text-slate-500 hover:text-indigo-600 rounded-2xl"
+                      className="w-full text-sm font-bold text-slate-500 hover:text-amber-600 rounded-2xl"
                     >
                       <ArrowLeft className="mr-2 h-4 w-4" />
                       Back to Sign In
@@ -264,12 +264,12 @@ export default function ForgotPassword() {
                   className="space-y-8 text-center"
                 >
                   <div className="flex flex-col items-center">
-                    <div className="w-16 h-16 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-2xl flex items-center justify-center mb-6">
+                    <div className="w-16 h-16 bg-amber-50 dark:bg-amber-900/30 text-amber-600 rounded-2xl flex items-center justify-center mb-6">
                       <Mail className="h-8 w-8" />
                     </div>
                     <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Verify Identity</h2>
                     <p className="text-sm text-slate-500 mt-2">
-                      Code dispatched to <span className="font-bold text-indigo-600">{email}</span>
+                      Code dispatched to <span className="font-bold text-amber-600">{email}</span>
                     </p>
                   </div>
 
@@ -278,7 +278,7 @@ export default function ForgotPassword() {
                       <InputOTP maxLength={6} value={code} onChange={setCode}>
                         <InputOTPGroup className="gap-2">
                           {[0, 1, 2, 3, 4, 5].map((i) => (
-                            <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-indigo-500/20" />
+                            <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-amber-500/20" />
                           ))}
                         </InputOTPGroup>
                       </InputOTP>
@@ -287,7 +287,7 @@ export default function ForgotPassword() {
                     <Button
                       onClick={handleVerifyCode}
                       disabled={code.length !== 6 || loading}
-                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20"
+                      className="w-full h-14 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-xl shadow-amber-500/20"
                     >
                       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Verify Token"}
                     </Button>
@@ -360,7 +360,7 @@ export default function ForgotPassword() {
                     <Button
                       type="submit"
                       disabled={loading || newPassword !== confirmPassword || newPassword.length < 8}
-                      className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20"
+                      className="w-full h-14 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-xl shadow-amber-500/20"
                     >
                       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Update Credentials"}
                     </Button>

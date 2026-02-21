@@ -28,7 +28,7 @@ interface StoreSettingsContextType {
 const defaultSettings: StoreSettings = {
     store_name: 'LUXEE',
     support_email: 'support@luxee.store',
-    sender_email: 'hello@verification.luxee.store',
+    sender_email: 'onboarding@resend.dev',
     footer_description: 'Premium fashion for the modern lifestyle. Elevating your everyday look with timeless essentials.',
     social_facebook: '#',
     social_instagram: '#',

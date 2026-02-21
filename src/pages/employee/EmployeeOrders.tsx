@@ -152,7 +152,7 @@ const EmployeeOrders = () => {
                               </span>
                             </TableCell>
                             <TableCell className="text-right px-6">
-                              <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                              <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                                 <Eye className="h-4 w-4" />
                               </Button>
                             </TableCell>
@@ -193,7 +193,7 @@ const EmployeeOrders = () => {
         <DialogContent className="max-w-xl p-0 overflow-hidden border-none rounded-3xl bg-white dark:bg-slate-900 shadow-2xl">
           <DialogHeader className="p-6 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <div className="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
                 <Package className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -228,7 +228,7 @@ const EmployeeOrders = () => {
               </div>
               <div className="space-y-1 text-right">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Tracking Code</p>
-                <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                <p className="text-sm font-bold text-amber-600 dark:text-amber-400">
                   {selectedOrder?.tracking_number || "Awaiting Shipment"}
                 </p>
               </div>
@@ -278,14 +278,14 @@ const EmployeeOrders = () => {
               ) : (
                 <div className="space-y-3">
                   {orderItems.map((item) => (
-                    <div key={item.id} className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:border-indigo-500/30 transition-colors">
+                    <div key={item.id} className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:border-amber-500/30 transition-colors">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center">
                           <Package className="h-6 w-6 text-slate-400" />
                         </div>
                         <div>
                           <p className="font-bold text-slate-900 dark:text-white capitalize leading-tight">{item.product_name}</p>
-                          <p className="text-xs font-bold text-indigo-500 mt-0.5">
+                          <p className="text-xs font-bold text-amber-500 mt-0.5">
                             {[item.size, item.color].filter(Boolean).join(" • ") || "Standard"} × {item.quantity}
                           </p>
                         </div>

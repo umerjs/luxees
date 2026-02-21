@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Store, Save } from "lucide-react";
+import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 
 interface TaxRate {
   id: string;
@@ -18,6 +19,7 @@ interface TaxRate {
 }
 
 export function StoreSettings() {
+  const { refreshSettings } = useStoreSettings();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [taxRates, setTaxRates] = useState<TaxRate[]>([]);
@@ -104,6 +106,7 @@ export function StoreSettings() {
         if (error) throw error;
       }
 
+      await refreshSettings();
       toast.success("Store settings updated successfully");
     } catch (error) {
       console.error("Error updating store settings:", error);
@@ -180,7 +183,7 @@ export function StoreSettings() {
       <Card className="border-slate-200 dark:border-slate-700 shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-indigo-500" />
+            <Store className="h-5 w-5 text-amber-500" />
             Store Information
           </CardTitle>
           <CardDescription>

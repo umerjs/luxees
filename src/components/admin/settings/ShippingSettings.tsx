@@ -134,7 +134,7 @@ export function ShippingSettings() {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Truck className="h-5 w-5 text-indigo-500" />
+            <Truck className="h-5 w-5 text-amber-500" />
             Shipping Methods
           </CardTitle>
           <CardDescription>
@@ -221,8 +221,8 @@ export function ShippingSettings() {
           {methods.map((method) => (
             <div key={method.id} className="flex items-center justify-between p-4 border rounded-lg bg-slate-50 dark:bg-slate-800/50">
               <div className="flex items-center gap-4">
-                <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                  <Package className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
+                  <Package className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">

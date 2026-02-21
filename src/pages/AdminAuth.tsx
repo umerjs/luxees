@@ -185,7 +185,7 @@ export default function AdminAuth() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
-          <Loader2 className="h-10 w-10 animate-spin text-indigo-500 mx-auto mb-4" />
+          <Loader2 className="h-10 w-10 animate-spin text-amber-500 mx-auto mb-4" />
           <p className="text-slate-400 font-medium tracking-wide">Syncing Secure Session...</p>
         </motion.div>
       </div>
@@ -200,7 +200,7 @@ export default function AdminAuth() {
       </div>
 
       {/* Decorative Orbs */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] animate-pulse" />
+      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[120px] animate-pulse" />
       <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-slate-500/10 rounded-full blur-[100px] animate-pulse delay-1000" />
 
       <motion.div
@@ -210,16 +210,16 @@ export default function AdminAuth() {
       >
         <div className="bg-slate-900/80 backdrop-blur-2xl rounded-[32px] p-10 border border-slate-800 shadow-2xl shadow-black/50 overflow-hidden group">
           {/* Top Accents */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-50" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50" />
 
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-3xl mb-6 shadow-xl shadow-indigo-500/20 group-hover:scale-110 transition-transform duration-500">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-600 to-slate-800 rounded-3xl mb-6 shadow-xl shadow-amber-500/20 group-hover:scale-110 transition-transform duration-500">
               <Shield className="h-10 w-10 text-white" />
             </div>
 
             <div className="flex items-center justify-center gap-3 mb-3">
               <div className="h-[1px] w-8 bg-slate-700" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-indigo-400">Admin Command</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">Admin Command</span>
               <div className="h-[1px] w-8 bg-slate-700" />
             </div>
 
@@ -229,7 +229,7 @@ export default function AdminAuth() {
 
           {/* Verification Shield Notice */}
           <div className="mb-8 p-4 bg-slate-950/50 border border-slate-800 rounded-2xl flex items-start gap-4">
-            <div className="p-2 bg-indigo-500/10 rounded-xl text-indigo-500">
+            <div className="p-2 bg-amber-500/10 rounded-xl text-amber-500">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -255,14 +255,14 @@ export default function AdminAuth() {
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 ml-1">Admin Identity</Label>
               <div className="relative group/input">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within/input:text-indigo-500 transition-colors" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within/input:text-amber-500 transition-colors" />
                 <Input
                   ref={emailInputRef}
                   type="email"
                   placeholder="admin.key@luxee.pk"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`h-14 bg-slate-950 border-slate-800 text-white placeholder:text-slate-700 rounded-2xl pl-12 focus:ring-2 focus:ring-indigo-500/20 ${errors.email ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
+                  className={`h-14 bg-slate-950 border-slate-800 text-white placeholder:text-slate-700 rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.email ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
                   disabled={loading || isBlocked}
                   required
                 />
@@ -273,13 +273,13 @@ export default function AdminAuth() {
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 ml-1">Access Pass</Label>
               <div className="relative group/input">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within/input:text-indigo-500 transition-colors" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within/input:text-amber-500 transition-colors" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={`h-14 bg-slate-950 border-slate-800 text-white placeholder:text-slate-700 rounded-2xl pl-12 pr-12 focus:ring-2 focus:ring-indigo-500/20 ${errors.password ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
+                  className={`h-14 bg-slate-950 border-slate-800 text-white placeholder:text-slate-700 rounded-2xl pl-12 pr-12 focus:ring-2 focus:ring-amber-500/20 ${errors.password ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
                   disabled={loading || isBlocked}
                   required
                 />
@@ -292,7 +292,7 @@ export default function AdminAuth() {
 
             <Button
               type="submit"
-              className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-indigo-500/20 transition-all active:scale-[0.98] disabled:opacity-50"
+              className="w-full h-14 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] disabled:opacity-50"
               disabled={loading || isBlocked}
             >
               {loading ? (

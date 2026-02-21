@@ -48,7 +48,7 @@ export const OrderSummary = ({
                     {cartItems.map((item) => (
                         <div key={item.id} className="flex justify-between items-start gap-4 text-sm group">
                             <div className="flex-1 min-w-0">
-                                <p className="font-bold text-slate-900 dark:text-white truncate uppercase tracking-tight group-hover:text-indigo-600 transition-colors">
+                                <p className="font-bold text-slate-900 dark:text-white truncate uppercase tracking-tight group-hover:text-amber-600 transition-colors">
                                     {item.product?.name}
                                 </p>
                                 <div className="flex items-center gap-2 mt-1">
@@ -74,7 +74,7 @@ export const OrderSummary = ({
 
                 <div className="space-y-4">
                     <div className="flex items-center gap-2 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                        <Tag className="h-3 w-3 text-indigo-500" />
+                        <Tag className="h-3 w-3 text-amber-500" />
                         <span>Promotions</span>
                     </div>
                     <PromoCodeInput
@@ -108,7 +108,7 @@ export const OrderSummary = ({
                     <div className="flex justify-between items-center">
                         <span className="text-slate-500 font-medium">Delivery</span>
                         <span className="font-bold text-slate-900 dark:text-white">
-                            {shipping === 0 ? <span className="text-indigo-600">Free</span> : formatCurrency(shipping)}
+                            {shipping === 0 ? <span className="text-amber-600">Free</span> : formatCurrency(shipping)}
                         </span>
                     </div>
 
@@ -122,7 +122,7 @@ export const OrderSummary = ({
             <div className="bg-slate-50 dark:bg-slate-800/50 p-8 border-t border-slate-100 dark:border-slate-800">
                 <div className="flex justify-between items-center">
                     <span className="font-bold text-xl tracking-tight uppercase">Total</span>
-                    <span className="font-display font-bold text-3xl text-indigo-600 tabular-nums">
+                    <span className="font-display font-bold text-3xl text-amber-600 tabular-nums">
                         {formatCurrency(total)}
                     </span>
                 </div>

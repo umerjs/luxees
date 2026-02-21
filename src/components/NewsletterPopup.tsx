@@ -18,7 +18,10 @@ export const NewsletterPopup = () => {
   useEffect(() => {
     const hasSeenPopup = localStorage.getItem("newsletter-popup-seen");
     if (!hasSeenPopup) {
-      const timer = setTimeout(() => setIsOpen(true), 5000);
+      const timer = setTimeout(() => {
+        setIsOpen(true);
+        localStorage.setItem("newsletter-popup-seen", "true");
+      }, 5000);
       return () => clearTimeout(timer);
     }
   }, []);

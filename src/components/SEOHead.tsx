@@ -17,7 +17,7 @@ interface SEOHeadProps {
 }
 
 const BASE_URL = typeof window !== 'undefined' ? window.location.origin : "";
-const DEFAULT_IMAGE = "/assets/hero-banner-BXWkFNj9.jpg";
+const DEFAULT_IMAGE = "/og-image.jpg";
 
 /**
  * SEO Head component for managing page-level meta tags
@@ -46,6 +46,10 @@ export const SEOHead = ({
   const fullCanonical = effectiveCanonical.startsWith("http")
     ? effectiveCanonical
     : `${BASE_URL}${effectiveCanonical.startsWith("/") ? effectiveCanonical : `/${effectiveCanonical}`}`;
+
+  const fullOgImage = ogImage.startsWith("http")
+    ? ogImage
+    : `${BASE_URL}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
 
   const truncatedDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
 
@@ -83,7 +87,7 @@ export const SEOHead = ({
     updateMeta("og:description", truncatedDescription, true);
     updateMeta("og:type", ogType, true);
     updateMeta("og:url", fullCanonical, true);
-    updateMeta("og:image", ogImage, true);
+    updateMeta("og:image", fullOgImage, true);
     updateMeta("og:image:width", "1200", true);
     updateMeta("og:image:height", "630", true);
     updateMeta("og:image:alt", fullTitle, true);
@@ -103,7 +107,7 @@ export const SEOHead = ({
     updateMeta("twitter:creator", siteName);
     updateMeta("twitter:title", fullTitle);
     updateMeta("twitter:description", truncatedDescription);
-    updateMeta("twitter:image", ogImage);
+    updateMeta("twitter:image", fullOgImage);
     updateMeta("twitter:image:alt", fullTitle);
 
     // Canonical URL
@@ -204,11 +208,11 @@ export const generateLocalBusinessSchema = (settings?: any) => ({
   url: BASE_URL,
   logo: {
     "@type": "ImageObject",
-    url: DEFAULT_IMAGE,
+    url: `${BASE_URL}${DEFAULT_IMAGE}`,
     width: 1200,
     height: 630,
   },
-  image: DEFAULT_IMAGE,
+  image: `${BASE_URL}${DEFAULT_IMAGE}`,
   priceRange: "Rs.",
   currenciesAccepted: settings?.currency || "PKR",
   paymentAccepted: "Credit Card, Debit Card, Cash on Delivery",
@@ -316,7 +320,7 @@ export const generateArticleSchema = (article: {
     name: siteName || "Store",
     logo: {
       "@type": "ImageObject",
-      url: DEFAULT_IMAGE,
+      url: `${BASE_URL}${DEFAULT_IMAGE}`,
     },
   },
   datePublished: article.datePublished,

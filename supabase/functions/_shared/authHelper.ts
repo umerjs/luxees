@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient, User } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient, SupabaseClient, User } from "@supabase/supabase-js";
 import { createLogger } from './logger.ts';
 
 const logger = createLogger('auth-helper');
@@ -17,7 +17,7 @@ export interface AuthResult {
  */
 export async function validateAuth(req: Request): Promise<AuthResult> {
   const authHeader = req.headers.get('Authorization');
-  
+
   if (!authHeader) {
     return {
       user: null,
@@ -39,7 +39,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
   }
 
   const token = authHeader.replace('Bearer ', '');
-  
+
   // Basic token validation
   if (token.length < 10 || token.length > 5000) {
     return {
@@ -81,10 +81,10 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
     if (claimsError) {
       // Check for specific error types
       const errorMessage = claimsError.message.toLowerCase();
-      
-      if (errorMessage.includes('expired') || 
-          errorMessage.includes('invalid jwt') || 
-          errorMessage.includes('invalid token')) {
+
+      if (errorMessage.includes('expired') ||
+        errorMessage.includes('invalid jwt') ||
+        errorMessage.includes('invalid token')) {
         logger.warn('Token expired or invalid', { error: claimsError.message });
         return {
           user: null,
@@ -137,7 +137,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
     };
   } catch (error: any) {
     logger.error('Auth validation error', error);
-    
+
     // Check if this is a JWT error
     if (error.message?.includes('JWT') || error.message?.includes('token')) {
       return {
@@ -148,7 +148,7 @@ export async function validateAuth(req: Request): Promise<AuthResult> {
         claims: null,
       };
     }
-    
+
     return {
       user: null,
       error: 'Authentication error',

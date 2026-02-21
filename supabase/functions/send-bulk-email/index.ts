@@ -125,7 +125,7 @@ serve(async (req) => {
     }, {});
 
     const storeName = settingsMap.store_name || 'Luxee Store';
-    const senderEmail = settingsMap.sender_email || 'hello@verification.luxee.store';
+    const senderEmail = settingsMap.sender_email || 'onboarding@resend.dev';
 
     // Generate email HTML
     const emailHtml = await renderSimpleEmail(supabaseClient, validatedData.subject, validatedData.message);
@@ -206,7 +206,7 @@ serve(async (req) => {
 
     if (error instanceof z.ZodError) {
       return new Response(
-        JSON.stringify({ error: 'Validation error', details: error.errors }),
+        JSON.stringify({ error: 'Validation error', details: (error as InstanceType<typeof z.ZodError>).errors }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

@@ -85,7 +85,7 @@ export function PaymentSettings() {
         <CardHeader className="bg-slate-50 dark:bg-slate-800/50 pb-4">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-3 text-lg">
-              <CreditCard className="h-5 w-5 text-indigo-500" />
+              <CreditCard className="h-5 w-5 text-amber-500" />
               Stripe Payments
             </CardTitle>
             <div className="flex items-center gap-3">

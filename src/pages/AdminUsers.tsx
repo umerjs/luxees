@@ -129,20 +129,40 @@ const AdminUsers = () => {
         queryKey: ["user-wishlist", selectedUser?.id],
         queryFn: async () => {
             if (!selectedUser?.id) return [];
-            const { data, error } = await supabase
+
+            // 1. Fetch favorites
+            const { data: favorites, error: favError } = await supabase
                 .from("favorites")
-                .select(`
-          *,
-          products (
-            name,
-            price,
-            image_url
-          )
-        `)
+                .select("*")
                 .eq("user_id", selectedUser.id);
 
-            if (error) throw error;
-            return data;
+            if (favError) throw favError;
+            if (!favorites || favorites.length === 0) return [];
+
+            // 2. Fetch related products
+            const productIds = favorites
+                .map(f => f.product_id)
+                .filter(id => id !== null);
+
+            if (productIds.length === 0) return favorites;
+
+            const { data: products, error: prodError } = await supabase
+                .from("products")
+                .select("name, price, image_url, id")
+                .in("id", productIds);
+
+            if (prodError) throw prodError;
+
+            // 3. Merge data
+            const productsMap = (products || []).reduce((acc, p) => {
+                acc[p.id] = p;
+                return acc;
+            }, {} as Record<string, any>);
+
+            return favorites.map(fav => ({
+                ...fav,
+                products: fav.product_id ? productsMap[fav.product_id] : null
+            }));
         },
         enabled: !!selectedUser?.id && userDialogOpen,
     });

@@ -153,7 +153,7 @@ const OTPVerificationView = ({
       animate={{ opacity: 1, scale: 1 }}
       className="text-center space-y-6"
     >
-      <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-full shadow-lg shadow-indigo-500/30">
+      <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-600 to-slate-800 rounded-full shadow-lg shadow-amber-500/30">
         <KeyRound className="h-10 w-10 text-white" />
       </div>
 
@@ -164,7 +164,7 @@ const OTPVerificationView = ({
         <p className="text-slate-500">
           We've sent a 6-digit code to
         </p>
-        <p className="font-semibold text-indigo-700 bg-indigo-50 dark:bg-indigo-900/20 px-4 py-2 rounded-lg inline-block">
+        <p className="font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 rounded-lg inline-block">
           {email}
         </p>
       </div>
@@ -181,7 +181,7 @@ const OTPVerificationView = ({
                 <InputOTPSlot
                   key={i}
                   index={i}
-                  className="w-12 h-14 text-xl border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  className="w-12 h-14 text-xl border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                 />
               ))}
             </InputOTPGroup>
@@ -191,7 +191,7 @@ const OTPVerificationView = ({
         <Button
           onClick={handleVerify}
           disabled={otp.length !== 6 || verifying}
-          className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
         >
           {verifying ? (
             <>
@@ -215,7 +215,7 @@ const OTPVerificationView = ({
             variant="ghost"
             onClick={handleResend}
             disabled={countdown > 0 || resending}
-            className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/10"
+            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/10"
           >
             {resending ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -291,7 +291,7 @@ export default function Auth() {
           animate={{ opacity: 1, scale: 1 }}
           className="text-center"
         >
-          <Loader2 className="h-12 w-12 animate-spin text-indigo-600 mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 animate-spin text-amber-600 mx-auto mb-4" />
           <p className="text-slate-500 font-medium">Authenticating...</p>
         </motion.div>
       </div>
@@ -306,7 +306,7 @@ export default function Auth() {
         {/* Floating Decorative Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
-            className="absolute top-20 left-10 w-72 h-72 bg-indigo-400/10 rounded-full blur-3xl dark:bg-indigo-600/5"
+            className="absolute top-20 left-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl dark:bg-amber-600/5"
             animate={{
               y: [0, -20, 0],
               scale: [1, 1.1, 1],
@@ -341,12 +341,12 @@ export default function Auth() {
                     transition={{ delay: 0.2 }}
                     className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800 shadow-sm"
                   >
-                    <Sparkles className="h-4 w-4 text-indigo-600" />
+                    <Sparkles className="h-4 w-4 text-amber-600" />
                     <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Premium Fashion Experience</span>
                   </motion.div>
 
                   <h1 className="text-5xl font-display font-bold leading-tight">
-                    <span className="bg-gradient-to-r from-indigo-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-amber-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
                       Your Style,
                     </span>
                     <br />
@@ -371,7 +371,7 @@ export default function Auth() {
                       transition={{ delay: 0.3 + i * 0.1 }}
                       className="text-center p-4 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
                     >
-                      <stat.icon className="h-6 w-6 mx-auto mb-2 text-indigo-600" />
+                      <stat.icon className="h-6 w-6 mx-auto mb-2 text-amber-600" />
                       <p className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</p>
                       <p className="text-xs text-slate-500 font-medium">{stat.label}</p>
                     </motion.div>
@@ -386,7 +386,7 @@ export default function Auth() {
                 transition={{ duration: 0.6 }}
                 className="w-full max-w-md mx-auto lg:mx-0"
               >
-                <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl shadow-indigo-500/5 border border-slate-200 dark:border-slate-800">
+                <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl shadow-amber-500/5 border border-slate-200 dark:border-slate-800">
                   {showLogin2FA ? (
                     <Login2FAView
                       email={login2FAEmail}
@@ -410,7 +410,7 @@ export default function Auth() {
                     <>
                       {/* Logo Area */}
                       <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-600 to-slate-800 rounded-2xl mb-4 shadow-lg shadow-indigo-500/20">
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-600 to-slate-800 rounded-2xl mb-4 shadow-lg shadow-amber-500/20">
                           <ShoppingBag className="h-8 w-8 text-white" />
                         </div>
                         <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
@@ -426,7 +426,7 @@ export default function Auth() {
                         <button
                           onClick={() => setIsSignUp(false)}
                           className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${!isSignUp
-                            ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                            ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
                             : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                             }`}
                         >
@@ -435,7 +435,7 @@ export default function Auth() {
                         <button
                           onClick={() => setIsSignUp(true)}
                           className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${isSignUp
-                            ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                            ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
                             : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                             }`}
                         >
@@ -458,14 +458,14 @@ export default function Auth() {
                             <div className="space-y-2">
                               <Label htmlFor="fullName" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Full Name</Label>
                               <div className="relative group">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                                 <Input
                                   id="fullName"
                                   type="text"
                                   placeholder="John Doe"
                                   value={fullName}
                                   onChange={(e) => setFullName(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.fullName ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.fullName ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                   required
                                 />
                               </div>
@@ -479,14 +479,14 @@ export default function Auth() {
                             <div className="space-y-2">
                               <Label htmlFor="phone" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Phone Number</Label>
                               <div className="relative group">
-                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                                 <Input
                                   id="phone"
                                   type="tel"
                                   placeholder="+92 300 0000000"
                                   value={phone}
                                   onChange={(e) => setPhone(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.phone ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.phone ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                   required
                                 />
                               </div>
@@ -499,14 +499,14 @@ export default function Auth() {
                           <div className="space-y-2">
                             <Label htmlFor="email" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Email Address</Label>
                             <div className="relative group">
-                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                               <Input
                                 id="email"
                                 type="email"
                                 placeholder="you@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.email ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.email ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                 required
                               />
                             </div>
@@ -521,21 +521,21 @@ export default function Auth() {
                               {!isSignUp && (
                                 <Link
                                   to="/forgot-password"
-                                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                                  className="text-xs font-semibold text-amber-600 hover:text-amber-700 dark:text-amber-400"
                                 >
                                   Forgot password?
                                 </Link>
                               )}
                             </div>
                             <div className="relative group">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                               <Input
                                 id="password"
                                 type={showPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className={`pl-11 pr-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all ${errors.password ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                className={`pl-11 pr-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.password ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
                                 required
                               />
                               <button
@@ -557,7 +557,7 @@ export default function Auth() {
                           <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] mt-2"
+                            className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] mt-2"
                           >
                             {loading ? (
                               <div className="flex items-center justify-center">
@@ -606,9 +606,9 @@ export default function Auth() {
 
                         <p className="text-center text-xs text-slate-400 mt-6">
                           By continuing, you agree to our{" "}
-                          <a href="/terms" className="text-indigo-600 hover:underline font-medium">Terms</a>
+                          <a href="/terms" className="text-amber-600 hover:underline font-medium">Terms</a>
                           {" "}and{" "}
-                          <a href="/privacy" className="text-indigo-600 hover:underline font-medium">Privacy Policy</a>
+                          <a href="/privacy" className="text-amber-600 hover:underline font-medium">Privacy Policy</a>
                         </p>
                       </div>
                     </>

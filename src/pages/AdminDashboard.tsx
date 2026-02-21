@@ -33,7 +33,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useAdminDashboardStats } from "@/hooks/useAdminDashboardStats";
 import { motion } from "framer-motion";
 
-const COLORS = ["#4F46E5", "#06B6D4", "#10B981", "#F59E0B", "#EF4444"];
+const COLORS = ["#F59E0B", "#F97316", "#FB923C", "#FCD34D", "#10B981"];
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -75,7 +75,7 @@ const AdminDashboard = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
             <h1 className="text-3xl lg:text-4xl font-display font-black tracking-tight text-slate-900 dark:text-white">
-              Enterprise <span className="text-indigo-600 dark:text-indigo-400">Insights</span>
+              Enterprise <span className="text-amber-600 dark:text-amber-400">Insights</span>
             </h1>
             <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Monitoring your store&apos;s performance in real-time</p>
           </motion.div>
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
                 icon={DollarSign}
                 trend="+12.5%"
                 trendUp={true}
-                color="indigo"
+                color="amber"
               />
               <StatCard
                 title="Active Orders"
@@ -113,7 +113,7 @@ const AdminDashboard = () => {
                 icon={ShoppingCart}
                 trend="+3.2%"
                 trendUp={true}
-                color="cyan"
+                color="orange"
               />
               <StatCard
                 title="Total Customers"
@@ -138,12 +138,12 @@ const AdminDashboard = () => {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Revenue Chart */}
           <motion.div variants={item} className="lg:col-span-2">
-            <Card className="border-none shadow-xl shadow-indigo-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
+            <Card className="border-none shadow-xl shadow-amber-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
               <CardHeader className="p-8 pb-0">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl">
-                      <TrendingUp className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                    <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-2xl">
+                      <TrendingUp className="h-6 w-6 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
                       <CardTitle className="text-xl font-display font-bold">Revenue Dynamics</CardTitle>
@@ -167,8 +167,8 @@ const AdminDashboard = () => {
                       <AreaChart data={data?.revenueData}>
                         <defs>
                           <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.1} />
-                            <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
+                            <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.1} />
+                            <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.5} />
@@ -187,12 +187,12 @@ const AdminDashboard = () => {
                         />
                         <Tooltip
                           contentStyle={{ backgroundColor: '#fff', borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
-                          itemStyle={{ color: '#4F46E5', fontWeight: 700 }}
+                          itemStyle={{ color: '#F59E0B', fontWeight: 700 }}
                         />
                         <Area
                           type="monotone"
                           dataKey="revenue"
-                          stroke="#4F46E5"
+                          stroke="#F59E0B"
                           strokeWidth={4}
                           fillOpacity={1}
                           fill="url(#colorRev)"
@@ -207,11 +207,11 @@ const AdminDashboard = () => {
 
           {/* Category Pie Chart */}
           <motion.div variants={item}>
-            <Card className="border-none shadow-xl shadow-cyan-500/5 bg-white dark:bg-slate-900 overflow-hidden h-full rounded-[2.5rem]">
+            <Card className="border-none shadow-xl shadow-orange-500/5 bg-white dark:bg-slate-900 overflow-hidden h-full rounded-[2.5rem]">
               <CardHeader className="p-8 pb-0">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-cyan-50 dark:bg-cyan-500/10 rounded-2xl">
-                    <Package className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />
+                  <div className="p-3 bg-orange-50 dark:bg-orange-500/10 rounded-2xl">
+                    <Package className="h-6 w-6 text-orange-600 dark:text-orange-400" />
                   </div>
                   <div>
                     <CardTitle className="text-xl font-display font-bold">Category Distribution</CardTitle>
@@ -262,8 +262,8 @@ const AdminDashboard = () => {
               <CardHeader className="p-8 border-b border-slate-50 dark:border-slate-800">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl">
-                      <Clock className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                    <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-2xl">
+                      <Clock className="h-6 w-6 text-amber-600 dark:text-amber-400" />
                     </div>
                     <div>
                       <CardTitle className="text-xl font-display font-bold">Recent Pipeline</CardTitle>
@@ -274,7 +274,7 @@ const AdminDashboard = () => {
                     onClick={() => navigate("/admin/orders")}
                     className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors group"
                   >
-                    <ChevronRight className="h-6 w-6 text-slate-400 group-hover:text-indigo-600" />
+                    <ChevronRight className="h-6 w-6 text-slate-400 group-hover:text-amber-600" />
                   </button>
                 </div>
               </CardHeader>
@@ -286,7 +286,7 @@ const AdminDashboard = () => {
                     {data?.recentOrders.map((order) => (
                       <div key={order.id} className="p-6 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center font-black text-indigo-600 dark:text-indigo-400">
+                          <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center font-black text-amber-600 dark:text-amber-400">
                             {order.customer_name?.[0].toUpperCase()}
                           </div>
                           <div>

@@ -67,7 +67,7 @@ export const generateOrganizationSchema = (settings?: any): OrganizationSchema =
     "@type": "Organization",
     name: storeName,
     url: baseUrl,
-    logo: `${baseUrl}/assets/hero-banner.jpg`, // Adjust this if logo is dynamic
+    logo: `${baseUrl}/og-image.jpg`, // Adjust this if logo is dynamic
     description: settings?.footer_description || "Discover timeless pieces that define modern elegance.",
     contactPoint: {
       "@type": "ContactPoint",

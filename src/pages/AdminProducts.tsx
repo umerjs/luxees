@@ -242,7 +242,7 @@ const AdminProducts = () => {
               {queryData ? `${queryData.total} products` : "Loading..."}
             </p>
           </div>
-          <Button onClick={handleAdd} className="bg-gradient-to-r from-indigo-500 to-purple-600">
+          <Button onClick={handleAdd} className="bg-gradient-to-r from-amber-500 to-orange-600">
             <Plus className="mr-2 h-4 w-4" /> Add Product
           </Button>
         </div>
@@ -254,7 +254,7 @@ const AdminProducts = () => {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="mb-6 bg-indigo-600 text-white rounded-2xl p-4 flex items-center justify-between"
+              className="mb-6 bg-amber-600 text-white rounded-2xl p-4 flex items-center justify-between"
             >
               <div className="flex items-center gap-4">
                 <span className="font-semibold">{selectedIds.length} selected</span>

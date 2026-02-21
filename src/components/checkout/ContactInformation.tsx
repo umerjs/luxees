@@ -11,7 +11,7 @@ interface ContactInformationProps {
 }
 
 export const ContactInformation = ({ register, errors }: ContactInformationProps) => {
-    const inputClasses = "h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-indigo-500/20 transition-all rounded-xl";
+    const inputClasses = "h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-amber-500/20 transition-all rounded-xl";
     const labelClasses = "text-xs font-bold text-slate-400 uppercase tracking-widest pl-1";
 
     return (
