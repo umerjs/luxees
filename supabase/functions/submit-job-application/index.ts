@@ -1,7 +1,7 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { withValidation } from '../_shared/withValidation.ts';
 
 // Comprehensive validation schema
 const jobApplicationSchema = z.object({
@@ -132,14 +132,11 @@ async function checkRateLimit(
   return { allowed: true };
 }
 
-serve(async (req) => {
-  const origin = req.headers.get('origin');
-  const corsHeaders = getCorsHeaders(origin);
+// @ts-ignore: Deno LSP namespace glitch
+type JobApplicationRequest = z.infer<typeof jobApplicationSchema>;
 
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+const handler = async (req: Request, validatedData: JobApplicationRequest | null, corsHeaders: Headers) => {
+  const corsObj = Object.fromEntries(corsHeaders);
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -151,29 +148,18 @@ serve(async (req) => {
       'unknown';
     const fingerprint = await generateFingerprint(req, ipAddress);
 
+
     const rateLimitResult = await checkRateLimit(supabase, ipAddress, fingerprint, 3, 60);
     if (!rateLimitResult.allowed) {
       console.log('Rate limit exceeded for:', ipAddress);
       return new Response(
         JSON.stringify({ error: 'Too many submission attempts. Please try again later.' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 429, headers: { ...corsObj, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Parse and validate request data
-    const requestData = await req.json();
-    const validationResult = jobApplicationSchema.safeParse(requestData);
+    if (!validatedData) throw new Error("Missing validated data");
 
-    if (!validationResult.success) {
-      const errors = validationResult.error.errors.map((e: any) => e.message).join(', ');
-      console.log('Validation failed:', errors);
-      return new Response(
-        JSON.stringify({ error: 'Invalid application data. Please check your inputs.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const validatedData = validationResult.data;
     console.log('Processing job application for:', validatedData.email);
 
     // Validate file size
@@ -181,7 +167,7 @@ serve(async (req) => {
     if (estimatedFileSize > 5242880) {
       return new Response(
         JSON.stringify({ error: 'Resume file size exceeds 5MB limit' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsObj, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -205,7 +191,7 @@ serve(async (req) => {
       console.error('Resume upload error:', uploadError);
       return new Response(
         JSON.stringify({ error: 'Unable to upload resume. Please try again.' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 500, headers: { ...corsObj, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -235,7 +221,7 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({ error: 'Unable to submit application. Please try again.' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 500, headers: { ...corsObj, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -281,18 +267,30 @@ serve(async (req) => {
       }),
       {
         status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers: { ...corsObj, 'Content-Type': 'application/json' }
       }
     );
 
   } catch (error: any) {
     console.error('Error in submit-job-application function:', error);
+
+    // Fallback if corsObj isn't defined yet
+    const headers = typeof corsObj !== 'undefined' ?
+      { ...corsObj, 'Content-Type': 'application/json' } :
+      { ...Object.fromEntries(corsHeaders), 'Content-Type': 'application/json' };
+
     return new Response(
       JSON.stringify({ error: 'An unexpected error occurred. Please try again later.' }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        headers
       }
     );
   }
-});
+};
+
+serve(withValidation({
+  allowedMethods: ["POST"],
+  schema: jobApplicationSchema,
+  requireAuth: false
+}, handler));

@@ -1,12 +1,12 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
   RATE_LIMITS
 } from "../_shared/rateLimit.ts";
+import { withValidation } from "../_shared/withValidation.ts";
 
 // Validation schemas
 const CheckoutItemSchema = z.object({
@@ -38,22 +38,19 @@ const CheckoutRequestSchema = z.object({
   delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
-serve(async (req) => {
-  const origin = req.headers.get('origin');
-  const corsHeaders = getCorsHeaders(origin);
+// @ts-ignore: Deno LSP namespace glitch
+type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+const handler = async (req: Request, validatedData: CheckoutRequest | null, corsHeaders: Headers) => {
   try {
     // Rate limit check - strict for checkout endpoints
     const rateLimitResult = await checkCombinedRateLimit(req, 'checkout', RATE_LIMITS.CHECKOUT);
     if (!rateLimitResult.allowed) {
       console.log('[CHECKOUT] Rate limit exceeded');
-      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+      return rateLimitExceededResponse(rateLimitResult, Object.fromEntries(corsHeaders));
     }
+
+    if (!validatedData) throw new Error("Missing validated data");
 
     // Initialize Supabase service client for guest orders
     const supabaseService = createClient(
@@ -61,9 +58,6 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // Parse and validate request body
-    const body = await req.json();
-    const validatedData = CheckoutRequestSchema.parse(body);
 
     // Determine if this is a guest or authenticated checkout
     const authHeader = req.headers.get('Authorization') || '';
@@ -398,16 +392,6 @@ serve(async (req) => {
     const errorId = crypto.randomUUID();
     console.error('Checkout error:', error);
 
-    if (error instanceof z.ZodError) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid checkout data' }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      );
-    }
-
     return new Response(
       JSON.stringify({
         error: 'Unable to process checkout. Please try again.',
@@ -415,8 +399,14 @@ serve(async (req) => {
       }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...Object.fromEntries(corsHeaders), 'Content-Type': 'application/json' },
       }
     );
   }
-});
+};
+
+serve(withValidation({
+  allowedMethods: ["POST"],
+  schema: CheckoutRequestSchema,
+  requireAuth: false
+}, handler));

@@ -2,6 +2,7 @@ import { serve } from "std/http/server.ts";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { withValidation } from '../_shared/withValidation.ts';
 
 const success = (data: unknown, corsHeaders: any, status = 200) =>
   new Response(JSON.stringify({ success: true, data }), {
@@ -159,14 +160,7 @@ async function handleDeleteProduct(supabase: SupabaseClient, productId: string, 
   return success({ deleted: true }, corsHeaders);
 }
 
-serve(async (req) => {
-  const origin = req.headers.get('origin');
-  const corsHeaders = getCorsHeaders(origin);
-
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+const handler = async (req: Request, _validatedData: any, corsHeaders: Headers) => {
   try {
     const { supabase, user } = await verifyAdminAndGetServiceClient(req);
     console.log("Admin user verified");
@@ -178,38 +172,47 @@ serve(async (req) => {
 
     console.log("Action:", action, "Product ID:", productId);
 
+    const corsObj = Object.fromEntries(corsHeaders);
+
     switch (action) {
       case "list":
-        return await handleListProducts(supabase, corsHeaders);
+        return await handleListProducts(supabase, corsObj);
 
       case "create":
-        return await handleCreateProduct(supabase, body, corsHeaders);
+        return await handleCreateProduct(supabase, body, corsObj);
 
       case "update":
-        if (!productId) return fail("Product ID required", corsHeaders, 400);
-        return await handleUpdateProduct(supabase, productId, body, corsHeaders);
+        if (!productId) return fail("Product ID required", corsObj, 400);
+        return await handleUpdateProduct(supabase, productId, body, corsObj);
 
       case "delete":
-        if (!productId) return fail("Product ID required", corsHeaders, 400);
-        return await handleDeleteProduct(supabase, productId, corsHeaders);
+        if (!productId) return fail("Product ID required", corsObj, 400);
+        return await handleDeleteProduct(supabase, productId, corsObj);
 
       default:
-        return fail("Invalid action", corsHeaders, 400);
+        return fail("Invalid action", corsObj, 400);
     }
   } catch (error: any) {
     const errorId = crypto.randomUUID();
     console.error(`[${errorId}] Admin Products Error:`, error);
 
+    const corsObj = Object.fromEntries(corsHeaders);
+
     if (error instanceof z.ZodError) {
-      return fail("Invalid product data", corsHeaders, 400);
+      return fail("Invalid product data", corsObj, 400);
     }
     if (error instanceof UnauthorizedError) {
-      return fail("Authentication required", corsHeaders, 401);
+      return fail("Authentication required", corsObj, 401);
     }
     if (error instanceof ForbiddenError) {
-      return fail("Access denied", corsHeaders, 403);
+      return fail("Access denied", corsObj, 403);
     }
 
-    return fail("Unable to process request", corsHeaders, 500);
+    return fail("Unable to process request", corsObj, 500);
   }
-});
+};
+
+serve(withValidation({
+  allowedMethods: ["POST", "GET"],
+  requireAuth: true
+}, handler));
