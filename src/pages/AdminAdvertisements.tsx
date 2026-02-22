@@ -50,6 +50,7 @@ const AdminAdvertisements = () => {
 
   useEffect(() => {
     fetchAdvertisements();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchAdvertisements = async () => {

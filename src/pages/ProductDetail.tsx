@@ -127,7 +127,7 @@ const ProductDetail = () => {
       document.getElementById("product-schema")?.remove();
       document.getElementById("breadcrumb-schema")?.remove();
     };
-  }, [productData]);
+  }, [productData, settings.store_name]);
 
   const product = productData?.product;
   const variants = productData?.variants || [];

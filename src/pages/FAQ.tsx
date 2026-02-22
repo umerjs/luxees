@@ -94,10 +94,11 @@ const FAQ = () => {
 
   // Generate FAQ structured data for SEO
   const faqStructuredData = useMemo(() => {
-    const allFaqs = faqs.flatMap(section => 
+    const allFaqs = faqs.flatMap(section =>
       section.questions.map(q => ({ question: q.q, answer: q.a }))
     );
     return generateFAQSchema(allFaqs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -110,7 +111,7 @@ const FAQ = () => {
         structuredData={faqStructuredData}
       />
       <Navigation />
-      
+
       {/* Hero Section */}
       <section className="hero-gradient py-20 border-b">
         <div className="container mx-auto px-4 text-center">

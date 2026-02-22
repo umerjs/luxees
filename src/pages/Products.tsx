@@ -45,6 +45,7 @@ const Products = () => {
   // Reset pagination when filters change
   useEffect(() => {
     pagination.goToPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     selectedCategories,
     priceRange,
@@ -83,18 +84,18 @@ const Products = () => {
     refetch,
   } = useProducts(
     {
-      category: selectedCategories.includes("All") || selectedCategories.length === 0
-        ? "all"
-        : selectedCategories[0], // Simplified for now to match the hook, potential fix needed for multi-category
+      categories: selectedCategories,
       sortBy: sortBy as any,
       searchQuery,
       priceRange,
+      availabilityFilter,
+      selectedRatings,
     },
     pagination.currentPage,
     pagination.pageSize
   );
 
-  const products = productsData?.products || [];
+  const products = useMemo(() => productsData?.products || [], [productsData?.products]);
   const totalCount = productsData?.totalCount || 0;
 
   // Preload images

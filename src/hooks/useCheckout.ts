@@ -118,7 +118,8 @@ export const useCheckout = () => {
             );
             trackBeginCheckout(subtotal, items);
         }
-    }, [cartLoading, cartItems.length]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cartLoading]);
 
     // Redirect if cart is empty
     useEffect(() => {

@@ -92,7 +92,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
         return () => {
             supabase.removeChannel(channel);
         };
-    }, [orderId]);
+    }, [orderId, currentUserId]);
 
     useEffect(() => {
         // Scroll to bottom on new messages

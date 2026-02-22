@@ -1,6 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useProductFilters } from "./useProductFilters";
+
+export interface ProductFiltersState {
+    searchQuery?: string;
+    categories?: string[];
+    priceRange: [number, number];
+    sortBy?: string;
+    availabilityFilter?: string;
+    selectedRatings?: number[];
+}
 
 export interface Product {
     id: string;
@@ -13,7 +21,7 @@ export interface Product {
     rating?: number;
 }
 
-export const useProducts = (filters: any, page: number, pageSize: number) => {
+export const useProducts = (filters: ProductFiltersState, page: number, pageSize: number) => {
     return useQuery({
         queryKey: ["products", filters, page, pageSize],
         queryFn: async () => {
@@ -25,8 +33,19 @@ export const useProducts = (filters: any, page: number, pageSize: number) => {
                 );
             }
 
-            if (filters.category && filters.category !== "all") {
-                query = query.eq("category", filters.category);
+            if (filters.categories && filters.categories.length > 0 && !filters.categories.includes("All")) {
+                query = query.in("category", filters.categories);
+            }
+
+            if (filters.availabilityFilter === "in-stock") {
+                query = query.gt("stock", 0);
+            } else if (filters.availabilityFilter === "out-of-stock") {
+                query = query.eq("stock", 0);
+            }
+
+            if (filters.selectedRatings && filters.selectedRatings.length > 0) {
+                const minRating = Math.min(...filters.selectedRatings);
+                query = query.gte("rating", minRating);
             }
 
             query = query

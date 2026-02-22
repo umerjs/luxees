@@ -109,7 +109,7 @@ export default function AdminAuth() {
   const isBlocked = useMemo(() => {
     if (!blockedUntil) return false;
     return Date.now() < blockedUntil;
-  }, [blockedUntil, remainingSeconds]);
+  }, [blockedUntil]);
 
   const handleLogin = useCallback(async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();

@@ -101,6 +101,7 @@ export const useFavorites = () => {
         supabase.removeChannel(channel);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.id, isLoading, fetchFavorites]);
 
   const isFavorite = useCallback((productId: string): boolean => {

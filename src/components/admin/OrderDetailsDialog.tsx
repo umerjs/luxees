@@ -37,7 +37,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
     if (newStatus === "shipped" && !trackingNumber) {
       setTrackingNumber(generateTrackingNumber());
     }
-  }, [newStatus]);
+  }, [newStatus, trackingNumber]);
 
   interface OrderRow {
     id: string;

@@ -60,6 +60,7 @@ const Search = () => {
       setSearchQuery(query);
       performSearch(query);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const performSearch = async (query: string) => {

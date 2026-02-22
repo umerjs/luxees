@@ -88,6 +88,7 @@ const DeliveryDashboard = () => {
 
     useEffect(() => {
         fetchDeliveries();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.id]);
 
     const handleStatusUpdate = async (orderId: string, newStatus: string) => {

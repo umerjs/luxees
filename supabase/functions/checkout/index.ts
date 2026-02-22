@@ -38,7 +38,7 @@ const CheckoutRequestSchema = z.object({
   delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
-// @ts-ignore: Deno LSP namespace glitch
+// @ts-expect-error: Deno LSP namespace glitch
 type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 
 const handler = async (req: Request, validatedData: CheckoutRequest | null, corsHeaders: Headers) => {
