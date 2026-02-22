@@ -12,11 +12,13 @@ export const useProductFilters = () => {
     const [searchQuery, setSearchQuery] = useState("");
 
     const toggleCategory = useCallback((category: string) => {
-        setSelectedCategories((prev) =>
-            prev.includes(category)
-                ? prev.filter((c) => c !== category)
-                : [...prev, category]
-        );
+        setSelectedCategories((prev) => {
+            if (category === "All") return [];
+            const newCategories = prev.filter(c => c !== "All");
+            return newCategories.includes(category)
+                ? newCategories.filter((c) => c !== category)
+                : [...newCategories, category];
+        });
     }, []);
 
     const toggleRating = useCallback((rating: number) => {

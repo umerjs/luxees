@@ -33,8 +33,11 @@ export const useProducts = (filters: ProductFiltersState, page: number, pageSize
                 );
             }
 
-            if (filters.categories && filters.categories.length > 0 && !filters.categories.includes("All")) {
-                query = query.in("category", filters.categories);
+            if (filters.categories && filters.categories.length > 0) {
+                const activeCategories = filters.categories.filter(c => c !== "All");
+                if (activeCategories.length > 0) {
+                    query = query.in("category", activeCategories);
+                }
             }
 
             if (filters.availabilityFilter === "in-stock") {
