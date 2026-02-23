@@ -11,6 +11,7 @@ Preferred communication style: Simple, everyday language.
 ## System Architecture
 
 ### Frontend Stack
+
 - **React 19** with **TypeScript** — the entire UI is a Vite-powered SPA
 - **Vite** as the build tool with SWC for fast compilation, configured to serve on port 5000 (`host: "0.0.0.0"`)
 - **Tailwind CSS 4** with a custom "Cozy 2025" design system (warm amber/gold theme with HSL CSS variables defined in `src/index.css`)
@@ -23,9 +24,11 @@ Preferred communication style: Simple, everyday language.
 - **PWA support** via `vite-plugin-pwa` with auto-update registration
 
 ### Path Aliases
+
 All imports use the `@/` prefix mapped to `./src/*` (configured in `tsconfig.json` and `vite.config.ts`).
 
 ### Backend — Supabase
+
 - **Authentication**: Supabase Auth with email/password, session management via `AuthContext`, and dual-layer 2FA (email-based codes via edge functions + TOTP authenticator app)
 - **Database**: PostgreSQL via Supabase with Row-Level Security (RLS) policies enforcing data access at the database level
 - **Edge Functions**: Deno-based serverless functions in `supabase/functions/` for business logic (newsletter subscription, 2FA verification, recommendations, discount validation, etc.)
@@ -33,19 +36,23 @@ All imports use the `@/` prefix mapped to `./src/*` (configured in `tsconfig.jso
 - **Realtime**: Supabase Realtime subscriptions for live updates (wishlist changes, order status, etc.)
 
 ### State Management & Auth
+
 - **AuthContext** (`src/contexts/AuthContext.tsx`) — wraps Supabase auth, provides `user`, `session`, `isAuthenticated`, `signOut`, `refreshSession`
 - **AdminAuthContext** (`src/contexts/AdminAuthContext.tsx`) — verifies admin role with caching (5-min TTL in sessionStorage), provides `isAdmin` flag
 - **AbilityContext** (`src/contexts/AbilityContext.tsx`) — CASL-based permission system; defines abilities based on user role (`user`, `admin`, employee roles) for fine-grained UI access control
 - **StoreSettingsContext** — provides dynamic store configuration (store name, social links, footer text)
 
 ### Routing & Code Splitting
+
 - All page components are lazy-loaded via `React.lazy()` with a `Suspense` boundary and `PageLoader` fallback
 - Protected routes: `ProtectedRoute` (requires auth), `ProtectedAdminRoute` (requires admin), `ProtectedRoleRoute` (requires specific employee role)
 - Route preloading via `useRoutePreload` hook for anticipatory loading
 - Vercel rewrites configured in `vercel.json` to support SPA routing (all paths → `index.html`)
 
 ### Admin Dashboard
+
 Extensive admin panel with dedicated pages for:
+
 - Dashboard overview & analytics
 - Product management (CRUD)
 - Category management
@@ -61,6 +68,7 @@ Extensive admin panel with dedicated pages for:
 - Abandoned cart tracking
 
 ### Performance Optimizations
+
 - **VirtualizedProductGrid** — custom virtualized rendering for large product lists using IntersectionObserver
 - **OptimizedImage** — lazy loading with IntersectionObserver, blur placeholders, and fallback images
 - **Image preloading** via `useImagePreload` hook with priority queuing
@@ -69,6 +77,7 @@ Extensive admin panel with dedicated pages for:
 - Skeleton loaders for all loading states
 
 ### SEO
+
 - `SEOHead` component for dynamic meta tags (title, description, OG tags, canonical URLs)
 - `ProductStructuredData` and `OrganizationSchema` for JSON-LD structured data
 - `BlogPostSchema` for blog post structured data
@@ -77,11 +86,13 @@ Extensive admin panel with dedicated pages for:
 - Google Site Verification
 
 ### Error Handling & Monitoring
+
 - **Sentry** integration (`@sentry/react`) initialized in `main.tsx` for error tracking and performance tracing
 - **ErrorBoundary** component wrapping the entire app, reports errors to Sentry
 - Custom `logger` utility for consistent logging
 
 ### Security
+
 - Row-Level Security at the Supabase/Postgres level
 - CASL abilities for client-side permission enforcement
 - Security headers in `vercel.json` (CSP, HSTS, X-Frame-Options, etc.)
@@ -92,6 +103,7 @@ Extensive admin panel with dedicated pages for:
 ## External Dependencies
 
 ### Core Services
+
 - **Supabase** — PostgreSQL database, authentication, file storage, realtime subscriptions, and Deno edge functions. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
 - **Vercel** — Hosting and deployment platform with SPA rewrites and security headers
 - **Sentry** (`@sentry/react`) — Error tracking and performance monitoring
@@ -99,11 +111,13 @@ Extensive admin panel with dedicated pages for:
 - **Stripe** — Payment processing (referenced in architecture docs, integrated via edge functions)
 
 ### Analytics & SEO
+
 - **Google Analytics** (gtag.js) — Page tracking with ID `G-8ET9035WN0`
 - **Google Site Verification** — Verified ownership
 - **react-helmet** — Dynamic structured data injection
 
 ### UI Libraries
+
 - **Radix UI** — Full suite of accessible primitives (dialog, dropdown, tabs, accordion, etc.)
 - **shadcn/ui** — Component library built on Radix
 - **Framer Motion** — Animation library
@@ -112,17 +126,20 @@ Extensive admin panel with dedicated pages for:
 - **Tiptap** — Rich text editor with image and link extensions
 
 ### Form & Validation
+
 - **React Hook Form** with `@hookform/resolvers`
 - **Zod** — Schema validation
 
 ### Data & State
+
 - **TanStack React Query** — Server state management
 - **@casl/ability** + **@casl/react** — Permission management
 - **date-fns** — Date formatting
 
 ### Build Tools
+
 - **Vite** with `@vitejs/plugin-react-swc`
 - **vite-plugin-pwa** — Progressive Web App support
 - **lovable-tagger** — Development component tagging (dev only)
 - **TypeScript 5** with strict mode
-- **ESLint** with React hooks and React Refresh plugins
+- **ESLint** with React hooks and Reavct Refresh plugins

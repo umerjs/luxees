@@ -4,12 +4,36 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, User, Package, MapPin, Edit2, Check, X, Settings, Shield, LogOut, Mail, Phone, Home, Calendar, ArrowRight, ChevronRight, ShoppingBag } from "lucide-react";
+import {
+  Loader2,
+  User,
+  Package,
+  MapPin,
+  Edit2,
+  Check,
+  X,
+  Settings,
+  Shield,
+  LogOut,
+  Mail,
+  Phone,
+  Home,
+  Calendar,
+  ArrowRight,
+  ChevronRight,
+  ShoppingBag,
+} from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
@@ -46,7 +70,9 @@ export default function Profile() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [editingSection, setEditingSection] = useState<"profile" | "address" | null>(null);
+  const [editingSection, setEditingSection] = useState<
+    "profile" | "address" | null
+  >(null);
 
   const navigate = useNavigate();
   const { signOut } = useAuth();
@@ -57,7 +83,9 @@ export default function Profile() {
   }, []);
 
   const checkAuth = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
 
     if (!session) {
       navigate("/auth");
@@ -67,7 +95,7 @@ export default function Profile() {
     setUser(session.user);
     await Promise.all([
       fetchProfile(session.user.id),
-      fetchOrders(session.user.id)
+      fetchOrders(session.user.id),
     ]);
     setLoading(false);
   };
@@ -92,7 +120,8 @@ export default function Profile() {
   const fetchOrders = async (userId: string) => {
     const { data, error } = await supabase
       .from("orders")
-      .select(`
+      .select(
+        `
         id,
         order_number,
         status,
@@ -104,7 +133,8 @@ export default function Profile() {
           quantity,
           price
         )
-      `)
+      `,
+      )
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
@@ -130,8 +160,19 @@ export default function Profile() {
       if (error) throw error;
 
       // If updating address fields, also sync with customer_addresses
-      const addressFields = ["address_line1", "address_line2", "city", "state", "postal_code", "country", "phone", "full_name"];
-      const hasAddressUpdates = Object.keys(updates).some(key => addressFields.includes(key));
+      const addressFields = [
+        "address_line1",
+        "address_line2",
+        "city",
+        "state",
+        "postal_code",
+        "country",
+        "phone",
+        "full_name",
+      ];
+      const hasAddressUpdates = Object.keys(updates).some((key) =>
+        addressFields.includes(key),
+      );
 
       if (hasAddressUpdates) {
         const { data: existingAddresses, error: fetchError } = await supabase
@@ -148,8 +189,10 @@ export default function Profile() {
             .update({
               full_name: updates.full_name ?? profile?.full_name ?? "",
               phone: updates.phone ?? profile?.phone ?? null,
-              address_line1: updates.address_line1 ?? profile?.address_line1 ?? "",
-              address_line2: updates.address_line2 ?? profile?.address_line2 ?? null,
+              address_line1:
+                updates.address_line1 ?? profile?.address_line1 ?? "",
+              address_line2:
+                updates.address_line2 ?? profile?.address_line2 ?? null,
               city: updates.city ?? profile?.city ?? "",
               state: updates.state ?? profile?.state ?? "",
               postal_code: updates.postal_code ?? profile?.postal_code ?? "",
@@ -165,21 +208,23 @@ export default function Profile() {
               user_id: user.id,
               full_name: updates.full_name ?? profile?.full_name ?? "",
               phone: updates.phone ?? profile?.phone ?? null,
-              address_line1: updates.address_line1 ?? profile?.address_line1 ?? "",
-              address_line2: updates.address_line2 ?? profile?.address_line2 ?? null,
+              address_line1:
+                updates.address_line1 ?? profile?.address_line1 ?? "",
+              address_line2:
+                updates.address_line2 ?? profile?.address_line2 ?? null,
               city: updates.city ?? profile?.city ?? "",
               state: updates.state ?? profile?.state ?? "",
               postal_code: updates.postal_code ?? profile?.postal_code ?? "",
               country: updates.country ?? profile?.country ?? "Pakistan",
               is_default: true,
-              address_type: "shipping"
+              address_type: "shipping",
             });
 
           if (insertError) throw insertError;
         }
       }
 
-      setProfile(prev => ({ ...prev, ...updates } as ProfileData));
+      setProfile((prev) => ({ ...prev, ...updates }) as ProfileData);
       toast.success("Profile updated successfully");
       setEditingSection(null);
       return true;
@@ -210,7 +255,7 @@ export default function Profile() {
       city: formData.get("city") as string,
       state: formData.get("state") as string,
       postal_code: formData.get("postal_code") as string,
-      country: formData.get("country") as string || "Pakistan",
+      country: (formData.get("country") as string) || "Pakistan",
     });
   };
 
@@ -264,7 +309,12 @@ export default function Profile() {
         <motion.div
           className="absolute bottom-32 left-10 w-96 h-96 bg-slate-400/10 rounded-full blur-3xl dark:bg-slate-700/5"
           animate={{ y: [0, 20, 0], scale: [1, 1.05, 1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1,
+          }}
         />
       </div>
 
@@ -375,8 +425,12 @@ export default function Profile() {
                 <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
                   <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6">
                     <div>
-                      <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">Personal Information</CardTitle>
-                      <CardDescription className="text-slate-500">Manage your account identity</CardDescription>
+                      <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                        Personal Information
+                      </CardTitle>
+                      <CardDescription className="text-slate-500">
+                        Manage your account identity
+                      </CardDescription>
                     </div>
                     {editingSection !== "profile" && (
                       <Button
@@ -392,10 +446,18 @@ export default function Profile() {
                   </CardHeader>
                   <CardContent className="pt-8">
                     {editingSection === "profile" ? (
-                      <form onSubmit={handleProfileSubmit} className="space-y-6">
+                      <form
+                        onSubmit={handleProfileSubmit}
+                        className="space-y-6"
+                      >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-2">
-                            <Label htmlFor="full_name" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Full Name</Label>
+                            <Label
+                              htmlFor="full_name"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              Full Name
+                            </Label>
                             <Input
                               id="full_name"
                               name="full_name"
@@ -406,7 +468,12 @@ export default function Profile() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="phone" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Phone Number</Label>
+                            <Label
+                              htmlFor="phone"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              Phone Number
+                            </Label>
                             <Input
                               id="phone"
                               name="phone"
@@ -424,7 +491,11 @@ export default function Profile() {
                             disabled={saving}
                             className="bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all active:scale-95"
                           >
-                            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
+                            {saving ? (
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            ) : (
+                              <Check className="h-4 w-4 mr-2" />
+                            )}
                             {saving ? "Saving Changes..." : "Save Profile"}
                           </Button>
                           <Button
@@ -441,29 +512,39 @@ export default function Profile() {
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">Email Address</Label>
+                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                            Email Address
+                          </Label>
                           <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100 flex items-center gap-2">
                             <Mail className="h-4 w-4 text-amber-500" />
                             {user?.email}
                           </p>
                         </div>
                         <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">Full Name</Label>
+                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                            Full Name
+                          </Label>
                           <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100 flex items-center gap-2 text-amber-600 dark:text-amber-400">
                             {profile?.full_name || "Not set"}
                           </p>
                         </div>
                         <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">Phone Number</Label>
+                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                            Phone Number
+                          </Label>
                           <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100">
                             {profile?.phone || "Not set"}
                           </p>
                         </div>
                         <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">Member Since</Label>
+                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                            Member Since
+                          </Label>
                           <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100 flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-amber-500" />
-                            {user?.created_at ? format(new Date(user.created_at), "MMM yyyy") : "—"}
+                            {user?.created_at
+                              ? format(new Date(user.created_at), "MMM yyyy")
+                              : "—"}
                           </p>
                         </div>
                       </div>
@@ -486,8 +567,12 @@ export default function Profile() {
                             <Shield className="h-6 w-6 text-white" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white">Security Settings</p>
-                            <p className="text-sm text-slate-500">Enable 2FA and update password</p>
+                            <p className="font-bold text-slate-900 dark:text-white">
+                              Security Settings
+                            </p>
+                            <p className="text-sm text-slate-500">
+                              Enable 2FA and update password
+                            </p>
                           </div>
                         </div>
                         <div className="h-10 w-10 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center group-hover:bg-amber-600 group-hover:border-amber-600 group-hover:text-white transition-all">
@@ -503,8 +588,12 @@ export default function Profile() {
               <TabsContent value="orders" className="mt-0 outline-none">
                 <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
-                    <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">Order History</CardTitle>
-                    <CardDescription className="text-slate-500">Track and manage your style journey</CardDescription>
+                    <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                      Order History
+                    </CardTitle>
+                    <CardDescription className="text-slate-500">
+                      Track and manage your style journey
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="pt-8">
                     {orders.length === 0 ? (
@@ -516,9 +605,12 @@ export default function Profile() {
                         <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
                           <ShoppingBag className="h-10 w-10 text-slate-400" />
                         </div>
-                        <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2">Your Wardrobe is Empty</h3>
+                        <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2">
+                          Your Wardrobe is Empty
+                        </h3>
                         <p className="text-slate-500 mb-8 max-w-sm mx-auto">
-                          Discover our latest collections and find your next favorite piece.
+                          Discover our latest collections and find your next
+                          favorite piece.
                         </p>
                         <Button
                           onClick={() => navigate("/")}
@@ -541,24 +633,33 @@ export default function Profile() {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
                               <div className="flex items-center gap-4">
                                 <div className="h-14 w-14 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm">
-                                  <span className="text-xs font-bold text-amber-600">#{order.order_number.slice(-4)}</span>
+                                  <span className="text-xs font-bold text-amber-600">
+                                    #{order.order_number.slice(-4)}
+                                  </span>
                                 </div>
                                 <div>
-                                  <p className="font-bold text-slate-900 dark:text-white">Order {order.order_number}</p>
+                                  <p className="font-bold text-slate-900 dark:text-white">
+                                    Order {order.order_number}
+                                  </p>
                                   <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 font-medium">
                                     <Calendar className="h-3.5 w-3.5" />
                                     {formatDate(order.created_at)}
                                   </p>
                                 </div>
                               </div>
-                              <span className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border ${getStatusColor(order.status)}`}>
+                              <span
+                                className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border ${getStatusColor(order.status)}`}
+                              >
                                 {order.status}
                               </span>
                             </div>
 
                             <div className="space-y-3 mb-6 bg-white/60 dark:bg-slate-950/40 rounded-2xl p-5 border border-slate-100/50 dark:border-slate-800/50">
                               {(order.order_items || []).map((item) => (
-                                <div key={item.id} className="flex justify-between text-sm items-center">
+                                <div
+                                  key={item.id}
+                                  className="flex justify-between text-sm items-center"
+                                >
                                   <div className="flex items-center gap-2">
                                     <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                                     <span className="text-slate-700 dark:text-slate-300 font-medium">
@@ -566,8 +667,14 @@ export default function Profile() {
                                     </span>
                                   </div>
                                   <div className="text-right">
-                                    <span className="text-slate-400 mr-2 text-xs">x{item.quantity}</span>
-                                    <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(Number(item.price) * item.quantity)}</span>
+                                    <span className="text-slate-400 mr-2 text-xs">
+                                      x{item.quantity}
+                                    </span>
+                                    <span className="font-bold text-slate-900 dark:text-white">
+                                      {formatCurrency(
+                                        Number(item.price) * item.quantity,
+                                      )}
+                                    </span>
                                   </div>
                                 </div>
                               ))}
@@ -575,7 +682,9 @@ export default function Profile() {
 
                             <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
                               <div>
-                                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Grand Total</span>
+                                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">
+                                  Grand Total
+                                </span>
                                 <p className="font-display font-bold text-2xl text-slate-900 dark:text-white">
                                   {formatCurrency(Number(order.total_amount))}
                                 </p>
@@ -585,7 +694,9 @@ export default function Profile() {
                                 className="h-10 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-amber-600 font-semibold transition-all shadow-sm"
                                 asChild
                               >
-                                <Link to={`/track-order?order=${order.order_number}`}>
+                                <Link
+                                  to={`/track-order?order=${order.order_number}`}
+                                >
                                   Track Order
                                   <ChevronRight className="ml-1.5 h-4 w-4" />
                                 </Link>
@@ -604,8 +715,12 @@ export default function Profile() {
                 <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
                   <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6">
                     <div>
-                      <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">Delivery Address</CardTitle>
-                      <CardDescription className="text-slate-500">Your primary shipping destination</CardDescription>
+                      <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                        Delivery Address
+                      </CardTitle>
+                      <CardDescription className="text-slate-500">
+                        Your primary shipping destination
+                      </CardDescription>
                     </div>
                     {editingSection !== "address" && (
                       <Button
@@ -615,16 +730,26 @@ export default function Profile() {
                         className="h-10 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/20 text-amber-600 dark:text-amber-400 font-semibold"
                       >
                         <Edit2 className="h-4 w-4 mr-2" />
-                        {profile?.address_line1 ? "Modify Address" : "Add New Address"}
+                        {profile?.address_line1
+                          ? "Modify Address"
+                          : "Add New Address"}
                       </Button>
                     )}
                   </CardHeader>
                   <CardContent className="pt-8">
                     {editingSection === "address" ? (
-                      <form onSubmit={handleAddressSubmit} className="space-y-6">
+                      <form
+                        onSubmit={handleAddressSubmit}
+                        className="space-y-6"
+                      >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-2 md:col-span-2">
-                            <Label htmlFor="address_line1" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Street Address</Label>
+                            <Label
+                              htmlFor="address_line1"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              Street Address
+                            </Label>
                             <Input
                               id="address_line1"
                               name="address_line1"
@@ -635,7 +760,12 @@ export default function Profile() {
                             />
                           </div>
                           <div className="space-y-2 md:col-span-2">
-                            <Label htmlFor="address_line2" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Apartment, Suite, Unit</Label>
+                            <Label
+                              htmlFor="address_line2"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              Apartment, Suite, Unit
+                            </Label>
                             <Input
                               id="address_line2"
                               name="address_line2"
@@ -645,7 +775,12 @@ export default function Profile() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="city" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">City</Label>
+                            <Label
+                              htmlFor="city"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              City
+                            </Label>
                             <Input
                               id="city"
                               name="city"
@@ -656,7 +791,12 @@ export default function Profile() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="state" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">State / Province</Label>
+                            <Label
+                              htmlFor="state"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              State / Province
+                            </Label>
                             <Input
                               id="state"
                               name="state"
@@ -668,7 +808,12 @@ export default function Profile() {
                           </div>
                           <div className="grid grid-cols-2 gap-4 md:col-span-2">
                             <div className="space-y-2">
-                              <Label htmlFor="postal_code" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Postal Code</Label>
+                              <Label
+                                htmlFor="postal_code"
+                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              >
+                                Postal Code
+                              </Label>
                               <Input
                                 id="postal_code"
                                 name="postal_code"
@@ -678,7 +823,12 @@ export default function Profile() {
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="country" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Country</Label>
+                              <Label
+                                htmlFor="country"
+                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              >
+                                Country
+                              </Label>
                               <Input
                                 id="country"
                                 name="country"
@@ -695,8 +845,14 @@ export default function Profile() {
                             disabled={saving}
                             className="bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all active:scale-95"
                           >
-                            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
-                            {saving ? "Saving Address..." : "Save Address Details"}
+                            {saving ? (
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            ) : (
+                              <Check className="h-4 w-4 mr-2" />
+                            )}
+                            {saving
+                              ? "Saving Address..."
+                              : "Save Address Details"}
                           </Button>
                           <Button
                             type="button"
@@ -718,23 +874,38 @@ export default function Profile() {
                             </div>
                             <div className="space-y-4 flex-1">
                               <div>
-                                <h4 className="font-bold text-xl text-slate-900 dark:text-white uppercase tracking-tight">{profile.full_name || "Your Address"}</h4>
+                                <h4 className="font-bold text-xl text-slate-900 dark:text-white uppercase tracking-tight">
+                                  {profile.full_name || "Your Address"}
+                                </h4>
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-[10px] font-bold mt-1 shadow-sm uppercase border border-emerald-200 dark:border-emerald-800">
                                   Default Destination
                                 </span>
                               </div>
                               <div className="space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-                                <p className="text-slate-900 dark:text-slate-200 text-lg">{profile.address_line1}</p>
-                                {profile.address_line2 && <p className="text-base">{profile.address_line2}</p>}
-                                <p className="text-base">{profile.city}, {profile.state} {profile.postal_code}</p>
-                                <p className="text-base font-bold text-amber-600 dark:text-amber-400 mt-2">{profile.country || "Pakistan"}</p>
+                                <p className="text-slate-900 dark:text-slate-200 text-lg">
+                                  {profile.address_line1}
+                                </p>
+                                {profile.address_line2 && (
+                                  <p className="text-base">
+                                    {profile.address_line2}
+                                  </p>
+                                )}
+                                <p className="text-base">
+                                  {profile.city}, {profile.state}{" "}
+                                  {profile.postal_code}
+                                </p>
+                                <p className="text-base font-bold text-amber-600 dark:text-amber-400 mt-2">
+                                  {profile.country || "Pakistan"}
+                                </p>
                               </div>
                               {profile.phone && (
                                 <div className="pt-4 flex items-center gap-3">
                                   <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center text-amber-600">
                                     <Phone className="h-5 w-5" />
                                   </div>
-                                  <p className="font-bold text-slate-700 dark:text-slate-300">{profile.phone}</p>
+                                  <p className="font-bold text-slate-700 dark:text-slate-300">
+                                    {profile.phone}
+                                  </p>
                                 </div>
                               )}
                             </div>
@@ -744,9 +915,12 @@ export default function Profile() {
                             <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-3xl flex items-center justify-center mx-auto mb-6">
                               <MapPin className="h-10 w-10 text-slate-400" />
                             </div>
-                            <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2">No Shipping Route Saved</h3>
+                            <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2">
+                              No Shipping Route Saved
+                            </h3>
                             <p className="text-slate-500 text-base mb-8 max-w-sm mx-auto">
-                              Add your delivery details now for a seamless one-click checkout experience.
+                              Add your delivery details now for a seamless
+                              one-click checkout experience.
                             </p>
                             <Button
                               onClick={() => setEditingSection("address")}

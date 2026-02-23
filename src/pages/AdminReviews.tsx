@@ -5,7 +5,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Star, Trash2, MessageSquare, TrendingUp } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -64,7 +70,10 @@ export default function AdminReviews() {
 
   const deleteMutation = useMutation({
     mutationFn: async (reviewId: string) => {
-      const { error } = await supabase.from("reviews").delete().eq("id", reviewId);
+      const { error } = await supabase
+        .from("reviews")
+        .delete()
+        .eq("id", reviewId);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -72,18 +81,26 @@ export default function AdminReviews() {
       toast({ title: "Success", description: "Review deleted successfully" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to delete review", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Failed to delete review",
+        variant: "destructive",
+      });
     },
   });
 
   const stats = {
     total: reviews?.length || 0,
-    average: reviews?.length ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) : "0",
-    fiveStar: reviews?.filter(r => r.rating === 5).length || 0,
-    fourStar: reviews?.filter(r => r.rating === 4).length || 0,
-    threeStar: reviews?.filter(r => r.rating === 3).length || 0,
-    twoStar: reviews?.filter(r => r.rating === 2).length || 0,
-    oneStar: reviews?.filter(r => r.rating === 1).length || 0,
+    average: reviews?.length
+      ? (
+          reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
+        ).toFixed(1)
+      : "0",
+    fiveStar: reviews?.filter((r) => r.rating === 5).length || 0,
+    fourStar: reviews?.filter((r) => r.rating === 4).length || 0,
+    threeStar: reviews?.filter((r) => r.rating === 3).length || 0,
+    twoStar: reviews?.filter((r) => r.rating === 2).length || 0,
+    oneStar: reviews?.filter((r) => r.rating === 1).length || 0,
   };
 
   return (
@@ -95,14 +112,18 @@ export default function AdminReviews() {
               <MessageSquare className="h-8 w-8 text-primary" />
               Product Reviews
             </h1>
-            <p className="text-muted-foreground mt-2">Manage and moderate customer product reviews</p>
+            <p className="text-muted-foreground mt-2">
+              Manage and moderate customer product reviews
+            </p>
           </div>
 
           {/* Statistics Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
             <Card className="border-primary/20">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Reviews</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Total Reviews
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stats.total}</div>
@@ -110,7 +131,9 @@ export default function AdminReviews() {
             </Card>
             <Card className="border-primary/20">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Average Rating</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Average Rating
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2">
@@ -121,18 +144,26 @@ export default function AdminReviews() {
             </Card>
             <Card className="border-primary/20">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground">5-Star Reviews</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  5-Star Reviews
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-600">{stats.fiveStar}</div>
+                <div className="text-2xl font-bold text-green-600">
+                  {stats.fiveStar}
+                </div>
               </CardContent>
             </Card>
             <Card className="border-primary/20">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground">1-Star Reviews</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  1-Star Reviews
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-red-600">{stats.oneStar}</div>
+                <div className="text-2xl font-bold text-red-600">
+                  {stats.oneStar}
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -171,12 +202,16 @@ export default function AdminReviews() {
 
             <TabsContent value="all" className="space-y-4">
               {isLoading ? (
-                <div className="text-center py-12 text-muted-foreground">Loading reviews...</div>
+                <div className="text-center py-12 text-muted-foreground">
+                  Loading reviews...
+                </div>
               ) : reviews?.length === 0 ? (
                 <Card className="border-primary/20">
                   <CardContent className="py-12 text-center">
                     <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">No reviews found</h3>
+                    <h3 className="text-lg font-semibold mb-2">
+                      No reviews found
+                    </h3>
                     <p className="text-muted-foreground">
                       {searchQuery || ratingFilter !== "all"
                         ? "Try adjusting your filters"
@@ -187,7 +222,10 @@ export default function AdminReviews() {
               ) : (
                 <div className="space-y-4">
                   {reviews?.map((review) => (
-                    <Card key={review.id} className="border-primary/20 shadow-sm hover:shadow-md transition-shadow">
+                    <Card
+                      key={review.id}
+                      className="border-primary/20 shadow-sm hover:shadow-md transition-shadow"
+                    >
                       <CardContent className="pt-6">
                         <div className="flex gap-4">
                           <div className="flex-1 space-y-3">
@@ -198,12 +236,17 @@ export default function AdminReviews() {
                                   Product ID: {review.product_id}
                                 </h3>
                                 <div className="flex items-center gap-2 mt-1">
-                                  <StarRating rating={review.rating} size="sm" />
+                                  <StarRating
+                                    rating={review.rating}
+                                    size="sm"
+                                  />
                                   <span className="text-sm text-muted-foreground">
                                     User ID: {review.user_id.slice(0, 8)}...
                                   </span>
                                   <Badge variant="outline" className="text-xs">
-                                    {new Date(review.created_at).toLocaleDateString()}
+                                    {new Date(
+                                      review.created_at,
+                                    ).toLocaleDateString()}
                                   </Badge>
                                 </div>
                               </div>
@@ -220,15 +263,22 @@ export default function AdminReviews() {
                                 </AlertDialogTrigger>
                                 <AlertDialogContent>
                                   <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete Review</AlertDialogTitle>
+                                    <AlertDialogTitle>
+                                      Delete Review
+                                    </AlertDialogTitle>
                                     <AlertDialogDescription>
-                                      Are you sure you want to delete this review? This action cannot be undone.
+                                      Are you sure you want to delete this
+                                      review? This action cannot be undone.
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogCancel>
+                                      Cancel
+                                    </AlertDialogCancel>
                                     <AlertDialogAction
-                                      onClick={() => deleteMutation.mutate(review.id)}
+                                      onClick={() =>
+                                        deleteMutation.mutate(review.id)
+                                      }
                                       className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                     >
                                       Delete
@@ -254,7 +304,11 @@ export default function AdminReviews() {
             </TabsContent>
 
             {[1, 2, 3, 4, 5].map((rating) => (
-              <TabsContent key={rating} value={rating.toString()} className="space-y-4">
+              <TabsContent
+                key={rating}
+                value={rating.toString()}
+                className="space-y-4"
+              >
                 {/* Content will be filtered by the main query */}
               </TabsContent>
             ))}

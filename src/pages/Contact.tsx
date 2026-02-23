@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, MapPin, Clock, Send, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  Send,
+  Sparkles,
+  CheckCircle2,
+} from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -37,13 +45,19 @@ const contactFormSchema = z.object({
     .trim()
     .min(1, { message: "First name is required" })
     .max(50, { message: "First name must be less than 50 characters" })
-    .regex(/^[a-zA-Z\s'-]+$/, { message: "First name can only contain letters, spaces, hyphens, and apostrophes" }),
+    .regex(/^[a-zA-Z\s'-]+$/, {
+      message:
+        "First name can only contain letters, spaces, hyphens, and apostrophes",
+    }),
   lastName: z
     .string()
     .trim()
     .min(1, { message: "Last name is required" })
     .max(50, { message: "Last name must be less than 50 characters" })
-    .regex(/^[a-zA-Z\s'-]+$/, { message: "Last name can only contain letters, spaces, hyphens, and apostrophes" }),
+    .regex(/^[a-zA-Z\s'-]+$/, {
+      message:
+        "Last name can only contain letters, spaces, hyphens, and apostrophes",
+    }),
   email: z
     .string()
     .trim()
@@ -163,7 +177,8 @@ const Contact = () => {
             Get in Touch
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Have a question? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+            Have a question? We'd love to hear from you. Send us a message and
+            we'll respond as soon as possible.
           </p>
         </div>
       </motion.section>
@@ -192,13 +207,21 @@ const Contact = () => {
                 >
                   <Card className="bg-white/80 backdrop-blur-xl border border-amber-100 shadow-xl p-6">
                     <div className="flex items-start gap-5">
-                      <div className={`p-3 rounded-xl bg-gradient-to-r ${info.gradient} shadow-lg`}>
+                      <div
+                        className={`p-3 rounded-xl bg-gradient-to-r ${info.gradient} shadow-lg`}
+                      >
                         <info.icon className="h-6 w-6 text-white" />
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-bold text-lg text-gray-800">{info.title}</h3>
-                        <p className="font-semibold text-gray-700 mt-1">{info.content}</p>
-                        <p className="text-sm text-gray-500 mt-1">{info.description}</p>
+                        <h3 className="font-bold text-lg text-gray-800">
+                          {info.title}
+                        </h3>
+                        <p className="font-semibold text-gray-700 mt-1">
+                          {info.content}
+                        </p>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {info.description}
+                        </p>
                       </div>
                     </div>
                   </Card>
@@ -230,10 +253,16 @@ const Contact = () => {
             className="lg:sticky lg:top-8"
           >
             <Card className="bg-white/80 backdrop-blur-xl border border-amber-100 shadow-2xl p-8">
-              <h2 className="text-3xl font-bold text-gray-800 mb-6">Send us a Message</h2>
+              <h2 className="text-3xl font-bold text-gray-800 mb-6">
+                Send us a Message
+              </h2>
 
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-6"
+                  noValidate
+                >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormField
                       control={form.control}
@@ -317,16 +346,29 @@ const Contact = () => {
                         <FormLabel>Subject</FormLabel>
                         <FormControl>
                           <div className="relative">
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                            >
                               <SelectTrigger className="select-cozy">
                                 <SelectValue placeholder="Select a subject" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Order Inquiry">Order Inquiry</SelectItem>
-                                <SelectItem value="Product Question">Product Question</SelectItem>
-                                <SelectItem value="Shipping & Delivery">Shipping & Delivery</SelectItem>
-                                <SelectItem value="Returns & Exchanges">Returns & Exchanges</SelectItem>
-                                <SelectItem value="Technical Support">Technical Support</SelectItem>
+                                <SelectItem value="Order Inquiry">
+                                  Order Inquiry
+                                </SelectItem>
+                                <SelectItem value="Product Question">
+                                  Product Question
+                                </SelectItem>
+                                <SelectItem value="Shipping & Delivery">
+                                  Shipping & Delivery
+                                </SelectItem>
+                                <SelectItem value="Returns & Exchanges">
+                                  Returns & Exchanges
+                                </SelectItem>
+                                <SelectItem value="Technical Support">
+                                  Technical Support
+                                </SelectItem>
                                 <SelectItem value="Other">Other</SelectItem>
                               </SelectContent>
                             </Select>
@@ -355,7 +397,10 @@ const Contact = () => {
                     )}
                   />
 
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
                     <Button
                       type="submit"
                       size="lg"
@@ -390,9 +435,12 @@ const Contact = () => {
       >
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">Frequently Asked Questions</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">
+              Frequently Asked Questions
+            </h2>
             <p className="text-lg text-gray-600 mb-8">
-              Find quick answers to common questions about orders, shipping, returns, and more.
+              Find quick answers to common questions about orders, shipping,
+              returns, and more.
             </p>
             <motion.a
               href="/faq"

@@ -32,11 +32,12 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { motion, AnimatePresence } from "framer-motion";
 import { createStructuredDataScript } from "@/lib/structuredData";
 import { formatCurrency } from "@/lib/utils";
-import { SEOHead, generateProductSchema, generateBreadcrumbSchema } from "@/components/SEOHead";
 import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog";
+  SEOHead,
+  generateProductSchema,
+  generateBreadcrumbSchema,
+} from "@/components/SEOHead";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { useProductView } from "@/hooks/useProductView";
 import { trackAddToCart, formatProduct } from "@/lib/analytics";
@@ -61,7 +62,12 @@ const ProductDetail = () => {
   const [reviewRefreshTrigger, setReviewRefreshTrigger] = useState(0);
 
   // Hook handles all data fetching
-  const { data: productData, isLoading, isError, refetch } = useProductDetails(id);
+  const {
+    data: productData,
+    isLoading,
+    isError,
+    refetch,
+  } = useProductDetails(id);
 
   useProductView(id);
 
@@ -76,12 +82,16 @@ const ProductDetail = () => {
   // Auth state
   useEffect(() => {
     const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       setIsAuthenticated(!!session);
     };
     checkAuth();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_, session) => {
       setIsAuthenticated(!!session);
     });
 
@@ -113,12 +123,18 @@ const ProductDetail = () => {
     const breadcrumb = generateBreadcrumbSchema([
       { name: "Home", url: baseUrl },
       { name: "Products", url: `${baseUrl}/products` },
-      { name: product.category, url: `${baseUrl}/products?category=${product.category}` },
+      {
+        name: product.category,
+        url: `${baseUrl}/products?category=${product.category}`,
+      },
       { name: product.name, url: `${baseUrl}/products/${product.id}` },
     ]);
 
     const productScript = createStructuredDataScript(schema, "product-schema");
-    const breadcrumbScript = createStructuredDataScript(breadcrumb, "breadcrumb-schema");
+    const breadcrumbScript = createStructuredDataScript(
+      breadcrumb,
+      "breadcrumb-schema",
+    );
 
     document.head.appendChild(productScript);
     document.head.appendChild(breadcrumbScript);
@@ -135,7 +151,10 @@ const ProductDetail = () => {
   const aggregateRating = productData?.rating;
 
   const hasDiscount = product?.sale_price && product.sale_price < product.price;
-  const discountPercent = hasDiscount && product ? Math.round((1 - (product.sale_price || 0) / product.price) * 100) : 0;
+  const discountPercent =
+    hasDiscount && product
+      ? Math.round((1 - (product.sale_price || 0) / product.price) * 100)
+      : 0;
 
   const finalPrice = useMemo(() => {
     if (!product) return 0;
@@ -152,8 +171,10 @@ const ProductDetail = () => {
 
   const handleAddToCart = async () => {
     if (!product) return;
-    if (variants.length > 0 && !selectedVariant) return toast.error("Please select a variant");
-    if (quantity > displayStock) return toast.error(`Only ${displayStock} available`);
+    if (variants.length > 0 && !selectedVariant)
+      return toast.error("Please select a variant");
+    if (quantity > displayStock)
+      return toast.error(`Only ${displayStock} available`);
 
     try {
       await addToCartDb(product.id, selectedVariant?.id || null, quantity);
@@ -166,34 +187,42 @@ const ProductDetail = () => {
 
   const mainImage = productImages[selectedImageIndex] || "";
 
-  if (isLoading) return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <Navigation />
-      <ProductDetailSkeleton />
-      <Footer />
-    </div>
-  );
+  if (isLoading)
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <Navigation />
+        <ProductDetailSkeleton />
+        <Footer />
+      </div>
+    );
 
-  if (isError || !product) return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
-      <Navigation />
-      <main className="flex-1 flex items-center justify-center p-4">
-        <EmptyState
-          icon={Package}
-          title="Product not found"
-          description="We couldn't locate this piece in our collection. It may have been moved or removed."
-          action={{ label: "Browse Collection", onClick: () => navigate("/products") }}
-        />
-      </main>
-      <Footer />
-    </div>
-  );
+  if (isError || !product)
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+        <Navigation />
+        <main className="flex-1 flex items-center justify-center p-4">
+          <EmptyState
+            icon={Package}
+            title="Product not found"
+            description="We couldn't locate this piece in our collection. It may have been moved or removed."
+            action={{
+              label: "Browse Collection",
+              onClick: () => navigate("/products"),
+            }}
+          />
+        </main>
+        <Footer />
+      </div>
+    );
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       <SEOHead
         title={`${product.name} | ${settings.store_name} Premium Fashion`}
-        description={product.description || `Shop ${product.name} at ${settings.store_name}.`}
+        description={
+          product.description ||
+          `Shop ${product.name} at ${settings.store_name}.`
+        }
         ogImage={mainImage}
         ogType="product"
       />
@@ -208,7 +237,8 @@ const ProductDetail = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Gallery Section */}
             <div className="space-y-6">
-              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
+              <div
+                className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
                 onClick={() => setIsZoomOpen(true)}
@@ -218,17 +248,22 @@ const ProductDetail = () => {
                   src={mainImage}
                   alt={product.name}
                   className="w-full h-full object-cover transition-transform duration-700"
-                  style={{ transform: isHovering ? `scale(1.15)` : 'scale(1)' }}
+                  style={{ transform: isHovering ? `scale(1.15)` : "scale(1)" }}
                 />
 
                 <div className="absolute top-4 right-4">
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={(e) => { e.stopPropagation(); toggleFavorite(product.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite(product.id);
+                    }}
                     className={`rounded-full shadow-lg backdrop-blur-md ${isFavorite(product.id) ? "bg-pink-500 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
                   >
-                    <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
+                    <Heart
+                      className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`}
+                    />
                   </Button>
                 </div>
               </div>
@@ -239,10 +274,17 @@ const ProductDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex ? "border-amber-600 ring-4 ring-amber-600/5" : "border-transparent opacity-60 hover:opacity-100"
-                        }`}
+                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${
+                        idx === selectedImageIndex
+                          ? "border-amber-600 ring-4 ring-amber-600/5"
+                          : "border-transparent opacity-60 hover:opacity-100"
+                      }`}
                     >
-                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <img
+                        src={img}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>
@@ -252,7 +294,10 @@ const ProductDetail = () => {
             {/* Info Section */}
             <div className="space-y-10">
               <div className="space-y-4">
-                <Badge variant="secondary" className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full px-4 py-1 border-amber-100 dark:border-amber-800">
+                <Badge
+                  variant="secondary"
+                  className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full px-4 py-1 border-amber-100 dark:border-amber-800"
+                >
                   {product.category}
                 </Badge>
                 <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight">
@@ -270,7 +315,8 @@ const ProductDetail = () => {
                       ))}
                     </div>
                     <span className="text-sm font-medium text-slate-500">
-                      {aggregateRating.average.toFixed(1)} / 5.0 ({aggregateRating.count} reviews)
+                      {aggregateRating.average.toFixed(1)} / 5.0 (
+                      {aggregateRating.count} reviews)
                     </span>
                   </div>
                 )}
@@ -284,7 +330,9 @@ const ProductDetail = () => {
                       <span className="text-xl text-slate-400 line-through font-light">
                         {formatCurrency(product.price)}
                       </span>
-                      <Badge className="bg-rose-500 text-white rounded-full">-{discountPercent}% OFF</Badge>
+                      <Badge className="bg-rose-500 text-white rounded-full">
+                        -{discountPercent}% OFF
+                      </Badge>
                     </div>
                   )}
                 </div>
@@ -295,22 +343,31 @@ const ProductDetail = () => {
               {/* Variants Selector */}
               {variants.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">Select Signature Size</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">
+                    Select Signature Size
+                  </h3>
                   <div className="flex flex-wrap gap-3">
                     {variants.map((v) => (
                       <Button
                         key={v.id}
-                        variant={selectedVariant?.id === v.id ? "default" : "outline"}
+                        variant={
+                          selectedVariant?.id === v.id ? "default" : "outline"
+                        }
                         size="lg"
-                        className={`min-w-[80px] rounded-2xl h-14 font-bold border-2 transition-all ${selectedVariant?.id === v.id
-                          ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105"
-                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400"
-                          }`}
+                        className={`min-w-[80px] rounded-2xl h-14 font-bold border-2 transition-all ${
+                          selectedVariant?.id === v.id
+                            ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105"
+                            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400"
+                        }`}
                         onClick={() => setSelectedVariant(v)}
                         disabled={v.stock <= 0}
                       >
                         {v.size || v.color || "Standard"}
-                        {v.stock <= 0 && <span className="ml-2 opacity-50 text-[10px] italic">Sold</span>}
+                        {v.stock <= 0 && (
+                          <span className="ml-2 opacity-50 text-[10px] italic">
+                            Sold
+                          </span>
+                        )}
                       </Button>
                     ))}
                   </div>
@@ -320,21 +377,27 @@ const ProductDetail = () => {
               {/* Controls */}
               <div className="flex gap-6 items-end">
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">Quantity</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">
+                    Quantity
+                  </h3>
                   <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl h-14 p-1">
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       className="rounded-xl h-12 w-12 hover:bg-slate-50"
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
-                    <div className="w-12 text-center font-bold text-lg">{quantity}</div>
+                    <div className="w-12 text-center font-bold text-lg">
+                      {quantity}
+                    </div>
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => setQuantity(q => Math.min(displayStock, q + 1))}
+                      onClick={() =>
+                        setQuantity((q) => Math.min(displayStock, q + 1))
+                      }
                       className="rounded-xl h-12 w-12 hover:bg-slate-50"
                     >
                       <Plus className="h-4 w-4" />
@@ -362,27 +425,61 @@ const ProductDetail = () => {
 
               <Tabs defaultValue="details" className="mt-12">
                 <TabsList className="w-full justify-start bg-transparent border-b border-slate-200 dark:border-slate-800 h-auto p-0 gap-8">
-                  <TabsTrigger value="details" className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent">Story</TabsTrigger>
-                  <TabsTrigger value="shipping" className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent">Shipping</TabsTrigger>
-                  <TabsTrigger value="reviews" className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent">Reviews</TabsTrigger>
+                  <TabsTrigger
+                    value="details"
+                    className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent"
+                  >
+                    Story
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="shipping"
+                    className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent"
+                  >
+                    Shipping
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="reviews"
+                    className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent"
+                  >
+                    Reviews
+                  </TabsTrigger>
                 </TabsList>
-                <TabsContent value="details" className="py-8 text-slate-500 dark:text-slate-400 leading-relaxed list-disc">
-                  {product.description || "Every stitch is a promise of quality and luxury..."}
+                <TabsContent
+                  value="details"
+                  className="py-8 text-slate-500 dark:text-slate-400 leading-relaxed list-disc"
+                >
+                  {product.description ||
+                    "Every stitch is a promise of quality and luxury..."}
                 </TabsContent>
-                <TabsContent value="shipping" className="py-8 text-slate-500 dark:text-slate-400">
+                <TabsContent
+                  value="shipping"
+                  className="py-8 text-slate-500 dark:text-slate-400"
+                >
                   <div className="flex gap-4 items-center mb-4">
                     <Package className="h-5 w-5 text-amber-500" />
-                    <span>Free shipping in Pakistan on orders over PKR 5,000</span>
+                    <span>
+                      Free shipping in Pakistan on orders over PKR 5,000
+                    </span>
                   </div>
                   <p>Estimated delivery: 2-4 business days.</p>
                 </TabsContent>
                 <TabsContent value="reviews" className="py-8">
                   {isAuthenticated ? (
-                    <ReviewForm productId={product.id} onReviewSubmitted={() => setReviewRefreshTrigger(t => t + 1)} />
+                    <ReviewForm
+                      productId={product.id}
+                      onReviewSubmitted={() =>
+                        setReviewRefreshTrigger((t) => t + 1)
+                      }
+                    />
                   ) : (
-                    <p className="text-center py-6 text-slate-500">Please sign in to share your experience.</p>
+                    <p className="text-center py-6 text-slate-500">
+                      Please sign in to share your experience.
+                    </p>
                   )}
-                  <ReviewsList productId={product.id} refreshTrigger={reviewRefreshTrigger} />
+                  <ReviewsList
+                    productId={product.id}
+                    refreshTrigger={reviewRefreshTrigger}
+                  />
                 </TabsContent>
               </Tabs>
             </div>
@@ -402,7 +499,11 @@ const ProductDetail = () => {
 
       <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
         <DialogContent className="max-w-4xl p-0 border-none bg-transparent shadow-none [&>button]:text-white">
-          <img src={mainImage} alt={product.name} className="w-full h-auto rounded-3xl" />
+          <img
+            src={mainImage}
+            alt={product.name}
+            className="w-full h-auto rounded-3xl"
+          />
         </DialogContent>
       </Dialog>
     </div>

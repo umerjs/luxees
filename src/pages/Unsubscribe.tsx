@@ -18,14 +18,19 @@ const Unsubscribe = () => {
 
     setIsSubmitting(true);
     try {
-      const { data, error } = await supabase.functions.invoke('newsletter-unsubscribe', {
-        body: { email }
-      });
+      const { data, error } = await supabase.functions.invoke(
+        "newsletter-unsubscribe",
+        {
+          body: { email },
+        },
+      );
 
       if (error) throw error;
 
       setIsUnsubscribed(true);
-      toast.success(data.message || "Successfully unsubscribed from newsletter.");
+      toast.success(
+        data.message || "Successfully unsubscribed from newsletter.",
+      );
     } catch (error: any) {
       console.error("Unsubscribe error:", error);
       toast.error(error.message || "Failed to unsubscribe. Please try again.");
@@ -37,7 +42,7 @@ const Unsubscribe = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      
+
       <div className="container mx-auto px-4 py-16 flex-1">
         <div className="max-w-md mx-auto text-center space-y-8">
           {!isUnsubscribed ? (
@@ -45,11 +50,14 @@ const Unsubscribe = () => {
               <div className="inline-block p-4 bg-primary/10 rounded-full">
                 <Mail className="h-12 w-12 text-primary" />
               </div>
-              
+
               <div className="space-y-4">
-                <h1 className="text-3xl font-bold">Unsubscribe from Newsletter</h1>
+                <h1 className="text-3xl font-bold">
+                  Unsubscribe from Newsletter
+                </h1>
                 <p className="text-muted-foreground">
-                  We're sorry to see you go. Enter your email address to unsubscribe from our newsletter.
+                  We're sorry to see you go. Enter your email address to
+                  unsubscribe from our newsletter.
                 </p>
               </div>
 
@@ -63,8 +71,8 @@ const Unsubscribe = () => {
                   disabled={isSubmitting}
                   className="text-center"
                 />
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full"
                   disabled={isSubmitting}
                   variant="destructive"
@@ -82,16 +90,17 @@ const Unsubscribe = () => {
               <div className="inline-block p-4 bg-green-500/10 rounded-full">
                 <CheckCircle className="h-12 w-12 text-green-500" />
               </div>
-              
+
               <div className="space-y-4">
                 <h1 className="text-3xl font-bold">You've Been Unsubscribed</h1>
                 <p className="text-muted-foreground">
-                  You have successfully unsubscribed from our newsletter. You will no longer receive emails from us.
+                  You have successfully unsubscribed from our newsletter. You
+                  will no longer receive emails from us.
                 </p>
               </div>
 
-              <Button 
-                onClick={() => window.location.href = '/'}
+              <Button
+                onClick={() => (window.location.href = "/")}
                 className="w-full"
               >
                 Return to Home

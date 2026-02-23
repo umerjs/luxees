@@ -68,10 +68,18 @@ const AddressOnboarding = lazy(() => import("@/pages/AddressOnboarding"));
 const EmployeeLayout = lazy(() => import("@/layouts/EmployeeLayout"));
 const EmployeeDashboard = lazy(() => import("@/pages/employee/Dashboard"));
 const EmployeeOrders = lazy(() => import("@/pages/employee/EmployeeOrders"));
-const EmployeeInventory = lazy(() => import("@/pages/employee/EmployeeInventory"));
-const EmployeeCustomers = lazy(() => import("@/pages/employee/EmployeeCustomers"));
-const DeliveryDashboard = lazy(() => import("@/pages/employee/DeliveryDashboard"));
-const SupportDashboard = lazy(() => import("@/pages/employee/SupportDashboard"));
+const EmployeeInventory = lazy(
+  () => import("@/pages/employee/EmployeeInventory"),
+);
+const EmployeeCustomers = lazy(
+  () => import("@/pages/employee/EmployeeCustomers"),
+);
+const DeliveryDashboard = lazy(
+  () => import("@/pages/employee/DeliveryDashboard"),
+);
+const SupportDashboard = lazy(
+  () => import("@/pages/employee/SupportDashboard"),
+);
 const AppContent = () => {
   useRoutePreload();
   usePageTracking();
@@ -87,8 +95,22 @@ const AppContent = () => {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-        <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/wishlist"
+          element={
+            <ProtectedRoute>
+              <Wishlist />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/faq" element={<FAQ />} />
@@ -100,40 +122,229 @@ const AppContent = () => {
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/careers" element={<Careers />} />
-        <Route path="/orders" element={<ProtectedRoute><OrderHistory /></ProtectedRoute>} />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <OrderHistory />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/order-success" element={<OrderSuccess />} />
         <Route path="/new-arrivals" element={<NewArrivals />} />
         <Route path="/sale" element={<Sale />} />
         <Route path="/search" element={<Search />} />
-        <Route path="/account-settings" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
-        <Route path="/complete-profile" element={<ProtectedRoute><AddressOnboarding /></ProtectedRoute>} />
+        <Route
+          path="/account-settings"
+          element={
+            <ProtectedRoute>
+              <AccountSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/complete-profile"
+          element={
+            <ProtectedRoute>
+              <AddressOnboarding />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/unsubscribe" element={<Unsubscribe />} />
         <Route path="/admin/auth" element={<AdminAuth />} />
-        <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
-        <Route path="/admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
-        <Route path="/admin/products" element={<ProtectedAdminRoute><AdminProducts /></ProtectedAdminRoute>} />
-        <Route path="/admin/categories" element={<ProtectedAdminRoute><AdminCategories /></ProtectedAdminRoute>} />
-        <Route path="/admin/orders" element={<ProtectedAdminRoute><AdminOrders /></ProtectedAdminRoute>} />
-        <Route path="/admin/discount-codes" element={<ProtectedAdminRoute><AdminDiscountCodes /></ProtectedAdminRoute>} />
-        <Route path="/admin/settings" element={<ProtectedAdminRoute><AdminAccountSettings /></ProtectedAdminRoute>} />
-        <Route path="/admin/employees" element={<ProtectedAdminRoute><AdminEmployees /></ProtectedAdminRoute>} />
-        <Route path="/admin/reviews" element={<ProtectedAdminRoute><AdminReviews /></ProtectedAdminRoute>} />
-        <Route path="/admin/job-postings" element={<ProtectedAdminRoute><AdminJobPostings /></ProtectedAdminRoute>} />
-        <Route path="/admin/job-applications" element={<ProtectedRoleRoute allowedRoles={['admin', 'support']}><AdminJobApplications /></ProtectedRoleRoute>} />
-        <Route path="/admin/emails" element={<ProtectedAdminRoute><AdminEmails /></ProtectedAdminRoute>} />
-        <Route path="/admin/email-templates" element={<ProtectedAdminRoute><AdminEmailTemplates /></ProtectedAdminRoute>} />
-        <Route path="/admin/customers" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
-        <Route path="/admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
-        <Route path="/admin/returns" element={<ProtectedAdminRoute><AdminReturns /></ProtectedAdminRoute>} />
-        <Route path="/admin/analytics" element={<ProtectedAdminRoute><AdminAnalytics /></ProtectedAdminRoute>} />
-        <Route path="/admin/abandoned-carts" element={<ProtectedAdminRoute><AdminAbandonedCarts /></ProtectedAdminRoute>} />
-        <Route path="/admin/sale" element={<ProtectedAdminRoute><AdminSale /></ProtectedAdminRoute>} />
-        <Route path="/admin/advertisements" element={<ProtectedAdminRoute><AdminAdvertisements /></ProtectedAdminRoute>} />
-        <Route path="/admin/blog" element={<ProtectedAdminRoute><AdminBlog /></ProtectedAdminRoute>} />
-        <Route path="/admin/faq" element={<ProtectedAdminRoute><AdminFAQ /></ProtectedAdminRoute>} />
-        <Route path="/admin/messages" element={<ProtectedAdminRoute><AdminMessages /></ProtectedAdminRoute>} />
-        <Route path="/admin/account-settings" element={<ProtectedAdminRoute><AdminAccountSettings /></ProtectedAdminRoute>} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedAdminRoute>
+              <AdminDashboard />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedAdminRoute>
+              <AdminDashboard />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/products"
+          element={
+            <ProtectedAdminRoute>
+              <AdminProducts />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/categories"
+          element={
+            <ProtectedAdminRoute>
+              <AdminCategories />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/orders"
+          element={
+            <ProtectedAdminRoute>
+              <AdminOrders />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/discount-codes"
+          element={
+            <ProtectedAdminRoute>
+              <AdminDiscountCodes />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAccountSettings />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/employees"
+          element={
+            <ProtectedAdminRoute>
+              <AdminEmployees />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/reviews"
+          element={
+            <ProtectedAdminRoute>
+              <AdminReviews />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/job-postings"
+          element={
+            <ProtectedAdminRoute>
+              <AdminJobPostings />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/job-applications"
+          element={
+            <ProtectedRoleRoute allowedRoles={["admin", "support"]}>
+              <AdminJobApplications />
+            </ProtectedRoleRoute>
+          }
+        />
+        <Route
+          path="/admin/emails"
+          element={
+            <ProtectedAdminRoute>
+              <AdminEmails />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/email-templates"
+          element={
+            <ProtectedAdminRoute>
+              <AdminEmailTemplates />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/customers"
+          element={
+            <ProtectedAdminRoute>
+              <AdminUsers />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedAdminRoute>
+              <AdminUsers />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/returns"
+          element={
+            <ProtectedAdminRoute>
+              <AdminReturns />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/analytics"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAnalytics />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/abandoned-carts"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAbandonedCarts />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/sale"
+          element={
+            <ProtectedAdminRoute>
+              <AdminSale />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/advertisements"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAdvertisements />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/blog"
+          element={
+            <ProtectedAdminRoute>
+              <AdminBlog />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/faq"
+          element={
+            <ProtectedAdminRoute>
+              <AdminFAQ />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/messages"
+          element={
+            <ProtectedAdminRoute>
+              <AdminMessages />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/account-settings"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAccountSettings />
+            </ProtectedAdminRoute>
+          }
+        />
 
         {/* Employee Routes */}
         <Route path="/employee" element={<EmployeeLayout />}>

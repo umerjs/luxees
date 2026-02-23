@@ -44,11 +44,11 @@ const BlogPostSchema = ({ post }: { post: any }) => {
     },
     image: post.image_url
       ? {
-        "@type": "ImageObject",
-        url: post.image_url,
-        width: 1200,
-        height: 630,
-      }
+          "@type": "ImageObject",
+          url: post.image_url,
+          width: 1200,
+          height: 630,
+        }
       : undefined,
     keywords: post.category
       ? post.category.split(",").map((c: string) => c.trim())
@@ -68,7 +68,11 @@ const BlogPostSchema = ({ post }: { post: any }) => {
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
 
-  const { data: post, isLoading, error } = useQuery({
+  const {
+    data: post,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["blog-post", slug],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -134,7 +138,9 @@ const BlogPost = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    {new Date(post.published_at || post.created_at).toLocaleDateString("en-US", {
+                    {new Date(
+                      post.published_at || post.created_at,
+                    ).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "long",
                       day: "numeric",
@@ -156,7 +162,9 @@ const BlogPost = () => {
 
                 <div
                   className="prose prose-lg max-w-none"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+                  dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(post.content),
+                  }}
                 />
               </article>
             </>

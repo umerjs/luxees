@@ -9,8 +9,10 @@ import {
   DollarSign,
   CircleCheck,
   Clock,
+  Ruler,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PRODUCT_SIZES } from "@/hooks/useProductFilters";
 
 interface ProductFiltersProps {
   categories: string[];
@@ -38,6 +40,8 @@ export const ProductFilters = ({
   setAvailabilityFilter,
   selectedRatings,
   toggleRating,
+  selectedSizes,
+  toggleSize,
   clearFilters,
   activeFiltersCount,
 }: ProductFiltersProps) => {
@@ -89,6 +93,36 @@ export const ProductFilters = ({
                 <span className="truncate block pr-5">{cat}</span>
                 {isSelected && (
                   <Check className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Size Section */}
+      <div className="space-y-3 pt-4 mb-6 border-t border-border">
+        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <Ruler className="h-4 w-4 text-muted-foreground" />
+          Size
+        </h3>
+        <div className="grid grid-cols-4 gap-2">
+          {PRODUCT_SIZES.map((size) => {
+            const isSelected = selectedSizes.includes(size);
+            return (
+              <button
+                key={size}
+                onClick={() => toggleSize(size)}
+                className={cn(
+                  "relative px-2 py-2.5 rounded-lg text-xs font-bold transition-all duration-300 border active:scale-95",
+                  isSelected
+                    ? "bg-primary text-primary-foreground border-primary shadow-glow ring-2 ring-primary/20"
+                    : "bg-card text-foreground border-border hover:border-primary/50 hover:bg-white hover:shadow-md"
+                )}
+              >
+                {size}
+                {isSelected && (
+                  <Check className="absolute -top-1 -right-1 h-3 w-3 bg-primary-foreground text-primary rounded-full" />
                 )}
               </button>
             );

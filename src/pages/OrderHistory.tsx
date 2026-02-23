@@ -3,7 +3,14 @@ import { Footer } from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Package, Truck, CheckCircle, Clock, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +41,10 @@ interface Order {
 }
 
 const OrderHistory = () => {
-  const [reviewingProduct, setReviewingProduct] = useState<{ id: string; name: string } | null>(null);
+  const [reviewingProduct, setReviewingProduct] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [userId, setUserId] = useState<string | undefined>(undefined);
 
   // Get user ID and enable real-time tracking
@@ -47,19 +57,27 @@ const OrderHistory = () => {
   // Enable real-time order tracking with notifications
   useOrderTracking(userId);
 
-  const { data: orders, isLoading, refetch } = useQuery({
+  const {
+    data: orders,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["user-orders", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
       const { data, error } = await supabase
         .from("orders")
-        .select(`
+        .select(
+          `
           *,
           order_items(*)
-        `)
+        `,
+        )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
@@ -73,18 +91,18 @@ const OrderHistory = () => {
     if (!userId) return;
 
     const channel = supabase
-      .channel('order-refetch-listener')
+      .channel("order-refetch-listener")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'orders',
-          filter: `user_id=eq.${userId}`
+          event: "UPDATE",
+          schema: "public",
+          table: "orders",
+          filter: `user_id=eq.${userId}`,
         },
         () => {
           refetch();
-        }
+        },
       )
       .subscribe();
 
@@ -94,7 +112,15 @@ const OrderHistory = () => {
   }, [userId, refetch]);
 
   const getStatusDetails = (status: string) => {
-    const statuses: Record<string, { label: string; icon: JSX.Element; variant: "secondary" | "default"; className?: string }> = {
+    const statuses: Record<
+      string,
+      {
+        label: string;
+        icon: JSX.Element;
+        variant: "secondary" | "default";
+        className?: string;
+      }
+    > = {
       pending: {
         label: "Processing",
         icon: <Clock className="h-4 w-4" />,
@@ -151,8 +177,12 @@ const OrderHistory = () => {
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-12">
             <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60">Order History</h1>
-              <p className="text-muted-foreground">Track and manage your recent purchases</p>
+              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60">
+                Order History
+              </h1>
+              <p className="text-muted-foreground">
+                Track and manage your recent purchases
+              </p>
             </div>
             <RealtimeIndicator isConnected={!!userId} />
           </div>
@@ -163,7 +193,9 @@ const OrderHistory = () => {
                 <div className="absolute inset-0 rounded-full border-4 border-primary/20"></div>
                 <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
               </div>
-              <p className="text-muted-foreground font-medium">Synced with server...</p>
+              <p className="text-muted-foreground font-medium">
+                Synced with server...
+              </p>
             </div>
           ) : !orders || orders.length === 0 ? (
             <Card className="glass-card border-dashed border-2 overflow-hidden">
@@ -173,9 +205,14 @@ const OrderHistory = () => {
                 </div>
                 <h3 className="text-2xl font-bold mb-2">No orders yet</h3>
                 <p className="text-muted-foreground mb-8 text-lg max-w-md mx-auto">
-                  Looks like you haven't made any purchases yet. Start shopping to fill your wardrobe with premium items.
+                  Looks like you haven't made any purchases yet. Start shopping
+                  to fill your wardrobe with premium items.
                 </p>
-                <Button asChild size="lg" className="gradient-primary btn-glow rounded-full px-8">
+                <Button
+                  asChild
+                  size="lg"
+                  className="gradient-primary btn-glow rounded-full px-8"
+                >
                   <Link to="/products">Start Shopping</Link>
                 </Button>
               </CardContent>
@@ -193,19 +230,22 @@ const OrderHistory = () => {
                     <div className="bg-white/40 backdrop-blur-sm p-6 border-b border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-3 mb-1">
-                          <h3 className="text-lg font-bold font-mono text-primary">{order.order_number}</h3>
+                          <h3 className="text-lg font-bold font-mono text-primary">
+                            {order.order_number}
+                          </h3>
                           <span className="text-xs text-muted-foreground bg-white/50 px-2 py-0.5 rounded">
                             {new Date(order.created_at).toLocaleDateString()}
                           </span>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          {order.order_items.length} {order.order_items.length === 1 ? 'Item' : 'Items'}
+                          {order.order_items.length}{" "}
+                          {order.order_items.length === 1 ? "Item" : "Items"}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge
                           variant={statusDetails.variant}
-                          className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm ${statusDetails.className ? statusDetails.className : ''}`}
+                          className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm ${statusDetails.className ? statusDetails.className : ""}`}
                         >
                           {statusDetails.icon}
                           {statusDetails.label}
@@ -217,20 +257,29 @@ const OrderHistory = () => {
                     <div className="p-6">
                       <div className="space-y-4 mb-6">
                         {order.order_items.map((item) => (
-                          <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 rounded-xl hover:bg-white/40 transition-colors">
+                          <div
+                            key={item.id}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 rounded-xl hover:bg-white/40 transition-colors"
+                          >
                             <div className="flex items-center gap-4 flex-1">
                               <div className="h-10 w-10 rounded-lg bg-gray-100 flex items-center justify-center border text-muted-foreground text-xs font-bold">
                                 {item.product_name.charAt(0)}
                               </div>
                               <div>
-                                <span className="font-semibold text-foreground block">{item.product_name}</span>
+                                <span className="font-semibold text-foreground block">
+                                  {item.product_name}
+                                </span>
                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                   {(item.size || item.color) && (
                                     <span>
-                                      {[item.size, item.color].filter(Boolean).join(" · ")}
+                                      {[item.size, item.color]
+                                        .filter(Boolean)
+                                        .join(" · ")}
                                     </span>
                                   )}
-                                  <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded">Qty: {item.quantity}</span>
+                                  <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+                                    Qty: {item.quantity}
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -240,15 +289,25 @@ const OrderHistory = () => {
                                 ${(item.price * item.quantity).toFixed(2)}
                               </span>
                               {canReview(order.status) && (
-                                <Dialog open={reviewingProduct?.id === item.product_id} onOpenChange={(open) => {
-                                  if (!open) setReviewingProduct(null);
-                                }}>
+                                <Dialog
+                                  open={
+                                    reviewingProduct?.id === item.product_id
+                                  }
+                                  onOpenChange={(open) => {
+                                    if (!open) setReviewingProduct(null);
+                                  }}
+                                >
                                   <DialogTrigger asChild>
                                     <Button
                                       variant="outline"
                                       size="sm"
                                       className="h-8 rounded-full glass-button hover:bg-primary hover:text-white"
-                                      onClick={() => setReviewingProduct({ id: item.product_id, name: item.product_name })}
+                                      onClick={() =>
+                                        setReviewingProduct({
+                                          id: item.product_id,
+                                          name: item.product_name,
+                                        })
+                                      }
                                     >
                                       <Star className="h-3 w-3 mr-1.5" />
                                       Review
@@ -256,13 +315,15 @@ const OrderHistory = () => {
                                   </DialogTrigger>
                                   <DialogContent className="glass-card">
                                     <DialogHeader>
-                                      <DialogTitle>Review {item.product_name}</DialogTitle>
+                                      <DialogTitle>
+                                        Review {item.product_name}
+                                      </DialogTitle>
                                       <DialogDescription>
                                         Share your experience with this product
                                       </DialogDescription>
                                     </DialogHeader>
                                     <ReviewForm
-                                      productId={item.product_id || ''}
+                                      productId={item.product_id || ""}
                                       onReviewSubmitted={() => {
                                         setReviewingProduct(null);
                                       }}
@@ -277,19 +338,34 @@ const OrderHistory = () => {
 
                       <div className="border-t border-dashed border-gray-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div>
-                          <p className="text-sm text-muted-foreground mb-1">Total Amount</p>
+                          <p className="text-sm text-muted-foreground mb-1">
+                            Total Amount
+                          </p>
                           <p className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/80">
                             ${order.total_amount.toFixed(2)}
                           </p>
                         </div>
                         <div className="flex gap-3 w-full sm:w-auto">
-                          <Button variant="outline" size="lg" className="flex-1 sm:flex-none glass-button rounded-xl" asChild>
-                            <Link to={`/track-order?order=${order.order_number}`}>
+                          <Button
+                            variant="outline"
+                            size="lg"
+                            className="flex-1 sm:flex-none glass-button rounded-xl"
+                            asChild
+                          >
+                            <Link
+                              to={`/track-order?order=${order.order_number}`}
+                            >
                               Track Benefits
                             </Link>
                           </Button>
-                          <Button size="lg" className="flex-1 sm:flex-none gradient-primary btn-glow rounded-xl" asChild>
-                            <Link to={`/track-order?order=${order.order_number}`}>
+                          <Button
+                            size="lg"
+                            className="flex-1 sm:flex-none gradient-primary btn-glow rounded-xl"
+                            asChild
+                          >
+                            <Link
+                              to={`/track-order?order=${order.order_number}`}
+                            >
                               Track Order
                             </Link>
                           </Button>

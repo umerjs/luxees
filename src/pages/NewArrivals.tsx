@@ -38,7 +38,7 @@ const NewArrivals = () => {
           (data || []).map((p: any) => ({
             ...p,
             price: Number(p.price),
-          }))
+          })),
         );
       } catch (err) {
         console.error("Failed to load new arrivals:", err);
@@ -57,7 +57,7 @@ const NewArrivals = () => {
       case "price-desc":
         return b.price - a.price;
       default: // newest
-        // Assuming the list is already sorted by date from DB, or we can't sort by date client side easily without a date field in DBProduct type 
+        // Assuming the list is already sorted by date from DB, or we can't sort by date client side easily without a date field in DBProduct type
         // But the DB fetch ordered by created_at desc, so default index order is newest.
         return 0;
     }
@@ -72,7 +72,8 @@ const NewArrivals = () => {
         canonicalUrl="/new-arrivals"
         structuredData={generateWebPageSchema({
           name: "New Arrivals | LUXE Premium Fashion",
-          description: "Discover the latest additions to our collection. Fresh styles, timeless elegance.",
+          description:
+            "Discover the latest additions to our collection. Fresh styles, timeless elegance.",
           url: "https://luxurious-store.vercel.app/new-arrivals",
         })}
       />
@@ -87,7 +88,8 @@ const NewArrivals = () => {
           </div>
           <h1 className="text-5xl md:text-6xl mb-6">New Arrivals</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Discover the latest additions to our collection. Fresh styles, timeless elegance.
+            Discover the latest additions to our collection. Fresh styles,
+            timeless elegance.
           </p>
         </div>
       </section>
@@ -95,7 +97,9 @@ const NewArrivals = () => {
       {/* Products Grid */}
       <section className="container mx-auto px-4 py-16">
         <div className="flex items-center justify-between mb-8">
-          <p className="text-muted-foreground">{newProducts.length} new items</p>
+          <p className="text-muted-foreground">
+            {newProducts.length} new items
+          </p>
           <select
             className="px-4 py-2 rounded-md border bg-background text-sm"
             value={sortBy}
@@ -123,7 +127,9 @@ const NewArrivals = () => {
               />
             ))
           ) : (
-            <p className="col-span-3 text-center text-gray-500 py-12">No new arrivals yet. Check back soon!</p>
+            <p className="col-span-3 text-center text-gray-500 py-12">
+              No new arrivals yet. Check back soon!
+            </p>
           )}
         </div>
       </section>

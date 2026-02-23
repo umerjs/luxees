@@ -1,7 +1,14 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Package } from "lucide-react";
+import {
+  Minus,
+  Plus,
+  Trash2,
+  ShoppingBag,
+  ArrowRight,
+  Package,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils";
@@ -19,7 +26,7 @@ const Cart = () => {
     updateQuantity,
     removeFromCart,
     cartTotal: subtotal,
-    cartCount
+    cartCount,
   } = useCart();
 
   const shipping = subtotal > 5000 ? 0 : 250; // PKR values
@@ -57,8 +64,12 @@ const Cart = () => {
             <ShoppingBag className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="text-4xl font-display font-bold tracking-tight">Your Collection</h1>
-            <p className="text-slate-500 font-medium">{cartCount} exquisite pieces curated</p>
+            <h1 className="text-4xl font-display font-bold tracking-tight">
+              Your Collection
+            </h1>
+            <p className="text-slate-500 font-medium">
+              {cartCount} exquisite pieces curated
+            </p>
           </div>
         </motion.div>
 
@@ -68,7 +79,10 @@ const Cart = () => {
               icon={ShoppingBag}
               title="Your Bag is Waiting"
               description="It seems you haven't discovered any treasures yet. Our latest collection is just a click away."
-              action={{ label: "Discover Collection", onClick: () => navigate("/products") }}
+              action={{
+                label: "Discover Collection",
+                onClick: () => navigate("/products"),
+              }}
             />
           </div>
         ) : (
@@ -78,7 +92,9 @@ const Cart = () => {
               <AnimatePresence mode="popLayout">
                 {cartItems.map((item, index) => {
                   if (!item.product) return null;
-                  const itemPrice = (Number(item.product.price) || 0) + (Number(item.variant?.price_adjustment) || 0);
+                  const itemPrice =
+                    (Number(item.product.price) || 0) +
+                    (Number(item.variant?.price_adjustment) || 0);
                   const itemTotal = itemPrice * item.quantity;
 
                   return (
@@ -103,16 +119,26 @@ const Cart = () => {
                       <div className="flex-1 flex flex-col justify-between py-1">
                         <div className="space-y-2">
                           <div className="flex justify-between items-start gap-4">
-                            <h3 className="font-bold text-xl text-slate-900 dark:text-white group-hover:text-amber-600 transition-colors uppercase tracking-tight line-clamp-1">{item.product.name}</h3>
-                            <p className="font-bold text-xl text-amber-600">{formatCurrency(itemTotal)}</p>
+                            <h3 className="font-bold text-xl text-slate-900 dark:text-white group-hover:text-amber-600 transition-colors uppercase tracking-tight line-clamp-1">
+                              {item.product.name}
+                            </h3>
+                            <p className="font-bold text-xl text-amber-600">
+                              {formatCurrency(itemTotal)}
+                            </p>
                           </div>
 
                           <div className="flex flex-wrap gap-2">
-                            <Badge variant="outline" className="rounded-full px-3 py-1 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-xs text-slate-500">
-                              {item.product.category || 'Collection'}
+                            <Badge
+                              variant="outline"
+                              className="rounded-full px-3 py-1 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-xs text-slate-500"
+                            >
+                              {item.product.category || "Collection"}
                             </Badge>
                             {item.variant?.size && (
-                              <Badge variant="outline" className="rounded-full px-3 py-1 bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800 text-xs text-amber-600">
+                              <Badge
+                                variant="outline"
+                                className="rounded-full px-3 py-1 bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800 text-xs text-amber-600"
+                              >
                                 Size: {item.variant.size}
                               </Badge>
                             )}
@@ -129,17 +155,23 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-9 w-9 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors"
-                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                              onClick={() =>
+                                updateQuantity(item.id, item.quantity - 1)
+                              }
                               disabled={item.quantity <= 1}
                             >
                               <Minus className="h-4 w-4" />
                             </Button>
-                            <span className="w-12 text-center font-bold text-base">{item.quantity}</span>
+                            <span className="w-12 text-center font-bold text-base">
+                              {item.quantity}
+                            </span>
                             <Button
                               variant="ghost"
                               size="icon"
                               className="h-9 w-9 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors"
-                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                              onClick={() =>
+                                updateQuantity(item.id, item.quantity + 1)
+                              }
                             >
                               <Plus className="h-4 w-4" />
                             </Button>
@@ -152,7 +184,9 @@ const Cart = () => {
                             onClick={() => removeFromCart(item.id)}
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            <span className="font-bold uppercase tracking-widest text-[10px]">Remove</span>
+                            <span className="font-bold uppercase tracking-widest text-[10px]">
+                              Remove
+                            </span>
                           </Button>
                         </div>
                       </div>
@@ -176,13 +210,17 @@ const Cart = () => {
                 <div className="space-y-5 mb-8">
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500 font-medium">Subtotal</span>
-                    <span className="font-bold text-lg">{formatCurrency(subtotal)}</span>
+                    <span className="font-bold text-lg">
+                      {formatCurrency(subtotal)}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500 font-medium">Delivery</span>
                     <span className="font-bold text-lg">
                       {shipping === 0 ? (
-                        <span className="text-amber-600 font-bold">COMPLIMENTARY</span>
+                        <span className="text-amber-600 font-bold">
+                          COMPLIMENTARY
+                        </span>
                       ) : (
                         formatCurrency(shipping)
                       )}
@@ -190,7 +228,9 @@ const Cart = () => {
                   </div>
                   <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
                   <div className="flex justify-between items-end pt-2">
-                    <span className="font-bold text-2xl tracking-tighter">Grand Total</span>
+                    <span className="font-bold text-2xl tracking-tighter">
+                      Grand Total
+                    </span>
                     <span className="font-display font-bold text-3xl text-amber-600">
                       {formatCurrency(total)}
                     </span>

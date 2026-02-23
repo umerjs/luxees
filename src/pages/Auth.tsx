@@ -6,10 +6,32 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Loader2, Loader, Mail, Lock, User, ArrowRight, Sparkles, ShoppingBag, Heart, Star, Check, X, Eye, EyeOff, RefreshCw, KeyRound, Phone } from "lucide-react";
+import {
+  Loader2,
+  Loader,
+  Mail,
+  Lock,
+  User,
+  ArrowRight,
+  Sparkles,
+  ShoppingBag,
+  Heart,
+  Star,
+  Check,
+  X,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  KeyRound,
+  Phone,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Login2FAView } from "@/components/auth/Login2FAView";
 import { useAuthFlow } from "@/hooks/useAuthFlow";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
@@ -21,12 +43,21 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
     { label: "Lowercase letter", met: /[a-z]/.test(password) },
     { label: "Uppercase letter", met: /[A-Z]/.test(password) },
     { label: "Number", met: /\d/.test(password) },
-    { label: "Special character", met: /[@$!%*?&#^()_+=\-[\]{}|;:,.<>]/.test(password) },
+    {
+      label: "Special character",
+      met: /[@$!%*?&#^()_+=\-[\]{}|;:,.<>]/.test(password),
+    },
   ];
 
-  const strength = requirements.filter(r => r.met).length;
-  const strengthLabel = strength <= 2 ? "Weak" : strength <= 4 ? "Good" : "Strong";
-  const strengthColor = strength <= 2 ? "bg-red-500" : strength <= 4 ? "bg-amber-500" : "bg-green-500";
+  const strength = requirements.filter((r) => r.met).length;
+  const strengthLabel =
+    strength <= 2 ? "Weak" : strength <= 4 ? "Good" : "Strong";
+  const strengthColor =
+    strength <= 2
+      ? "bg-red-500"
+      : strength <= 4
+        ? "bg-amber-500"
+        : "bg-green-500";
 
   return (
     <div className="space-y-2 mt-2">
@@ -34,14 +65,22 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-slate-200 dark:bg-slate-800"
-              }`}
+            className={`h-1 flex-1 rounded-full transition-colors ${
+              i <= strength ? strengthColor : "bg-slate-200 dark:bg-slate-800"
+            }`}
           />
         ))}
       </div>
       <div className="flex items-center justify-between">
-        <span className={`text-[10px] font-bold uppercase tracking-wider ${strength <= 2 ? "text-red-500" : strength <= 4 ? "text-amber-500" : "text-green-500"
-          }`}>
+        <span
+          className={`text-[10px] font-bold uppercase tracking-wider ${
+            strength <= 2
+              ? "text-red-500"
+              : strength <= 4
+                ? "text-amber-500"
+                : "text-green-500"
+          }`}
+        >
           {strengthLabel}
         </span>
       </div>
@@ -53,7 +92,11 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
             ) : (
               <X className="h-3 w-3 text-slate-400" />
             )}
-            <span className={req.met ? "text-green-600 font-medium" : "text-slate-400"}>
+            <span
+              className={
+                req.met ? "text-green-600 font-medium" : "text-slate-400"
+              }
+            >
               {req.label}
             </span>
           </div>
@@ -70,7 +113,7 @@ const OTPVerificationView = ({
   onResend,
   onBackToSignUp,
   onVerified,
-  resending
+  resending,
 }: {
   email: string;
   password?: string;
@@ -107,12 +150,15 @@ const OTPVerificationView = ({
 
     setVerifying(true);
     try {
-      const { data: verifyData, error: verifyError } = await supabase.functions.invoke('verify-email-code', {
-        body: { email, code: otp }
-      });
+      const { data: verifyData, error: verifyError } =
+        await supabase.functions.invoke("verify-email-code", {
+          body: { email, code: otp },
+        });
 
       if (verifyError || !verifyData?.valid) {
-        toast.error(verifyData?.error || "Invalid or expired verification code");
+        toast.error(
+          verifyData?.error || "Invalid or expired verification code",
+        );
         return;
       }
 
@@ -161,9 +207,7 @@ const OTPVerificationView = ({
         <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
           Verify Your Email
         </h2>
-        <p className="text-slate-500">
-          We've sent a 6-digit code to
-        </p>
+        <p className="text-slate-500">We've sent a 6-digit code to</p>
         <p className="font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 rounded-lg inline-block">
           {email}
         </p>
@@ -206,9 +250,7 @@ const OTPVerificationView = ({
           )}
         </Button>
 
-        <p className="text-sm text-slate-400">
-          Code expires in 10 minutes
-        </p>
+        <p className="text-sm text-slate-400">Code expires in 10 minutes</p>
 
         <div className="flex flex-col gap-2">
           <Button
@@ -241,7 +283,9 @@ const OTPVerificationView = ({
 export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [isSignUp, setIsSignUp] = useState(searchParams.get("tab") === "signup");
+  const [isSignUp, setIsSignUp] = useState(
+    searchParams.get("tab") === "signup",
+  );
   const [showPassword, setShowPassword] = useState(false);
 
   // Input states
@@ -270,7 +314,9 @@ export default function Auth() {
   const { settings } = useStoreSettings();
 
   useEffect(() => {
-    document.title = isSignUp ? `Create Account | ${settings.store_name}` : `Sign In | ${settings.store_name}`;
+    document.title = isSignUp
+      ? `Create Account | ${settings.store_name}`
+      : `Sign In | ${settings.store_name}`;
   }, [isSignUp, settings.store_name]);
 
   const onSignInSubmit = (e: React.FormEvent) => {
@@ -319,14 +365,18 @@ export default function Auth() {
               y: [0, 20, 0],
               scale: [1, 1.05, 1],
             }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1,
+            }}
           />
         </div>
 
         <div className="relative z-10 py-16 px-4 min-h-[calc(100vh-80px)] flex items-center justify-center">
           <div className="w-full max-w-5xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-
               {/* Left side - Branding */}
               <motion.div
                 initial={{ opacity: 0, x: -30 }}
@@ -342,7 +392,9 @@ export default function Auth() {
                     className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800 shadow-sm"
                   >
                     <Sparkles className="h-4 w-4 text-amber-600" />
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Premium Fashion Experience</span>
+                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Premium Fashion Experience
+                    </span>
                   </motion.div>
 
                   <h1 className="text-5xl font-display font-bold leading-tight">
@@ -350,17 +402,24 @@ export default function Auth() {
                       Your Style,
                     </span>
                     <br />
-                    <span className="text-slate-900 dark:text-white">Your Story</span>
+                    <span className="text-slate-900 dark:text-white">
+                      Your Story
+                    </span>
                   </h1>
 
                   <p className="text-lg text-slate-500 max-w-md">
-                    Join thousands of fashion enthusiasts who trust {settings.store_name} for their wardrobe essentials.
+                    Join thousands of fashion enthusiasts who trust{" "}
+                    {settings.store_name} for their wardrobe essentials.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">
                   {[
-                    { icon: ShoppingBag, label: "Exclusive Collections", value: "500+" },
+                    {
+                      icon: ShoppingBag,
+                      label: "Exclusive Collections",
+                      value: "500+",
+                    },
                     { icon: Heart, label: "Happy Customers", value: "10K+" },
                     { icon: Star, label: "5-Star Reviews", value: "2K+" },
                   ].map((stat, i) => (
@@ -372,8 +431,12 @@ export default function Auth() {
                       className="text-center p-4 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
                     >
                       <stat.icon className="h-6 w-6 mx-auto mb-2 text-amber-600" />
-                      <p className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</p>
-                      <p className="text-xs text-slate-500 font-medium">{stat.label}</p>
+                      <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                        {stat.value}
+                      </p>
+                      <p className="text-xs text-slate-500 font-medium">
+                        {stat.label}
+                      </p>
                     </motion.div>
                   ))}
                 </div>
@@ -417,7 +480,9 @@ export default function Auth() {
                           {isSignUp ? "Create Account" : "Welcome Back"}
                         </h2>
                         <p className="text-sm text-slate-500 mt-1">
-                          {isSignUp ? "Start your fashion journey today" : "Sign in to continue shopping"}
+                          {isSignUp
+                            ? "Start your fashion journey today"
+                            : "Sign in to continue shopping"}
                         </p>
                       </div>
 
@@ -425,19 +490,21 @@ export default function Auth() {
                       <div className="flex p-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl mb-6 border border-slate-200 dark:border-slate-700">
                         <button
                           onClick={() => setIsSignUp(false)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${!isSignUp
-                            ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
-                            : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                            }`}
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
+                            !isSignUp
+                              ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
+                              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                          }`}
                         >
                           Sign In
                         </button>
                         <button
                           onClick={() => setIsSignUp(true)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${isSignUp
-                            ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
-                            : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                            }`}
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
+                            isSignUp
+                              ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
+                              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                          }`}
                         >
                           Sign Up
                         </button>
@@ -456,7 +523,12 @@ export default function Auth() {
                         >
                           {isSignUp && (
                             <div className="space-y-2">
-                              <Label htmlFor="fullName" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Full Name</Label>
+                              <Label
+                                htmlFor="fullName"
+                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              >
+                                Full Name
+                              </Label>
                               <div className="relative group">
                                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                                 <Input
@@ -465,19 +537,26 @@ export default function Auth() {
                                   placeholder="John Doe"
                                   value={fullName}
                                   onChange={(e) => setFullName(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.fullName ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.fullName ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
                                   required
                                 />
                               </div>
                               {errors.fullName && (
-                                <p className="text-xs font-medium text-red-500 pl-1">{errors.fullName}</p>
+                                <p className="text-xs font-medium text-red-500 pl-1">
+                                  {errors.fullName}
+                                </p>
                               )}
                             </div>
                           )}
 
                           {isSignUp && (
                             <div className="space-y-2">
-                              <Label htmlFor="phone" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Phone Number</Label>
+                              <Label
+                                htmlFor="phone"
+                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              >
+                                Phone Number
+                              </Label>
                               <div className="relative group">
                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                                 <Input
@@ -486,18 +565,25 @@ export default function Auth() {
                                   placeholder="+92 300 0000000"
                                   value={phone}
                                   onChange={(e) => setPhone(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.phone ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.phone ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
                                   required
                                 />
                               </div>
                               {errors.phone && (
-                                <p className="text-xs font-medium text-red-500 pl-1">{errors.phone}</p>
+                                <p className="text-xs font-medium text-red-500 pl-1">
+                                  {errors.phone}
+                                </p>
                               )}
                             </div>
                           )}
 
                           <div className="space-y-2">
-                            <Label htmlFor="email" className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1">Email Address</Label>
+                            <Label
+                              htmlFor="email"
+                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                            >
+                              Email Address
+                            </Label>
                             <div className="relative group">
                               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
                               <Input
@@ -506,18 +592,26 @@ export default function Auth() {
                                 placeholder="you@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.email ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.email ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
                                 required
                               />
                             </div>
                             {errors.email && (
-                              <p className="text-xs font-medium text-red-500 pl-1">{errors.email}</p>
+                              <p className="text-xs font-medium text-red-500 pl-1">
+                                {errors.email}
+                              </p>
                             )}
                           </div>
 
                           <div className="space-y-2">
                             <div className="flex items-center justify-between pl-1">
-                              <Label htmlFor="password" title="Password" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Password</Label>
+                              <Label
+                                htmlFor="password"
+                                title="Password"
+                                className="text-sm font-semibold text-slate-700 dark:text-slate-300"
+                              >
+                                Password
+                              </Label>
                               {!isSignUp && (
                                 <Link
                                   to="/forgot-password"
@@ -535,7 +629,7 @@ export default function Auth() {
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className={`pl-11 pr-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.password ? 'border-red-500 ring-2 ring-red-500/10' : ''}`}
+                                className={`pl-11 pr-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.password ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
                                 required
                               />
                               <button
@@ -543,11 +637,17 @@ export default function Auth() {
                                 onClick={() => setShowPassword(!showPassword)}
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                               >
-                                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                                {showPassword ? (
+                                  <EyeOff className="h-5 w-5" />
+                                ) : (
+                                  <Eye className="h-5 w-5" />
+                                )}
                               </button>
                             </div>
                             {errors.password && (
-                              <p className="text-xs font-medium text-red-500 pl-1">{errors.password}</p>
+                              <p className="text-xs font-medium text-red-500 pl-1">
+                                {errors.password}
+                              </p>
                             )}
                             {isSignUp && password.length > 0 && (
                               <PasswordStrengthIndicator password={password} />
@@ -562,11 +662,15 @@ export default function Auth() {
                             {loading ? (
                               <div className="flex items-center justify-center">
                                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                {isSignUp ? "Creating Account..." : "Signing In..."}
+                                {isSignUp
+                                  ? "Creating Account..."
+                                  : "Signing In..."}
                               </div>
                             ) : (
                               <div className="flex items-center justify-center">
-                                {isSignUp ? "Create My Account" : "Sign In to My Account"}
+                                {isSignUp
+                                  ? "Create My Account"
+                                  : "Sign In to My Account"}
                                 <ArrowRight className="ml-2 h-5 w-5" />
                               </div>
                             )}
@@ -575,12 +679,16 @@ export default function Auth() {
                       </AnimatePresence>
 
                       <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
-                        <p className="text-sm text-slate-500 mb-4">Or continue with</p>
+                        <p className="text-sm text-slate-500 mb-4">
+                          Or continue with
+                        </p>
                         <div className="flex gap-4">
                           <Button
                             variant="outline"
                             className="flex-1 h-12 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold"
-                            onClick={() => toast.info("Google Login coming soon!")}
+                            onClick={() =>
+                              toast.info("Google Login coming soon!")
+                            }
                           >
                             <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
                               <path
@@ -606,9 +714,19 @@ export default function Auth() {
 
                         <p className="text-center text-xs text-slate-400 mt-6">
                           By continuing, you agree to our{" "}
-                          <a href="/terms" className="text-amber-600 hover:underline font-medium">Terms</a>
-                          {" "}and{" "}
-                          <a href="/privacy" className="text-amber-600 hover:underline font-medium">Privacy Policy</a>
+                          <a
+                            href="/terms"
+                            className="text-amber-600 hover:underline font-medium"
+                          >
+                            Terms
+                          </a>{" "}
+                          and{" "}
+                          <a
+                            href="/privacy"
+                            className="text-amber-600 hover:underline font-medium"
+                          >
+                            Privacy Policy
+                          </a>
                         </p>
                       </div>
                     </>

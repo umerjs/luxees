@@ -11,14 +11,14 @@ import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
 
 const Blog = () => {
   const { data: posts, isLoading } = useQuery({
-    queryKey: ['blog-posts'],
+    queryKey: ["blog-posts"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .eq('published', true)
-        .order('published_at', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false });
+        .from("blog_posts")
+        .select("*")
+        .eq("published", true)
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
 
       if (error) throw error;
       return data;
@@ -66,50 +66,57 @@ const Blog = () => {
         ) : posts && posts.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post) => (
-            <Card key={post.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="aspect-video bg-muted relative overflow-hidden">
-                <img 
-                  src={post.image_url || "/placeholder.svg"} 
-                  alt={post.title}
-                  className="object-cover w-full h-full"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <CardHeader>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                  <span className="bg-primary/10 text-primary px-2 py-1 rounded text-xs font-medium">
-                    {post.category}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-3 w-3" />
-                    {new Date(post.published_at || post.created_at).toLocaleDateString()}
-                  </div>
+              <Card
+                key={post.id}
+                className="overflow-hidden hover:shadow-lg transition-shadow"
+              >
+                <div className="aspect-video bg-muted relative overflow-hidden">
+                  <img
+                    src={post.image_url || "/placeholder.svg"}
+                    alt={post.title}
+                    className="object-cover w-full h-full"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
-                <CardTitle className="line-clamp-2">{post.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground mb-4 line-clamp-3">
-                  {post.excerpt || post.content?.substring(0, 150) + '...'}
-                </p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <User className="h-4 w-4" />
-                    {post.author}
+                <CardHeader>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                    <span className="bg-primary/10 text-primary px-2 py-1 rounded text-xs font-medium">
+                      {post.category}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      {new Date(
+                        post.published_at || post.created_at,
+                      ).toLocaleDateString()}
+                    </div>
                   </div>
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link to={`/blog/${post.slug}`}>
-                      Read More <ArrowRight className="h-4 w-4 ml-1" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  <CardTitle className="line-clamp-2">{post.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground mb-4 line-clamp-3">
+                    {post.excerpt || post.content?.substring(0, 150) + "..."}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <User className="h-4 w-4" />
+                      {post.author}
+                    </div>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link to={`/blog/${post.slug}`}>
+                        Read More <ArrowRight className="h-4 w-4 ml-1" />
+                      </Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">No blog posts available yet.</p>
+            <p className="text-muted-foreground">
+              No blog posts available yet.
+            </p>
           </div>
         )}
       </main>

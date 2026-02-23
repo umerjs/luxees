@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +8,20 @@ import { useCart } from "@/hooks/useCart";
 import { localStorage, STORAGE_KEYS } from "@/lib/storage";
 import { checkoutSchema, CheckoutFormData } from "@/lib/validation/checkout";
 import { trackBeginCheckout, formatProduct, trackAddShippingInfo, trackAddPaymentInfo } from "@/lib/analytics";
+
+export interface CustomerAddress {
+    id: string;
+    full_name: string;
+    phone: string | null;
+    address_line1: string;
+    address_line2: string | null;
+    city: string;
+    state: string;
+    postal_code: string;
+    country: string;
+    is_default: boolean | null;
+    address_type: string | null;
+}
 
 interface ShippingMethod {
     id: string;
@@ -27,6 +41,11 @@ export const useCheckout = () => {
     const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("cod");
     const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
     const [selectedShippingMethod, setSelectedShippingMethod] = useState<ShippingMethod | null>(null);
+    const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>([]);
+    const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+    const [profileLoading, setProfileLoading] = useState(true);
+    const [profileEmail, setProfileEmail] = useState("");
+    const [profilePhone, setProfilePhone] = useState("");
 
     const form = useForm<CheckoutFormData>({
         resolver: zodResolver(checkoutSchema),
@@ -65,9 +84,44 @@ export const useCheckout = () => {
         fetchShippingMethods();
     }, []);
 
-    // Auto-fill user data
+    // Helper: apply address data to the form
+    const applyAddressToForm = useCallback(
+        (address: CustomerAddress | null, email: string, phone: string) => {
+            if (address) {
+                const [firstName = "", ...lastNameParts] = (address.full_name || "").split(" ");
+                reset({
+                    email,
+                    phone: address.phone || phone || "",
+                    firstName,
+                    lastName: lastNameParts.join(" "),
+                    address: address.address_line1 || "",
+                    city: address.city || "",
+                    state: address.state || "",
+                    zip: address.postal_code || "",
+                    country: address.country || "Pakistan",
+                });
+            } else {
+                // "New address" — clear shipping fields but keep contact info
+                reset({
+                    email,
+                    phone: phone || "",
+                    firstName: "",
+                    lastName: "",
+                    address: "",
+                    city: "",
+                    state: "",
+                    zip: "",
+                    country: "Pakistan",
+                });
+            }
+        },
+        [reset],
+    );
+
+    // Auto-fill user data — fetch ALL saved addresses
     useEffect(() => {
         const fetchUserData = async () => {
+            setProfileLoading(true);
             try {
                 const { data: { session } } = await supabase.auth.getSession();
                 if (!session) return;
@@ -78,33 +132,62 @@ export const useCheckout = () => {
                         .select('*')
                         .eq('user_id', session.user.id)
                         .order('is_default', { ascending: false })
-                        .limit(1)
+                        .order('created_at', { ascending: false }),
                 ]);
 
-                const defaultAddress = addresses?.[0];
-                if (profile || defaultAddress) {
-                    const fullName = defaultAddress?.full_name || profile?.full_name || "";
-                    const [firstName = "", ...lastNameParts] = fullName.split(" ");
+                const email = profile?.email || session.user.email || "";
+                const phone = profile?.phone || "";
+                setProfileEmail(email);
+                setProfilePhone(phone);
 
+                if (addresses && addresses.length > 0) {
+                    setSavedAddresses(addresses);
+                    // Auto-select the default (first) address
+                    const defaultAddr = addresses[0];
+                    setSelectedAddressId(defaultAddr.id);
+                    applyAddressToForm(defaultAddr, email, phone);
+                } else if (profile) {
+                    // No saved addresses — populate from profile fields
+                    const fullName = profile.full_name || "";
+                    const [firstName = "", ...lastNameParts] = fullName.split(" ");
                     reset({
-                        email: profile?.email || session.user.email || "",
-                        phone: defaultAddress?.phone || profile?.phone || "",
+                        email,
+                        phone,
                         firstName,
                         lastName: lastNameParts.join(" "),
-                        address: defaultAddress?.address_line1 || profile?.address_line1 || "",
-                        city: defaultAddress?.city || profile?.city || "",
-                        state: defaultAddress?.state || profile?.state || "",
-                        zip: defaultAddress?.postal_code || profile?.postal_code || "",
-                        country: defaultAddress?.country || profile?.country || "Pakistan",
+                        address: profile.address_line1 || "",
+                        city: profile.city || "",
+                        state: profile.state || "",
+                        zip: profile.postal_code || "",
+                        country: profile.country || "Pakistan",
                     });
                 }
             } catch (error) {
                 console.error("Error fetching user data:", error);
+            } finally {
+                setProfileLoading(false);
             }
         };
 
         fetchUserData();
-    }, [reset]);
+    }, [reset, applyAddressToForm]);
+
+    // When user picks a different saved address, re-populate the form
+    const handleSelectAddress = useCallback(
+        (addressId: string | null) => {
+            setSelectedAddressId(addressId);
+            if (addressId === null) {
+                // "Use a new address"
+                applyAddressToForm(null, profileEmail, profilePhone);
+                return;
+            }
+            const addr = savedAddresses.find((a) => a.id === addressId);
+            if (addr) {
+                applyAddressToForm(addr, profileEmail, profilePhone);
+            }
+        },
+        [savedAddresses, profileEmail, profilePhone, applyAddressToForm],
+    );
 
     // Analytics: Begin Checkout
     useEffect(() => {
@@ -272,6 +355,10 @@ export const useCheckout = () => {
         tax,
         total,
         handleStripeCheckout,
-        handlePlaceOrder
+        handlePlaceOrder,
+        savedAddresses,
+        selectedAddressId,
+        handleSelectAddress,
+        profileLoading,
     };
 };

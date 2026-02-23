@@ -36,7 +36,9 @@ type DBProduct = {
 };
 
 const Index = () => {
-  const handleNewsletterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleNewsletterSubmit = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
     e.preventDefault();
     const email = (e.target as HTMLFormElement).email.value;
     toast.success("Welcome to the cozy club! ✨");
@@ -44,7 +46,7 @@ const Index = () => {
 
   // Use React Query for featured products with extended cache
   const { data: featuredProducts = [], isLoading } = useQuery({
-    queryKey: ['featured-products'],
+    queryKey: ["featured-products"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
@@ -67,7 +69,7 @@ const Index = () => {
   // Preload featured product images for faster rendering
   const featuredImages = useMemo(() => {
     return featuredProducts
-      .map(p => p.image_url)
+      .map((p) => p.image_url)
       .filter((url): url is string => !!url);
   }, [featuredProducts]);
 
@@ -90,7 +92,10 @@ const Index = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="Premium Fashion Store"
-        description={settings.footer_description || "Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals."}
+        description={
+          settings.footer_description ||
+          "Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals."
+        }
         keywords="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, new arrivals"
         canonicalUrl="/"
         structuredData={generateLocalBusinessSchema(settings)}
@@ -125,7 +130,10 @@ const Index = () => {
           />
           <motion.div
             className="absolute bottom-32 right-16 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl pointer-events-none"
-            animate={{ ...float, transition: { ...float.transition, delay: 1 } }}
+            animate={{
+              ...float,
+              transition: { ...float.transition, delay: 1 },
+            }}
           />
 
           {/* Hero Content */}
@@ -142,10 +150,15 @@ const Index = () => {
                 initial={{ scale: 0, rotate: -10 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 300, delay: 0.3 }}
-                whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(251, 191, 36, 0.4)" }}
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: "0 0 30px rgba(251, 191, 36, 0.4)",
+                }}
               >
                 <Sparkles className="w-4 h-4 text-amber-400" />
-                <span className="text-sm font-semibold text-white/95">New Season • 2025</span>
+                <span className="text-sm font-semibold text-white/95">
+                  New Season • 2025
+                </span>
               </motion.div>
 
               {/* Heading */}
@@ -175,7 +188,8 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7, duration: 0.6 }}
               >
-                Wrap yourself in handcrafted elegance. Where comfort meets timeless style.
+                Wrap yourself in handcrafted elegance. Where comfort meets
+                timeless style.
               </motion.p>
 
               {/* CTA Buttons */}
@@ -227,10 +241,7 @@ const Index = () => {
         <TrustBadges />
 
         {/* Personalized Recommendations */}
-        <ProductRecommendations
-          title="Recommended for You"
-          limit={6}
-        />
+        <ProductRecommendations title="Recommended for You" limit={6} />
 
         {/* CATEGORIES – Cozy Cards with Depth */}
         <section className="bg-background py-20 sm:py-28">
@@ -273,9 +284,24 @@ const Index = () => {
 
             <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-8 overflow-x-auto snap-x snap-mandatory pb-6 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
               {[
-                { img: product3, title: "Men", desc: "Bold & Refined", link: "/products?category=men" },
-                { img: product1, title: "Women", desc: "Graceful & Flowing", link: "/products?category=women" },
-                { img: product2, title: "Accessories", desc: "Little Luxuries", link: "/products?category=accessories" },
+                {
+                  img: product3,
+                  title: "Men",
+                  desc: "Bold & Refined",
+                  link: "/products?category=men",
+                },
+                {
+                  img: product1,
+                  title: "Women",
+                  desc: "Graceful & Flowing",
+                  link: "/products?category=women",
+                },
+                {
+                  img: product2,
+                  title: "Accessories",
+                  desc: "Little Luxuries",
+                  link: "/products?category=accessories",
+                },
               ].map((cat, i) => (
                 <motion.div
                   key={i}
@@ -286,7 +312,10 @@ const Index = () => {
                   whileHover={{ y: -8 }}
                   className="group flex-shrink-0 w-[85vw] md:w-auto snap-center"
                 >
-                  <Link to={cat.link} className="block relative h-[60vh] sm:h-96 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+                  <Link
+                    to={cat.link}
+                    className="block relative h-[60vh] sm:h-96 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow"
+                  >
                     <img
                       src={cat.img}
                       alt={`${cat.title} Collection`}
@@ -298,9 +327,12 @@ const Index = () => {
                       <h3 className="text-3xl sm:text-3xl font-bold mb-1 drop-shadow-md">
                         {cat.title}
                       </h3>
-                      <p className="text-base font-medium text-white/80 mb-3">{cat.desc}</p>
+                      <p className="text-base font-medium text-white/80 mb-3">
+                        {cat.desc}
+                      </p>
                       <div className="flex items-center gap-2 text-sm font-semibold opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        Explore <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                        Explore{" "}
+                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
                   </Link>
@@ -413,7 +445,8 @@ const Index = () => {
               </h2>
 
               <p className="text-muted-foreground mb-8 text-base sm:text-lg max-w-lg mx-auto">
-                First looks, secret drops, and cozy surprises — delivered with love to your inbox.
+                First looks, secret drops, and cozy surprises — delivered with
+                love to your inbox.
               </p>
 
               <form

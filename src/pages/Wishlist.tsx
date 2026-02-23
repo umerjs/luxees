@@ -46,7 +46,9 @@ export default function Wishlist() {
   const [productsLoading, setProductsLoading] = useState(true);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!session) {
         navigate("/auth");
       }
@@ -67,7 +69,9 @@ export default function Wishlist() {
 
       try {
         setProductsLoading(true);
-        const productIds = favorites.map(fav => fav.product_id).filter((id): id is string => id !== null);
+        const productIds = favorites
+          .map((fav) => fav.product_id)
+          .filter((id): id is string => id !== null);
 
         const { data, error } = await supabase
           .from("products")
@@ -76,10 +80,13 @@ export default function Wishlist() {
 
         if (error) throw error;
 
-        const productsMap = (data || []).reduce((acc, product) => {
-          acc[product.id] = product;
-          return acc;
-        }, {} as Record<string, Product>);
+        const productsMap = (data || []).reduce(
+          (acc, product) => {
+            acc[product.id] = product;
+            return acc;
+          },
+          {} as Record<string, Product>,
+        );
 
         setProducts(productsMap);
       } catch (error) {
@@ -139,7 +146,9 @@ export default function Wishlist() {
 
   const handleClearWishlist = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session?.user?.id) return;
 
       const { error } = await supabase
@@ -175,11 +184,14 @@ export default function Wishlist() {
   }
 
   const favoritesWithProducts = favorites
-    .map(fav => ({
+    .map((fav) => ({
       ...fav,
-      product: fav.product_id ? products[fav.product_id] : undefined
+      product: fav.product_id ? products[fav.product_id] : undefined,
     }))
-    .filter((fav): fav is typeof fav & { product: Product } => fav.product !== undefined);
+    .filter(
+      (fav): fav is typeof fav & { product: Product } =>
+        fav.product !== undefined,
+    );
 
   return (
     <div className="min-h-screen flex flex-col bg-background relative overflow-hidden">
@@ -203,14 +215,17 @@ export default function Wishlist() {
               <p className="text-lg text-muted-foreground max-w-2xl">
                 {favoritesWithProducts.length === 0
                   ? "Your collection of favorites is waiting to be started."
-                  : `You have saved ${favoritesWithProducts.length} ${favoritesWithProducts.length === 1 ? 'item' : 'items'} for later.`}
+                  : `You have saved ${favoritesWithProducts.length} ${favoritesWithProducts.length === 1 ? "item" : "items"} for later.`}
               </p>
             </div>
 
             {favoritesWithProducts.length > 0 && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" className="glass-card hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-all duration-300">
+                  <Button
+                    variant="outline"
+                    className="glass-card hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-all duration-300"
+                  >
                     <Trash2 className="h-4 w-4 mr-2" />
                     Clear All
                   </Button>
@@ -219,12 +234,16 @@ export default function Wishlist() {
                   <AlertDialogHeader>
                     <AlertDialogTitle>Clear wishlist?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will remove all {favoritesWithProducts.length} items from your wishlist. This action cannot be undone.
+                      This will remove all {favoritesWithProducts.length} items
+                      from your wishlist. This action cannot be undone.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleClearWishlist} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    <AlertDialogAction
+                      onClick={handleClearWishlist}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
                       Clear All
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -238,12 +257,19 @@ export default function Wishlist() {
               <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary/5 flex items-center justify-center">
                 <Heart className="h-12 w-12 text-primary/40" />
               </div>
-              <h2 className="text-2xl font-bold mb-3">Your wishlist is empty</h2>
+              <h2 className="text-2xl font-bold mb-3">
+                Your wishlist is empty
+              </h2>
               <p className="text-muted-foreground mb-8 text-lg">
                 Create your personal collection of exclusive items.
-                <br />Browse our catalog and tap the heart icon to save what you love.
+                <br />
+                Browse our catalog and tap the heart icon to save what you love.
               </p>
-              <Button onClick={() => navigate("/products")} size="lg" className="gradient-primary btn-glow px-8 rounded-full h-12 text-base">
+              <Button
+                onClick={() => navigate("/products")}
+                size="lg"
+                className="gradient-primary btn-glow px-8 rounded-full h-12 text-base"
+              >
                 Explore Collection
               </Button>
             </div>
@@ -269,16 +295,22 @@ export default function Wishlist() {
                   {/* Action Buttons Overlay - styled to look part of the card system */}
                   <div className="mt-4 grid grid-cols-[1fr,auto] gap-3">
                     <Button
-                      onClick={() => handleMoveToCart(fav.product.id, fav.product.name)}
-                      disabled={actionLoading !== null || fav.product.stock === 0}
-                      className={`w-full glass-button hover:bg-primary hover:text-white transition-all duration-300 ${fav.product.stock === 0 ? 'opacity-50' : ''}`}
+                      onClick={() =>
+                        handleMoveToCart(fav.product.id, fav.product.name)
+                      }
+                      disabled={
+                        actionLoading !== null || fav.product.stock === 0
+                      }
+                      className={`w-full glass-button hover:bg-primary hover:text-white transition-all duration-300 ${fav.product.stock === 0 ? "opacity-50" : ""}`}
                     >
                       {actionLoading === `cart-${fav.product.id}` ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <>
                           <ShoppingCart className="h-4 w-4 mr-2" />
-                          {fav.product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                          {fav.product.stock === 0
+                            ? "Out of Stock"
+                            : "Add to Cart"}
                         </>
                       )}
                     </Button>

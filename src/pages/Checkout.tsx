@@ -35,10 +35,17 @@ const Checkout = () => {
     tax,
     total,
     handleStripeCheckout,
-    handlePlaceOrder
+    handlePlaceOrder,
+    savedAddresses,
+    selectedAddressId,
+    handleSelectAddress,
+    profileLoading,
   } = useCheckout();
 
-  const { register, formState: { errors } } = form;
+  const {
+    register,
+    formState: { errors },
+  } = form;
 
   if (cartLoading) {
     return (
@@ -74,8 +81,12 @@ const Checkout = () => {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h1 className="text-4xl font-display font-bold tracking-tight">Checkout</h1>
-              <p className="text-slate-500 font-medium mt-1">Review your selection and secure your pieces</p>
+              <h1 className="text-4xl font-display font-bold tracking-tight">
+                Checkout
+              </h1>
+              <p className="text-slate-500 font-medium mt-1">
+                Review your selection and secure your pieces
+              </p>
             </div>
           </div>
 
@@ -97,21 +108,36 @@ const Checkout = () => {
           <div className="lg:col-span-8 space-y-10">
             <section className="space-y-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">1</div>
-                <h2 className="text-xl font-bold uppercase tracking-tight">Contact & Shipping</h2>
+                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">
+                  1
+                </div>
+                <h2 className="text-xl font-bold uppercase tracking-tight">
+                  Contact & Shipping
+                </h2>
               </div>
 
               <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
                 <ContactInformation register={register} errors={errors} />
                 <div className="h-px bg-slate-100 dark:bg-slate-800" />
-                <ShippingAddress register={register} errors={errors} />
+                <ShippingAddress
+                  register={register}
+                  errors={errors}
+                  savedAddresses={savedAddresses}
+                  selectedAddressId={selectedAddressId}
+                  onSelectAddress={handleSelectAddress}
+                  profileLoading={profileLoading}
+                />
               </div>
             </section>
 
             <section className="space-y-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">2</div>
-                <h2 className="text-xl font-bold uppercase tracking-tight">Delivery Method</h2>
+                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">
+                  2
+                </div>
+                <h2 className="text-xl font-bold uppercase tracking-tight">
+                  Delivery Method
+                </h2>
               </div>
 
               <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -125,8 +151,12 @@ const Checkout = () => {
 
             <section className="space-y-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">3</div>
-                <h2 className="text-xl font-bold uppercase tracking-tight">Payment Selection</h2>
+                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">
+                  3
+                </div>
+                <h2 className="text-xl font-bold uppercase tracking-tight">
+                  Payment Selection
+                </h2>
               </div>
 
               <PaymentMethod
@@ -163,16 +193,27 @@ const Checkout = () => {
                 <div className="flex flex-col gap-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
                     <Truck className="h-4 w-4 text-amber-500" />
-                    <span>Est. Delivery: {selectedShippingMethod?.estimated_days_min || 3}-{selectedShippingMethod?.estimated_days_max || 5} Days</span>
+                    <span>
+                      Est. Delivery:{" "}
+                      {selectedShippingMethod?.estimated_days_min || 3}-
+                      {selectedShippingMethod?.estimated_days_max || 5} Days
+                    </span>
                   </div>
                   <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
                     <CreditCard className="h-4 w-4 text-amber-500" />
-                    <span>Payment: {paymentMethod === 'cod' ? 'Cash on Delivery' : 'Secure Card Payment'}</span>
+                    <span>
+                      Payment:{" "}
+                      {paymentMethod === "cod"
+                        ? "Cash on Delivery"
+                        : "Secure Card Payment"}
+                    </span>
                   </div>
                 </div>
 
                 <p className="text-[10px] text-center text-slate-400 font-medium px-4">
-                  By confirming selection, you agree to our Terms of Service and Privacy Policy. All prices are inclusive of local taxes where applicable.
+                  By confirming selection, you agree to our Terms of Service and
+                  Privacy Policy. All prices are inclusive of local taxes where
+                  applicable.
                 </p>
               </div>
             </div>

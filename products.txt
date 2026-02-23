@@ -7,3 +7,4 @@ one million
 freedom
 arabian uhd
 crystal sultan
+Implement automatic population of shipping details at checkout time using the logged-in user's account profile information. The system should retrieve saved shipping addresses and contact information from the user profile and pre-fill the checkout shipping form fields when a authenticated user reaches the checkout page. Ensure proper handling of cases where multiple saved addresses exist by displaying a selection option or using the default address. Include appropriate error handling for scenarios where user profile data is incomplete or unavailable, and verify that the auto-filled data remains editable before order submission.

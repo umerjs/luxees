@@ -33,6 +33,8 @@ const Products = () => {
     setPriceRange,
     selectedRatings,
     toggleRating,
+    selectedSizes,
+    toggleSize,
     availabilityFilter,
     setAvailabilityFilter,
     sortBy,
@@ -90,6 +92,7 @@ const Products = () => {
       priceRange,
       availabilityFilter,
       selectedRatings,
+      selectedSizes,
     },
     pagination.currentPage,
     pagination.pageSize
@@ -233,8 +236,8 @@ const Products = () => {
                   setAvailabilityFilter={(value) => setAvailabilityFilter(value as any)}
                   selectedRatings={selectedRatings}
                   toggleRating={toggleRating}
-                  selectedSizes={[]}
-                  toggleSize={() => { }}
+                  selectedSizes={selectedSizes}
+                  toggleSize={toggleSize}
                   clearFilters={clearFilters}
                   activeFiltersCount={activeFiltersCount}
                 />

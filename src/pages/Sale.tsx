@@ -19,7 +19,7 @@ import {
   Copy,
   Check,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import { useRef } from "react";
 
@@ -62,18 +62,19 @@ export default function Sale() {
     days: 0,
     hours: 23,
     minutes: 59,
-    seconds: 59
+    seconds: 59,
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction: 'left' | 'right') => {
+  const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
       const { scrollLeft, clientWidth } = scrollRef.current;
-      const scrollTo = direction === 'left'
-        ? scrollLeft - clientWidth / 2
-        : scrollLeft + clientWidth / 2;
-      scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
+      const scrollTo =
+        direction === "left"
+          ? scrollLeft - clientWidth / 2
+          : scrollLeft + clientWidth / 2;
+      scrollRef.current.scrollTo({ left: scrollTo, behavior: "smooth" });
     }
   };
 
@@ -81,7 +82,7 @@ export default function Sale() {
     fetchSaleData();
 
     const timer = setInterval(() => {
-      setTimeLeft(prev => {
+      setTimeLeft((prev) => {
         if (prev.seconds > 0) {
           return { ...prev, seconds: prev.seconds - 1 };
         } else if (prev.minutes > 0) {
@@ -120,7 +121,9 @@ export default function Sale() {
 
       const { data: discounts } = await supabase
         .from("discount_codes")
-        .select("id, code, description, discount_type, discount_value, applies_to, minimum_purchase")
+        .select(
+          "id, code, description, discount_type, discount_value, applies_to, minimum_purchase",
+        )
         .eq("active", true)
         .lte("valid_from", new Date().toISOString())
         .or(`valid_until.is.null,valid_until.gt.${new Date().toISOString()}`)
@@ -131,7 +134,7 @@ export default function Sale() {
       setActiveDiscounts(discounts || []);
 
       if (onSale && onSale.length > 0) {
-        const firstSaleEnd = onSale.find(p => p.sale_ends_at)?.sale_ends_at;
+        const firstSaleEnd = onSale.find((p) => p.sale_ends_at)?.sale_ends_at;
         if (firstSaleEnd) {
           const endDate = new Date(firstSaleEnd);
           const now = new Date();
@@ -139,9 +142,11 @@ export default function Sale() {
           if (diff > 0) {
             setTimeLeft({
               days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-              hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+              hours: Math.floor(
+                (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+              ),
               minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
-              seconds: Math.floor((diff % (1000 * 60)) / 1000)
+              seconds: Math.floor((diff % (1000 * 60)) / 1000),
             });
           }
         }
@@ -177,7 +182,7 @@ export default function Sale() {
         className="bg-gradient-to-br from-red-500 to-orange-500 text-white rounded-xl w-14 h-14 md:w-16 md:h-16 flex items-center justify-center shadow-lg"
       >
         <span className="text-xl md:text-2xl font-bold">
-          {value.toString().padStart(2, '0')}
+          {value.toString().padStart(2, "0")}
         </span>
       </motion.div>
       <span className="text-xs text-muted-foreground mt-2 font-medium uppercase tracking-wide">
@@ -195,7 +200,8 @@ export default function Sale() {
         canonicalUrl="/sale"
         structuredData={generateWebPageSchema({
           name: "Sale | LUXE Premium Fashion",
-          description: "Shop our exclusive sale with up to 36% off on women's fashion.",
+          description:
+            "Shop our exclusive sale with up to 36% off on women's fashion.",
           url: "https://luxurious-store.vercel.app/sale",
         })}
       />
@@ -308,11 +314,13 @@ export default function Sale() {
                       <div className="space-y-2">
                         <div className="flex items-baseline gap-2">
                           <span className="text-3xl font-black bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
-                            {discount.discount_type === 'percentage'
+                            {discount.discount_type === "percentage"
                               ? `${discount.discount_value}%`
                               : `$${discount.discount_value}`}
                           </span>
-                          <span className="text-sm font-medium text-muted-foreground">OFF</span>
+                          <span className="text-sm font-medium text-muted-foreground">
+                            OFF
+                          </span>
                         </div>
 
                         {discount.description && (
@@ -323,16 +331,20 @@ export default function Sale() {
 
                         <div className="flex items-center justify-between pt-2 border-t border-border/50">
                           <div className="flex items-center gap-2">
-                            {discount.applies_to === 'specific' && (
-                              <Badge variant="secondary" className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-0">
+                            {discount.applies_to === "specific" && (
+                              <Badge
+                                variant="secondary"
+                                className="text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-0"
+                              >
                                 Select Items
                               </Badge>
                             )}
-                            {discount.minimum_purchase && discount.minimum_purchase > 0 && (
-                              <span className="text-xs text-muted-foreground">
-                                Min. ${discount.minimum_purchase}
-                              </span>
-                            )}
+                            {discount.minimum_purchase &&
+                              discount.minimum_purchase > 0 && (
+                                <span className="text-xs text-muted-foreground">
+                                  Min. ${discount.minimum_purchase}
+                                </span>
+                              )}
                           </div>
                           <div className="flex items-center gap-1 text-sm font-medium text-violet-600 dark:text-violet-400">
                             {copiedCode === discount.code ? (
@@ -411,7 +423,8 @@ export default function Sale() {
                       <div className="absolute top-2 left-2 z-10">
                         <Badge className="bg-red-500 text-white border-0 shadow-lg">
                           <TrendingDown className="h-3 w-3 mr-1" />
-                          {calculateDiscount(product.price, product.sale_price)}% OFF
+                          {calculateDiscount(product.price, product.sale_price)}
+                          % OFF
                         </Badge>
                       </div>
                     )}
@@ -419,7 +432,9 @@ export default function Sale() {
                       id={product.id}
                       name={product.name}
                       price={product.sale_price || product.price}
-                      originalPrice={product.sale_price ? product.price : undefined}
+                      originalPrice={
+                        product.sale_price ? product.price : undefined
+                      }
                       imageUrl={product.image_url}
                       category={product.category}
                       stock={product.stock}
@@ -431,7 +446,9 @@ export default function Sale() {
             ) : (
               <div className="text-center py-12">
                 <ShoppingBag className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground mb-4">No sale products available at the moment.</p>
+                <p className="text-muted-foreground mb-4">
+                  No sale products available at the moment.
+                </p>
                 <Button asChild>
                   <Link to="/products">Browse All Products</Link>
                 </Button>
@@ -450,9 +467,13 @@ export default function Sale() {
                   scale: [1, 1.2, 1],
                   opacity: [0.15, 0.25, 0.15],
                   x: [0, 50, 0],
-                  y: [0, -30, 0]
+                  y: [0, -30, 0],
                 }}
-                transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 10,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="absolute -top-24 -left-24 w-96 h-96 bg-amber-500 rounded-full blur-[100px]"
               />
               <motion.div
@@ -460,9 +481,14 @@ export default function Sale() {
                   scale: [1, 1.3, 1],
                   opacity: [0.1, 0.2, 0.1],
                   x: [0, -40, 0],
-                  y: [0, 60, 0]
+                  y: [0, 60, 0],
                 }}
-                transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                transition={{
+                  duration: 12,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: 1,
+                }}
                 className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-pink-500 rounded-full blur-[120px]"
               />
             </div>
@@ -480,10 +506,14 @@ export default function Sale() {
                     Curated Selection
                   </div>
                   <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
-                    FEATURED <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">ITEMS</span>
+                    FEATURED{" "}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">
+                      ITEMS
+                    </span>
                   </h2>
                   <p className="text-slate-400 max-w-lg">
-                    Discover our most coveted pieces, hand-picked for their exceptional quality and timeless style.
+                    Discover our most coveted pieces, hand-picked for their
+                    exceptional quality and timeless style.
                   </p>
                 </motion.div>
 
@@ -491,7 +521,7 @@ export default function Sale() {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => scroll('left')}
+                    onClick={() => scroll("left")}
                     className="rounded-full w-12 h-12 border-slate-700 bg-slate-800/50 hover:bg-slate-700 text-white hover:border-amber-500/50 transition-all shadow-lg shadow-black/20"
                   >
                     <ChevronLeft className="h-6 w-6" />
@@ -499,7 +529,7 @@ export default function Sale() {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => scroll('right')}
+                    onClick={() => scroll("right")}
                     className="rounded-full w-12 h-12 border-slate-700 bg-slate-800/50 hover:bg-slate-700 text-white hover:border-amber-500/50 transition-all shadow-lg shadow-black/20"
                   >
                     <ChevronRight className="h-6 w-6" />
@@ -510,7 +540,7 @@ export default function Sale() {
               <div
                 ref={scrollRef}
                 className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory scrollbar-hide no-scrollbar"
-                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
               >
                 {featuredProducts.map((product, index) => (
                   <motion.div
@@ -531,7 +561,11 @@ export default function Sale() {
                             <div className="absolute top-3 left-3 z-10">
                               <Badge className="bg-red-500 text-white border-0 shadow-lg px-2.5 py-1">
                                 <TrendingDown className="h-3 w-3 mr-1" />
-                                {calculateDiscount(product.price, product.sale_price)}% OFF
+                                {calculateDiscount(
+                                  product.price,
+                                  product.sale_price,
+                                )}
+                                % OFF
                               </Badge>
                             </div>
                           ) : (
@@ -580,9 +614,19 @@ export default function Sale() {
                           </div>
 
                           <div className="flex items-center justify-between text-xs font-medium text-slate-400 pt-1">
-                            <span className="uppercase tracking-widest">{product.category}</span>
-                            <span className={product.stock <= 5 ? "text-red-400" : "text-emerald-400"}>
-                              {product.stock <= 5 ? `Only ${product.stock} left` : 'In Stock'}
+                            <span className="uppercase tracking-widest">
+                              {product.category}
+                            </span>
+                            <span
+                              className={
+                                product.stock <= 5
+                                  ? "text-red-400"
+                                  : "text-emerald-400"
+                              }
+                            >
+                              {product.stock <= 5
+                                ? `Only ${product.stock} left`
+                                : "In Stock"}
                             </span>
                           </div>
                         </div>
@@ -611,7 +655,8 @@ export default function Sale() {
                   Don't Miss These Deals!
                 </h3>
                 <p className="text-white/90 mb-6 max-w-lg mx-auto">
-                  Subscribe to get notified about our exclusive sales and new arrivals.
+                  Subscribe to get notified about our exclusive sales and new
+                  arrivals.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
                   <input

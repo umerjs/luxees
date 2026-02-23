@@ -33,13 +33,31 @@ const Search = () => {
       try {
         // Fetch matching products and categories in parallel for speed
         const [productsRes, categoriesRes] = await Promise.all([
-          supabase.from("products").select("id, name, category, image_url").ilike("name", `%${searchQuery}%`).limit(5),
-          supabase.from("categories").select("name").ilike("name", `%${searchQuery}%`).eq("active", true).limit(3)
+          supabase
+            .from("products")
+            .select("id, name, category, image_url")
+            .ilike("name", `%${searchQuery}%`)
+            .limit(5),
+          supabase
+            .from("categories")
+            .select("name")
+            .ilike("name", `%${searchQuery}%`)
+            .eq("active", true)
+            .limit(3),
         ]);
 
         const combinedSuggestions = [
-          ...(categoriesRes.data || []).map(c => ({ type: 'category', value: c.name })),
-          ...(productsRes.data || []).map(p => ({ type: 'product', value: p.name, id: p.id, category: p.category, image_url: p.image_url }))
+          ...(categoriesRes.data || []).map((c) => ({
+            type: "category",
+            value: c.name,
+          })),
+          ...(productsRes.data || []).map((p) => ({
+            type: "product",
+            value: p.name,
+            id: p.id,
+            category: p.category,
+            image_url: p.image_url,
+          })),
         ];
 
         setSuggestions(combinedSuggestions);
@@ -73,7 +91,9 @@ const Search = () => {
       const { data: products, error } = await supabase
         .from("products")
         .select("*")
-        .or(`name.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%`);
+        .or(
+          `name.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%`,
+        );
 
       if (error) throw error;
       if (products) {
@@ -114,7 +134,8 @@ const Search = () => {
               Search Products
             </h1>
             <p className="text-gray-600 max-w-2xl mx-auto font-light">
-              Find exactly what you're looking for in our curated collection of luxury fashion.
+              Find exactly what you're looking for in our curated collection of
+              luxury fashion.
             </p>
           </div>
 
@@ -161,12 +182,16 @@ const Search = () => {
                           onClick={() => handleSuggestionClick(item)}
                           className="w-full flex items-center gap-4 p-3 hover:bg-amber-50/50 rounded-2xl transition-all group text-left"
                         >
-                          {item.type === 'category' ? (
+                          {item.type === "category" ? (
                             <div className="h-10 w-10 bg-amber-100/50 rounded-xl flex items-center justify-center">
                               <SearchIcon className="h-5 w-5 text-amber-600" />
                             </div>
                           ) : item.image_url ? (
-                            <img src={item.image_url} alt={item.value} className="h-10 w-10 object-cover rounded-xl shadow-sm" />
+                            <img
+                              src={item.image_url}
+                              alt={item.value}
+                              className="h-10 w-10 object-cover rounded-xl shadow-sm"
+                            />
                           ) : (
                             <div className="h-10 w-10 bg-gray-100 rounded-xl flex items-center justify-center">
                               <SearchIcon className="h-5 w-5 text-gray-400" />
@@ -177,7 +202,9 @@ const Search = () => {
                               {item.value}
                             </p>
                             <p className="text-xs text-gray-400 uppercase tracking-widest font-medium">
-                              {item.type === 'category' ? 'Collection' : item.category}
+                              {item.type === "category"
+                                ? "Collection"
+                                : item.category}
                             </p>
                           </div>
                         </button>
@@ -193,7 +220,9 @@ const Search = () => {
           {searchQuery && !isSearching && (
             <div className="mb-8 px-2">
               <p className="text-gray-500 font-medium">
-                {results.length} {results.length === 1 ? 'treasure' : 'treasures'} found for "{searchQuery}"
+                {results.length}{" "}
+                {results.length === 1 ? "treasure" : "treasures"} found for "
+                {searchQuery}"
               </p>
             </div>
           )}
@@ -213,25 +242,34 @@ const Search = () => {
                 />
               ))}
             </div>
-          ) : searchQuery && !isSearching && (
-            <div className="text-center py-20 px-4">
-              <div className="bg-white/40 backdrop-blur-md rounded-3xl p-12 max-w-md mx-auto border border-white/50 shadow-xl">
-                <div className="w-16 h-16 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <SearchIcon className="h-8 w-8 text-amber-500/70" />
+          ) : (
+            searchQuery &&
+            !isSearching && (
+              <div className="text-center py-20 px-4">
+                <div className="bg-white/40 backdrop-blur-md rounded-3xl p-12 max-w-md mx-auto border border-white/50 shadow-xl">
+                  <div className="w-16 h-16 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <SearchIcon className="h-8 w-8 text-amber-500/70" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                    No results found
+                  </h3>
+                  <p className="text-gray-600">
+                    We couldn't find anything matching your search. Try
+                    different keywords or browse our categories.
+                  </p>
                 </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">No results found</h3>
-                <p className="text-gray-600">
-                  We couldn't find anything matching your search. Try different keywords or browse our categories.
-                </p>
               </div>
-            </div>
+            )
           )}
 
           {/* Loading state */}
           {isSearching && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="h-[400px] bg-white/40 animate-pulse rounded-3xl" />
+                <div
+                  key={i}
+                  className="h-[400px] bg-white/40 animate-pulse rounded-3xl"
+                />
               ))}
             </div>
           )}

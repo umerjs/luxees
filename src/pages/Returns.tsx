@@ -6,13 +6,41 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  PackageCheck, RotateCcw, Clock, CheckCircle2, ArrowRight,
-  Package, Truck, RefreshCw, Shield, MessageSquare, ChevronRight,
-  FileText, AlertCircle, Gift, CreditCard, HelpCircle, ArrowLeft,
-  Search, Loader2
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  PackageCheck,
+  RotateCcw,
+  Clock,
+  CheckCircle2,
+  ArrowRight,
+  Package,
+  Truck,
+  RefreshCw,
+  Shield,
+  MessageSquare,
+  ChevronRight,
+  FileText,
+  AlertCircle,
+  Gift,
+  CreditCard,
+  HelpCircle,
+  ArrowLeft,
+  Search,
+  Loader2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -36,11 +64,16 @@ const Returns = () => {
   });
 
   const [foundOrder, setFoundOrder] = useState<any>(null);
-  const [selectedItems, setSelectedItems] = useState<Record<string, number>>({});
+  const [selectedItems, setSelectedItems] = useState<Record<string, number>>(
+    {},
+  );
 
   const handleValidateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    const order = await findOrderByCredentials(loginData.orderNumber, loginData.email);
+    const order = await findOrderByCredentials(
+      loginData.orderNumber,
+      loginData.email,
+    );
     if (order) {
       setFoundOrder(order);
       setFormStep(2);
@@ -48,7 +81,7 @@ const Returns = () => {
   };
 
   const toggleItemSelection = (itemId: string, maxQty: number) => {
-    setSelectedItems(prev => {
+    setSelectedItems((prev) => {
       const newSelected = { ...prev };
       if (newSelected[itemId]) {
         delete newSelected[itemId];
@@ -61,7 +94,7 @@ const Returns = () => {
 
   const updateItemQty = (itemId: string, qty: number, maxQty: number) => {
     if (qty < 1 || qty > maxQty) return;
-    setSelectedItems(prev => ({ ...prev, [itemId]: qty }));
+    setSelectedItems((prev) => ({ ...prev, [itemId]: qty }));
   };
 
   const handleSubmitReturn = async (e: React.FormEvent) => {
@@ -69,7 +102,7 @@ const Returns = () => {
 
     const items = Object.entries(selectedItems).map(([id, qty]) => ({
       order_item_id: id,
-      quantity: qty
+      quantity: qty,
     }));
 
     if (items.length === 0) {
@@ -87,7 +120,7 @@ const Returns = () => {
       email: loginData.email,
       reason: returnDetails.reason,
       description: returnDetails.description,
-      items
+      items,
     });
 
     if (success) {
@@ -110,61 +143,85 @@ const Returns = () => {
     {
       icon: FileText,
       title: "Submit Request",
-      description: "Fill out the return form with your order details and reason for return.",
+      description:
+        "Fill out the return form with your order details and reason for return.",
       color: "from-blue-500/20 to-cyan-500/20",
-      iconColor: "text-blue-500"
+      iconColor: "text-blue-500",
     },
     {
       icon: Package,
       title: "Pack Items",
       description: "Place items in original packaging with all tags attached.",
       color: "from-purple-500/20 to-pink-500/20",
-      iconColor: "text-purple-500"
+      iconColor: "text-purple-500",
     },
     {
       icon: Truck,
       title: "Ship Back",
-      description: "Use the prepaid label we email you. Drop off at any carrier location.",
+      description:
+        "Use the prepaid label we email you. Drop off at any carrier location.",
       color: "from-orange-500/20 to-amber-500/20",
-      iconColor: "text-orange-500"
+      iconColor: "text-orange-500",
     },
     {
       icon: CreditCard,
       title: "Get Refund",
-      description: "Refund processed within 3-5 business days after we receive your return.",
+      description:
+        "Refund processed within 3-5 business days after we receive your return.",
       color: "from-green-500/20 to-emerald-500/20",
-      iconColor: "text-green-500"
-    }
+      iconColor: "text-green-500",
+    },
   ];
 
   const benefits = [
-    { icon: Clock, title: "30-Day Returns", description: "Hassle-free returns within 30 days" },
-    { icon: Truck, title: "Free Return Shipping", description: "Prepaid labels for US orders" },
-    { icon: RefreshCw, title: "Easy Exchanges", description: "Swap sizes or styles effortlessly" },
-    { icon: Shield, title: "Secure Process", description: "Track your return every step" },
+    {
+      icon: Clock,
+      title: "30-Day Returns",
+      description: "Hassle-free returns within 30 days",
+    },
+    {
+      icon: Truck,
+      title: "Free Return Shipping",
+      description: "Prepaid labels for US orders",
+    },
+    {
+      icon: RefreshCw,
+      title: "Easy Exchanges",
+      description: "Swap sizes or styles effortlessly",
+    },
+    {
+      icon: Shield,
+      title: "Secure Process",
+      description: "Track your return every step",
+    },
   ];
 
   const faqs = [
     {
       question: "How long do I have to return an item?",
-      answer: "You have 30 days from the delivery date to initiate a return. Items must be unworn, unwashed, and in original condition with tags attached."
+      answer:
+        "You have 30 days from the delivery date to initiate a return. Items must be unworn, unwashed, and in original condition with tags attached.",
     },
     {
       question: "How do I get my prepaid return label?",
-      answer: "Once you submit a return request, we'll email you a prepaid shipping label within 24 hours. Simply print it and attach it to your package."
+      answer:
+        "Once you submit a return request, we'll email you a prepaid shipping label within 24 hours. Simply print it and attach it to your package.",
     },
     {
       question: "When will I receive my refund?",
-      answer: "Refunds are processed within 3-5 business days after we receive and inspect your return. The refund will be issued to your original payment method."
+      answer:
+        "Refunds are processed within 3-5 business days after we receive and inspect your return. The refund will be issued to your original payment method.",
     },
     {
       question: "Can I exchange an item instead of returning it?",
-      answer: "Yes! We recommend returning your item and placing a new order to ensure you get your preferred item quickly. Return shipping is free for exchanges."
+      answer:
+        "Yes! We recommend returning your item and placing a new order to ensure you get your preferred item quickly. Return shipping is free for exchanges.",
     },
     {
       question: "What items cannot be returned?",
-      answer: "Final sale items, gift cards, intimates, swimwear, and items that have been worn, washed, or damaged cannot be returned."
-    }
+      answer:
+        "Final sale items, gift cards, intimates, swimwear, and items that have been worn, washed, or damaged cannot be returned.",
+    },
   ];
 
   return (
@@ -193,12 +250,22 @@ const Returns = () => {
               Easy Returns & Exchanges
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-              Not completely satisfied? No problem. Our 30-day return policy makes it simple to return or exchange items.
+              Not completely satisfied? No problem. Our 30-day return policy
+              makes it simple to return or exchange items.
             </p>
 
-            <Dialog open={returnDialogOpen} onOpenChange={(open) => { setReturnDialogOpen(open); if (!open) resetDialog(); }}>
+            <Dialog
+              open={returnDialogOpen}
+              onOpenChange={(open) => {
+                setReturnDialogOpen(open);
+                if (!open) resetDialog();
+              }}
+            >
               <DialogTrigger asChild>
-                <Button size="lg" className="h-14 px-8 text-base font-semibold rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all group">
+                <Button
+                  size="lg"
+                  className="h-14 px-8 text-base font-semibold rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all group"
+                >
                   Start a Return
                   <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -231,7 +298,12 @@ const Returns = () => {
                           id="orderNumber"
                           placeholder="e.g., ORD-12345"
                           value={loginData.orderNumber}
-                          onChange={(e) => setLoginData({ ...loginData, orderNumber: e.target.value })}
+                          onChange={(e) =>
+                            setLoginData({
+                              ...loginData,
+                              orderNumber: e.target.value,
+                            })
+                          }
                           required
                         />
                       </div>
@@ -242,12 +314,25 @@ const Returns = () => {
                           type="email"
                           placeholder="your@email.com"
                           value={loginData.email}
-                          onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                          onChange={(e) =>
+                            setLoginData({
+                              ...loginData,
+                              email: e.target.value,
+                            })
+                          }
                           required
                         />
                       </div>
-                      <Button type="submit" className="w-full h-12" disabled={loading}>
-                        {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+                      <Button
+                        type="submit"
+                        className="w-full h-12"
+                        disabled={loading}
+                      >
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : (
+                          <Search className="w-4 h-4 mr-2" />
+                        )}
                         {loading ? "Searching..." : "Find Order"}
                       </Button>
                     </motion.form>
@@ -261,35 +346,56 @@ const Returns = () => {
                       className="space-y-6 mt-4"
                     >
                       <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Eligible Items</p>
+                        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                          Eligible Items
+                        </p>
                         {foundOrder?.order_items?.map((item: any) => (
-                          <div key={item.id} className="flex gap-4 p-3 rounded-xl border bg-muted/30 hover:bg-muted/50 transition-colors">
+                          <div
+                            key={item.id}
+                            className="flex gap-4 p-3 rounded-xl border bg-muted/30 hover:bg-muted/50 transition-colors"
+                          >
                             <Checkbox
                               id={`item-${item.id}`}
                               checked={!!selectedItems[item.id]}
-                              onCheckedChange={() => toggleItemSelection(item.id, item.quantity)}
+                              onCheckedChange={() =>
+                                toggleItemSelection(item.id, item.quantity)
+                              }
                               className="mt-1"
                             />
                             <div className="flex-1 space-y-1">
-                              <label htmlFor={`item-${item.id}`} className="text-sm font-bold block cursor-pointer">
+                              <label
+                                htmlFor={`item-${item.id}`}
+                                className="text-sm font-bold block cursor-pointer"
+                              >
                                 {item.product_name}
                               </label>
                               <div className="flex justify-between items-center">
                                 <span className="text-xs text-muted-foreground">
-                                  {item.size && `Size: ${item.size}`} {item.color && `| Color: ${item.color}`}
+                                  {item.size && `Size: ${item.size}`}{" "}
+                                  {item.color && `| Color: ${item.color}`}
                                 </span>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs font-medium">Qty:</span>
+                                  <span className="text-xs font-medium">
+                                    Qty:
+                                  </span>
                                   <Input
                                     type="number"
                                     min="1"
                                     max={item.quantity}
                                     value={selectedItems[item.id] || 1}
-                                    onChange={(e) => updateItemQty(item.id, parseInt(e.target.value), item.quantity)}
+                                    onChange={(e) =>
+                                      updateItemQty(
+                                        item.id,
+                                        parseInt(e.target.value),
+                                        item.quantity,
+                                      )
+                                    }
                                     className="w-16 h-8 text-xs text-center"
                                     disabled={!selectedItems[item.id]}
                                   />
-                                  <span className="text-xs text-muted-foreground">of {item.quantity}</span>
+                                  <span className="text-xs text-muted-foreground">
+                                    of {item.quantity}
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -302,40 +408,75 @@ const Returns = () => {
                           <Label htmlFor="reason">Reason for Return</Label>
                           <Select
                             value={returnDetails.reason}
-                            onValueChange={(value) => setReturnDetails({ ...returnDetails, reason: value })}
+                            onValueChange={(value) =>
+                              setReturnDetails({
+                                ...returnDetails,
+                                reason: value,
+                              })
+                            }
                           >
                             <SelectTrigger id="reason">
                               <SelectValue placeholder="Select a reason" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="wrong-size">Wrong Size</SelectItem>
-                              <SelectItem value="not-as-expected">Not as Expected</SelectItem>
-                              <SelectItem value="defective">Defective/Damaged</SelectItem>
-                              <SelectItem value="wrong-item">Received Wrong Item</SelectItem>
-                              <SelectItem value="changed-mind">Changed My Mind</SelectItem>
+                              <SelectItem value="wrong-size">
+                                Wrong Size
+                              </SelectItem>
+                              <SelectItem value="not-as-expected">
+                                Not as Expected
+                              </SelectItem>
+                              <SelectItem value="defective">
+                                Defective/Damaged
+                              </SelectItem>
+                              <SelectItem value="wrong-item">
+                                Received Wrong Item
+                              </SelectItem>
+                              <SelectItem value="changed-mind">
+                                Changed My Mind
+                              </SelectItem>
                               <SelectItem value="other">Other</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="description">Additional Details (Optional)</Label>
+                          <Label htmlFor="description">
+                            Additional Details (Optional)
+                          </Label>
                           <Textarea
                             id="description"
                             placeholder="Tell us more about your return..."
                             value={returnDetails.description}
-                            onChange={(e) => setReturnDetails({ ...returnDetails, description: e.target.value })}
+                            onChange={(e) =>
+                              setReturnDetails({
+                                ...returnDetails,
+                                description: e.target.value,
+                              })
+                            }
                             rows={3}
                           />
                         </div>
                       </div>
 
                       <div className="flex gap-3 pt-2">
-                        <Button type="button" variant="outline" className="flex-1 h-12" onClick={() => setFormStep(1)}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="flex-1 h-12"
+                          onClick={() => setFormStep(1)}
+                        >
                           <ArrowLeft className="w-4 h-4 mr-2" />
                           Back
                         </Button>
-                        <Button type="submit" className="flex-2 h-12 px-8" disabled={loading}>
-                          {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="w-4 h-4 mr-2" />}
+                        <Button
+                          type="submit"
+                          className="flex-2 h-12 px-8"
+                          disabled={loading}
+                        >
+                          {loading ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          ) : (
+                            <RotateCcw className="w-4 h-4 mr-2" />
+                          )}
                           {loading ? "Submitting..." : "Submit Request"}
                         </Button>
                       </div>
@@ -362,8 +503,12 @@ const Returns = () => {
                 className="py-6 md:py-8 px-4 md:px-6 text-center"
               >
                 <benefit.icon className="w-6 h-6 mx-auto mb-3 text-primary" />
-                <h3 className="font-semibold text-sm md:text-base mb-1">{benefit.title}</h3>
-                <p className="text-xs md:text-sm text-muted-foreground">{benefit.description}</p>
+                <h3 className="font-semibold text-sm md:text-base mb-1">
+                  {benefit.title}
+                </h3>
+                <p className="text-xs md:text-sm text-muted-foreground">
+                  {benefit.description}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -379,9 +524,12 @@ const Returns = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">How Returns Work</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              How Returns Work
+            </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Our simple 4-step process makes returning items quick and painless.
+              Our simple 4-step process makes returning items quick and
+              painless.
             </p>
           </motion.div>
 
@@ -399,14 +547,18 @@ const Returns = () => {
                   <div className="hidden lg:block absolute top-16 left-[60%] w-full h-[2px] bg-gradient-to-r from-border to-transparent" />
                 )}
                 <Card className="p-6 h-full border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300 group">
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
+                  <div
+                    className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}
+                  >
                     <step.icon className={`w-7 h-7 ${step.iconColor}`} />
                   </div>
                   <div className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold mb-3">
                     {idx + 1}
                   </div>
                   <h3 className="text-xl font-bold mb-2">{step.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {step.description}
+                  </p>
                 </Card>
               </motion.div>
             ))}
@@ -424,8 +576,12 @@ const Returns = () => {
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Return Policy</h2>
-              <p className="text-muted-foreground">Everything you need to know about our return process.</p>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                Return Policy
+              </h2>
+              <p className="text-muted-foreground">
+                Everything you need to know about our return process.
+              </p>
             </motion.div>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -512,7 +668,8 @@ const Returns = () => {
                   <Gift className="w-8 h-8 mx-auto mb-3 text-primary" />
                   <h4 className="font-semibold mb-2">Free Exchanges</h4>
                   <p className="text-sm text-muted-foreground">
-                    Return shipping is free when exchanging for a different size or color.
+                    Return shipping is free when exchanging for a different size
+                    or color.
                   </p>
                 </Card>
               </motion.div>
@@ -526,7 +683,8 @@ const Returns = () => {
                   <CreditCard className="w-8 h-8 mx-auto mb-3 text-primary" />
                   <h4 className="font-semibold mb-2">Refund Method</h4>
                   <p className="text-sm text-muted-foreground">
-                    Refunds issued to original payment method. Shipping costs are non-refundable.
+                    Refunds issued to original payment method. Shipping costs
+                    are non-refundable.
                   </p>
                 </Card>
               </motion.div>
@@ -540,7 +698,8 @@ const Returns = () => {
                   <Truck className="w-8 h-8 mx-auto mb-3 text-primary" />
                   <h4 className="font-semibold mb-2">International Returns</h4>
                   <p className="text-sm text-muted-foreground">
-                    International customers are responsible for return shipping costs.
+                    International customers are responsible for return shipping
+                    costs.
                   </p>
                 </Card>
               </motion.div>
@@ -562,7 +721,9 @@ const Returns = () => {
               <HelpCircle className="w-4 h-4" />
               Frequently Asked Questions
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Got Questions?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Got Questions?
+            </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
               Find quick answers to common questions about our return process.
             </p>
@@ -584,7 +745,9 @@ const Returns = () => {
                     </span>
                     {faq.question}
                   </h4>
-                  <p className="text-sm text-muted-foreground pl-9">{faq.answer}</p>
+                  <p className="text-sm text-muted-foreground pl-9">
+                    {faq.answer}
+                  </p>
                 </Card>
               </motion.div>
             ))}
@@ -602,9 +765,12 @@ const Returns = () => {
             className="max-w-3xl mx-auto text-center"
           >
             <MessageSquare className="w-12 h-12 mx-auto mb-6 text-primary" />
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">Still Need Help?</h2>
+            <h2 className="text-2xl md:text-3xl font-bold mb-4">
+              Still Need Help?
+            </h2>
             <p className="text-muted-foreground mb-8">
-              Our customer service team is available to assist with any questions about your return or exchange.
+              Our customer service team is available to assist with any
+              questions about your return or exchange.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="outline" className="h-12" asChild>

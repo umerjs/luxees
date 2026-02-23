@@ -9,7 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { MessageCircle } from "lucide-react";
-import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { OrderChat } from "@/components/chat/OrderChat";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -71,10 +77,13 @@ const TrackOrder = () => {
 
     try {
       // Use the secure database function to track order
-      const { data, error } = await (supabase as any).rpc('track_order_by_credentials', {
-        p_order_number: orderNumber.trim(),
-        p_email: email.trim()
-      });
+      const { data, error } = await (supabase as any).rpc(
+        "track_order_by_credentials",
+        {
+          p_order_number: orderNumber.trim(),
+          p_email: email.trim(),
+        },
+      );
 
       if (error) {
         console.error("Error tracking order:", error);
@@ -131,11 +140,11 @@ const TrackOrder = () => {
       // Fetch unread count if user is logged in
       if (user) {
         const { data: unreadData, error: unreadError } = await supabase
-          .from('order_chat_messages' as any)
-          .select('id')
-          .eq('order_id', order.id)
-          .eq('is_read', false)
-          .neq('sender_id', user.id);
+          .from("order_chat_messages" as any)
+          .select("id")
+          .eq("order_id", order.id)
+          .eq("is_read", false)
+          .neq("sender_id", user.id);
 
         if (!unreadError) {
           setUnreadCount(unreadData?.length || 0);
@@ -144,16 +153,20 @@ const TrackOrder = () => {
         // Subscribe to chat messages
         const channel = supabase
           .channel(`customer_chat_updates_${order.id}`)
-          .on('postgres_changes', {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'order_chat_messages' as any,
-            filter: `order_id=eq.${order.id}`
-          }, (payload) => {
-            if (payload.new.sender_id !== user.id) {
-              setUnreadCount(prev => prev + 1);
-            }
-          })
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "order_chat_messages" as any,
+              filter: `order_id=eq.${order.id}`,
+            },
+            (payload) => {
+              if (payload.new.sender_id !== user.id) {
+                setUnreadCount((prev) => prev + 1);
+              }
+            },
+          )
           .subscribe();
 
         return () => {
@@ -247,7 +260,10 @@ const TrackOrder = () => {
             <CardContent>
               <form onSubmit={handleTrack} className="space-y-4">
                 <div>
-                  <label htmlFor="orderNumber" className="block text-sm font-medium mb-2">
+                  <label
+                    htmlFor="orderNumber"
+                    className="block text-sm font-medium mb-2"
+                  >
                     Order Number
                   </label>
                   <Input
@@ -260,7 +276,10 @@ const TrackOrder = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium mb-2">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium mb-2"
+                  >
                     Email Address
                   </label>
                   <Input
@@ -289,59 +308,74 @@ const TrackOrder = () => {
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-semibold">Order #{orderData.order_number}</p>
+                        <p className="font-semibold">
+                          Order #{orderData.order_number}
+                        </p>
                         <p className="text-sm text-muted-foreground">
-                          Placed on {format(new Date(orderData.created_at), "PPP")}
+                          Placed on{" "}
+                          {format(new Date(orderData.created_at), "PPP")}
                         </p>
                       </div>
                       <div className="text-right">
                         {getStatusIcon(orderData.status)}
-                        <p className={`text-sm font-medium mt-1 capitalize ${getStatusColor(orderData.status)}`}>
+                        <p
+                          className={`text-sm font-medium mt-1 capitalize ${getStatusColor(orderData.status)}`}
+                        >
                           {orderData.status}
                         </p>
                       </div>
                     </div>
 
-                    {user && (orderData.status === 'shipped' || orderData.status === 'out_for_delivery') && (
-                      <Dialog onOpenChange={(open) => {
-                        if (!open) setUnreadCount(0);
-                      }}>
-                        <DialogTrigger asChild>
-                          <Button className="w-full relative bg-amber-500 hover:bg-amber-600 text-white gap-2 py-6">
-                            <MessageCircle className="h-5 w-5" />
-                            Chat with Courier
-                            {unreadCount > 0 && (
-                              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white border-2 border-white animate-pulse">
-                                {unreadCount}
-                              </span>
-                            )}
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="p-0 border-none bg-transparent max-w-sm">
-                          <OrderChat
-                            orderId={orderData.id}
-                            currentUserId={user.id}
-                            role="customer"
-                          />
-                        </DialogContent>
-                      </Dialog>
-                    )}
+                    {user &&
+                      (orderData.status === "shipped" ||
+                        orderData.status === "out_for_delivery") && (
+                        <Dialog
+                          onOpenChange={(open) => {
+                            if (!open) setUnreadCount(0);
+                          }}
+                        >
+                          <DialogTrigger asChild>
+                            <Button className="w-full relative bg-amber-500 hover:bg-amber-600 text-white gap-2 py-6">
+                              <MessageCircle className="h-5 w-5" />
+                              Chat with Courier
+                              {unreadCount > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white border-2 border-white animate-pulse">
+                                  {unreadCount}
+                                </span>
+                              )}
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="p-0 border-none bg-transparent max-w-sm">
+                            <OrderChat
+                              orderId={orderData.id}
+                              currentUserId={user.id}
+                              role="customer"
+                            />
+                          </DialogContent>
+                        </Dialog>
+                      )}
 
                     {/* Tracking Information */}
-                    {(orderData.tracking_number || orderData.shipment?.tracking_number) && (
+                    {(orderData.tracking_number ||
+                      orderData.shipment?.tracking_number) && (
                       <div className="border rounded-lg p-4 bg-muted/50">
                         <div className="flex items-center gap-2 mb-2">
                           <Truck className="h-5 w-5 text-primary" />
                           <p className="font-semibold">Tracking Information</p>
                         </div>
                         <p className="text-sm text-muted-foreground mb-1">
-                          Tracking Number: <span className="font-mono font-medium text-foreground">
-                            {orderData.tracking_number || orderData.shipment?.tracking_number}
+                          Tracking Number:{" "}
+                          <span className="font-mono font-medium text-foreground">
+                            {orderData.tracking_number ||
+                              orderData.shipment?.tracking_number}
                           </span>
                         </p>
                         {orderData.shipment?.carrier && (
                           <p className="text-sm text-muted-foreground">
-                            Carrier: <span className="font-medium text-foreground">{orderData.shipment.carrier}</span>
+                            Carrier:{" "}
+                            <span className="font-medium text-foreground">
+                              {orderData.shipment.carrier}
+                            </span>
                           </p>
                         )}
                       </div>
@@ -372,7 +406,9 @@ const TrackOrder = () => {
                             )}
                           </div>
                           <div className="flex-grow">
-                            <p className={`font-medium ${!isStepCompleted("paid") && "text-muted-foreground"}`}>
+                            <p
+                              className={`font-medium ${!isStepCompleted("paid") && "text-muted-foreground"}`}
+                            >
                               Payment Confirmed
                             </p>
                             <p className="text-sm text-muted-foreground">
@@ -392,7 +428,9 @@ const TrackOrder = () => {
                             )}
                           </div>
                           <div className="flex-grow">
-                            <p className={`font-medium ${!isStepCompleted("processing") && "text-muted-foreground"}`}>
+                            <p
+                              className={`font-medium ${!isStepCompleted("processing") && "text-muted-foreground"}`}
+                            >
                               Processing
                             </p>
                             <p className="text-sm text-muted-foreground">
@@ -412,7 +450,9 @@ const TrackOrder = () => {
                             )}
                           </div>
                           <div className="flex-grow">
-                            <p className={`font-medium ${!isStepCompleted("shipped") && "text-muted-foreground"}`}>
+                            <p
+                              className={`font-medium ${!isStepCompleted("shipped") && "text-muted-foreground"}`}
+                            >
                               Shipped
                             </p>
                             <p className="text-sm text-muted-foreground">
@@ -432,12 +472,17 @@ const TrackOrder = () => {
                             )}
                           </div>
                           <div className="flex-grow">
-                            <p className={`font-medium ${!isStepCompleted("delivered") && "text-muted-foreground"}`}>
+                            <p
+                              className={`font-medium ${!isStepCompleted("delivered") && "text-muted-foreground"}`}
+                            >
                               Delivered
                             </p>
                             <p className="text-sm text-muted-foreground">
                               {orderData.delivered_at
-                                ? format(new Date(orderData.delivered_at), "PPp")
+                                ? format(
+                                    new Date(orderData.delivered_at),
+                                    "PPp",
+                                  )
                                 : "Not yet delivered"}
                             </p>
                           </div>
@@ -456,7 +501,10 @@ const TrackOrder = () => {
                 <CardContent>
                   <div className="space-y-4">
                     {orderData.order_items?.map((item) => (
-                      <div key={item.id} className="flex justify-between items-start border-b pb-4 last:border-0">
+                      <div
+                        key={item.id}
+                        className="flex justify-between items-start border-b pb-4 last:border-0"
+                      >
                         <div className="flex-grow">
                           <p className="font-medium">{item.product_name}</p>
                           {(item.size || item.color) && (
@@ -466,14 +514,20 @@ const TrackOrder = () => {
                               {item.color && `Color: ${item.color}`}
                             </p>
                           )}
-                          <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Quantity: {item.quantity}
+                          </p>
                         </div>
-                        <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                        <p className="font-semibold">
+                          ${(item.price * item.quantity).toFixed(2)}
+                        </p>
                       </div>
                     ))}
                     <div className="flex justify-between items-center pt-4 border-t font-semibold">
                       <span>Total Amount</span>
-                      <span className="text-lg">${orderData.total_amount.toFixed(2)}</span>
+                      <span className="text-lg">
+                        ${orderData.total_amount.toFixed(2)}
+                      </span>
                     </div>
                   </div>
                 </CardContent>
@@ -487,9 +541,12 @@ const TrackOrder = () => {
                 <CardContent>
                   <div className="text-sm space-y-1">
                     <p>{orderData.shipping_address_line1}</p>
-                    {orderData.shipping_address_line2 && <p>{orderData.shipping_address_line2}</p>}
+                    {orderData.shipping_address_line2 && (
+                      <p>{orderData.shipping_address_line2}</p>
+                    )}
                     <p>
-                      {orderData.shipping_city}, {orderData.shipping_state} {orderData.shipping_postal_code}
+                      {orderData.shipping_city}, {orderData.shipping_state}{" "}
+                      {orderData.shipping_postal_code}
                     </p>
                     <p>{orderData.shipping_country}</p>
                   </div>

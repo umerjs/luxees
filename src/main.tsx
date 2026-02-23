@@ -2,7 +2,10 @@ import { createRoot } from "react-dom/client";
 import { AbilityProvider } from "@/contexts/AbilityContext";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { NotificationProvider, NotificationPermissionBanner } from "@/components/NotificationProvider";
+import {
+  NotificationProvider,
+  NotificationPermissionBanner,
+} from "@/components/NotificationProvider";
 import { initSentry } from "@/lib/sentry";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import App from "@/App";
@@ -23,5 +26,5 @@ createRoot(document.getElementById("root")!).render(
         </AdminAuthProvider>
       </AbilityProvider>
     </AuthProvider>
-  </ErrorBoundary>
+  </ErrorBoundary>,
 );

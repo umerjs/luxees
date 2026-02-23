@@ -8,10 +8,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Eye, Check, X, RefreshCw } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Breadcrumb,
@@ -37,7 +48,8 @@ const AdminReturns = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("return_requests")
-        .select(`
+        .select(
+          `
           *,
           return_items (
             id,
@@ -47,7 +59,8 @@ const AdminReturns = () => {
               price
             )
           )
-        `)
+        `,
+        )
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -72,7 +85,7 @@ const AdminReturns = () => {
           }
 
           return { ...returnRequest, order: { ...order, profile } };
-        })
+        }),
       );
 
       return enrichedData;
@@ -112,8 +125,9 @@ const AdminReturns = () => {
       if (error) throw error;
 
       // Trigger email notification if status is approved or rejected
-      if (status === 'approved' || status === 'rejected') {
-        const type = status === 'approved' ? 'return_approved' : 'return_rejected';
+      if (status === "approved" || status === "rejected") {
+        const type =
+          status === "approved" ? "return_approved" : "return_rejected";
         await supabase.functions.invoke("send-order-confirmation", {
           body: {
             type,
@@ -141,7 +155,7 @@ const AdminReturns = () => {
     mutationFn: async ({
       returnId,
       orderId,
-      refundAmount: refund
+      refundAmount: refund,
     }: {
       returnId: string;
       orderId: string;
@@ -165,9 +179,11 @@ const AdminReturns = () => {
       // Trigger completion email
       await supabase.functions.invoke("send-order-confirmation", {
         body: {
-          type: 'return_completed',
+          type: "return_completed",
           order_id: orderId,
-          refundAmount: refund ? `$${parseFloat(refund).toFixed(2)}` : undefined,
+          refundAmount: refund
+            ? `$${parseFloat(refund).toFixed(2)}`
+            : undefined,
         },
       });
     },
@@ -268,16 +284,30 @@ const AdminReturns = () => {
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Returns Management</h1>
-          <p className="text-muted-foreground">Review and process customer return requests</p>
+          <p className="text-muted-foreground">
+            Review and process customer return requests
+          </p>
         </div>
 
-        <Tabs value={statusFilter} onValueChange={setStatusFilter} className="mb-8">
+        <Tabs
+          value={statusFilter}
+          onValueChange={setStatusFilter}
+          className="mb-8"
+        >
           <TabsList>
             <TabsTrigger value="all">All ({statusCounts.all})</TabsTrigger>
-            <TabsTrigger value="pending">Pending ({statusCounts.pending})</TabsTrigger>
-            <TabsTrigger value="approved">Approved ({statusCounts.approved})</TabsTrigger>
-            <TabsTrigger value="rejected">Rejected ({statusCounts.rejected})</TabsTrigger>
-            <TabsTrigger value="completed">Completed ({statusCounts.completed})</TabsTrigger>
+            <TabsTrigger value="pending">
+              Pending ({statusCounts.pending})
+            </TabsTrigger>
+            <TabsTrigger value="approved">
+              Approved ({statusCounts.approved})
+            </TabsTrigger>
+            <TabsTrigger value="rejected">
+              Rejected ({statusCounts.rejected})
+            </TabsTrigger>
+            <TabsTrigger value="completed">
+              Completed ({statusCounts.completed})
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -305,12 +335,16 @@ const AdminReturns = () => {
                           <h3 className="font-semibold">
                             Order #{returnRequest.order?.order_number}
                           </h3>
-                          <Badge className={getStatusColor(returnRequest.status)}>
+                          <Badge
+                            className={getStatusColor(returnRequest.status)}
+                          >
                             {returnRequest.status}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          Customer: {returnRequest.order?.profile?.full_name || "N/A"} ({returnRequest.order?.profile?.email})
+                          Customer:{" "}
+                          {returnRequest.order?.profile?.full_name || "N/A"} (
+                          {returnRequest.order?.profile?.email})
                         </p>
                       </div>
                       <Button
@@ -326,7 +360,9 @@ const AdminReturns = () => {
                     <div className="space-y-2">
                       <div>
                         <p className="text-sm font-medium">Reason:</p>
-                        <p className="text-sm text-muted-foreground">{returnRequest.reason}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {returnRequest.reason}
+                        </p>
                       </div>
 
                       <div>
@@ -334,7 +370,8 @@ const AdminReturns = () => {
                         <div className="text-sm text-muted-foreground">
                           {returnRequest.return_items?.map((item: any) => (
                             <div key={item.id}>
-                              {item.order_items?.product_name} (Qty: {item.quantity})
+                              {item.order_items?.product_name} (Qty:{" "}
+                              {item.quantity})
                             </div>
                           ))}
                         </div>
@@ -342,7 +379,11 @@ const AdminReturns = () => {
 
                       <div className="flex justify-between items-center pt-2 border-t">
                         <p className="text-sm text-muted-foreground">
-                          Requested: {format(new Date(returnRequest.created_at || ""), "PPp")}
+                          Requested:{" "}
+                          {format(
+                            new Date(returnRequest.created_at || ""),
+                            "PPp",
+                          )}
                         </p>
                         {returnRequest.refund_amount && (
                           <p className="font-semibold">
@@ -377,20 +418,30 @@ const AdminReturns = () => {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
-                      <p className="text-sm text-muted-foreground">Order Number</p>
-                      <p className="font-medium">#{selectedReturn.order?.order_number}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Order Number
+                      </p>
+                      <p className="font-medium">
+                        #{selectedReturn.order?.order_number}
+                      </p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Customer</p>
                       <p className="font-medium">
                         {selectedReturn.order?.profile?.full_name || "N/A"}
                       </p>
-                      <p className="text-sm">{selectedReturn.order?.profile?.email}</p>
+                      <p className="text-sm">
+                        {selectedReturn.order?.profile?.email}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Order Total</p>
+                      <p className="text-sm text-muted-foreground">
+                        Order Total
+                      </p>
                       <p className="font-medium">
-                        ${selectedReturn.order?.total_amount?.toFixed(2) || "0.00"}
+                        $
+                        {selectedReturn.order?.total_amount?.toFixed(2) ||
+                          "0.00"}
                       </p>
                     </div>
                   </CardContent>
@@ -412,10 +463,15 @@ const AdminReturns = () => {
                       <p className="font-medium">{selectedReturn.reason}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Items to Return</p>
+                      <p className="text-sm text-muted-foreground">
+                        Items to Return
+                      </p>
                       <div className="space-y-2 mt-2">
                         {selectedReturn.return_items?.map((item: any) => (
-                          <div key={item.id} className="flex justify-between p-2 bg-muted rounded">
+                          <div
+                            key={item.id}
+                            className="flex justify-between p-2 bg-muted rounded"
+                          >
                             <span>{item.order_items?.product_name}</span>
                             <span>Qty: {item.quantity}</span>
                           </div>
@@ -423,7 +479,9 @@ const AdminReturns = () => {
                       </div>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Requested Date</p>
+                      <p className="text-sm text-muted-foreground">
+                        Requested Date
+                      </p>
                       <p className="font-medium">
                         {format(new Date(selectedReturn.created_at), "PPp")}
                       </p>
@@ -488,7 +546,9 @@ const AdminReturns = () => {
                       onClick={handleComplete}
                       disabled={completeReturnMutation.isPending}
                     >
-                      <RefreshCw className={`h-4 w-4 mr-2 ${completeReturnMutation.isPending ? "animate-spin" : ""}`} />
+                      <RefreshCw
+                        className={`h-4 w-4 mr-2 ${completeReturnMutation.isPending ? "animate-spin" : ""}`}
+                      />
                       Complete Return & Restock
                     </Button>
                   )}
