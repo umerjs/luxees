@@ -3,15 +3,16 @@
  * Prevents crashes when localStorage/sessionStorage is unavailable
  */
 
-import { STORAGE_KEYS as APP_STORAGE_KEYS } from '@/lib/constants';
+import { STORAGE_KEYS as APP_STORAGE_KEYS } from "@/lib/constants";
 
-type StorageType = 'local' | 'session';
+type StorageType = "local" | "session";
 
 const isStorageAvailable = (type: StorageType): boolean => {
   try {
-    const storage = type === 'local' ? window.localStorage : window.sessionStorage;
-    const testKey = '__storage_test__';
-    storage.setItem(testKey, 'test');
+    const storage =
+      type === "local" ? window.localStorage : window.sessionStorage;
+    const testKey = "__storage_test__";
+    storage.setItem(testKey, "test");
     storage.removeItem(testKey);
     return true;
   } catch {
@@ -27,12 +28,13 @@ class SafeStorage {
   constructor(type: StorageType) {
     this.type = type;
     this.fallbackStore = new Map();
-    this.isAvailable = typeof window !== 'undefined' && isStorageAvailable(type);
+    this.isAvailable =
+      typeof window !== "undefined" && isStorageAvailable(type);
   }
 
   private getStorage() {
     if (!this.isAvailable) return null;
-    return this.type === 'local' ? window.localStorage : window.sessionStorage;
+    return this.type === "local" ? window.localStorage : window.sessionStorage;
   }
 
   getItem(key: string): string | null {
@@ -90,7 +92,7 @@ class SafeStorage {
     try {
       const item = this.getItem(key);
       if (!item) return defaultValue;
-      
+
       const parsed = JSON.parse(item);
       return parsed as T;
     } catch {
@@ -119,7 +121,7 @@ class SafeStorage {
   getSize(): number {
     const storage = this.getStorage();
     if (!storage) return 0;
-    
+
     let size = 0;
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
@@ -135,8 +137,8 @@ class SafeStorage {
 }
 
 // Export singleton instances
-export const localStorage = new SafeStorage('local');
-export const sessionStorage = new SafeStorage('session');
+export const localStorage = new SafeStorage("local");
+export const sessionStorage = new SafeStorage("session");
 
 // Re-export storage keys from constants
 export const STORAGE_KEYS = APP_STORAGE_KEYS;

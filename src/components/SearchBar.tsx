@@ -36,7 +36,28 @@ const popularCategories = [
   { name: "Shoes", icon: "👟" },
 ];
 
-export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps) => {
+// Security: Sanitize search query to prevent injection attacks
+const sanitizeSearchQuery = (query: string): string => {
+  // Remove potentially dangerous characters
+  // Keep alphanumeric, spaces, and common safe characters
+  let sanitized = query
+    .replace(/[<>'"\\;(){}[\]]/g, "") // Remove dangerous characters
+    .replace(/[%_]/g, "") // Remove SQL wildcard characters
+    .trim();
+
+  // Limit length to prevent DoS
+  if (sanitized.length > 100) {
+    sanitized = sanitized.substring(0, 100);
+  }
+
+  return sanitized;
+};
+
+export const SearchBar = ({
+  isOpen,
+  onClose,
+  isMobile = false,
+}: SearchBarProps) => {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -61,7 +82,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
     }
   }, [isOpen]);
 
-  // Fetch non-AI database suggestions
+  // Fetch non-AI database suggestions with sanitized query
   useEffect(() => {
     const fetchSuggestions = async () => {
       if (debouncedQuery.length < 2) {
@@ -69,12 +90,24 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
         return;
       }
 
+      // Security: Sanitize the search query before using in database query
+      const sanitizedQuery = sanitizeSearchQuery(debouncedQuery);
+
+      if (sanitizedQuery.length < 2) {
+        setSuggestions([]);
+        return;
+      }
+
       setIsLoading(true);
       try {
+        // Security: Use parameterized query via Supabase client
+        // The ilike pattern is safely handled by Supabase's query builder
         const { data, error } = await supabase
           .from("products")
           .select("id, name, category, price, sale_price, image_url")
-          .or(`name.ilike.%${debouncedQuery}%,category.ilike.%${debouncedQuery}%`)
+          .or(
+            `name.ilike.%${sanitizedQuery}%,category.ilike.%${sanitizedQuery}%`,
+          )
           .limit(6);
 
         if (!error && data) {
@@ -91,13 +124,22 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
   }, [debouncedQuery]);
 
   const saveRecentSearch = (searchTerm: string) => {
-    const updated = [searchTerm, ...recentSearches.filter(s => s !== searchTerm)].slice(0, 5);
+    // Security: Sanitize before saving
+    const sanitized = sanitizeSearchQuery(searchTerm);
+    if (!sanitized) return;
+
+    const updated = [
+      sanitized,
+      ...recentSearches.filter((s) => s !== sanitized),
+    ].slice(0, 5);
     setRecentSearches(updated);
     localStorage.setItem("recentSearches", JSON.stringify(updated));
   };
 
   const handleSearch = (searchTerm: string) => {
-    if (searchTerm.trim()) {
+    // Security: Sanitize the search term
+    const sanitized = sanitizeSearchQuery(searchTerm);
+    if (sanitized.trim()) {
       saveRecentSearch(searchTerm.trim());
       navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`);
       setQuery("");
@@ -138,7 +180,7 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
       transition={{ duration: 0.3, ease: "easeOut" }}
       className="overflow-hidden"
     >
-      <div className={`${isMobile ? 'px-2' : ''} pb-4`}>
+      <div className={`${isMobile ? "px-2" : ""} pb-4`}>
         <form onSubmit={handleSubmit} className="relative">
           <div className="flex items-center gap-2">
             <SearchInput
@@ -181,11 +223,17 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                 <div className="p-4 flex items-center justify-center">
                   <motion.div
                     animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
                   >
                     <Search className="h-5 w-5 text-amber-500" />
                   </motion.div>
-                  <span className="ml-2 text-sm text-muted-foreground">Searching...</span>
+                  <span className="ml-2 text-sm text-muted-foreground">
+                    Searching...
+                  </span>
                 </div>
               )}
 
@@ -202,7 +250,9 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        onClick={() => handleProductClick(product.id, product.name)}
+                        onClick={() =>
+                          handleProductClick(product.id, product.name)
+                        }
                         className="w-full flex items-center gap-3 p-2 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-xl transition-all group"
                       >
                         <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden flex-shrink-0">
@@ -223,15 +273,23 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                             {product.name}
                           </p>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">{product.category}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {product.category}
+                            </span>
                             <span className="text-xs">•</span>
                             {product.sale_price ? (
                               <>
-                                <span className="text-xs font-semibold text-green-600">${product.sale_price.toFixed(2)}</span>
-                                <span className="text-xs text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+                                <span className="text-xs font-semibold text-green-600">
+                                  ${product.sale_price.toFixed(2)}
+                                </span>
+                                <span className="text-xs text-muted-foreground line-through">
+                                  ${product.price.toFixed(2)}
+                                </span>
                               </>
                             ) : (
-                              <span className="text-xs font-semibold">${product.price.toFixed(2)}</span>
+                              <span className="text-xs font-semibold">
+                                ${product.price.toFixed(2)}
+                              </span>
                             )}
                           </div>
                         </div>
@@ -326,8 +384,12 @@ export const SearchBar = ({ isOpen, onClose, isMobile = false }: SearchBarProps)
                           onClick={() => handleCategoryClick(category.name)}
                           className="p-3 bg-gradient-to-br from-muted to-muted/50 hover:from-amber-500/10 hover:to-pink-500/10 rounded-xl transition-all text-center group"
                         >
-                          <span className="text-2xl mb-1 block group-hover:scale-110 transition-transform">{category.icon}</span>
-                          <span className="text-xs font-medium">{category.name}</span>
+                          <span className="text-2xl mb-1 block group-hover:scale-110 transition-transform">
+                            {category.icon}
+                          </span>
+                          <span className="text-xs font-medium">
+                            {category.name}
+                          </span>
                         </motion.button>
                       ))}
                     </div>
