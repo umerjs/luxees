@@ -1,6 +1,7 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { Redis } from "@upstash/redis";
 import { createLogger } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
@@ -23,11 +24,54 @@ const VerifyCodeSchema = z.object({
     .regex(/^\d+$/, { message: "Code must contain only digits" }),
 });
 
-// Security: Track failed attempts per user for progressive lockout
-const failedAttempts = new Map<
-  string,
-  { count: number; lockedUntil: number }
->();
+// Security: CRIT-001 fix — Redis-backed persistent lockout.
+// The previous in-memory Map was cleared on every cold start, allowing
+// unlimited brute-force attempts. Redis makes lockout survive restarts.
+function getRedis(): Redis | null {
+  const url = Deno.env.get("UPSTASH_REDIS_REST_URL");
+  const token = Deno.env.get("UPSTASH_REDIS_REST_TOKEN");
+  if (!url || !token) return null;
+  return new Redis({ url, token });
+}
+
+async function getLockoutState(
+  redis: Redis | null,
+  userId: string,
+): Promise<{ count: number; lockedUntil: number } | null> {
+  if (!redis) return null;
+  try {
+    const raw = await redis.get<string>(`2fa:lockout:${userId}`);
+    if (!raw) return null;
+    return typeof raw === "string" ? JSON.parse(raw) : raw;
+  } catch {
+    return null;
+  }
+}
+
+async function setLockoutState(
+  redis: Redis | null,
+  userId: string,
+  state: { count: number; lockedUntil: number },
+) {
+  if (!redis) return;
+  try {
+    // TTL: keep for 31 minutes (30min lockout + 1min buffer)
+    await redis.set(`2fa:lockout:${userId}`, JSON.stringify(state), {
+      ex: 1860,
+    });
+  } catch {
+    // Non-fatal — Redis rate limiter provides a secondary layer
+  }
+}
+
+async function clearLockoutState(redis: Redis | null, userId: string) {
+  if (!redis) return;
+  try {
+    await redis.del(`2fa:lockout:${userId}`);
+  } catch {
+    // Non-fatal
+  }
+}
 
 serve(async (req) => {
   const origin = req.headers.get("origin");
@@ -124,14 +168,16 @@ serve(async (req) => {
       );
     }
 
-    // Security: Check progressive lockout for this user
-    const userLockout = failedAttempts.get(authUserId);
+    // Security: Check persistent Redis-backed lockout for this user
+    const redis = getRedis();
+    const userLockout = await getLockoutState(redis, authUserId);
+
     if (userLockout) {
       if (userLockout.lockedUntil && Date.now() < userLockout.lockedUntil) {
         const remainingSeconds = Math.ceil(
           (userLockout.lockedUntil - Date.now()) / 1000,
         );
-        logger.warn("User is temporarily locked out", {
+        logger.warn("User is temporarily locked out (persistent Redis-backed)", {
           userId: authUserId,
           remainingSeconds,
         });
@@ -151,9 +197,9 @@ serve(async (req) => {
           },
         );
       }
-      // Reset lockout if expired
+      // Lockout has expired — clear it
       if (userLockout.lockedUntil && Date.now() >= userLockout.lockedUntil) {
-        failedAttempts.delete(authUserId);
+        await clearLockoutState(redis, authUserId);
       }
     }
 
@@ -222,22 +268,39 @@ serve(async (req) => {
       .single();
 
     if (fetchError || !codeData) {
-      // Security: Track failed attempt for progressive lockout
-      const current = failedAttempts.get(authUserId) || {
+      // Security: Track failed attempt in persistent Redis store
+      const current = (await getLockoutState(redis, authUserId)) || {
         count: 0,
         lockedUntil: 0,
       };
       current.count++;
 
-      // Lock out after 5 failed attempts for 30 minutes
       if (current.count >= 5) {
-        current.lockedUntil = Date.now() + 30 * 60 * 1000; // 30 minutes
-        failedAttempts.set(authUserId, current);
-        logger.warn("User locked out due to failed attempts", {
+        // Lock account for 30 minutes in Redis
+        current.lockedUntil = Date.now() + 30 * 60 * 1000;
+        await setLockoutState(redis, authUserId, current);
+
+        // Also record in DB for audit trail
+        try {
+          await supabaseService.from("failed_login_attempts").insert({
+            identifier: authUserId,
+            identifier_type: "email",
+            ip_address:
+              req.headers.get("cf-connecting-ip") ||
+              req.headers.get("x-forwarded-for") ||
+              null,
+            user_agent: req.headers.get("user-agent") || null,
+            was_successful: false,
+          });
+        } catch {
+          // Non-fatal — DB insert is for audit only
+        }
+
+        logger.warn("User locked out due to failed 2FA attempts (persistent)", {
           userId: authUserId,
         });
       } else {
-        failedAttempts.set(authUserId, current);
+        await setLockoutState(redis, authUserId, current);
       }
 
       logger.warn("Invalid or expired 2FA code attempt", {
@@ -277,8 +340,8 @@ serve(async (req) => {
       .eq("user_id", userId)
       .neq("id", codeData.id);
 
-    // Security: Clear failed attempts on successful verification
-    failedAttempts.delete(authUserId);
+    // Security: Clear persistent lockout on successful verification
+    await clearLockoutState(redis, authUserId);
 
     logger.info("2FA code verified successfully", { userId });
 

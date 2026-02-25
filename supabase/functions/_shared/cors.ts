@@ -30,9 +30,9 @@ const isAllowedOrigin = (origin: string) => {
 };
 
 export const getCorsHeaders = (requestOrigin: string | null) => {
-  // If we have a request origin and it's allowed, echo it. 
-  // Otherwise default to the most restrictive valid state or '*' for public-facing edge functions.
-  const origin = requestOrigin && isAllowedOrigin(requestOrigin) ? requestOrigin : '*';
+  // Security: MED-003 fix — do not fall back to '*' wildcard.
+  // Use a strict fallback to the primary production domain to prevent unauthorized cross-origin requests.
+  const origin = requestOrigin && isAllowedOrigin(requestOrigin) ? requestOrigin : 'https://luxee-store.vercel.app';
 
   return {
     'Access-Control-Allow-Origin': origin,

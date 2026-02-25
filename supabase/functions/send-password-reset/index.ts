@@ -124,21 +124,36 @@ serve(async (req) => {
     }
 
     // Security: Generate cryptographically secure OTP code
-    const code = crypto.randomUUID().substring(0, 8).toUpperCase();
+    // Security: HIGH-004 fix — Generate high-entropy OTP and store its SHA-256 hash.
+    // OTPs must never be stored in plaintext.
+    const randomBytes = new Uint8Array(6);
+    crypto.getRandomValues(randomBytes);
+    const code = Array.from(randomBytes)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase(); // 12-char hex string
 
-    // Set expiration time (15 minutes from now)
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    // Hash the code for database storage
+    const encoder = new TextEncoder();
+    const codeData = encoder.encode(code);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", codeData);
+    const hashHex = Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    const expiresAt = new Date();
+    expiresAt.setMinutes(expiresAt.getMinutes() + 15); // 15 minute expiry
 
     // Delete any existing codes for this email
     await supabase.from("password_reset_codes").delete().eq("email", email);
 
-    // Store the code in the database
+    // Store the hash, send the plaintext
     const { error: insertError } = await supabase
       .from("password_reset_codes")
       .insert({
         email: email,
-        code: code,
-        expires_at: expiresAt,
+        code_hash: hashHex,
+        expires_at: expiresAt.toISOString(),
         used: false,
       });
 

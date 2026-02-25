@@ -12,9 +12,6 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 
 const logger = createLogger("stripe-webhook");
 
-// Security: Determine if we're in production
-const isProduction = Deno.env.get("NODE_ENV") === "production";
-
 // Stripe event types we handle
 const HANDLED_EVENTS = [
   "checkout.session.completed",
@@ -54,61 +51,37 @@ serve(async (req) => {
 
     let event: StripeEvent;
 
-    // Security: In production, webhook signature verification is mandatory
-    if (isProduction) {
-      if (!webhookSecret) {
-        logger.error("STRIPE_WEBHOOK_SECRET not configured in production");
-        return new Response(
-          JSON.stringify({ error: "Webhook processing unavailable" }),
-          {
-            status: 503,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          },
-        );
-      }
-
-      if (!signature) {
-        logger.error("Missing stripe-signature header in production");
-        return new Response(JSON.stringify({ error: "Invalid request" }), {
-          status: 400,
+    // Security: HIGH-003 fix — signature verification is ALWAYS mandatory.
+    // NODE_ENV is not reliably set by Supabase Edge Functions, so we cannot
+    // use it to determine environment. Unsigned webhooks are never accepted.
+    if (!webhookSecret) {
+      logger.error("STRIPE_WEBHOOK_SECRET not configured — rejecting webhook");
+      return new Response(
+        JSON.stringify({ error: "Webhook processing unavailable" }),
+        {
+          status: 503,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+        },
+      );
+    }
 
-      try {
-        event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-        logger.info("Webhook signature verified", { eventType: event.type });
-      } catch (err: any) {
-        logger.error("Webhook signature verification failed", err);
-        return new Response(JSON.stringify({ error: "Invalid signature" }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    } else {
-      // Development mode: Allow unsigned webhooks with warning
-      if (webhookSecret && signature) {
-        try {
-          event = stripe.webhooks.constructEvent(
-            body,
-            signature,
-            webhookSecret,
-          );
-          logger.info("Webhook signature verified (development)", {
-            eventType: event.type,
-          });
-        } catch (err: any) {
-          logger.warn("Webhook signature verification failed in development", {
-            error: err.message,
-          });
-          event = JSON.parse(body) as StripeEvent;
-        }
-      } else {
-        event = JSON.parse(body) as StripeEvent;
-        logger.warn(
-          "Webhook signature not verified (development mode - no secret configured)",
-        );
-      }
+    if (!signature) {
+      logger.error("Missing stripe-signature header");
+      return new Response(JSON.stringify({ error: "Invalid request" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    try {
+      event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+      logger.info("Webhook signature verified", { eventType: event.type });
+    } catch (err: any) {
+      logger.error("Webhook signature verification failed", { error: err.message });
+      return new Response(JSON.stringify({ error: "Invalid signature" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Skip unhandled event types
@@ -193,11 +166,13 @@ async function handleCheckoutCompleted(
     sessionId: session.id,
   });
 
-  // Check if already processed
+  // Security: HIGH-002 fix — use a dedicated `stripe_session_id` column
+  // for deduplication instead of the free-text `notes` field which can be
+  // overridden by user delivery notes.
   const { data: existingOrder } = await supabase
     .from("orders")
     .select("id, order_number")
-    .eq("notes", `stripe_session:${session.id}`)
+    .eq("stripe_session_id", session.id)
     .maybeSingle();
 
   if (existingOrder) {
@@ -262,9 +237,11 @@ async function handleCheckoutCompleted(
     .from("orders")
     .insert({
       user_id: userId,
+      customer_email: (session.customer_details as any)?.email,
+      customer_name: (session.customer_details as any)?.name,
       order_number: orderNumber,
-      status: "paid",
-      total_amount: total,
+      status: "processing", // Auto-confirm paid Stripe orders
+      total_amount: (session as any).amount_total ? (session as any).amount_total / 100 : 0,
       subtotal: subtotal,
       shipping_cost: shipping,
       tax_amount: tax,
@@ -274,7 +251,9 @@ async function handleCheckoutCompleted(
       shipping_state: address.state || "",
       shipping_postal_code: address.postal_code || "",
       shipping_country: address.country || "",
-      notes: session.metadata?.delivery_notes || `stripe_session:${session.id}`,
+      stripe_session_id: session.id, // Security: HIGH-002 fix - dedicated column for idempotency
+      notes: session.metadata?.delivery_notes || null,
+      shipping_method: session.metadata?.shipping_method || "standard",
     })
     .select()
     .single();
@@ -300,19 +279,20 @@ async function handleCheckoutCompleted(
   await supabase.from("order_items").insert(orderItems);
 
   // Update stock atomically
+  // Security: MED-008 fix — Use safe decrement functions to prevent negative stock (TOCTOU race condition)
   for (const item of cartItems as any[]) {
     const variantId = item.variant?.id;
     const productId = item.product?.id;
 
     if (variantId) {
-      await supabase.rpc("increment_variant_stock", {
+      await supabase.rpc("decrement_variant_stock_safe", {
         p_variant_id: variantId,
-        p_quantity_change: -item.quantity,
+        p_quantity_change: item.quantity,
       });
     } else if (productId) {
-      await supabase.rpc("increment_product_stock", {
+      await supabase.rpc("decrement_product_stock_safe", {
         p_product_id: productId,
-        p_quantity_change: -item.quantity,
+        p_quantity_change: item.quantity,
       });
     }
   }

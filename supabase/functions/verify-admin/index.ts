@@ -78,11 +78,11 @@ Deno.serve(async (req) => {
       isAdmin,
     });
 
+    // Security: MED-004 fix — do not return email; client already has it from session.
     return new Response(
       JSON.stringify({
         isAdmin,
         userId: authResult.user.id,
-        email: authResult.user.email,
       }),
       {
         status: 200,

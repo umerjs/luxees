@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -30,7 +30,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
         },
         (payload) => {
           const newOrder = payload.new as any;
-          
+
           const update: AdminOrderUpdate = {
             id: newOrder.id,
             order_number: newOrder.order_number,
@@ -40,7 +40,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
             type: 'INSERT'
           };
 
-          setRecentOrders((prev) => [update, ...prev].slice(0, 10)); // Keep last 10
+          setRecentOrders((prev: AdminOrderUpdate[]) => [update, ...prev].slice(0, 10)); // Keep last 10
 
           toast({
             title: '🛒 New Order Received',
@@ -70,7 +70,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
               type: 'UPDATE'
             };
 
-            setRecentOrders((prev) => [update, ...prev].slice(0, 10));
+            setRecentOrders((prev: AdminOrderUpdate[]) => [update, ...prev].slice(0, 10));
           }
         }
       )

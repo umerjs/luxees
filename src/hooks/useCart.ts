@@ -147,6 +147,30 @@ export const useCart = () => {
     if (guestItems.length === 0) return;
 
     try {
+      // Security: MED-005 fix — Fetch valid stock to validate guest items before inserting
+      // Prevents users from syncing out-of-stock or discontinued items
+      const productIds = guestItems.filter(i => !i.variant_id).map(i => i.product_id);
+      const variantIds = guestItems.filter(i => i.variant_id).map(i => i.variant_id);
+
+      const productsMap = new Map();
+      const variantsMap = new Map();
+
+      if (productIds.length > 0) {
+        const { data } = await supabase
+          .from("products")
+          // @ts-expect-error is_active might be loosely typed, depends on actual schema
+          .select("id, stock, status")
+          .in("id", productIds);
+        data?.forEach(p => productsMap.set(p.id, p));
+      }
+      if (variantIds.length > 0) {
+        const { data } = await supabase
+          .from("product_variants")
+          .select("id, stock")
+          .in("id", variantIds);
+        data?.forEach(v => variantsMap.set(v.id, v));
+      }
+
       // 1. Fetch all existing cart items for this user once
       const { data: existingItems, error: fetchError } = await supabase
         .from("cart_items")
@@ -164,15 +188,32 @@ export const useCart = () => {
 
       const updates: any[] = [];
       const inserts: any[] = [];
+      let hadInvalidItems = false;
 
       for (const guestItem of guestItems) {
+        // Security MED-005: Validate stock and availability
+        const isVariant = !!guestItem.variant_id;
+        const availableStock = isVariant
+          ? variantsMap.get(guestItem.variant_id)?.stock
+          : productsMap.get(guestItem.product_id)?.stock;
+
+        // Note: productsMap status isn't uniformly strictly typed across projects, relying on stock > 0
+        if (availableStock === undefined || availableStock <= 0) {
+          logger.warn("Discarding guest cart item due to lack of stock or availability", { guestItem });
+          hadInvalidItems = true;
+          continue; // Item discontinued or out of stock
+        }
+
+        const validQuantity = Math.min(guestItem.quantity, availableStock);
         const key = `${guestItem.product_id}:${guestItem.variant_id || ""}`;
         const existing = existingMap.get(key);
 
         if (existing) {
+          // Cap new quantity at exactly available stock
+          const newQty = Math.min(existing.quantity + validQuantity, availableStock);
           updates.push({
             id: existing.id,
-            quantity: existing.quantity + guestItem.quantity,
+            quantity: newQty,
             updated_at: new Date().toISOString()
           });
         } else {
@@ -180,9 +221,18 @@ export const useCart = () => {
             user_id: uid,
             product_id: guestItem.product_id,
             variant_id: guestItem.variant_id,
-            quantity: guestItem.quantity
+            quantity: validQuantity
           });
         }
+      }
+
+      // If no valid items remained, just clear the cart and return
+      if (updates.length === 0 && inserts.length === 0) {
+        clearGuestCart();
+        if (hadInvalidItems) {
+          toast.error("Items in your guest cart were no longer available.");
+        }
+        return;
       }
 
       // 2. Perform batched operations
@@ -204,7 +254,11 @@ export const useCart = () => {
       }
 
       clearGuestCart();
-      toast.success("Cart synced successfully!");
+      if (hadInvalidItems) {
+        toast.info("Cart synced successfully, but some unavailable items were removed.");
+      } else {
+        toast.success("Cart synced successfully!");
+      }
     } catch (error) {
       logger.error("Error syncing guest cart", error);
       toast.error("Failed to sync cart");

@@ -17,7 +17,7 @@ export const useAuthFlow = () => {
     // Verification states
     const [showVerification, setShowVerification] = useState(false);
     const [verificationEmail, setVerificationEmail] = useState("");
-    const [verificationPassword, setVerificationPassword] = useState("");
+    // Security: MED-001 fix — removed verificationPassword from state as it exposes plaintext passwords
     const [verificationFullName, setVerificationFullName] = useState("");
 
     // 2FA states
@@ -28,7 +28,7 @@ export const useAuthFlow = () => {
     const resetVerificationStates = () => {
         setShowVerification(false);
         setVerificationEmail("");
-        setVerificationPassword("");
+        // Security: MED-001 fix — removed verificationPassword from state
         setVerificationFullName("");
     };
 
@@ -54,23 +54,52 @@ export const useAuthFlow = () => {
 
         setLoading(true);
         try {
+            // Security: MED-006 fix — Check account lockout status before attempting login
+            const { data: isLocked } = await supabase.rpc('check_account_lockout', {
+                p_identifier: validation.data.email,
+                p_type: 'email'
+            });
+
+            if (isLocked) {
+                toast.error("Account temporarily locked due to multiple failed login attempts. Please try again later.");
+                setLoading(false);
+                return;
+            }
+
             const { data: signInData, error } = await supabase.auth.signInWithPassword({
                 email: validation.data.email,
                 password: validation.data.password,
             });
 
             if (error) {
-                if (error.message.includes("Invalid login credentials")) {
-                    toast.error("Invalid email or password");
-                } else if (error.message.includes("Email not confirmed")) {
+                if (error.message.includes("Email not confirmed")) {
                     setVerificationEmail(validation.data.email);
+                    // Security: MED-001 fix — removed setVerificationPassword
                     setShowVerification(true);
-                    toast.info("Please verify your email address before signing in");
+                    toast.info("Please verify your email to sign in.");
+                } else if (error.message.includes("Invalid login credentials")) {
+                    // Security: MED-006 fix — Track failed login attempts to feed the lockout function
+                    await supabase.from("failed_login_attempts").insert({
+                        identifier: validation.data.email,
+                        identifier_type: "email",
+                        ip_address: null, // Client IP isn't available to client, but DB tracks it server-side for edge fns
+                        was_successful: false
+                    }).select().maybeSingle();
+
+                    toast.error("Invalid login credentials.");
                 } else {
                     toast.error(error.message);
                 }
+                setLoading(false);
                 return;
             }
+
+            // Record successful login (clears lockout counter in DB)
+            await supabase.from("failed_login_attempts").insert({
+                identifier: validation.data.email,
+                identifier_type: "email",
+                was_successful: true
+            }).select().maybeSingle();
 
             if (!signInData?.user) {
                 toast.error("An unexpected error occurred. Please try again.");
@@ -101,7 +130,7 @@ export const useAuthFlow = () => {
                     }
 
                     setVerificationEmail(validation.data.email);
-                    setVerificationPassword(validation.data.password);
+                    // Security: MED-001 fix — removed setVerificationPassword
                     setShowVerification(true);
                     toast.info("For security, please verify your email address to continue.");
                     setLoading(false);
@@ -200,7 +229,7 @@ export const useAuthFlow = () => {
             }
 
             setVerificationEmail(validation.data.email);
-            setVerificationPassword(validation.data.password);
+            // Security: MED-001 fix — removed setVerificationPassword
             setVerificationFullName(validation.data.fullName);
             setShowVerification(true);
             toast.info("Please verify your email address. OTP sent.");
@@ -239,7 +268,7 @@ export const useAuthFlow = () => {
         showVerification,
         setShowVerification,
         verificationEmail,
-        verificationPassword,
+        // Security: MED-001 fix — removed verificationPassword from return
         verificationFullName,
         resetVerificationStates,
         // 2FA state

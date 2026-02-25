@@ -1,4 +1,4 @@
-import {
+import React, {
   createContext,
   useContext,
   useEffect,
@@ -23,37 +23,6 @@ const AdminAuthContext = createContext<AdminAuthContextType | undefined>(
   undefined,
 );
 
-// Security: Reduced cache duration to minimize window for privilege escalation
-// Admin status should be verified frequently for security-sensitive operations
-const ADMIN_CACHE_KEY = "admin_status_cache_v2"; // Versioned key for cache invalidation
-const ADMIN_CACHE_DURATION = 60 * 1000; // 1 minute (reduced from 5 minutes for security)
-
-interface AdminCache {
-  isAdmin: boolean;
-  userId: string;
-  timestamp: number;
-  // Security: Add signature to detect tampering
-  signature: string;
-}
-
-// Security: Generate a simple signature to detect cache tampering
-// This is not cryptographically secure but adds a layer of protection
-const generateCacheSignature = (
-  userId: string,
-  isAdmin: boolean,
-  timestamp: number,
-): string => {
-  const data = `${userId}:${isAdmin}:${timestamp}:${userId.length}`;
-  // Simple hash function for basic tampering detection
-  let hash = 0;
-  for (let i = 0; i < data.length; i++) {
-    const char = data.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return hash.toString(16);
-};
-
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const {
     user,
@@ -66,72 +35,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const lastVerifiedUserId = useRef<string | null>(null);
   const verificationInProgress = useRef(false);
 
-  // Get cached admin status with signature verification
-  const getCachedAdminStatus = useCallback((userId: string): boolean | null => {
+  // Security: MED-002 fix — Removed insecure browser caching of admin privileges.
+  // Cache tampering is now impossible because every navigation correctly checks the database.
+  // We'll clean up any left-over legacy caches if we hit a non-admin path.
+  const cleanUpLegacyCache = useCallback(() => {
     try {
-      const cached = sessionStorage.getItem(ADMIN_CACHE_KEY);
-      if (cached) {
-        const data: AdminCache = JSON.parse(cached);
-
-        // Security: Verify signature to detect tampering
-        const expectedSignature = generateCacheSignature(
-          data.userId,
-          data.isAdmin,
-          data.timestamp,
-        );
-        if (data.signature !== expectedSignature) {
-          // Cache has been tampered with - clear it
-          sessionStorage.removeItem(ADMIN_CACHE_KEY);
-          return null;
-        }
-
-        // Security: Verify the cached user ID matches
-        if (data.userId !== userId) {
-          return null;
-        }
-
-        // Check if cache is still valid
-        if (Date.now() - data.timestamp < ADMIN_CACHE_DURATION) {
-          return data.isAdmin;
-        }
-      }
+      sessionStorage.removeItem("admin_status_cache_v2");
     } catch (e) {
-      // Invalid cache format - clear it
-      sessionStorage.removeItem(ADMIN_CACHE_KEY);
-    }
-    return null;
-  }, []);
-
-  // Set cached admin status with signature
-  const setCachedAdminStatus = useCallback(
-    (userId: string, adminStatus: boolean) => {
-      try {
-        const timestamp = Date.now();
-        const signature = generateCacheSignature(
-          userId,
-          adminStatus,
-          timestamp,
-        );
-        const data: AdminCache = {
-          isAdmin: adminStatus,
-          userId,
-          timestamp,
-          signature,
-        };
-        sessionStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(data));
-      } catch (e) {
-        // Ignore cache errors
-      }
-    },
-    [],
-  );
-
-  // Clear admin cache
-  const clearAdminCache = useCallback(() => {
-    try {
-      sessionStorage.removeItem(ADMIN_CACHE_KEY);
-    } catch (e) {
-      // Ignore cache errors
+      // Ignored
     }
   }, []);
 
@@ -145,7 +56,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         setIsAdmin(false);
         setIsLoading(false);
         lastVerifiedUserId.current = null;
-        clearAdminCache();
+        cleanUpLegacyCache();
         return;
       }
 
@@ -154,25 +65,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Check cache first (unless forced)
-      // Security: Cache is short-lived and signed to prevent tampering
-      if (!forceRefresh) {
-        const cachedStatus = getCachedAdminStatus(user.id);
-        if (cachedStatus !== null) {
-          setIsAdmin(cachedStatus);
-          setIsLoading(false);
-          lastVerifiedUserId.current = user.id;
-          return;
-        }
-      }
-
       verificationInProgress.current = true;
 
       try {
         setIsLoading(true);
 
-        // Security: Always verify admin role from database for sensitive operations
-        // The cache is only used for UI optimization, not for actual authorization
         const { data: userRoles, error: roleError } = await supabase
           .from("user_roles")
           .select("role")
@@ -183,12 +80,16 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         if (roleError) {
           logger.error("Error checking admin role", roleError);
           setIsAdmin(false);
-          clearAdminCache();
+          cleanUpLegacyCache();
         } else {
           const adminStatus = !!userRoles;
           setIsAdmin(adminStatus);
-          setCachedAdminStatus(user.id, adminStatus);
           lastVerifiedUserId.current = user.id;
+
+          if (!adminStatus) {
+            cleanUpLegacyCache();
+          }
+
           logger.info("Admin status verified", {
             userId: user.id,
             isAdmin: adminStatus,
@@ -197,7 +98,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         logger.error("Admin verification error", error);
         setIsAdmin(false);
-        clearAdminCache();
+        cleanUpLegacyCache();
       } finally {
         setIsLoading(false);
         verificationInProgress.current = false;
@@ -206,9 +107,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     [
       user,
       authAuthenticated,
-      getCachedAdminStatus,
-      setCachedAdminStatus,
-      clearAdminCache,
+      cleanUpLegacyCache,
     ],
   );
 
@@ -225,7 +124,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setIsAdmin(false);
       setIsLoading(false);
       lastVerifiedUserId.current = null;
-      clearAdminCache();
+      cleanUpLegacyCache();
       return;
     }
 
@@ -236,7 +135,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     authAuthenticated,
     user,
     verifyAdminStatus,
-    clearAdminCache,
+    cleanUpLegacyCache,
   ]);
 
   // Listen for auth state changes specifically for token refresh and sign out
@@ -248,7 +147,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         setIsAdmin(false);
         setIsLoading(false);
         lastVerifiedUserId.current = null;
-        clearAdminCache();
+        cleanUpLegacyCache();
       } else if (event === "TOKEN_REFRESHED") {
         // Re-verify admin status with fresh token
         if (user) {
@@ -261,7 +160,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, [user, verifyAdminStatus, clearAdminCache]);
+  }, [user, verifyAdminStatus, cleanUpLegacyCache]);
 
   const contextValue: AdminAuthContextType = {
     isAdmin,
