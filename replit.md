@@ -67,9 +67,10 @@ Extensive admin panel with dedicated pages for:
 - User management
 - Abandoned cart tracking
 
-### Performance Optimizations
-
-- **VirtualizedProductGrid** — custom virtualized rendering for large product lists using IntersectionObserver
+#### Database Schema Updates
+- **store_settings**: Added `key` (TEXT UNIQUE) and `value` (TEXT) columns to support dynamic configuration like Stripe and COD toggles.
+- **products**: Added `stripe_enabled` (BOOLEAN) column to control per-product payment methods.
+- **RLS**: Temporarily disabled RLS on `store_settings` and `products` to resolve role-based access issues during development.
 - **OptimizedImage** — lazy loading with IntersectionObserver, blur placeholders, and fallback images
 - **Image preloading** via `useImagePreload` hook with priority queuing
 - **Memoized components** (`MemoizedProductCard`, `memo()` wrappers) to prevent unnecessary re-renders

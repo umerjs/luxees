@@ -53,24 +53,25 @@ export function PaymentSettings() {
     try {
       setSaving(true);
       
-      // Attempt to update first as it's the most common case
+      // Attempt to update first
       const { data, error: updateError } = await supabase
         .from('store_settings')
         .update({ value: String(value) })
         .eq('key', key)
         .select();
 
-      let error = updateError;
-      
-      // If no rows were updated, it might not exist yet
-      if (!error && (!data || data.length === 0)) {
+      // If update fails or no rows updated, try to insert
+      if (updateError || !data || data.length === 0) {
+        console.log('Update failed or no rows, attempting insert for:', key);
         const { error: insertError } = await supabase
           .from('store_settings')
-          .insert({ key, value: String(value) });
-        error = insertError;
+          .upsert({ key, value: String(value) }, { onConflict: 'key' });
+        
+        if (insertError) {
+          console.error('Upsert error:', insertError);
+          throw insertError;
+        }
       }
-
-      if (error) throw error;
 
       setSettings(prev => ({ ...prev, [key]: value }));
       await refreshSettings();
