@@ -38,8 +38,8 @@ export function PaymentSettings() {
         }, {});
 
         setSettings({
-          stripe_enabled: mapped.stripe_enabled ?? true,
-          cod_enabled: mapped.cod_enabled ?? true
+          stripe_enabled: mapped.stripe_enabled || false,
+          cod_enabled: mapped.cod_enabled !== false
         });
       }
     } catch (err) {
@@ -52,10 +52,23 @@ export function PaymentSettings() {
   const toggleSetting = async (key: 'stripe_enabled' | 'cod_enabled', value: boolean) => {
     try {
       setSaving(true);
-      const { error } = await supabase
+      
+      // Attempt to update first as it's the most common case
+      const { data, error: updateError } = await supabase
         .from('store_settings')
         .update({ value: String(value) })
-        .eq('key', key);
+        .eq('key', key)
+        .select();
+
+      let error = updateError;
+      
+      // If no rows were updated, it might not exist yet
+      if (!error && (!data || data.length === 0)) {
+        const { error: insertError } = await supabase
+          .from('store_settings')
+          .insert({ key, value: String(value) });
+        error = insertError;
+      }
 
       if (error) throw error;
 

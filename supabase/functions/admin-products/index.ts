@@ -26,6 +26,7 @@ const ProductSchema = z.object({
   image_url: z.string().optional(),
   is_featured: z.boolean().optional().default(false),
   is_new_arrival: z.boolean().optional().default(false),
+  stripe_enabled: z.boolean().optional().default(false),
 });
 
 const UpdateProductSchema = ProductSchema.partial();
