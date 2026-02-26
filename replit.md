@@ -70,7 +70,8 @@ Extensive admin panel with dedicated pages for:
 #### Database Schema Updates
 - **store_settings**: Added `key` (TEXT UNIQUE) and `value` (TEXT) columns to support dynamic configuration like Stripe and COD toggles.
 - **products**: Added `stripe_enabled` (BOOLEAN) column to control per-product payment methods.
-- **RLS**: Temporarily disabled RLS on `store_settings` and `products` to resolve role-based access issues during development.
+- **RLS**: Temporarily disabled RLS on `store_settings`, `products`, and all email-related tables to resolve role-based access issues during development.
+- **Email Tables**: Created `newsletter_subscribers`, `email_campaigns`, `email_verification_codes`, `password_reset_codes`, `notification_preferences`, `otp_rate_limits`, and `abandoned_cart_emails` to support core platform functionality.
 - **OptimizedImage** — lazy loading with IntersectionObserver, blur placeholders, and fallback images
 - **Image preloading** via `useImagePreload` hook with priority queuing
 - **Memoized components** (`MemoizedProductCard`, `memo()` wrappers) to prevent unnecessary re-renders

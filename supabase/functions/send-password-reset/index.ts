@@ -126,12 +126,12 @@ serve(async (req) => {
     // Security: Generate cryptographically secure OTP code
     // Security: HIGH-004 fix — Generate high-entropy OTP and store its SHA-256 hash.
     // OTPs must never be stored in plaintext.
-    const randomBytes = new Uint8Array(6);
+    const randomBytes = new Uint8Array(3);
     crypto.getRandomValues(randomBytes);
     const code = Array.from(randomBytes)
-      .map((b) => b.toString(16).padStart(2, "0"))
+      .map((b) => b.toString(10).padStart(2, "0"))
       .join("")
-      .toUpperCase(); // 12-char hex string
+      .substring(0, 6); // 6-digit numeric string
 
     // Hash the code for database storage
     const encoder = new TextEncoder();

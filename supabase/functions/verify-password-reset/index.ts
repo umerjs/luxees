@@ -59,22 +59,35 @@ serve(async (req) => {
     logger.info("Verifying password reset code", { email });
 
     // Find the valid code for this email
-    const { data: codeData, error: fetchError } = await supabase
+    // Security: HIGH-004 fix - Verify the hash of the provided code
+    const { data: allCodes, error: fetchError } = await supabase
       .from("password_reset_codes")
       .select("*")
       .eq("email", email)
-      .eq("code", code)
       .eq("used", false)
       .gt("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .single();
+      .order("created_at", { ascending: false });
 
-    if (fetchError || !codeData) {
-      logger.warn("Invalid or expired password reset code attempt", {
-        email,
-        error: fetchError,
-      });
+    if (fetchError || !allCodes || allCodes.length === 0) {
+      logger.warn("No valid reset codes found", { email });
+      return new Response(
+        JSON.stringify({ error: "Invalid or expired reset code", valid: false }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+      );
+    }
+
+    // Hash the provided code and compare with stored hashes
+    const encoder = new TextEncoder();
+    const codeData = encoder.encode(code);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", codeData);
+    const hashHex = Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    const codeDataMatch = allCodes.find(c => c.code_hash === hashHex);
+
+    if (!codeDataMatch) {
+      logger.warn("Invalid password reset code attempt", { email });
       return new Response(
         JSON.stringify({
           error: "Invalid or expired reset code",
@@ -86,6 +99,8 @@ serve(async (req) => {
         },
       );
     }
+
+    const targetCodeId = codeDataMatch.id;
 
     // Find user by email via profiles table (avoids expensive listUsers)
     const { data: profileData, error: profileError } = await supabase
@@ -123,7 +138,7 @@ serve(async (req) => {
     await supabase
       .from("password_reset_codes")
       .update({ used: true })
-      .eq("id", codeData.id);
+      .eq("id", targetCodeId);
 
     // Delete all codes for this email
     await supabase.from("password_reset_codes").delete().eq("email", email);
