@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { StarRating } from "@/components/StarRating";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
@@ -25,11 +25,7 @@ export const ReviewsList = ({ productId, refreshTrigger = 0 }: ReviewsListProps)
   const [loading, setLoading] = useState(true);
   const [averageRating, setAverageRating] = useState(0);
 
-  useEffect(() => {
-    fetchReviews();
-  }, [productId, refreshTrigger]);
-
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from("reviews" as never)
@@ -72,7 +68,11 @@ export const ReviewsList = ({ productId, refreshTrigger = 0 }: ReviewsListProps)
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    fetchReviews();
+  }, [productId, refreshTrigger, fetchReviews]);
 
   if (loading) {
     return (

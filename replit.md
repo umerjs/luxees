@@ -67,11 +67,12 @@ Extensive admin panel with dedicated pages for:
 - User management
 - Abandoned cart tracking
 
-#### Database Schema Updates
+### Database Schema Updates
 - **store_settings**: Added `key` (TEXT UNIQUE) and `value` (TEXT) columns to support dynamic configuration like Stripe and COD toggles.
 - **products**: Added `stripe_enabled` (BOOLEAN) column to control per-product payment methods.
 - **RLS**: Temporarily disabled RLS on `store_settings`, `products`, and all email-related tables to resolve role-based access issues during development.
 - **Email Tables**: Created `newsletter_subscribers`, `email_campaigns`, `email_verification_codes`, `password_reset_codes`, `notification_preferences`, `otp_rate_limits`, and `abandoned_cart_emails` to support core platform functionality.
+
 ### Optimizations & Code Quality
 - **ESLint**: Resolved major "setState synchronously within an effect" errors across `Navigation.tsx`, `NotificationProvider.tsx`, `AdminProducts.tsx`, `ProductDetail.tsx`, `AdminEmailTemplates.tsx`, and `AdminLayout.tsx` using functional updates, conditions, or `setTimeout(0)`.
 - **Admin Layout**: Refactored `AdminLayout.tsx` to prevent component creation during render, moving `SidebarContent` out of the main component body and memoizing props.

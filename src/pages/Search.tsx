@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
@@ -107,7 +107,7 @@ const Search = () => {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = (e: FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setSearchParams({ q: searchQuery });
@@ -147,7 +147,7 @@ const Search = () => {
                     type="search"
                     placeholder="Enter keywords..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                     className="h-14 px-6 rounded-2xl border-white bg-white/60 backdrop-blur-xl shadow-sm focus:ring-amber-500/20 transition-all text-lg"
                   />
                   <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-3">
@@ -176,7 +176,7 @@ const Search = () => {
                     className="absolute z-50 top-full left-0 right-0 mt-3 bg-white/80 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden"
                   >
                     <div className="p-3">
-                      {suggestions.map((item, index) => (
+                      {suggestions.map((item: any, index: number) => (
                         <button
                           key={index}
                           onClick={() => handleSuggestionClick(item)}
@@ -230,7 +230,7 @@ const Search = () => {
           {/* Search Results */}
           {results.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {results.map((product) => (
+              {results.map((product: any) => (
                 <DbProductCard
                   key={product.id}
                   id={product.id}

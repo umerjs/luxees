@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
@@ -275,7 +276,7 @@ export default function Wishlist() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {favoritesWithProducts.map((fav, index) => (
+              {favoritesWithProducts.map((fav: any, index: number) => (
                 <div
                   key={fav.id}
                   className="group relative flex flex-col h-full animate-fade-in"

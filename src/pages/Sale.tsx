@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,7 +21,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -82,7 +81,7 @@ export default function Sale() {
     fetchSaleData();
 
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
+      setTimeLeft((prev: any) => {
         if (prev.seconds > 0) {
           return { ...prev, seconds: prev.seconds - 1 };
         } else if (prev.minutes > 0) {
@@ -279,7 +278,7 @@ export default function Sale() {
               </motion.div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
-                {activeDiscounts.map((discount, index) => (
+                {activeDiscounts.map((discount: any, index: number) => (
                   <motion.div
                     key={discount.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -410,7 +409,7 @@ export default function Sale() {
               </div>
             ) : saleProducts.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {saleProducts.map((product, index) => (
+                {saleProducts.map((product: any, index: number) => (
                   <motion.div
                     key={product.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -542,7 +541,7 @@ export default function Sale() {
                 className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory scrollbar-hide no-scrollbar"
                 style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
               >
-                {featuredProducts.map((product, index) => (
+                {featuredProducts.map((product: any, index: number) => (
                   <motion.div
                     key={product.id}
                     initial={{ opacity: 0, y: 30 }}

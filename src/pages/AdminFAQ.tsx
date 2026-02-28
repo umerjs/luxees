@@ -45,7 +45,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
@@ -116,7 +123,9 @@ export default function AdminFAQ() {
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [itemDialogOpen, setItemDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<FAQCategory | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<FAQCategory | null>(
+    null,
+  );
   const [selectedItem, setSelectedItem] = useState<FAQItem | null>(null);
   const [deleteType, setDeleteType] = useState<"category" | "item">("category");
 
@@ -128,7 +137,13 @@ export default function AdminFAQ() {
 
   const itemForm = useForm<FAQItemFormValues>({
     resolver: zodResolver(faqItemSchema),
-    defaultValues: { question: "", answer: "", category_id: "", sort_order: 0, active: true },
+    defaultValues: {
+      question: "",
+      answer: "",
+      category_id: "",
+      sort_order: 0,
+      active: true,
+    },
   });
 
   // Queries
@@ -162,13 +177,25 @@ export default function AdminFAQ() {
       if (values.id) {
         const { error } = await supabase
           .from("faq_categories")
-          .update({ name: values.name, description: values.description, sort_order: values.sort_order, active: values.active })
+          .update({
+            name: values.name,
+            description: values.description,
+            sort_order: values.sort_order,
+            active: values.active,
+          })
           .eq("id", values.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("faq_categories")
-          .insert([{ name: values.name, description: values.description, sort_order: values.sort_order, active: values.active }]);
+          .insert([
+            {
+              name: values.name,
+              description: values.description,
+              sort_order: values.sort_order,
+              active: values.active,
+            },
+          ]);
         if (error) throw error;
       }
     },
@@ -179,7 +206,11 @@ export default function AdminFAQ() {
       toast({ title: "Success", description: "Category saved successfully." });
     },
     onError: (error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -193,7 +224,10 @@ export default function AdminFAQ() {
         active: values.active,
       };
       if (values.id) {
-        const { error } = await supabase.from("faq_items").update(payload).eq("id", values.id);
+        const { error } = await supabase
+          .from("faq_items")
+          .update(payload)
+          .eq("id", values.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("faq_items").insert([payload]);
@@ -207,17 +241,27 @@ export default function AdminFAQ() {
       toast({ title: "Success", description: "FAQ item saved successfully." });
     },
     onError: (error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
       if (deleteType === "category" && selectedCategory) {
-        const { error } = await supabase.from("faq_categories").delete().eq("id", selectedCategory.id);
+        const { error } = await supabase
+          .from("faq_categories")
+          .delete()
+          .eq("id", selectedCategory.id);
         if (error) throw error;
       } else if (deleteType === "item" && selectedItem) {
-        const { error } = await supabase.from("faq_items").delete().eq("id", selectedItem.id);
+        const { error } = await supabase
+          .from("faq_items")
+          .delete()
+          .eq("id", selectedItem.id);
         if (error) throw error;
       }
     },
@@ -225,14 +269,25 @@ export default function AdminFAQ() {
       queryClient.invalidateQueries({ queryKey: ["admin-faq-categories"] });
       queryClient.invalidateQueries({ queryKey: ["admin-faq-items"] });
       setDeleteDialogOpen(false);
-      toast({ title: "Deleted", description: `${deleteType === "category" ? "Category" : "FAQ item"} deleted.` });
+      toast({
+        title: "Deleted",
+        description: `${deleteType === "category" ? "Category" : "FAQ item"} deleted.`,
+      });
     },
     onError: (error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
-  const updateSortOrder = async (type: "category" | "item", id: string, direction: "up" | "down") => {
+  const updateSortOrder = async (
+    type: "category" | "item",
+    id: string,
+    direction: "up" | "down",
+  ) => {
     const items = type === "category" ? categories : faqItems;
     const currentIndex = items.findIndex((item) => item.id === id);
     if (currentIndex === -1) return;
@@ -244,10 +299,19 @@ export default function AdminFAQ() {
     const swapItem = items[newIndex];
 
     const table = type === "category" ? "faq_categories" : "faq_items";
-    await supabase.from(table).update({ sort_order: swapItem.sort_order }).eq("id", currentItem.id);
-    await supabase.from(table).update({ sort_order: currentItem.sort_order }).eq("id", swapItem.id);
+    await supabase
+      .from(table)
+      .update({ sort_order: swapItem.sort_order })
+      .eq("id", currentItem.id);
+    await supabase
+      .from(table)
+      .update({ sort_order: currentItem.sort_order })
+      .eq("id", swapItem.id);
 
-    queryClient.invalidateQueries({ queryKey: type === "category" ? ["admin-faq-categories"] : ["admin-faq-items"] });
+    queryClient.invalidateQueries({
+      queryKey:
+        type === "category" ? ["admin-faq-categories"] : ["admin-faq-items"],
+    });
   };
 
   const openCategoryDialog = (category?: FAQCategory) => {
@@ -260,7 +324,12 @@ export default function AdminFAQ() {
         active: category.active,
       });
     } else {
-      categoryForm.reset({ name: "", description: "", sort_order: categories.length, active: true });
+      categoryForm.reset({
+        name: "",
+        description: "",
+        sort_order: categories.length,
+        active: true,
+      });
     }
     setCategoryDialogOpen(true);
   };
@@ -276,7 +345,13 @@ export default function AdminFAQ() {
         active: item.active,
       });
     } else {
-      itemForm.reset({ question: "", answer: "", category_id: "", sort_order: faqItems.length, active: true });
+      itemForm.reset({
+        question: "",
+        answer: "",
+        category_id: "",
+        sort_order: faqItems.length,
+        active: true,
+      });
     }
     setItemDialogOpen(true);
   };
@@ -284,7 +359,7 @@ export default function AdminFAQ() {
   const filteredItems = faqItems.filter(
     (item) =>
       item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.answer.toLowerCase().includes(searchQuery.toLowerCase())
+      item.answer.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const getCategoryName = (categoryId: string | null) => {
@@ -300,16 +375,24 @@ export default function AdminFAQ() {
       <div className="space-y-6">
         <Breadcrumb>
           <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/admin">Admin</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/admin">Admin</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>FAQ Management</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbPage>FAQ Management</BreadcrumbPage>
+            </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold">FAQ Management</h1>
-            <p className="text-muted-foreground">Manage FAQ categories and questions</p>
+            <p className="text-muted-foreground">
+              Manage FAQ categories and questions
+            </p>
           </div>
         </div>
 
@@ -375,7 +458,9 @@ export default function AdminFAQ() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-6 w-6"
-                                onClick={() => updateSortOrder("item", item.id, "up")}
+                                onClick={() =>
+                                  updateSortOrder("item", item.id, "up")
+                                }
                                 disabled={index === 0}
                               >
                                 <ArrowUp className="h-3 w-3" />
@@ -384,7 +469,9 @@ export default function AdminFAQ() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-6 w-6"
-                                onClick={() => updateSortOrder("item", item.id, "down")}
+                                onClick={() =>
+                                  updateSortOrder("item", item.id, "down")
+                                }
                                 disabled={index === filteredItems.length - 1}
                               >
                                 <ArrowDown className="h-3 w-3" />
@@ -392,20 +479,32 @@ export default function AdminFAQ() {
                             </div>
                           </TableCell>
                           <TableCell className="max-w-md">
-                            <p className="font-medium truncate">{item.question}</p>
-                            <p className="text-sm text-muted-foreground truncate">{item.answer.slice(0, 100)}...</p>
+                            <p className="font-medium truncate">
+                              {item.question}
+                            </p>
+                            <p className="text-sm text-muted-foreground truncate">
+                              {item.answer.slice(0, 100)}...
+                            </p>
                           </TableCell>
                           <TableCell>
-                            <Badge variant="outline">{getCategoryName(item.category_id)}</Badge>
+                            <Badge variant="outline">
+                              {getCategoryName(item.category_id)}
+                            </Badge>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={item.active ? "default" : "secondary"}>
+                            <Badge
+                              variant={item.active ? "default" : "secondary"}
+                            >
                               {item.active ? "Active" : "Hidden"}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
-                              <Button variant="ghost" size="icon" onClick={() => openItemDialog(item)}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => openItemDialog(item)}
+                              >
                                 <Edit className="h-4 w-4" />
                               </Button>
                               <Button
@@ -472,7 +571,9 @@ export default function AdminFAQ() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-6 w-6"
-                                onClick={() => updateSortOrder("category", category.id, "up")}
+                                onClick={() =>
+                                  updateSortOrder("category", category.id, "up")
+                                }
                                 disabled={index === 0}
                               >
                                 <ArrowUp className="h-3 w-3" />
@@ -481,28 +582,51 @@ export default function AdminFAQ() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-6 w-6"
-                                onClick={() => updateSortOrder("category", category.id, "down")}
+                                onClick={() =>
+                                  updateSortOrder(
+                                    "category",
+                                    category.id,
+                                    "down",
+                                  )
+                                }
                                 disabled={index === categories.length - 1}
                               >
                                 <ArrowDown className="h-3 w-3" />
                               </Button>
                             </div>
                           </TableCell>
-                          <TableCell className="font-medium">{category.name}</TableCell>
-                          <TableCell className="text-muted-foreground">{category.description || "—"}</TableCell>
+                          <TableCell className="font-medium">
+                            {category.name}
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {category.description || "—"}
+                          </TableCell>
                           <TableCell>
                             <Badge variant="outline">
-                              {faqItems.filter((i) => i.category_id === category.id).length} items
+                              {
+                                faqItems.filter(
+                                  (i) => i.category_id === category.id,
+                                ).length
+                              }{" "}
+                              items
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={category.active ? "default" : "secondary"}>
+                            <Badge
+                              variant={
+                                category.active ? "default" : "secondary"
+                              }
+                            >
                               {category.active ? "Active" : "Hidden"}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
-                              <Button variant="ghost" size="icon" onClick={() => openCategoryDialog(category)}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => openCategoryDialog(category)}
+                              >
                                 <Edit className="h-4 w-4" />
                               </Button>
                               <Button
@@ -532,17 +656,29 @@ export default function AdminFAQ() {
         <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{isEditingCategory ? "Edit Category" : "Add Category"}</DialogTitle>
+              <DialogTitle>
+                {isEditingCategory ? "Edit Category" : "Add Category"}
+              </DialogTitle>
             </DialogHeader>
             <Form {...categoryForm}>
-              <form onSubmit={categoryForm.handleSubmit((v) => saveCategoryMutation.mutate(v))} className="space-y-4">
+              <form
+                onSubmit={categoryForm.handleSubmit((v) =>
+                  saveCategoryMutation.mutate(v),
+                )}
+                className="space-y-4"
+              >
                 <FormField
                   control={categoryForm.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Name</FormLabel>
-                      <FormControl><Input {...field} placeholder="e.g. Shipping & Returns" /></FormControl>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="e.g. Shipping & Returns"
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -553,7 +689,12 @@ export default function AdminFAQ() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Description (optional)</FormLabel>
-                      <FormControl><Textarea {...field} placeholder="Brief description..." /></FormControl>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          placeholder="Brief description..."
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -565,18 +706,34 @@ export default function AdminFAQ() {
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div>
                         <FormLabel>Active</FormLabel>
-                        <p className="text-sm text-muted-foreground">Show this category on the public FAQ page</p>
+                        <p className="text-sm text-muted-foreground">
+                          Show this category on the public FAQ page
+                        </p>
                       </div>
                       <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
                       </FormControl>
                     </FormItem>
                   )}
                 />
                 <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setCategoryDialogOpen(false)}>Cancel</Button>
-                  <Button type="submit" disabled={saveCategoryMutation.isPending}>
-                    {saveCategoryMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCategoryDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={saveCategoryMutation.isPending}
+                  >
+                    {saveCategoryMutation.isPending && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
                     Save
                   </Button>
                 </DialogFooter>
@@ -589,17 +746,27 @@ export default function AdminFAQ() {
         <Dialog open={itemDialogOpen} onOpenChange={setItemDialogOpen}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{isEditingItem ? "Edit FAQ" : "Add FAQ"}</DialogTitle>
+              <DialogTitle>
+                {isEditingItem ? "Edit FAQ" : "Add FAQ"}
+              </DialogTitle>
             </DialogHeader>
             <Form {...itemForm}>
-              <form onSubmit={itemForm.handleSubmit((v) => saveItemMutation.mutate(v))} className="space-y-4">
+              <form
+                onSubmit={itemForm.handleSubmit((v) =>
+                  saveItemMutation.mutate(v),
+                )}
+                className="space-y-4"
+              >
                 <FormField
                   control={itemForm.control}
                   name="category_id"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Category</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a category" />
@@ -608,7 +775,9 @@ export default function AdminFAQ() {
                         <SelectContent>
                           <SelectItem value="">Uncategorized</SelectItem>
                           {categories.map((cat) => (
-                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -622,7 +791,9 @@ export default function AdminFAQ() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Question</FormLabel>
-                      <FormControl><Input {...field} placeholder="How do I...?" /></FormControl>
+                      <FormControl>
+                        <Input {...field} placeholder="How do I...?" />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -633,7 +804,13 @@ export default function AdminFAQ() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Answer</FormLabel>
-                      <FormControl><Textarea {...field} rows={6} placeholder="Write the answer here..." /></FormControl>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          rows={6}
+                          placeholder="Write the answer here..."
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -645,18 +822,31 @@ export default function AdminFAQ() {
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div>
                         <FormLabel>Active</FormLabel>
-                        <p className="text-sm text-muted-foreground">Show this FAQ on the public page</p>
+                        <p className="text-sm text-muted-foreground">
+                          Show this FAQ on the public page
+                        </p>
                       </div>
                       <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
                       </FormControl>
                     </FormItem>
                   )}
                 />
                 <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setItemDialogOpen(false)}>Cancel</Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setItemDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
                   <Button type="submit" disabled={saveItemMutation.isPending}>
-                    {saveItemMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {saveItemMutation.isPending && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
                     Save
                   </Button>
                 </DialogFooter>
@@ -682,7 +872,11 @@ export default function AdminFAQ() {
                 onClick={() => deleteMutation.mutate()}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete"}
+                {deleteMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  "Delete"
+                )}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

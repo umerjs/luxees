@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useOrderNotifications, requestNotificationPermission } from '@/hooks/useOrderNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import { Bell, BellOff, X } from 'lucide-react';
