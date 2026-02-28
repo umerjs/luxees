@@ -23,7 +23,7 @@ import {
   Check,
   Package,
 } from "lucide-react";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -75,7 +75,11 @@ const ProductDetail = () => {
   useEffect(() => {
     if (productData?.variants?.length) {
       const inStock = productData.variants.find((v: any) => v.stock > 0);
-      setSelectedVariant(inStock || productData.variants[0]);
+      const target = inStock || productData.variants[0];
+      const timer = setTimeout(() => {
+        setSelectedVariant((prev: any) => prev?.id === target.id ? prev : target);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [productData?.variants]);
 

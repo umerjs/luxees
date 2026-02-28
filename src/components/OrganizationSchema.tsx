@@ -26,7 +26,7 @@ export const OrganizationSchema = () => {
         existingScript.remove();
       }
     };
-  }, []);
+  }, [settings]);
 
   return null;
 };

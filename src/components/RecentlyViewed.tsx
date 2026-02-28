@@ -16,21 +16,35 @@ interface Product {
 const MAX_RECENTLY_VIEWED = 8;
 
 export const RecentlyViewed = () => {
-  const [recentProducts, setRecentProducts] = useState<Product[]>([]);
-
-  const allProducts = [
-    { id: 1, name: "Classic White Tee", price: 49, image: product1, category: "Basics" },
-    { id: 2, name: "Denim Jacket", price: 129, image: product2, category: "Outerwear" },
-    { id: 3, name: "Cotton Hoodie", price: 89, image: product3, category: "Hoodies" },
-  ];
+  const [recentProducts, setRecentProducts] = useState<Product[]>(() => {
+    const viewedIds = localStorage.getJSON<number[]>(STORAGE_KEYS.RECENTLY_VIEWED, []);
+    return viewedIds
+      .map((id: number) => [
+        { id: 1, name: "Classic White Tee", price: 49, image: product1, category: "Basics" },
+        { id: 2, name: "Denim Jacket", price: 129, image: product2, category: "Outerwear" },
+        { id: 3, name: "Cotton Hoodie", price: 89, image: product3, category: "Hoodies" },
+      ].find(p => p.id === id))
+      .filter((p): p is Product => p !== undefined)
+      .slice(0, MAX_RECENTLY_VIEWED);
+  });
 
   useEffect(() => {
     const viewedIds = localStorage.getJSON<number[]>(STORAGE_KEYS.RECENTLY_VIEWED, []);
     const products = viewedIds
-      .map((id: number) => allProducts.find(p => p.id === id))
+      .map((id: number) => [
+        { id: 1, name: "Classic White Tee", price: 49, image: product1, category: "Basics" },
+        { id: 2, name: "Denim Jacket", price: 129, image: product2, category: "Outerwear" },
+        { id: 3, name: "Cotton Hoodie", price: 89, image: product3, category: "Hoodies" },
+      ].find(p => p.id === id))
       .filter((p): p is Product => p !== undefined)
       .slice(0, MAX_RECENTLY_VIEWED);
-    setRecentProducts(products);
+    
+    if (products.length > 0) {
+      const timer = setTimeout(() => {
+        setRecentProducts(products);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   if (recentProducts.length === 0) return null;

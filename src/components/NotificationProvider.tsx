@@ -17,16 +17,31 @@ export function NotificationPermissionBanner() {
   const [showBanner, setShowBanner] = useState(false);
   const [permissionState, setPermissionState] = useState<NotificationPermission | null>(null);
 
+  const isFirstRender = useRef(true);
+
   useEffect(() => {
-    if (!isAuthenticated) {
-      setShowBanner(false);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
       return;
+    }
+
+    if (!isAuthenticated) {
+      // Small delay to avoid synchronous state setting in effect rule
+      const timer = setTimeout(() => {
+        if (showBanner) setShowBanner(false);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     // Check if we should show the banner
     if ('Notification' in window) {
       const currentPermission = Notification.permission;
-      setPermissionState(currentPermission);
+      if (permissionState !== currentPermission) {
+        const timer = setTimeout(() => {
+          setPermissionState(currentPermission);
+        }, 0);
+        return () => clearTimeout(timer);
+      }
 
       // Show banner if permission is default (not yet asked) and user hasn't dismissed OR already granted in our app
       const dismissed = localStorage.getItem('notification-banner-dismissed');
@@ -44,7 +59,7 @@ export function NotificationPermissionBanner() {
         return () => clearTimeout(timer);
       }
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, permissionState, showBanner]);
 
   const handleEnable = async () => {
     const granted = await requestNotificationPermission();

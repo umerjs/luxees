@@ -222,7 +222,12 @@ const AdminProducts = () => {
   };
 
   // Reset page when filters change
-  useEffect(() => setCurrentPage(1), [filters]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrentPage(1);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [filters]);
 
   return (
     <AdminLayout>

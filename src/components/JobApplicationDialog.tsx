@@ -70,7 +70,7 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
         });
       }
     }
-  }, [open]);
+  }, [open, jobId, jobTitle]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

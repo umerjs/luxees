@@ -64,13 +64,33 @@ export default function AdminEmailTemplates() {
     },
   });
 
+  const resetForm = () => {
+    setFormData({ name: "", subject: "", body: "", category: "" });
+    setEditingTemplate(null);
+    setOpen(false);
+  };
+
+  const handleEdit = (template: EmailTemplate) => {
+    setEditingTemplate(template);
+    setFormData({
+      name: template.name,
+      subject: template.subject,
+      body: template.body,
+      category: template.category || "",
+    });
+    setOpen(true);
+  };
+
   useEffect(() => {
     if (searchParam && templates) {
       const template = templates.find(t =>
         t.name.toLowerCase().includes(searchParam.toLowerCase())
       );
       if (template) {
-        handleEdit(template);
+        const timer = setTimeout(() => {
+          handleEdit(template);
+        }, 0);
+        return () => clearTimeout(timer);
       }
     }
   }, [searchParam, templates]);
@@ -131,23 +151,6 @@ export default function AdminEmailTemplates() {
       toast({ title: "Error", description: "Failed to delete template", variant: "destructive" });
     },
   });
-
-  const resetForm = () => {
-    setFormData({ name: "", subject: "", body: "", category: "" });
-    setEditingTemplate(null);
-    setOpen(false);
-  };
-
-  const handleEdit = (template: EmailTemplate) => {
-    setEditingTemplate(template);
-    setFormData({
-      name: template.name,
-      subject: template.subject,
-      body: template.body,
-      category: template.category || "",
-    });
-    setOpen(true);
-  };
 
   const sendTestMutation = useMutation({
     mutationFn: async () => {

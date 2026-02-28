@@ -292,6 +292,9 @@ export default function AdminFAQ() {
     return categories.find((c) => c.id === categoryId)?.name || "Unknown";
   };
 
+  const isEditingCategory = categoryForm.watch("id");
+  const isEditingItem = itemForm.watch("id");
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -529,7 +532,7 @@ export default function AdminFAQ() {
         <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{categoryForm.watch("id") ? "Edit Category" : "Add Category"}</DialogTitle>
+              <DialogTitle>{isEditingCategory ? "Edit Category" : "Add Category"}</DialogTitle>
             </DialogHeader>
             <Form {...categoryForm}>
               <form onSubmit={categoryForm.handleSubmit((v) => saveCategoryMutation.mutate(v))} className="space-y-4">
@@ -586,7 +589,7 @@ export default function AdminFAQ() {
         <Dialog open={itemDialogOpen} onOpenChange={setItemDialogOpen}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{itemForm.watch("id") ? "Edit FAQ" : "Add FAQ"}</DialogTitle>
+              <DialogTitle>{isEditingItem ? "Edit FAQ" : "Add FAQ"}</DialogTitle>
             </DialogHeader>
             <Form {...itemForm}>
               <form onSubmit={itemForm.handleSubmit((v) => saveItemMutation.mutate(v))} className="space-y-4">

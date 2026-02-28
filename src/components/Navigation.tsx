@@ -32,6 +32,19 @@ export const Navigation = () => {
   // Use Supabase Auth
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
 
+  const fetchWishlistCount = async (userId: string) => {
+    try {
+      const { count } = await supabase
+        .from("favorites")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", userId);
+
+      setWishlistCount(count || 0);
+    } catch (error) {
+      console.error("Error fetching wishlist count:", error);
+    }
+  };
+
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
 
@@ -69,20 +82,7 @@ export const Navigation = () => {
         supabase.removeChannel(channel);
       }
     };
-  }, [isAuthenticated, user?.id, isLoading]);
-
-  const fetchWishlistCount = async (userId: string) => {
-    try {
-      const { count } = await supabase
-        .from("favorites")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", userId);
-
-      setWishlistCount(count || 0);
-    } catch (error) {
-      console.error("Error fetching wishlist count:", error);
-    }
-  };
+  }, [isAuthenticated, user, isLoading]);
 
   useEffect(() => {
     const handleScroll = () => {
