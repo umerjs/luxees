@@ -303,7 +303,7 @@ export default function Auth() {
     // Verification state
     showVerification,
     verificationEmail,
-    verificationPassword,
+    verificationFullName,
     resetVerificationStates,
     // 2FA state
     showLogin2FA,
