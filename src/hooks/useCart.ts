@@ -150,7 +150,7 @@ export const useCart = () => {
       // Security: MED-005 fix — Fetch valid stock to validate guest items before inserting
       // Prevents users from syncing out-of-stock or discontinued items
       const productIds = guestItems.filter(i => !i.variant_id).map(i => i.product_id);
-      const variantIds = guestItems.filter(i => i.variant_id).map(i => i.variant_id);
+      const variantIds = guestItems.filter(i => i.variant_id).map(i => i.variant_id).filter((id): id is string => id != null);
 
       const productsMap = new Map();
       const variantsMap = new Map();
@@ -158,10 +158,9 @@ export const useCart = () => {
       if (productIds.length > 0) {
         const { data } = await supabase
           .from("products")
-          // @ts-expect-error is_active might be loosely typed, depends on actual schema
-          .select("id, stock, status")
+          .select("id, stock")
           .in("id", productIds);
-        data?.forEach(p => productsMap.set(p.id, p));
+        data?.forEach((p) => productsMap.set(p.id, p));
       }
       if (variantIds.length > 0) {
         const { data } = await supabase

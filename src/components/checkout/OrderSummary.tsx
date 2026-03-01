@@ -18,10 +18,10 @@ interface CartItem {
 }
 
 export interface AppliedDiscount {
-    id: string;
+    id?: string;
     amount: number;
-    type: string;
-    value: number;
+    type?: string;
+    value?: number;
     code: string;
 }
 

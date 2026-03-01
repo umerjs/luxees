@@ -303,7 +303,7 @@ export default function Auth() {
     // Verification state
     showVerification,
     verificationEmail,
-    verificationPassword,
+    verificationFullName,
     resetVerificationStates,
     // 2FA state
     showLogin2FA,
@@ -463,7 +463,7 @@ export default function Auth() {
                   ) : showVerification ? (
                     <OTPVerificationView
                       email={verificationEmail}
-                      password={verificationPassword}
+                      password=""
                       onResend={handleResendVerification}
                       onBackToSignUp={resetVerificationStates}
                       onVerified={resetVerificationStates}

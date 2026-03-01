@@ -9,18 +9,18 @@ import { logger } from "@/lib/logger";
 interface PromoCodeInputProps {
   subtotal: number;
   onDiscountApplied: (discount: {
-    id: string;
+    id?: string;
     amount: number;
-    type: string;
-    value: number;
+    type?: string;
+    value?: number;
     code: string;
   }) => void;
   onDiscountRemoved: () => void;
   appliedDiscount?: {
-    id: string;
+    id?: string;
     amount: number;
-    type: string;
-    value: number;
+    type?: string;
+    value?: number;
     code: string;
   };
 }
@@ -38,9 +38,9 @@ export const PromoCodeInput = ({
   useEffect(() => {
     if (appliedDiscount) {
       let newAmount = 0;
-      if (appliedDiscount.type === 'percentage') {
+      if (appliedDiscount.type === 'percentage' && appliedDiscount.value != null) {
         newAmount = (subtotal * appliedDiscount.value) / 100;
-      } else if (appliedDiscount.type === 'fixed') {
+      } else if (appliedDiscount.type === 'fixed' && appliedDiscount.value != null) {
         newAmount = Math.min(appliedDiscount.value, subtotal);
       }
 
