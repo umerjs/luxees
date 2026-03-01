@@ -42,7 +42,13 @@ export const useCheckout = () => {
   const navigate = useNavigate();
   const { cartItems, loading: cartLoading } = useCart();
   const [processing, setProcessing] = useState(false);
-  const [appliedDiscount, setAppliedDiscount] = useState<any>();
+  const [appliedDiscount, setAppliedDiscount] = useState<{
+    code: string;
+    amount: number;
+    id?: string;
+    type?: string;
+    value?: number;
+  } | undefined>();
   const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("cod");
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [selectedShippingMethod, setSelectedShippingMethod] =
@@ -66,7 +72,8 @@ export const useCheckout = () => {
       city: "",
       state: "",
       zip: "",
-      country: "Pakistan", // Changed to Pakistan as primary market
+      country: "Pakistan",
+      deliveryNotes: "",
     },
   });
 
@@ -305,9 +312,18 @@ export const useCheckout = () => {
       );
 
       if (error) throw error;
-      if (data?.url) window.location.href = data.url;
-    } catch (error: any) {
-      toast.error(error.message || "Stripe checkout failed");
+      if (data?.url) {
+        window.location.href = data.url;
+        return;
+      }
+      toast.error("Payment session could not be started. Please try again.");
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
+          ? (err as { message: string }).message
+          : "Stripe checkout failed. Please try again.";
+      toast.error(message);
+    } finally {
       setProcessing(false);
     }
   };
@@ -367,24 +383,36 @@ export const useCheckout = () => {
             phone: formData.phone,
             full_name: `${formData.firstName} ${formData.lastName}`.trim(),
             address_line1: formData.address,
+            address_line2: formData.deliveryNotes || undefined,
             city: formData.city,
             state: formData.state,
             postal_code: formData.zip,
             country: formData.country,
+            delivery_notes: formData.deliveryNotes || undefined,
           },
           discount_code: appliedDiscount?.code,
           shipping_method_id: selectedShippingMethod?.id,
-          delivery_notes: formData.deliveryNotes,
+          delivery_notes: formData.deliveryNotes || undefined,
         },
       });
 
       if (error) throw error;
+      const orderNum = data?.order_number;
+      if (!orderNum) {
+        toast.error("Order was created but confirmation could not be loaded. Check your orders.");
+        setProcessing(false);
+        return;
+      }
 
       toast.success("Order placed successfully!");
       localStorage.removeItem(STORAGE_KEYS.GUEST_CART);
-      navigate(`/order-success?order=${data.order_number}`);
-    } catch (error: any) {
-      toast.error(error.message || "Checkout failed");
+      navigate(`/order-success?order=${orderNum}`);
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
+          ? (err as { message: string }).message
+          : "Checkout failed. Please try again.";
+      toast.error(message);
     } finally {
       setProcessing(false);
     }

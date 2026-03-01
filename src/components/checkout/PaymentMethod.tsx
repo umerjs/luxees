@@ -11,6 +11,7 @@ interface PaymentMethodProps {
     onPlaceOrder: () => void;
     onStripeCheckout: () => void;
     isCartEmpty: boolean;
+    hasShippingMethod: boolean;
 }
 
 export const PaymentMethod = ({
@@ -19,7 +20,8 @@ export const PaymentMethod = ({
     processing,
     onPlaceOrder,
     onStripeCheckout,
-    isCartEmpty
+    isCartEmpty,
+    hasShippingMethod,
 }: PaymentMethodProps) => {
     const { settings } = useStoreSettings();
 
@@ -41,6 +43,8 @@ export const PaymentMethod = ({
                     <button
                         type="button"
                         onClick={() => onSelect("cod")}
+                        aria-pressed={method === "cod"}
+                        aria-label="Pay with Cash on Delivery"
                         className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "cod"
                             ? "border-amber-600 bg-amber-50/50 dark:bg-amber-900/20"
                             : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
@@ -69,6 +73,8 @@ export const PaymentMethod = ({
                     <button
                         type="button"
                         onClick={() => onSelect("stripe")}
+                        aria-pressed={method === "stripe"}
+                        aria-label="Pay with card via Stripe"
                         className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "stripe"
                             ? "border-amber-600 bg-amber-50/50 dark:bg-amber-900/20"
                             : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
@@ -120,23 +126,30 @@ export const PaymentMethod = ({
                         </AlertDescription>
                     </Alert>
 
+                    {!hasShippingMethod && (
+                        <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
+                            Please select a delivery method above before placing your order.
+                        </p>
+                    )}
                     <Button
                         type="button"
-                        onClick={method === 'cod' ? onPlaceOrder : onStripeCheckout}
-                        disabled={processing || isCartEmpty}
-                        className={`w-full h-16 rounded-2xl text-lg font-bold shadow-xl transition-all active:scale-[0.98] ${method === 'cod'
-                            ? 'bg-slate-900 hover:bg-black text-white dark:bg-white dark:hover:bg-slate-100 dark:text-black shadow-slate-200 dark:shadow-none'
-                            : 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30'
+                        onClick={method === "cod" ? onPlaceOrder : onStripeCheckout}
+                        disabled={processing || isCartEmpty || !hasShippingMethod}
+                        aria-busy={processing}
+                        aria-disabled={processing || isCartEmpty || !hasShippingMethod}
+                        className={`w-full h-16 rounded-2xl text-lg font-bold shadow-xl transition-all active:scale-[0.98] ${method === "cod"
+                            ? "bg-slate-900 hover:bg-black text-white dark:bg-white dark:hover:bg-slate-100 dark:text-black shadow-slate-200 dark:shadow-none disabled:opacity-60"
+                            : "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30 disabled:opacity-60"
                             }`}
                         size="lg"
                     >
                         {processing ? (
-                            <div className="flex items-center gap-3">
-                                <div className="h-5 w-5 border-2 border-current border-t-transparent animate-spin rounded-full" />
-                                <span>Securing Order...</span>
+                            <div className="flex items-center gap-3" role="status" aria-live="polite">
+                                <div className="h-5 w-5 border-2 border-current border-t-transparent animate-spin rounded-full" aria-hidden />
+                                <span>Securing order…</span>
                             </div>
                         ) : (
-                            <span>{method === 'cod' ? 'Place Order (COD)' : 'Secure Payment (Stripe)'}</span>
+                            <span>{method === "cod" ? "Place order (COD)" : "Pay with card (Stripe)"}</span>
                         )}
                     </Button>
                 </motion.div>

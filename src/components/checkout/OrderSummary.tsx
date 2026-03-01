@@ -1,8 +1,7 @@
 import { motion } from "framer-motion";
-import { Zap, CreditCard, ShieldCheck, Tag } from "lucide-react";
+import { Bolt, Tag } from "lucide-react";
 import { PromoCodeInput } from "@/components/PromoCodeInput";
 import { formatCurrency } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 
 interface CartItem {
     id: string;
@@ -18,16 +17,24 @@ interface CartItem {
     quantity: number;
 }
 
+export interface AppliedDiscount {
+    id: string;
+    amount: number;
+    type: string;
+    value: number;
+    code: string;
+}
+
 interface OrderSummaryProps {
     cartItems: CartItem[];
     subtotal: number;
     shipping: number;
     tax: number;
     total: number;
-    appliedDiscount?: any;
+    appliedDiscount?: AppliedDiscount;
     discountAmount: number;
-    setAppliedDiscount: (discount: any) => void;
-    selectedShippingMethod?: any;
+    setAppliedDiscount: (discount: AppliedDiscount | undefined) => void;
+    selectedShippingMethod?: { id: string; name: string; estimated_days_min?: number | null; estimated_days_max?: number | null } | null;
 }
 
 export const OrderSummary = ({
@@ -98,7 +105,7 @@ export const OrderSummary = ({
                             className="flex justify-between items-center text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-2xl border border-emerald-100 dark:border-emerald-900/50"
                         >
                             <span className="font-bold text-xs flex items-center gap-2">
-                                <Zap className="h-3 w-3 fill-current" />
+                                <Bolt className="h-3 w-3 fill-current" />
                                 {appliedDiscount.code}
                             </span>
                             <span className="font-bold">-{formatCurrency(discountAmount)}</span>

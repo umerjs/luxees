@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -44,8 +45,15 @@ const Checkout = () => {
 
   const {
     register,
-    formState: { errors },
+    formState: { errors, isSubmitted },
   } = form;
+  const formSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isSubmitted && Object.keys(errors).length > 0 && formSectionRef.current) {
+      formSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [isSubmitted, errors]);
 
   if (cartLoading) {
     return (
@@ -105,8 +113,8 @@ const Checkout = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Main Checkout Form */}
-          <div className="lg:col-span-8 space-y-10">
-            <section className="space-y-8">
+          <div className="lg:col-span-8 space-y-10" ref={formSectionRef}>
+            <section className="space-y-8" aria-label="Contact and shipping">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">
                   1
@@ -166,6 +174,7 @@ const Checkout = () => {
                 onPlaceOrder={handlePlaceOrder}
                 onStripeCheckout={handleStripeCheckout}
                 isCartEmpty={cartItems.length === 0}
+                hasShippingMethod={!!selectedShippingMethod}
               />
             </section>
           </div>

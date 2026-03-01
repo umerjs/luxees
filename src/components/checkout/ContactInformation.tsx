@@ -38,10 +38,17 @@ export const ContactInformation = ({ register, errors }: ContactInformationProps
                     <Input
                         id="phone"
                         type="tel"
-                        placeholder="+92 300 1234567"
+                        placeholder="03001234567"
+                        autoComplete="tel"
                         {...register("phone")}
-                        className={inputClasses}
+                        className={errors.phone ? `${inputClasses} border-rose-500` : inputClasses}
                     />
+                    {errors.phone && (
+                        <p className="text-[10px] text-rose-500 font-bold uppercase tracking-wider mt-1 flex items-center gap-1">
+                            <AlertCircle className="h-3 w-3" />
+                            {errors.phone.message}
+                        </p>
+                    )}
                 </div>
             </div>
         </div>

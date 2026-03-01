@@ -3,10 +3,18 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Package, Mail, Loader2 } from "lucide-react";
+import { CheckCircle, Package, Mail, Loader2, AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPurchase, formatProduct } from "@/lib/analytics";
+import { formatCurrency } from "@/lib/utils";
+
+interface OrderItemRow {
+  product_id: string | null;
+  product_name: string;
+  quantity: number;
+  price: number;
+}
 
 interface OrderDetails {
   id: string;
@@ -23,101 +31,111 @@ interface OrderDetails {
   shipping_postal_code: string;
   shipping_country: string;
   created_at: string;
-  order_items: Array<{
-    product_id: string | null;
-    product_name: string;
-    quantity: number;
-    price: number;
-  }>;
+  payment_method?: string | null;
+  order_items: OrderItemRow[];
 }
 
 const OrderSuccess = () => {
   const [searchParams] = useSearchParams();
   const orderNumber = searchParams.get("order");
+  const sessionId = searchParams.get("session_id");
   const [loading, setLoading] = useState(true);
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [purchaseTracked, setPurchaseTracked] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("cod");
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
     const verifyAndFetchOrder = async () => {
-      const sessionId = searchParams.get("session_id");
+      setFetchError(false);
+      let resolvedOrderNumber = orderNumber;
 
       if (sessionId) {
         try {
           const {
             data: { session },
           } = await supabase.auth.getSession();
-          if (!session) return;
-
-          const { data, error } = await supabase.functions.invoke(
-            "verify-stripe-payment",
-            {
-              body: { sessionId },
-              headers: { Authorization: `Bearer ${session.access_token}` },
-            },
-          );
-
-          if (error) throw error;
-          if (data?.orderNumber) {
-            searchParams.set("order", data.orderNumber);
-            searchParams.delete("session_id");
-            window.history.replaceState({}, "", `?${searchParams.toString()}`);
+          if (session) {
+            const { data, error } = await supabase.functions.invoke(
+              "verify-stripe-payment",
+              {
+                body: { sessionId },
+                headers: { Authorization: `Bearer ${session.access_token}` },
+              },
+            );
+            if (!error && data?.orderNumber) {
+              resolvedOrderNumber = data.orderNumber;
+              setPaymentMethod("stripe");
+              window.history.replaceState(
+                {},
+                "",
+                `${window.location.pathname}?order=${data.orderNumber}`,
+              );
+            }
           }
-        } catch (error) {
-          console.error("Payment verification error:", error);
+        } catch {
+          setFetchError(true);
         }
       }
 
-      if (orderNumber) {
+      if (resolvedOrderNumber) {
         try {
           const { data, error } = await supabase
             .from("orders")
             .select(
               `*, order_items (product_id, product_name, quantity, price)`,
             )
-            .eq("order_number", orderNumber)
+            .eq("order_number", resolvedOrderNumber)
             .maybeSingle();
 
           if (error) throw error;
-          setOrderDetails(data);
+          setOrderDetails(data ?? null);
 
-          // Track purchase event (only once)
           if (data && !purchaseTracked) {
-            const items = data.order_items.map((item: any, index: number) =>
-              formatProduct(
-                {
-                  id: item.product_id || "unknown",
-                  name: item.product_name,
-                  price: item.price,
-                },
-                item.quantity,
-                index,
-              ),
+            const items = (data.order_items ?? []).map(
+              (item: OrderItemRow, index: number) =>
+                formatProduct(
+                  {
+                    id: item.product_id ?? "unknown",
+                    name: item.product_name,
+                    price: item.price,
+                  },
+                  item.quantity,
+                  index,
+                ),
             );
-
             trackPurchase(
               data.order_number,
               data.total_amount,
               items,
-              data.tax_amount || undefined,
-              data.shipping_cost || undefined,
+              data.tax_amount ?? undefined,
+              data.shipping_cost ?? undefined,
             );
             setPurchaseTracked(true);
           }
-        } catch (error) {
-          console.error("Error fetching order:", error);
+        } catch {
+          setFetchError(true);
         }
       }
       setLoading(false);
     };
 
     verifyAndFetchOrder();
-  }, [orderNumber, searchParams, purchaseTracked]);
+  }, [orderNumber, sessionId, purchaseTracked]);
 
+
+
+  
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950">
+        <Loader2
+          className="h-10 w-10 animate-spin text-amber-600"
+          aria-hidden
+        />
+        <p className="text-sm font-medium text-slate-500">
+          Confirming your order…
+        </p>
       </div>
     );
   }
@@ -172,7 +190,7 @@ const OrderSuccess = () => {
                       <span className="text-sm text-muted-foreground">
                         Payment Method
                       </span>
-                      <p className="font-semibold">Cash on Delivery</p>
+                      <p className="font-semibold">{paymentMethod === "stripe" ? "Stripe" : "Cash on Delivery"}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -186,7 +204,11 @@ const OrderSuccess = () => {
                   <div className="space-y-3">
                     {orderDetails.order_items.map((item, index) => (
                       <div
-                        key={index}
+                        key={
+                          item.product_id
+                            ? `${item.product_id}-${index}`
+                            : `item-${index}`
+                        }
                         className="flex justify-between py-2 border-b last:border-0"
                       >
                         <div>
@@ -195,8 +217,8 @@ const OrderSuccess = () => {
                             Quantity: {item.quantity}
                           </p>
                         </div>
-                        <p className="font-semibold">
-                          ${(item.price * item.quantity).toFixed(2)}
+                        <p className="font-semibold tabular-nums">
+                          {formatCurrency(item.price * item.quantity)}
                         </p>
                       </div>
                     ))}
@@ -205,30 +227,34 @@ const OrderSuccess = () => {
                   <div className="mt-6 pt-4 border-t space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Subtotal</span>
-                      <span>${(orderDetails.subtotal || 0).toFixed(2)}</span>
+                      <span className="tabular-nums">
+                        {formatCurrency(orderDetails.subtotal ?? 0)}
+                      </span>
                     </div>
-                    {(orderDetails.discount_amount || 0) > 0 && (
+                    {(orderDetails.discount_amount ?? 0) > 0 && (
                       <div className="flex justify-between text-sm text-green-600">
                         <span>Discount</span>
-                        <span>
-                          -${(orderDetails.discount_amount || 0).toFixed(2)}
+                        <span className="tabular-nums">
+                          -{formatCurrency(orderDetails.discount_amount ?? 0)}
                         </span>
                       </div>
                     )}
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Shipping</span>
-                      <span>
-                        ${(orderDetails.shipping_cost || 0).toFixed(2)}
+                      <span className="tabular-nums">
+                        {formatCurrency(orderDetails.shipping_cost ?? 0)}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Tax</span>
-                      <span>${(orderDetails.tax_amount || 0).toFixed(2)}</span>
+                      <span className="tabular-nums">
+                        {formatCurrency(orderDetails.tax_amount ?? 0)}
+                      </span>
                     </div>
                     <div className="flex justify-between text-lg font-bold pt-2 border-t">
                       <span>Total</span>
-                      <span>
-                        ${(orderDetails.total_amount || 0).toFixed(2)}
+                      <span className="tabular-nums text-amber-600">
+                        {formatCurrency(orderDetails.total_amount)}
                       </span>
                     </div>
                   </div>
@@ -249,12 +275,28 @@ const OrderSuccess = () => {
                 </CardContent>
               </Card>
             </>
+          ) : fetchError ? (
+            <Card className="mb-6 border-amber-200 dark:border-amber-800">
+              <CardContent className="pt-8 pb-8 text-center">
+                <AlertCircle className="h-12 w-12 text-amber-500 mx-auto mb-3" />
+                <h2 className="font-semibold text-lg mb-1">
+                  We couldn’t load this order
+                </h2>
+                <p className="text-muted-foreground text-sm mb-4">
+                  Order #{orderNumber ?? "N/A"} may still have been placed.
+                  Check your email or order history.
+                </p>
+                <Button asChild variant="outline">
+                  <Link to="/contact">Contact support</Link>
+                </Button>
+              </CardContent>
+            </Card>
           ) : (
             <Card className="mb-6">
-              <CardContent className="pt-6 text-center">
+              <CardContent className="pt-8 pb-8 text-center">
                 <p className="text-muted-foreground">
-                  Order #{orderNumber || "N/A"} - Details will be available
-                  shortly
+                  Order #{orderNumber ?? "N/A"} — details will be available
+                  shortly.
                 </p>
               </CardContent>
             </Card>
