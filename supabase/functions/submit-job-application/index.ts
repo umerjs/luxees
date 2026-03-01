@@ -132,7 +132,6 @@ async function checkRateLimit(
   return { allowed: true };
 }
 
-// @ts-expect-error: Deno LSP namespace glitch
 type JobApplicationRequest = z.infer<typeof jobApplicationSchema>;
 
 const handler = async (req: Request, validatedData: JobApplicationRequest | null, corsHeaders: Headers) => {
