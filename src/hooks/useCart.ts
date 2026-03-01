@@ -150,7 +150,7 @@ export const useCart = () => {
       // Security: MED-005 fix — Fetch valid stock to validate guest items before inserting
       // Prevents users from syncing out-of-stock or discontinued items
       const productIds = guestItems.filter(i => !i.variant_id).map(i => i.product_id);
-      const variantIds = guestItems.filter(i => i.variant_id).map(i => i.variant_id);
+      const variantIds = guestItems.filter(i => i.variant_id).map(i => i.variant_id).filter((id): id is string => id != null);
 
       const productsMap = new Map();
       const variantsMap = new Map();
