@@ -3,8 +3,7 @@ import { z } from "zod";
 
 export interface ValidationConfig<T> {
     allowedMethods?: string[];
-    // @ts-expect-error: Deno LSP namespace glitch
-    schema?: z.ZodSchema<T> | any;
+    schema?: z.ZodSchema<T>;
     requireAuth?: boolean;
 }
 
