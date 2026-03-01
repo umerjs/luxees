@@ -9,18 +9,18 @@ import { logger } from "@/lib/logger";
 interface PromoCodeInputProps {
   subtotal: number;
   onDiscountApplied: (discount: {
-    id: string;
+    id?: string;
     amount: number;
-    type: string;
-    value: number;
+    type?: string;
+    value?: number;
     code: string;
   }) => void;
   onDiscountRemoved: () => void;
   appliedDiscount?: {
-    id: string;
+    id?: string;
     amount: number;
-    type: string;
-    value: number;
+    type?: string;
+    value?: number;
     code: string;
   };
 }

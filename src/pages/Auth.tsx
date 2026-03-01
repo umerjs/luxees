@@ -463,7 +463,7 @@ export default function Auth() {
                   ) : showVerification ? (
                     <OTPVerificationView
                       email={verificationEmail}
-                      password={verificationPassword}
+                      password=""
                       onResend={handleResendVerification}
                       onBackToSignUp={resetVerificationStates}
                       onVerified={resetVerificationStates}
