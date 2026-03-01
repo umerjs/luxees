@@ -520,6 +520,33 @@ export type Database = {
         }
         Relationships: []
       }
+      failed_login_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          identifier: string
+          identifier_type: string
+          ip_address: string | null
+          was_successful: boolean
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          identifier: string
+          identifier_type?: string
+          ip_address?: string | null
+          was_successful?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          identifier?: string
+          identifier_type?: string
+          ip_address?: string | null
+          was_successful?: boolean
+        }
+        Relationships: []
+      }
       faq_categories: {
         Row: {
           active: boolean | null
@@ -1353,6 +1380,7 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          last_email_verified_at: string | null
           phone: string | null
           postal_code: string | null
           state: string | null
@@ -1367,6 +1395,7 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          last_email_verified_at?: string | null
           phone?: string | null
           postal_code?: string | null
           state?: string | null
@@ -1381,6 +1410,7 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          last_email_verified_at?: string | null
           phone?: string | null
           postal_code?: string | null
           state?: string | null
@@ -1663,6 +1693,30 @@ export type Database = {
         }
         Relationships: []
       }
+      store_settings: {
+        Row: {
+          created_at: string | null
+          id: string
+          key: string
+          updated_at: string | null
+          value: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          key: string
+          updated_at?: string | null
+          value?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          key?: string
+          updated_at?: string | null
+          value?: string | null
+        }
+        Relationships: []
+      }
       tax_rates: {
         Row: {
           active: boolean | null
@@ -1782,6 +1836,10 @@ export type Database = {
           discount_value: number
           error_message: string
         }[]
+      }
+      check_account_lockout: {
+        Args: { p_identifier: string; p_type?: string }
+        Returns: boolean
       }
       check_login_rate_limit: {
         Args: {
