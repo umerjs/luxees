@@ -158,10 +158,9 @@ export const useCart = () => {
       if (productIds.length > 0) {
         const { data } = await supabase
           .from("products")
-          // @ts-expect-error is_active might be loosely typed, depends on actual schema
-          .select("id, stock, status")
+          .select("id, stock")
           .in("id", productIds);
-        data?.forEach(p => productsMap.set(p.id, p));
+        data?.forEach((p) => productsMap.set(p.id, p));
       }
       if (variantIds.length > 0) {
         const { data } = await supabase
