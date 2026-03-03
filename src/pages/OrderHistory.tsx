@@ -116,7 +116,7 @@ const OrderHistory = () => {
       string,
       {
         label: string;
-        icon: JSX.Element;
+        icon: React.ReactNode;
         variant: "secondary" | "default";
         className?: string;
       }
