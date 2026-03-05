@@ -10,6 +10,7 @@ export const OrderTrackingBadge = ({ status }: OrderTrackingBadgeProps) => {
     confirmed: { label: "✅ Confirmed", variant: "default" },
     processing: { label: "⚙️ Processing", variant: "default" },
     shipped: { label: "📦 Shipped", variant: "default" },
+    out_for_delivery: { label: "🚚 Out for Delivery", variant: "default" },
     delivered: { label: "🎉 Delivered", variant: "default" },
     cancelled: { label: "❌ Cancelled", variant: "destructive" }
   };

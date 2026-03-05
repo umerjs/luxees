@@ -3,69 +3,99 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface RecentOrder {
-    id: string;
-    order_number: string;
-    status: string;
-    total_amount: number;
-    created_at: string;
+  id: string;
+  order_number: string;
+  status: string;
+  total_amount: number;
+  created_at: string;
+  customer_name?: string;
 }
 
 interface LowStockProduct {
-    id: string;
-    name: string;
-    stock: number;
-    category: string;
+  id: string;
+  name: string;
+  stock: number;
+  category: string;
 }
 
+interface DashboardStats {
+  todayOrdersCount: number;
+  pendingOrdersCount: number;
+  lowStockProducts: LowStockProduct[];
+  recentOrders: RecentOrder[];
+  totalRevenue: number;
+  totalOrders: number;
+  avgOrderValue: number;
+}
+
+const INITIAL_STATS: DashboardStats = {
+  todayOrdersCount: 0,
+  pendingOrdersCount: 0,
+  lowStockProducts: [],
+  recentOrders: [],
+  totalRevenue: 0,
+  totalOrders: 0,
+  avgOrderValue: 0,
+};
+
 export const useEmployeeDashboard = () => {
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
-    const [stats, setStats] = useState({
-        todayOrdersCount: 0,
-        pendingOrdersCount: 0,
-        lowStockProducts: [] as LowStockProduct[],
-        recentOrders: [] as RecentOrder[],
-    });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [stats, setStats] = useState<DashboardStats>(INITIAL_STATS);
 
-    const fetchDashboardData = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError(null);
-            const { data, error } = await supabase.functions.invoke("get-dashboard-stats");
+  const fetchDashboardData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const { data, error: fnError } = await supabase.functions.invoke("get-dashboard-stats");
 
-            if (error) throw error;
+      if (fnError) throw fnError;
 
-            setStats({
-                todayOrdersCount: data.todayOrdersCount,
-                pendingOrdersCount: data.pendingOrdersCount,
-                lowStockProducts: data.lowStockProducts,
-                recentOrders: data.recentOrders,
-            });
-        } catch (err: any) {
-            console.error("Dashboard error:", err);
-            setError(err);
-            toast.error("Failed to load dashboard: " + err.message);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      // Map edge function response shape to hook interface
+      const serverStats = data?.stats ?? {};
+      const topProducts: LowStockProduct[] = (data?.topProducts ?? [])
+        .filter((p: any) => p.stock <= 10)
+        .map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          stock: p.stock,
+          category: p.category ?? "Uncategorized",
+        }));
 
-    useEffect(() => {
-        fetchDashboardData();
-    }, [fetchDashboardData]);
+      setStats({
+        todayOrdersCount: serverStats.todayOrders ?? 0,
+        pendingOrdersCount: serverStats.pendingOrders ?? 0,
+        lowStockProducts: topProducts,
+        recentOrders: data?.recentOrders ?? [],
+        totalRevenue: serverStats.revenue ?? 0,
+        totalOrders: serverStats.totalOrders ?? 0,
+        avgOrderValue: serverStats.avgOrderValue ?? 0,
+      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      setError(err instanceof Error ? err : new Error(message));
+      toast.error("Failed to load dashboard: " + message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    const getGreeting = () => {
-        const hour = new Date().getHours();
-        if (hour < 12) return "Good Morning";
-        if (hour < 18) return "Good Afternoon";
-        return "Good Evening";
-    };
+  useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData]);
 
-    return {
-        ...stats,
-        loading,
-        error,
-        refresh: fetchDashboardData,
-        getGreeting,
-    };
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 18) return "Good Afternoon";
+    return "Good Evening";
+  };
+
+  return {
+    ...stats,
+    loading,
+    error,
+    refresh: fetchDashboardData,
+    getGreeting,
+  };
 };

@@ -195,6 +195,8 @@ const TrackOrder = () => {
         return <Package className="h-6 w-6 text-blue-500" />;
       case "shipped":
         return <Truck className="h-6 w-6 text-orange-500" />;
+      case "out_for_delivery":
+        return <Truck className="h-6 w-6 text-amber-600" />;
       case "delivered":
         return <CheckCircle className="h-6 w-6 text-green-500" />;
       case "cancelled":
@@ -214,6 +216,8 @@ const TrackOrder = () => {
         return "text-blue-600";
       case "shipped":
         return "text-orange-600";
+      case "out_for_delivery":
+        return "text-amber-600";
       case "delivered":
         return "text-green-600";
       case "cancelled":
@@ -227,21 +231,13 @@ const TrackOrder = () => {
   const isStepCompleted = (step: string) => {
     if (!orderData) return false;
     const status = orderData.status;
+    const ORDER_FLOW = ["pending", "paid", "processing", "shipped", "out_for_delivery", "delivered"];
+    const currentIdx = ORDER_FLOW.indexOf(status);
+    const stepIdx = ORDER_FLOW.indexOf(step === "placed" ? "pending" : step);
 
-    switch (step) {
-      case "placed":
-        return true;
-      case "paid":
-        return ["paid", "processing", "shipped", "delivered"].includes(status);
-      case "processing":
-        return ["processing", "shipped", "delivered"].includes(status);
-      case "shipped":
-        return ["shipped", "delivered"].includes(status);
-      case "delivered":
-        return status === "delivered";
-      default:
-        return false;
-    }
+    if (step === "placed") return true;
+    if (currentIdx === -1 || stepIdx === -1) return false;
+    return currentIdx >= stepIdx;
   };
 
   return (
@@ -460,6 +456,28 @@ const TrackOrder = () => {
                               {orderData.shipped_at
                                 ? format(new Date(orderData.shipped_at), "PPp")
                                 : "Awaiting shipment"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-4">
+                          <div className="mt-1">
+                            {isStepCompleted("out_for_delivery") ? (
+                              <CheckCircle className="h-5 w-5 text-green-500" />
+                            ) : (
+                              <Clock className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-grow">
+                            <p
+                              className={`font-medium ${!isStepCompleted("out_for_delivery") && "text-muted-foreground"}`}
+                            >
+                              Out for Delivery
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {isStepCompleted("out_for_delivery")
+                                ? "Your order is on its way to you"
+                                : "Awaiting dispatch"}
                             </p>
                           </div>
                         </div>
