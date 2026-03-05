@@ -458,6 +458,28 @@ const TrackOrder = () => {
 
                         <div className="flex items-start gap-4">
                           <div className="mt-1">
+                            {isStepCompleted("out_for_delivery") ? (
+                              <CheckCircle className="h-5 w-5 text-green-500" />
+                            ) : (
+                              <Clock className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-grow">
+                            <p
+                              className={`font-medium ${!isStepCompleted("out_for_delivery") && "text-muted-foreground"}`}
+                            >
+                              Out for Delivery
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {isStepCompleted("out_for_delivery")
+                                ? "Your order is on its way to you"
+                                : "Awaiting dispatch"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-4">
+                          <div className="mt-1">
                             {isStepCompleted("delivered") ? (
                               <CheckCircle className="h-5 w-5 text-green-500" />
                             ) : (
