@@ -74,7 +74,7 @@ export const useEmployeeOrders = () => {
 
     const updateOrderStatus = async (orderId: string, newStatus: string) => {
         try {
-            const updateData: any = { status: newStatus };
+            const updateData: Record<string, unknown> = { status: newStatus };
             if (newStatus === "shipped") updateData.shipped_at = new Date().toISOString();
             if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
 
