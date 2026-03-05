@@ -227,21 +227,13 @@ const TrackOrder = () => {
   const isStepCompleted = (step: string) => {
     if (!orderData) return false;
     const status = orderData.status;
+    const ORDER_FLOW = ["pending", "paid", "processing", "shipped", "out_for_delivery", "delivered"];
+    const currentIdx = ORDER_FLOW.indexOf(status);
+    const stepIdx = ORDER_FLOW.indexOf(step === "placed" ? "pending" : step);
 
-    switch (step) {
-      case "placed":
-        return true;
-      case "paid":
-        return ["paid", "processing", "shipped", "delivered"].includes(status);
-      case "processing":
-        return ["processing", "shipped", "delivered"].includes(status);
-      case "shipped":
-        return ["shipped", "delivered"].includes(status);
-      case "delivered":
-        return status === "delivered";
-      default:
-        return false;
-    }
+    if (step === "placed") return true;
+    if (currentIdx === -1 || stepIdx === -1) return false;
+    return currentIdx >= stepIdx;
   };
 
   return (

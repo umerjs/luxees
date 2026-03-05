@@ -56,6 +56,10 @@ export const useOrderTracking = (userId: string | undefined) => {
                 title: '📦 Order Shipped',
                 description: `Order ${newOrder.order_number} has been shipped!`
               },
+              out_for_delivery: {
+                title: '🚚 Out for Delivery',
+                description: `Order ${newOrder.order_number} is out for delivery!`
+              },
               delivered: {
                 title: '🎉 Order Delivered',
                 description: `Order ${newOrder.order_number} has been delivered!`
