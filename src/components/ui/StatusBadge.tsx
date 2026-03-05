@@ -31,6 +31,10 @@ const statusConfig: Record<string, { label: string; className: string }> = {
         label: "Shipped",
         className: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
     },
+    out_for_delivery: {
+        label: "Out for Delivery",
+        className: "bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20",
+    },
     delivered: {
         label: "Delivered",
         className: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
