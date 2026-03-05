@@ -195,6 +195,8 @@ const TrackOrder = () => {
         return <Package className="h-6 w-6 text-blue-500" />;
       case "shipped":
         return <Truck className="h-6 w-6 text-orange-500" />;
+      case "out_for_delivery":
+        return <Truck className="h-6 w-6 text-amber-600" />;
       case "delivered":
         return <CheckCircle className="h-6 w-6 text-green-500" />;
       case "cancelled":

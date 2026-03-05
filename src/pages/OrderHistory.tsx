@@ -132,9 +132,15 @@ const OrderHistory = () => {
         variant: "secondary",
       },
       shipped: {
-        label: "In Transit",
+        label: "Shipped",
         icon: <Truck className="h-4 w-4" />,
         variant: "default",
+      },
+      out_for_delivery: {
+        label: "Out for Delivery",
+        icon: <Truck className="h-4 w-4" />,
+        variant: "default",
+        className: "bg-orange-500 hover:bg-orange-600",
       },
       delivered: {
         label: "Delivered",
