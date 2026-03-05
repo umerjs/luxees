@@ -216,6 +216,8 @@ const TrackOrder = () => {
         return "text-blue-600";
       case "shipped":
         return "text-orange-600";
+      case "out_for_delivery":
+        return "text-amber-600";
       case "delivered":
         return "text-green-600";
       case "cancelled":
