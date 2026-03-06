@@ -51,6 +51,7 @@ import { toast } from "sonner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { DeliveryAssignmentDialog } from "@/components/admin/DeliveryAssignmentDialog";
 
 const AdminOrders = () => {
   const [searchQuery, setSearchQuery] = useState("");
