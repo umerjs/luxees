@@ -31,7 +31,8 @@ import {
   Square,
   ArrowUpDown,
   Download,
-  MoreVertical
+  MoreVertical,
+  Truck
 } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
@@ -500,6 +501,18 @@ const AdminOrders = () => {
                                 >
                                   <ArrowUpDown className="mr-2 h-4 w-4" />
                                   Mark Shipped
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer"
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    setAssignOrderId(order.id);
+                                    setAssignOrderNumber(order.order_number);
+                                    setAssignDialogOpen(true);
+                                  }}
+                                >
+                                  <Truck className="mr-2 h-4 w-4" />
+                                  Assign Delivery
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
