@@ -546,6 +546,14 @@ const AdminOrders = () => {
           open={orderDialogOpen}
           onOpenChange={setOrderDialogOpen}
         />
+
+        <DeliveryAssignmentDialog
+          orderId={assignOrderId}
+          orderNumber={assignOrderNumber}
+          open={assignDialogOpen}
+          onOpenChange={setAssignDialogOpen}
+          onAssigned={() => refetch()}
+        />
       </div>
     </AdminLayout>
   );
