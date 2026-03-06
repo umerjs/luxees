@@ -31,7 +31,8 @@ import {
   Square,
   ArrowUpDown,
   Download,
-  MoreVertical
+  MoreVertical,
+  Truck
 } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
@@ -51,6 +52,7 @@ import { toast } from "sonner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { DeliveryAssignmentDialog } from "@/components/admin/DeliveryAssignmentDialog";
 
 const AdminOrders = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -59,6 +61,9 @@ const AdminOrders = () => {
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignOrderId, setAssignOrderId] = useState<string | null>(null);
+  const [assignOrderNumber, setAssignOrderNumber] = useState<string | null>(null);
   const { isAdmin } = useAdminAuth();
 
   const { recentOrders } = useAdminOrderTracking(isAdmin);
@@ -499,6 +504,18 @@ const AdminOrders = () => {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    setAssignOrderId(order.id);
+                                    setAssignOrderNumber(order.order_number);
+                                    setAssignDialogOpen(true);
+                                  }}
+                                >
+                                  <Truck className="mr-2 h-4 w-4" />
+                                  Assign Delivery
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="py-2.5 cursor-pointer"
                                   onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "delivered"); }}
                                 >
                                   <CheckSquare className="mr-2 h-4 w-4" />
@@ -528,6 +545,14 @@ const AdminOrders = () => {
           orderId={selectedOrderId}
           open={orderDialogOpen}
           onOpenChange={setOrderDialogOpen}
+        />
+
+        <DeliveryAssignmentDialog
+          orderId={assignOrderId}
+          orderNumber={assignOrderNumber}
+          open={assignDialogOpen}
+          onOpenChange={setAssignDialogOpen}
+          onAssigned={() => refetch()}
         />
       </div>
     </AdminLayout>
