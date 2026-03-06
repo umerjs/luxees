@@ -6,50 +6,55 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-    Sheet,
-    SheetContent,
-    SheetTrigger,
+  Sheet,
+  SheetContent,
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-    LayoutDashboard,
-    Package,
-    ShoppingCart,
-    Users,
-    Tag,
-    BarChart3,
-    Settings,
-    Menu,
-    ChevronLeft,
-    ChevronRight,
-    LogOut,
-    Sparkles,
-    Shield,
-    Moon,
-    Sun,
-    Briefcase,
-    UserPlus,
-    Mail,
-    FileText,
-    MessageSquare,
-    Star,
-    HelpCircle,
-    PenTool,
-    Percent,
-    Ticket as TicketStart,
-    Megaphone,
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  Users,
+  Tag,
+  BarChart3,
+  Settings,
+  Menu,
+  ChevronLeft,
+  ChevronRight,
+  LogOut,
+  Sparkles,
+  Shield,
+  Moon,
+  Sun,
+  Briefcase,
+  UserPlus,
+  Mail,
+  FileText,
+  MessageSquare,
+  Star,
+  HelpCircle,
+  PenTool,
+  Percent,
+  Megaphone,
+  RotateCcw,
+  ShoppingBag,
+  Zap,
+  Image as LucideImage,
+  UserCheck,
+  Truck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -57,466 +62,563 @@ import { logger } from "@/lib/logger";
 import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
 
 interface AdminLayoutProps {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 interface NavItem {
-    to: string;
-    label: string;
-    icon: React.ElementType;
-    badge?: number | string;
+  to: string;
+  label: string;
+  icon: React.ElementType;
+  badge?: number | string;
 }
 
 interface NavGroup {
-    label: string;
-    items: NavItem[];
+  label: string;
+  items: NavItem[];
 }
 
 const SIDEBAR_COLLAPSED_KEY = "admin_sidebar_collapsed";
 
-const SidebarContent = ({ 
-    collapsed, 
-    isMobile = false, 
-    activeOrdersCount, 
-    adminEmail, 
-    navGroups, 
-    isActive, 
-    toggleGroup, 
-    openGroups, 
-    toggleDarkMode, 
-    isDark, 
-    handleLogout, 
-    navigate, 
-    getInitials 
-}: { 
-    collapsed: boolean; 
-    isMobile?: boolean; 
-    activeOrdersCount: number; 
-    adminEmail: string; 
-    navGroups: NavGroup[]; 
-    isActive: (path: string) => boolean; 
-    toggleGroup: (label: string) => void; 
-    openGroups: Record<string, boolean>; 
-    toggleDarkMode: () => void; 
-    isDark: boolean; 
-    handleLogout: () => Promise<void>; 
-    navigate: (path: string) => void; 
-    getInitials: (email: string) => string; 
-}) => (
+interface SidebarContentProps {
+  collapsed: boolean;
+  isMobile?: boolean;
+  activeOrdersCount: number;
+  adminEmail: string;
+  navGroups: NavGroup[];
+  isActive: (path: string) => boolean;
+  toggleGroup: (label: string) => void;
+  openGroups: Record<string, boolean>;
+  toggleDarkMode: () => void;
+  isDark: boolean;
+  handleLogout: () => Promise<void>;
+  navigate: (path: string) => void;
+  getInitials: (email: string) => string;
+  onNavClick?: () => void;
+}
+
+function SidebarBody({
+  collapsed,
+  isMobile = false,
+  adminEmail,
+  navGroups,
+  isActive,
+  toggleGroup,
+  openGroups,
+  toggleDarkMode,
+  isDark,
+  handleLogout,
+  navigate,
+  getInitials,
+  onNavClick,
+}: SidebarContentProps) {
+  return (
     <div className="flex flex-col h-full bg-card">
-        <div className={cn(
-            "flex items-center gap-3 px-4 py-5 border-b border-border/50 bg-card z-20 sticky top-0",
-            collapsed && !isMobile && "justify-center px-2"
-        )}>
-            <Link to="/admin" className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg shadow-amber-500/20">
-                    <Shield className="h-5 w-5 text-white" />
-                </div>
-                {(!collapsed || isMobile) && (
-                    <div>
-                        <div className="font-bold text-lg bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
-                            Luxee Admin
-                        </div>
-                        <div className="text-[10px] text-muted-foreground -mt-0.5">Control Panel</div>
-                    </div>
-                )}
-            </Link>
-        </div>
-
-        {(!collapsed || isMobile) && (
-            <div className="px-3 py-3 border-b border-border/50 bg-card z-10 sticky top-[73px]">
-                <AdminCommandPalette />
-            </div>
+      {/* Header */}
+      <div
+        className={cn(
+          "flex items-center gap-3 px-4 py-5 border-b border-border/50 bg-card z-20 sticky top-0",
+          collapsed && !isMobile && "justify-center px-2"
         )}
+      >
+        <Link to="/admin" className="flex items-center gap-3" onClick={onNavClick}>
+          <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg shadow-amber-500/20 shrink-0">
+            <Shield className="h-5 w-5 text-white" />
+          </div>
+          {(!collapsed || isMobile) && (
+            <div className="min-w-0">
+              <div className="font-bold text-lg bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent truncate">
+                Luxee Admin
+              </div>
+              <div className="text-[10px] text-muted-foreground -mt-0.5">
+                Control Panel
+              </div>
+            </div>
+          )}
+        </Link>
+      </div>
 
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-4 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-            {navGroups.map((group) => {
-                const hasActiveChild = group.items.some(item => isActive(item.to));
-                const isOpen = openGroups[group.label] || hasActiveChild;
-
-                if (collapsed && !isMobile) {
-                    return (
-                        <div key={group.label} className="space-y-1 pt-2 border-t border-border/30 first:border-0 first:pt-0">
-                            {group.items.map(item => (
-                                <Tooltip key={item.to} delayDuration={0}>
-                                    <TooltipTrigger asChild>
-                                        <Link
-                                            to={item.to}
-                                            className={cn(
-                                                "flex items-center justify-center p-2 rounded-xl transition-all",
-                                                isActive(item.to)
-                                                    ? "bg-amber-500/10 text-amber-600"
-                                                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                                            )}
-                                        >
-                                            <item.icon className="h-5 w-5" />
-                                        </Link>
-                                    </TooltipTrigger>
-                                    <TooltipContent side="right" className="flex items-center gap-2">
-                                        {item.label}
-                                        {item.badge && (
-                                            <Badge className="h-4 px-1 bg-rose-500 text-white border-0 text-[9px]">
-                                                {item.badge}
-                                            </Badge>
-                                        )}
-                                    </TooltipContent>
-                                </Tooltip>
-                            ))}
-                        </div>
-                    );
-                }
-
-                return (
-                    <div key={group.label} className="space-y-1">
-                        <button
-                            onClick={() => toggleGroup(group.label)}
-                            className="flex items-center justify-between w-full px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors group"
-                        >
-                            <span>{group.label}</span>
-                            <ChevronRight
-                                className={cn(
-                                    "h-3 w-3 transition-transform duration-200 opacity-50 group-hover:opacity-100",
-                                    isOpen && "transform rotate-90"
-                                )}
-                            />
-                        </button>
-
-                        {isOpen && (
-                            <div className="space-y-1 animate-in slide-in-from-top-2 fade-in duration-200">
-                                {group.items.map((item) => {
-                                    const active = isActive(item.to);
-                                    const Icon = item.icon;
-                                    return (
-                                        <Link
-                                            key={item.to}
-                                            to={item.to}
-                                            className={cn(
-                                                "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ml-1",
-                                                active
-                                                    ? "bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-amber-700 dark:text-amber-300 shadow-sm border border-amber-500/10"
-                                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
-                                            )}
-                                        >
-                                            <Icon className={cn("h-4 w-4 flex-shrink-0", active && "text-amber-600 dark:text-amber-400")} />
-                                            <span className="flex-1 truncate">{item.label}</span>
-                                            {item.badge && (
-                                                <Badge className="h-5 min-w-[20px] px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold shadow-sm">
-                                                    {item.badge}
-                                                </Badge>
-                                            )}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
-                );
-            })}
-        </nav>
-
-        <div className="mt-auto border-t border-border/50 p-3 space-y-2">
-            <Link to="/" className="block">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className={cn(
-                        "w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
-                        collapsed && !isMobile && "justify-center px-2"
-                    )}
-                >
-                    <Sparkles className="h-4 w-4" />
-                    {(!collapsed || isMobile) && <span>View Store</span>}
-                </Button>
-            </Link>
-
-            <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleDarkMode}
-                className={cn(
-                    "w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
-                    collapsed && !isMobile && "justify-center px-2"
-                )}
-            >
-                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                {(!collapsed || isMobile) && <span>{isDark ? "Light Mode" : "Dark Mode"}</span>}
-            </Button>
-
-            <Separator className="my-2" />
-
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        className={cn(
-                            "w-full justify-start gap-3 px-2 py-5 h-auto",
-                            collapsed && !isMobile && "justify-center"
-                        )}
-                    >
-                        <Avatar className="h-9 w-9 border-2 border-amber-500/30">
-                            <AvatarFallback className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-600 dark:text-amber-400 font-semibold text-sm">
-                                {getInitials(adminEmail)}
-                            </AvatarFallback>
-                        </Avatar>
-                        {(!collapsed || isMobile) && (
-                            <div className="flex-1 text-left overflow-hidden">
-                                <p className="text-sm font-medium truncate">Admin</p>
-                                <p className="text-xs text-muted-foreground truncate">{adminEmail}</p>
-                            </div>
-                        )}
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>
-                        <div className="flex items-center gap-2">
-                            <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 text-xs">
-                                Admin
-                            </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1 truncate">{adminEmail}</p>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => navigate("/admin/settings")}>
-                        <Settings className="mr-2 h-4 w-4" />
-                        Settings
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
-                        <LogOut className="mr-2 h-4 w-4" />
-                        Logout
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+      {/* Command palette */}
+      {(!collapsed || isMobile) && (
+        <div className="px-3 py-3 border-b border-border/50 bg-card z-10 sticky top-[73px]">
+          <AdminCommandPalette />
         </div>
+      )}
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-3 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+        {navGroups.map((group) => {
+          const hasActiveChild = group.items.some((item) => isActive(item.to));
+          const isOpen = openGroups[group.label] ?? hasActiveChild;
+
+          if (collapsed && !isMobile) {
+            return (
+              <div
+                key={group.label}
+                className="space-y-1 pt-2 border-t border-border/30 first:border-0 first:pt-0"
+              >
+                {group.items.map((item) => (
+                  <Tooltip key={item.to} delayDuration={0}>
+                    <TooltipTrigger asChild>
+                      <Link
+                        to={item.to}
+                        onClick={onNavClick}
+                        className={cn(
+                          "flex items-center justify-center p-2 rounded-xl transition-all relative",
+                          isActive(item.to)
+                            ? "bg-amber-500/10 text-amber-600"
+                            : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                        )}
+                      >
+                        <item.icon className="h-5 w-5" />
+                        {item.badge !== undefined &&
+                          Number(item.badge) > 0 && (
+                            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-rose-500" />
+                          )}
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="right"
+                      className="flex items-center gap-2"
+                    >
+                      {item.label}
+                      {item.badge !== undefined && Number(item.badge) > 0 && (
+                        <Badge className="h-4 px-1 bg-rose-500 text-white border-0 text-[9px]">
+                          {item.badge}
+                        </Badge>
+                      )}
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
+            );
+          }
+
+          return (
+            <div key={group.label} className="space-y-0.5">
+              <button
+                onClick={() => toggleGroup(group.label)}
+                className="flex items-center justify-between w-full px-2 py-1.5 text-[11px] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors group"
+              >
+                <span>{group.label}</span>
+                <ChevronRight
+                  className={cn(
+                    "h-3 w-3 transition-transform duration-200 opacity-50 group-hover:opacity-100",
+                    isOpen && "rotate-90"
+                  )}
+                />
+              </button>
+
+              {isOpen && (
+                <div className="space-y-0.5 animate-in slide-in-from-top-2 fade-in duration-200">
+                  {group.items.map((item) => {
+                    const active = isActive(item.to);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={onNavClick}
+                        className={cn(
+                          "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ml-1",
+                          active
+                            ? "bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-amber-700 dark:text-amber-300 shadow-sm border border-amber-500/10"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            "h-4 w-4 shrink-0",
+                            active && "text-amber-600 dark:text-amber-400"
+                          )}
+                        />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.badge !== undefined && Number(item.badge) > 0 && (
+                          <Badge className="h-5 min-w-[20px] px-1.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0 text-[10px] font-bold shadow-sm">
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* Footer */}
+      <div className="mt-auto border-t border-border/50 p-3 space-y-2">
+        <Link to="/" onClick={onNavClick} className="block">
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(
+              "w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
+              collapsed && !isMobile && "justify-center px-2"
+            )}
+          >
+            <Sparkles className="h-4 w-4" />
+            {(!collapsed || isMobile) && <span>View Store</span>}
+          </Button>
+        </Link>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={toggleDarkMode}
+          className={cn(
+            "w-full justify-start gap-2 text-muted-foreground hover:text-foreground",
+            collapsed && !isMobile && "justify-center px-2"
+          )}
+        >
+          {isDark ? (
+            <Sun className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4" />
+          )}
+          {(!collapsed || isMobile) && (
+            <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
+          )}
+        </Button>
+
+        <Separator className="my-2" />
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              className={cn(
+                "w-full justify-start gap-3 px-2 py-5 h-auto",
+                collapsed && !isMobile && "justify-center"
+              )}
+            >
+              <Avatar className="h-9 w-9 border-2 border-amber-500/30 shrink-0">
+                <AvatarFallback className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-600 dark:text-amber-400 font-semibold text-sm">
+                  {getInitials(adminEmail)}
+                </AvatarFallback>
+              </Avatar>
+              {(!collapsed || isMobile) && (
+                <div className="flex-1 text-left overflow-hidden min-w-0">
+                  <p className="text-sm font-medium truncate">Admin</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {adminEmail}
+                  </p>
+                </div>
+              )}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel>
+              <div className="flex items-center gap-2">
+                <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 text-xs">
+                  Admin
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1 truncate">
+                {adminEmail}
+              </p>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => {
+                onNavClick?.();
+                navigate("/admin/account-settings");
+              }}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Account Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={handleLogout}
+              className="text-destructive focus:text-destructive"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </div>
-);
+  );
+}
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
-    const location = useLocation();
-    const navigate = useNavigate();
-    const [collapsed, setCollapsed] = useState(() => {
-        const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-        return saved === "true";
-    });
-    const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-        "Store Management": true,
-        "Operations": true,
-        "Human Resources": false,
-        "Content": false,
-        "Communications": false,
-        "Customer Support": false,
-        "System": false,
-    });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(() => {
+    const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+    return saved === "true";
+  });
 
-    const [mobileOpen, setMobileOpen] = useState(false);
-    const [adminEmail, setAdminEmail] = useState("");
-    const [isDark, setIsDark] = useState(() =>
-        document.documentElement.classList.contains("dark")
-    );
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    Dashboard: true,
+    Catalog: true,
+    Orders: true,
+    People: false,
+    Marketing: false,
+    Content: false,
+    Settings: false,
+  });
 
-    const { data: activeOrdersCount = 0 } = useQuery({
-        queryKey: ["admin-active-orders-count"],
-        queryFn: async () => {
-            const { count, error } = await supabase
-                .from("orders")
-                .select("*", { count: "exact", head: true })
-                .in("status", ["pending", "processing", "shipped"]);
-            if (error) throw error;
-            return count || 0;
-        },
-        refetchInterval: 30000,
-    });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [isDark, setIsDark] = useState(() =>
+    document.documentElement.classList.contains("dark")
+  );
 
-    useEffect(() => {
-        const getAdminEmail = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) setAdminEmail(user.email || "");
-        };
-        getAdminEmail();
-    }, []);
+  const { data: activeOrdersCount = 0 } = useQuery({
+    queryKey: ["admin-active-orders-count"],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("orders")
+        .select("*", { count: "exact", head: true })
+        .in("status", ["pending", "processing", "shipped"]);
+      if (error) throw error;
+      return count || 0;
+    },
+    refetchInterval: 30000,
+  });
 
-    useEffect(() => {
-        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed.toString());
-    }, [collapsed]);
-
-    useEffect(() => {
-        if (mobileOpen) {
-            const timer = setTimeout(() => {
-                setMobileOpen(false);
-            }, 0);
-            return () => clearTimeout(timer);
-        }
-    }, [location.pathname, mobileOpen]);
-
-    const toggleGroup = useCallback((label: string) => {
-        setOpenGroups(prev => ({ ...prev, [label]: !prev[label] }));
-    }, []);
-
-    const toggleDarkMode = useCallback(() => {
-        const html = document.documentElement;
-        if (html.classList.contains("dark")) {
-            html.classList.remove("dark");
-            setIsDark(false);
-        } else {
-            html.classList.add("dark");
-            setIsDark(true);
-        }
-    }, []);
-
-    const handleLogout = useCallback(async () => {
-        try {
-            await supabase.auth.signOut();
-            navigate("/admin/auth");
-        } catch (error) {
-            logger.error("Logout failed", error);
-        }
-    }, [navigate]);
-
-    const isActive = useCallback((path: string) => {
-        if (path === "/admin") {
-            return location.pathname === "/admin" || location.pathname === "/admin/dashboard";
-        }
-        return location.pathname.startsWith(path);
-    }, [location.pathname]);
-
-    const getInitials = useCallback((email: string) => email.slice(0, 2).toUpperCase(), []);
-
-    const navGroups: NavGroup[] = [
-        {
-            label: "Store Management",
-            items: [
-                { to: "/admin", label: "Overview", icon: LayoutDashboard },
-                { to: "/admin/products", label: "Products", icon: Package },
-                { to: "/admin/categories", label: "Categories", icon: Tag },
-                { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-            ]
-        },
-        {
-            label: "Operations",
-            items: [
-                { to: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: activeOrdersCount },
-                { to: "/admin/returns", label: "Returns", icon: LogOut },
-                { to: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingCart },
-                { to: "/admin/sale", label: "Sales & Promos", icon: Percent },
-                { to: "/admin/discount-codes", label: "Discount Codes", icon: TicketStart },
-                { to: "/admin/advertisements", label: "Ads", icon: Megaphone },
-            ]
-        },
-        {
-            label: "Human Resources",
-            items: [
-                { to: "/admin/employees", label: "Employees", icon: Shield },
-                { to: "/admin/job-postings", label: "Job Postings", icon: Briefcase },
-                { to: "/admin/job-applications", label: "Applications", icon: UserPlus },
-            ]
-        },
-        {
-            label: "Communications",
-            items: [
-                { to: "/admin/emails", label: "Email Marketing", icon: Mail },
-                { to: "/admin/email-templates", label: "Templates", icon: FileText },
-                { to: "/admin/messages", label: "Messages", icon: MessageSquare },
-                { to: "/admin/reviews", label: "Reviews", icon: Star },
-                { to: "/admin/faq", label: "FAQ", icon: HelpCircle },
-            ]
-        },
-        {
-            label: "Customer Support",
-            items: [
-                { to: "/admin/customers", label: "Customers", icon: Users },
-            ]
-        },
-        {
-            label: "Content",
-            items: [
-                { to: "/admin/blog", label: "Blog", icon: PenTool },
-            ]
-        },
-        {
-            label: "System",
-            items: [
-                { to: "/admin/settings", label: "Settings", icon: Settings },
-            ]
-        }
-    ];
-
-    const sidebarProps = {
-        collapsed,
-        activeOrdersCount,
-        adminEmail,
-        navGroups,
-        isActive,
-        toggleGroup,
-        openGroups,
-        toggleDarkMode,
-        isDark,
-        handleLogout,
-        navigate,
-        getInitials
+  useEffect(() => {
+    const getAdminEmail = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) setAdminEmail(user.email || "");
     };
+    getAdminEmail();
+  }, []);
 
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/30 to-orange-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
-            <aside
-                className={cn(
-                    "fixed left-0 top-0 z-40 h-screen bg-card/95 backdrop-blur-xl border-r border-border/50 transition-all duration-300 hidden lg:block",
-                    collapsed ? "w-[72px]" : "w-64"
-                )}
-            >
-                <SidebarContent {...sidebarProps} />
+  useEffect(() => {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed.toString());
+  }, [collapsed]);
 
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setCollapsed(!collapsed)}
-                    className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-muted"
-                >
-                    {collapsed ? (
-                        <ChevronRight className="h-3 w-3" />
-                    ) : (
-                        <ChevronLeft className="h-3 w-3" />
-                    )}
-                </Button>
-            </aside>
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
-            <header className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-card/95 backdrop-blur-xl border-b border-border/50 flex items-center justify-between px-4">
-                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                    <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                            <Menu className="h-5 w-5" />
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left" className="w-72 p-0">
-                        <SidebarContent {...sidebarProps} isMobile />
-                    </SheetContent>
-                </Sheet>
+  const toggleGroup = useCallback((label: string) => {
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  }, []);
 
-                <Link to="/admin" className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600">
-                        <Shield className="h-4 w-4 text-white" />
-                    </div>
-                    <span className="font-bold text-lg bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
-                        Luxee Admin
-                    </span>
-                </Link>
+  const toggleDarkMode = useCallback(() => {
+    const html = document.documentElement;
+    if (html.classList.contains("dark")) {
+      html.classList.remove("dark");
+      setIsDark(false);
+    } else {
+      html.classList.add("dark");
+      setIsDark(true);
+    }
+  }, []);
 
-                <Button variant="ghost" size="icon" onClick={toggleDarkMode}>
-                    {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                </Button>
-            </header>
+  const handleLogout = useCallback(async () => {
+    try {
+      await supabase.auth.signOut();
+      navigate("/admin/auth");
+    } catch (error) {
+      logger.error("Logout failed", error);
+    }
+  }, [navigate]);
 
-            <main
-                className={cn(
-                    "transition-all duration-300",
-                    "lg:pl-64",
-                    collapsed && "lg:pl-[72px]",
-                    "pt-14 lg:pt-0"
-                )}
-            >
-                <div className="min-h-screen">
-                    {children}
-                </div>
-            </main>
-        </div>
-    );
+  const isActive = useCallback(
+    (path: string) => {
+      if (path === "/admin") {
+        return (
+          location.pathname === "/admin" ||
+          location.pathname === "/admin/dashboard"
+        );
+      }
+      return location.pathname.startsWith(path);
+    },
+    [location.pathname]
+  );
+
+  const getInitials = useCallback(
+    (email: string) => email.slice(0, 2).toUpperCase(),
+    []
+  );
+
+  const navGroups: NavGroup[] = [
+    {
+      label: "Dashboard",
+      items: [
+        { to: "/admin", label: "Overview", icon: LayoutDashboard },
+        { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+      ],
+    },
+    {
+      label: "Catalog",
+      items: [
+        { to: "/admin/products", label: "Products", icon: Package },
+        { to: "/admin/categories", label: "Categories", icon: Tag },
+      ],
+    },
+    {
+      label: "Orders",
+      items: [
+        {
+          to: "/admin/orders",
+          label: "Orders",
+          icon: ShoppingCart,
+          badge: activeOrdersCount,
+        },
+        { to: "/admin/returns", label: "Returns", icon: RotateCcw },
+        {
+          to: "/admin/abandoned-carts",
+          label: "Abandoned Carts",
+          icon: ShoppingBag,
+        },
+      ],
+    },
+    {
+      label: "People",
+      items: [
+        { to: "/admin/users", label: "Customers", icon: Users },
+        { to: "/admin/employees", label: "Employees", icon: UserCheck },
+        {
+          to: "/admin/job-postings",
+          label: "Job Postings",
+          icon: Briefcase,
+        },
+        {
+          to: "/admin/job-applications",
+          label: "Applications",
+          icon: FileText,
+        },
+      ],
+    },
+    {
+      label: "Marketing",
+      items: [
+        {
+          to: "/admin/discount-codes",
+          label: "Promo Codes",
+          icon: Percent,
+        },
+        { to: "/admin/sale", label: "Sale Config", icon: Zap },
+        { to: "/admin/emails", label: "Email Marketing", icon: Mail },
+        {
+          to: "/admin/email-templates",
+          label: "Templates",
+          icon: FileText,
+        },
+        {
+          to: "/admin/advertisements",
+          label: "Advertisements",
+          icon: LucideImage,
+        },
+      ],
+    },
+    {
+      label: "Content",
+      items: [
+        { to: "/admin/blog", label: "Blog Posts", icon: PenTool },
+        { to: "/admin/faq", label: "FAQ", icon: HelpCircle },
+        { to: "/admin/reviews", label: "Reviews", icon: Star },
+        { to: "/admin/messages", label: "Messages", icon: MessageSquare },
+      ],
+    },
+    {
+      label: "Settings",
+      items: [
+        {
+          to: "/admin/account-settings",
+          label: "Account Settings",
+          icon: Settings,
+        },
+      ],
+    },
+  ];
+
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+
+  const sidebarProps: SidebarContentProps = {
+    collapsed,
+    activeOrdersCount,
+    adminEmail,
+    navGroups,
+    isActive,
+    toggleGroup,
+    openGroups,
+    toggleDarkMode,
+    isDark,
+    handleLogout,
+    navigate,
+    getInitials,
+    onNavClick: closeMobile,
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/30 to-orange-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+      {/* Desktop Sidebar */}
+      <aside
+        className={cn(
+          "fixed left-0 top-0 z-40 h-screen bg-card/95 backdrop-blur-xl border-r border-border/50 transition-all duration-300 hidden lg:block",
+          collapsed ? "w-[72px]" : "w-64"
+        )}
+      >
+        <SidebarBody {...sidebarProps} />
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-muted"
+        >
+          {collapsed ? (
+            <ChevronRight className="h-3 w-3" />
+          ) : (
+            <ChevronLeft className="h-3 w-3" />
+          )}
+        </Button>
+      </aside>
+
+      {/* Mobile Header */}
+      <header className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-card/95 backdrop-blur-xl border-b border-border/50 flex items-center justify-between px-4">
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72 p-0">
+            <SidebarBody {...sidebarProps} isMobile />
+          </SheetContent>
+        </Sheet>
+
+        <Link to="/admin" className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600">
+            <Shield className="h-4 w-4 text-white" />
+          </div>
+          <span className="font-bold text-lg bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+            Luxee Admin
+          </span>
+        </Link>
+
+        <Button variant="ghost" size="icon" onClick={toggleDarkMode}>
+          {isDark ? (
+            <Sun className="h-5 w-5" />
+          ) : (
+            <Moon className="h-5 w-5" />
+          )}
+        </Button>
+      </header>
+
+      {/* Main Content */}
+      <main
+        className={cn(
+          "transition-all duration-300",
+          "lg:pl-64",
+          collapsed && "lg:pl-[72px]",
+          "pt-14 lg:pt-0"
+        )}
+      >
+        <div className="min-h-screen">{children}</div>
+      </main>
+    </div>
+  );
 }
