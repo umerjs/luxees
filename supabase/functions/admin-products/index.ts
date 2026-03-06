@@ -1,8 +1,8 @@
 import { serve } from "std/http/server.ts";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
-import { withValidation } from '../_shared/withValidation.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { withValidation } from "../_shared/withValidation.ts";
 
 const success = (data: unknown, corsHeaders: any, status = 200) =>
   new Response(JSON.stringify({ success: true, data }), {
@@ -10,7 +10,12 @@ const success = (data: unknown, corsHeaders: any, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const fail = (message: string, corsHeaders: any, status = 400, details?: unknown) =>
+const fail = (
+  message: string,
+  corsHeaders: any,
+  status = 400,
+  details?: unknown,
+) =>
   new Response(JSON.stringify({ success: false, error: message, details }), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -31,10 +36,12 @@ const ProductSchema = z.object({
 
 const UpdateProductSchema = ProductSchema.partial();
 
-class UnauthorizedError extends Error { }
-class ForbiddenError extends Error { }
+class UnauthorizedError extends Error {}
+class ForbiddenError extends Error {}
 
-async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase: SupabaseClient; user: any }> {
+async function verifyAdminAndGetServiceClient(
+  req: Request,
+): Promise<{ supabase: SupabaseClient; user: any }> {
   const authHeader = req.headers.get("Authorization");
   console.log("Auth header present:", !!authHeader);
 
@@ -42,7 +49,7 @@ async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase:
     throw new UnauthorizedError("Missing authorization header");
   }
 
-  if (!authHeader.startsWith('Bearer ')) {
+  if (!authHeader.startsWith("Bearer ")) {
     throw new UnauthorizedError("Invalid authorization format");
   }
 
@@ -52,7 +59,7 @@ async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase:
     throw new UnauthorizedError("Invalid token");
   }
 
-  // Create authenticated client with user's JWT  
+  // Create authenticated client with user's JWT
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_ANON_KEY") ?? "",
@@ -63,7 +70,10 @@ async function verifyAdminAndGetServiceClient(req: Request): Promise<{ supabase:
     },
   );
 
-  const { data: { user }, error } = await supabase.auth.getUser(token);
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser(token);
   console.log("User authenticated:", !!user);
 
   if (error) {
@@ -115,7 +125,11 @@ async function handleListProducts(supabase: SupabaseClient, corsHeaders: any) {
   return success({ products: data || [] }, corsHeaders);
 }
 
-async function handleCreateProduct(supabase: SupabaseClient, body: unknown, corsHeaders: any) {
+async function handleCreateProduct(
+  supabase: SupabaseClient,
+  body: unknown,
+  corsHeaders: any,
+) {
   const data = ProductSchema.parse(body);
 
   const { data: product, error } = await supabase
@@ -131,7 +145,12 @@ async function handleCreateProduct(supabase: SupabaseClient, body: unknown, cors
   return success(product, corsHeaders, 201);
 }
 
-async function handleUpdateProduct(supabase: SupabaseClient, productId: string, body: unknown, corsHeaders: any) {
+async function handleUpdateProduct(
+  supabase: SupabaseClient,
+  productId: string,
+  body: unknown,
+  corsHeaders: any,
+) {
   const data = UpdateProductSchema.parse(body);
 
   const { data: product, error } = await supabase
@@ -148,7 +167,11 @@ async function handleUpdateProduct(supabase: SupabaseClient, productId: string, 
   return success(product, corsHeaders);
 }
 
-async function handleDeleteProduct(supabase: SupabaseClient, productId: string, corsHeaders: any) {
+async function handleDeleteProduct(
+  supabase: SupabaseClient,
+  productId: string,
+  corsHeaders: any,
+) {
   const { error } = await supabase
     .from("products")
     .delete()
@@ -161,7 +184,11 @@ async function handleDeleteProduct(supabase: SupabaseClient, productId: string, 
   return success({ deleted: true }, corsHeaders);
 }
 
-const handler = async (req: Request, _validatedData: any, corsHeaders: Headers) => {
+const handler = async (
+  req: Request,
+  _validatedData: any,
+  corsHeaders: Headers,
+) => {
   try {
     const { supabase, user } = await verifyAdminAndGetServiceClient(req);
     console.log("Admin user verified");
@@ -213,7 +240,12 @@ const handler = async (req: Request, _validatedData: any, corsHeaders: Headers) 
   }
 };
 
-serve(withValidation({
-  allowedMethods: ["POST", "GET"],
-  requireAuth: true
-}, handler));
+serve(
+  withValidation(
+    {
+      allowedMethods: ["POST", "GET"],
+      requireAuth: true,
+    },
+    handler,
+  ),
+);

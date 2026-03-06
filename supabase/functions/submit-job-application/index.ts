@@ -132,7 +132,7 @@ async function checkRateLimit(
   return { allowed: true };
 }
 
-type JobApplicationRequest = z.infer<typeof jobApplicationSchema>;
+type JobApplicationRequest = ReturnType<typeof jobApplicationSchema.parse>;
 
 const handler = async (req: Request, validatedData: JobApplicationRequest | null, corsHeaders: Headers) => {
   const corsObj = Object.fromEntries(corsHeaders);

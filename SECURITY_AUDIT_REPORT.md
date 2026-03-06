@@ -14,14 +14,15 @@ This second security audit was performed against the complete source code of the
 
 ### Finding Totals
 
-| Severity     | Count | Status              |
-| ------------ | ----- | ------------------- |
-| 🔴 Critical  | 1     | ✅ Fixed             |
-| 🟠 High      | 4     | ✅ Fixed             |
-| 🟡 Medium    | 8     | ⚠️ Partially Open  |
-| 🟢 Low / Info| 6     | ℹ️ Informational   |
+| Severity      | Count | Status            |
+| ------------- | ----- | ----------------- |
+| 🔴 Critical   | 1     | ✅ Fixed          |
+| 🟠 High       | 4     | ✅ Fixed          |
+| 🟡 Medium     | 8     | ⚠️ Partially Open |
+| 🟢 Low / Info | 6     | ℹ️ Informational  |
 
 ### Key Positive Findings
+
 - All hardcoded credential fallbacks removed ✅
 - Server-side price verification is enforced — client-supplied prices are cross-checked against the database ✅
 - Redis-based rate limiting with sliding window algorithm deployed on all critical endpoints ✅
@@ -71,6 +72,7 @@ Supabase Edge Functions are serverless and restart frequently (cold starts, depl
 With 6-digit numeric codes (1,000,000 combinations) and no persistent lockout, a distributed/timed brute force attack is practical.
 
 **Proof of Concept:**
+
 ```text
 Attacker sends 4 invalid codes → near lockout threshold
 Wait ~3 min for function cold start → Map cleared
@@ -79,6 +81,7 @@ Repeat 250,000 times → statistically ~25% chance of success
 ```
 
 **Remediation (Priority: Immediate):**
+
 1. Move failed-attempt tracking to the existing `failed_login_attempts` database table — it already exists from the security hardening migration
 2. Alternatively use Redis (already available via Upstash) with a persistent key like `2fa:lockout:{userId}`
 3. Never rely on in-memory state for security controls in stateless/serverless functions
@@ -105,7 +108,7 @@ When Redis credentials are absent or when the Redis circuit-breaker opens (after
 ```typescript
 // rateLimit.ts:116-124
 if (!redis) {
-  console.warn('[RateLimit] Redis not available, using fallback behavior');
+  console.warn("[RateLimit] Redis not available, using fallback behavior");
   // Allow but with a warning - this is acceptable for availability
   return {
     allowed: true,
@@ -118,6 +121,7 @@ if (!redis) {
 This means during a Redis outage (or after 3 consecutive Redis errors), **all rate limiting on all endpoints is disabled** — including the 2FA verification endpoint (5/15min), password reset (3/5min), and checkout (10/min). A targeted Redis DDoS or misconfiguration would open these attack doors simultaneously.
 
 **Remediation:**
+
 1. On Redis failure, fall back to the **database-level rate limiter** (`check_rate_limit_db` function already exists in the security hardening migration) rather than failing open
 2. For critical auth endpoints, consider temporarily **blocking all requests** rather than allowing unlimited access
 3. Alert on Redis circuit-breaker opening via logging/monitoring
@@ -152,6 +156,7 @@ const { data: existingOrder } = await supabase
 ```
 
 However, the order is created with:
+
 ```typescript
 // stripe-webhook/index.ts:277
 notes: session.metadata?.delivery_notes || `stripe_session:${session.id}`,
@@ -160,6 +165,7 @@ notes: session.metadata?.delivery_notes || `stripe_session:${session.id}`,
 If `delivery_notes` is present in the session metadata, the `notes` field is set to the delivery notes — **not** the session ID. On any subsequent webhook delivery (Stripe retries for up to 3 days if it doesn't receive a 2xx), the deduplication check fails (no match), and a **second order is created**, charging the customer and double-depleting inventory.
 
 **Remediation:**
+
 1. Use a **dedicated column** for idempotency tracking (`stripe_session_id TEXT UNIQUE`) on the `orders` table rather than the `notes` free-text field
 2. At minimum, always store the session ID in a separate field alongside delivery notes:
 
@@ -197,6 +203,7 @@ Supabase Edge Functions **do not automatically set `NODE_ENV`**. Unless this var
 ```
 
 **Proof of Concept:**
+
 ```bash
 # Attacker sends forged "checkout.session.completed" if NODE_ENV isn't set
 curl -X POST https://[project].supabase.co/functions/v1/stripe-webhook \
@@ -205,6 +212,7 @@ curl -X POST https://[project].supabase.co/functions/v1/stripe-webhook \
 ```
 
 **Remediation:**
+
 1. **Remove the `NODE_ENV` check entirely** — always enforce signature verification
 2. If you need a development bypass, use a dedicated env var like `STRIPE_SKIP_SIGNATURE=true` and explicitly document it
 3. If `STRIPE_WEBHOOK_SECRET` is missing, always reject the request
@@ -212,7 +220,9 @@ curl -X POST https://[project].supabase.co/functions/v1/stripe-webhook \
 ```typescript
 // Recommended: always verify
 if (!webhookSecret || !signature) {
-  return new Response(JSON.stringify({ error: "Invalid request" }), { status: 400 });
+  return new Response(JSON.stringify({ error: "Invalid request" }), {
+    status: 400,
+  });
 }
 event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
 ```
@@ -229,20 +239,20 @@ event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
 The custom password reset OTP code is stored in plaintext in the `password_reset_codes` table:
 
 ```typescript
-await supabase
-  .from("password_reset_codes")
-  .insert({
-    email: email,
-    code: code,       // ← plaintext OTP stored directly
-    expires_at: expiresAt,
-    used: false,
-  });
+await supabase.from("password_reset_codes").insert({
+  email: email,
+  code: code, // ← plaintext OTP stored directly
+  expires_at: expiresAt,
+  used: false,
+});
 ```
 
 Any attacker who gains **read access** to the `password_reset_codes` table (via SQL injection, RLS policy misconfiguration, or a compromised database backup) can immediately extract valid reset codes and take over accounts. Additionally, the code is only 8 hex characters from a UUID (`crypto.randomUUID().substring(0, 8)`), giving approximately 16^8 = 4.3 billion combinations — weak compared to a properly random 32-byte hash.
 
 **Remediation:**
+
 1. Hash the OTP before storing it (use SHA-256 or bcrypt):
+
 ```typescript
 const rawCode = crypto.randomUUID().replace(/-/g, '').substring(0, 12).toUpperCase();
 const encoder = new TextEncoder();
@@ -252,6 +262,7 @@ const hashHex = Array.from(new Uint8Array(codeHash)).map(b => b.toString(16).pad
 // Store hash, send raw code
 await supabase.from("password_reset_codes").insert({ email, code_hash: hashHex, ... });
 ```
+
 2. Increase entropy: use `crypto.getRandomValues()` to generate a 6–8 byte random buffer rather than a UUID substring
 
 ---
@@ -273,17 +284,19 @@ const [verificationPassword, setVerificationPassword] = useState("");
 
 // useAuthFlow.ts:103-105
 setVerificationEmail(validation.data.email);
-setVerificationPassword(validation.data.password);  // ← plaintext
+setVerificationPassword(validation.data.password); // ← plaintext
 setShowVerification(true);
 ```
 
 This password is also exported from the hook (`verificationPassword` in the return object at line 243), making it available to any parent component. Although React state is not persisted, it exists in memory and could appear in:
+
 - React DevTools (visible to any browser extension with DevTools access)
 - Memory dumps / heap snapshots
 - Accidentally logged by error tracking tools (Sentry, etc.)
 - Passed down the component tree unnecessarily
 
 **Remediation:**
+
 1. **Do not store the password in state after sign-in** — after `supabase.auth.signInWithPassword()` succeeds, Supabase already manages the session. Re-authentication is not needed for the verification step
 2. The verification step should use the existing authenticated session, not re-submit credentials
 3. If re-auth is truly needed, prompt the user to re-enter it at that point rather than caching it
@@ -313,6 +326,7 @@ const generateCacheSignature = (userId, isAdmin, timestamp) => {
 ```
 
 This hash uses **no secret key** and all inputs (`userId`, `isAdmin`, `timestamp`) are known to any attacker who can read sessionStorage. An attacker can:
+
 1. Read the cache entry
 2. Compute the same hash with `isAdmin: true` and a new timestamp
 3. Write the forged cache entry
@@ -320,11 +334,18 @@ This hash uses **no secret key** and all inputs (`userId`, `isAdmin`, `timestamp
 While server-side validation prevents actual unauthorized API access, the admin UI would be exposed for up to 1 minute (the cache duration), which may reveal sensitive order management controls and administrative information.
 
 **Remediation:**
+
 1. Use HMAC-SHA256 with a runtime secret key (generated once per session) for the signature:
+
 ```typescript
 const SESSION_SECRET = crypto.randomUUID(); // Generated on app load
-const signature = await crypto.subtle.sign('HMAC', hmacKey, encoder.encode(data));
+const signature = await crypto.subtle.sign(
+  "HMAC",
+  hmacKey,
+  encoder.encode(data),
+);
 ```
+
 2. Or, more simply — **eliminate the cache entirely** for admin state since `verify-admin` is a fast, lightweight function
 
 ---
@@ -339,19 +360,24 @@ const signature = await crypto.subtle.sign('HMAC', hmacKey, encoder.encode(data)
 When a request origin does not match the allowlist (localhost, `.vercel.app`, `.lovable.app`, `.replit.dev`), the CORS headers fall back to `'*'` (wildcard):
 
 ```typescript
-const origin = requestOrigin && isAllowedOrigin(requestOrigin) ? requestOrigin : '*';
+const origin =
+  requestOrigin && isAllowedOrigin(requestOrigin) ? requestOrigin : "*";
 ```
 
 This means requests from **any unknown origin** receive `Access-Control-Allow-Origin: *`, bypassing the intent of the allowlist. This exposes all edge functions (including authenticated ones) to cross-origin requests from any domain.
 
 **Remediation:**
+
 1. Return the **production custom domain** as the fallback, not `'*'`
 2. Or reject requests with non-matching origins:
+
 ```typescript
-const origin = requestOrigin && isAllowedOrigin(requestOrigin)
-  ? requestOrigin
-  : 'https://your-production-domain.com'; // Your actual domain
+const origin =
+  requestOrigin && isAllowedOrigin(requestOrigin)
+    ? requestOrigin
+    : "https://your-production-domain.com"; // Your actual domain
 ```
+
 3. Add your production domain explicitly to `allowedOrigins`
 
 ---
@@ -406,6 +432,7 @@ const syncGuestCartToDatabase = useCallback(async (uid) => {
 This can result in stale/invalid product IDs being inserted into the authenticated cart, which then fail silently or cause confusing errors at checkout.
 
 **Remediation:**
+
 1. Validate product availability before syncing: query `products` and filter out deleted or out-of-stock items
 2. Notify the user if items were removed: `"2 items from your guest cart were no longer available and were removed"`
 
@@ -431,6 +458,7 @@ const { data: signInData, error } = await supabase.auth.signInWithPassword({
 The `failed_login_attempts` table is never populated, and `check_account_lockout` is never called. The tables exist but are not integrated into the actual login flow.
 
 **Remediation:**
+
 1. Create a backend edge function for login that wraps `supabase.auth.signInWithPassword()` so it can enforce lockout and record failures server-side (client-side checks are bypassable)
 2. Or use a Supabase Auth Hook to run the lockout logic server-side on every sign-in attempt
 
@@ -457,6 +485,7 @@ Add a CSP header to `vercel.json`. For a React + Supabase + Stripe app, a starti
   "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com; frame-src https://js.stripe.com; connect-src 'self' https://*.supabase.co https://api.stripe.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;"
 }
 ```
+
 Note: `'unsafe-inline'` for scripts may need to be replaced with nonces or hashes once the CSP is tuned. Start in report-only mode (`Content-Security-Policy-Report-Only`) to identify violations.
 
 ---
@@ -487,6 +516,7 @@ await supabaseService.rpc('increment_product_stock', {
 Two concurrent checkout requests for the last unit of a product can both pass the stock check (both see `stock = 1`, both read `1 >= 1` as sufficient), both create orders, and both decrement — resulting in `stock = -1` (oversell).
 
 **Remediation:**
+
 1. Use `increment_product_stock` with a **conditional decrement**: only decrement if stock would remain ≥ 0
 2. Or use a single `SELECT ... FOR UPDATE` within a database transaction (via a stored procedure/RPC)
 
@@ -566,21 +596,21 @@ The checkout function cross-checks client-supplied prices against the database a
 
 ## Remediation Priority Matrix
 
-| Priority | ID       | Finding                                       | Effort | Impact   |
-| -------- | -------- | --------------------------------------------- | ------ | -------- |
-| **P0**   | CRIT-001 | 2FA in-memory lockout resets on cold start    | Low    | Critical |
-| **P0**   | HIGH-003 | Stripe webhook production detection via NODE_ENV | Low  | High     |
-| **P1**   | HIGH-002 | Stripe webhook deduplication can fail         | Low    | High     |
-| **P1**   | HIGH-004 | Password reset OTP stored in plaintext        | Medium | High     |
-| **P1**   | HIGH-001 | Rate limiting fails open on Redis outage      | Medium | High     |
-| **P2**   | MED-001  | Plaintext password in React state             | Low    | Medium   |
-| **P2**   | MED-007  | Missing Content Security Policy header        | Low    | Medium   |
-| **P2**   | MED-003  | CORS wildcard fallback for unknown origins    | Low    | Medium   |
-| **P3**   | MED-008  | Stock decrement TOCTOU race condition         | Medium | Medium   |
-| **P3**   | MED-006  | Account lockout function never called         | Medium | Medium   |
-| **P3**   | MED-005  | Guest cart sync without stock validation      | Low    | Low      |
-| **P4**   | MED-002  | Admin cache signature uses non-cryptographic hash | Low | Low    |
-| **P4**   | MED-004  | verify-admin leaks user email                 | Low    | Low      |
+| Priority | ID       | Finding                                           | Effort | Impact   |
+| -------- | -------- | ------------------------------------------------- | ------ | -------- |
+| **P0**   | CRIT-001 | 2FA in-memory lockout resets on cold start        | Low    | Critical |
+| **P0**   | HIGH-003 | Stripe webhook production detection via NODE_ENV  | Low    | High     |
+| **P1**   | HIGH-002 | Stripe webhook deduplication can fail             | Low    | High     |
+| **P1**   | HIGH-004 | Password reset OTP stored in plaintext            | Medium | High     |
+| **P1**   | HIGH-001 | Rate limiting fails open on Redis outage          | Medium | High     |
+| **P2**   | MED-001  | Plaintext password in React state                 | Low    | Medium   |
+| **P2**   | MED-007  | Missing Content Security Policy header            | Low    | Medium   |
+| **P2**   | MED-003  | CORS wildcard fallback for unknown origins        | Low    | Medium   |
+| **P3**   | MED-008  | Stock decrement TOCTOU race condition             | Medium | Medium   |
+| **P3**   | MED-006  | Account lockout function never called             | Medium | Medium   |
+| **P3**   | MED-005  | Guest cart sync without stock validation          | Low    | Low      |
+| **P4**   | MED-002  | Admin cache signature uses non-cryptographic hash | Low    | Low      |
+| **P4**   | MED-004  | verify-admin leaks user email                     | Low    | Low      |
 
 ---
 
@@ -589,6 +619,7 @@ The checkout function cross-checks client-supplied prices against the database a
 ### POC-001: 2FA Brute Force via Cold Start (CRIT-001)
 
 **Steps:**
+
 1. Sign in as a user with 2FA enabled; the `verify-2fa-code` function warms up
 2. Submit 4 invalid codes (one below the 5-attempt threshold) — observe `attemptsRemaining: 1`
 3. Wait approximately 3–5 minutes with no function traffic to trigger a cold start
@@ -602,6 +633,7 @@ The checkout function cross-checks client-supplied prices against the database a
 ### POC-002: Forged Stripe Webhook (HIGH-003)
 
 **Steps (environment where `NODE_ENV` is not explicitly set):**
+
 ```bash
 curl -X POST https://[project-ref].supabase.co/functions/v1/stripe-webhook \
   -H "Content-Type: application/json" \
@@ -620,6 +652,7 @@ curl -X POST https://[project-ref].supabase.co/functions/v1/stripe-webhook \
     }
   }'
 ```
+
 **Impact:** A fake "completed" checkout event creates a real order in the database for the target user, depleting inventory and potentially triggering order confirmation emails.
 
 ---
@@ -627,6 +660,7 @@ curl -X POST https://[project-ref].supabase.co/functions/v1/stripe-webhook \
 ### POC-003: Duplicate Stripe Order via Delivery Notes (HIGH-002)
 
 **Steps:**
+
 1. Complete a Stripe checkout with `delivery_notes` set (e.g., "Please leave at door")
 2. The webhook fires: `notes` is set to `"Please leave at door"`, NOT `"stripe_session:cs_xxx"`
 3. Stripe retries the webhook (standard retry on any non-2xx, or due to network issues)
@@ -672,23 +706,23 @@ curl -X POST https://[project-ref].supabase.co/functions/v1/stripe-webhook \
 
 ## Architecture Security Assessment
 
-| Control Area                 | Status              | Notes                                                        |
-| ---------------------------- | ------------------- | ------------------------------------------------------------ |
-| Authentication               | ✅ Good             | Supabase Auth + 2FA + email verification                     |
-| Session Management           | ⚠️ Acceptable      | sessionStorage (not httpOnly cookies)                        |
-| Authorization (RLS)          | ✅ Strong           | Comprehensive, correct `auth.uid()` policies                 |
-| Admin Authorization          | ✅ Server-verified  | DB checked, but client cache uses weak signature             |
-| Input Validation             | ✅ Good             | Zod schemas on frontend and backend                          |
-| SQL Injection                | ✅ Protected        | ORM/query builder throughout; no raw SQL in app code         |
-| XSS                          | ✅ Good             | DOMPurify used, CSP absent                                   |
-| CSRF                         | ✅ Mitigated        | JWT auth + Supabase client; SameSite not set (sessionStorage)|
-| Rate Limiting                | ⚠️ Partial         | Redis fails open; 2FA lockout not persistent                 |
-| Secrets Management           | ✅ Fixed            | No hardcoded credentials; env vars required                  |
-| Payment Security             | ⚠️ Partial         | Webhook signature check depends on NODE_ENV                  |
-| Audit Logging                | ⚠️ Partial         | Tables exist but not wired to login flow                     |
-| Error Handling               | ✅ Good             | Generic messages to clients; detailed server-side logs       |
-| Security Headers (HTTP)      | ⚠️ Partial         | Missing CSP; other headers present                           |
-| Dependency Management        | ⚠️ Unknown         | No automated scanning evident in CI/CD                       |
+| Control Area            | Status             | Notes                                                         |
+| ----------------------- | ------------------ | ------------------------------------------------------------- |
+| Authentication          | ✅ Good            | Supabase Auth + 2FA + email verification                      |
+| Session Management      | ⚠️ Acceptable      | sessionStorage (not httpOnly cookies)                         |
+| Authorization (RLS)     | ✅ Strong          | Comprehensive, correct `auth.uid()` policies                  |
+| Admin Authorization     | ✅ Server-verified | DB checked, but client cache uses weak signature              |
+| Input Validation        | ✅ Good            | Zod schemas on frontend and backend                           |
+| SQL Injection           | ✅ Protected       | ORM/query builder throughout; no raw SQL in app code          |
+| XSS                     | ✅ Good            | DOMPurify used, CSP absent                                    |
+| CSRF                    | ✅ Mitigated       | JWT auth + Supabase client; SameSite not set (sessionStorage) |
+| Rate Limiting           | ⚠️ Partial         | Redis fails open; 2FA lockout not persistent                  |
+| Secrets Management      | ✅ Fixed           | No hardcoded credentials; env vars required                   |
+| Payment Security        | ⚠️ Partial         | Webhook signature check depends on NODE_ENV                   |
+| Audit Logging           | ⚠️ Partial         | Tables exist but not wired to login flow                      |
+| Error Handling          | ✅ Good            | Generic messages to clients; detailed server-side logs        |
+| Security Headers (HTTP) | ⚠️ Partial         | Missing CSP; other headers present                            |
+| Dependency Management   | ⚠️ Unknown         | No automated scanning evident in CI/CD                        |
 
 ---
 

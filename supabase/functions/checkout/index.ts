@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
-  RATE_LIMITS
+  RATE_LIMITS,
 } from "../_shared/rateLimit.ts";
 import { withValidation } from "../_shared/withValidation.ts";
 
@@ -38,44 +38,155 @@ const CheckoutRequestSchema = z.object({
   delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
-type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
+type CheckoutRequest = ReturnType<typeof CheckoutRequestSchema.parse>;
 
-const handler = async (req: Request, validatedData: CheckoutRequest | null, corsHeaders: Headers) => {
+async function findAuthUserIdByEmail(
+  supabaseService: any,
+  email: string,
+): Promise<string | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const perPage = 200;
+
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await supabaseService.auth.admin.listUsers({
+      page,
+      perPage,
+    });
+
+    if (error) {
+      return null;
+    }
+
+    const users = data?.users ?? [];
+    const existing = users.find(
+      (user: { email?: string | null; id?: string }) =>
+        user.email?.toLowerCase() === normalizedEmail,
+    );
+
+    if (existing?.id) {
+      return existing.id;
+    }
+
+    if (users.length < perPage) {
+      break;
+    }
+  }
+
+  return null;
+}
+
+async function resolveGuestUserId(
+  supabaseService: any,
+  email: string,
+  fullName?: string,
+): Promise<string> {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const { data: existingProfile } = await supabaseService
+    .from("profiles")
+    .select("id")
+    .eq("email", normalizedEmail)
+    .maybeSingle();
+
+  if (existingProfile?.id) {
+    return existingProfile.id;
+  }
+
+  const existingAuthUserId = await findAuthUserIdByEmail(
+    supabaseService,
+    normalizedEmail,
+  );
+  if (existingAuthUserId) {
+    return existingAuthUserId;
+  }
+
+  const { data: created, error } = await supabaseService.auth.admin.createUser({
+    email: normalizedEmail,
+    email_confirm: true,
+    password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
+    user_metadata: {
+      full_name: fullName,
+      guest: true,
+    },
+  });
+
+  if (error) {
+    const message = error.message?.toLowerCase() || "";
+    if (message.includes("already") || message.includes("exists")) {
+      const retryAuthUserId = await findAuthUserIdByEmail(
+        supabaseService,
+        normalizedEmail,
+      );
+      if (retryAuthUserId) {
+        return retryAuthUserId;
+      }
+
+      const { data: retryProfile } = await supabaseService
+        .from("profiles")
+        .select("id")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+      if (retryProfile?.id) {
+        return retryProfile.id;
+      }
+    }
+    throw error;
+  }
+
+  if (!created?.user?.id) {
+    throw new Error("Unable to create guest user");
+  }
+
+  return created.user.id;
+}
+
+const handler = async (
+  req: Request,
+  validatedData: CheckoutRequest | null,
+  corsHeaders: Headers,
+) => {
+  const corsObj = Object.fromEntries(corsHeaders);
+
   try {
-    // Rate limit check - strict for checkout endpoints
-    const rateLimitResult = await checkCombinedRateLimit(req, 'checkout', RATE_LIMITS.CHECKOUT);
+    const rateLimitResult = await checkCombinedRateLimit(
+      req,
+      "checkout",
+      RATE_LIMITS.CHECKOUT,
+    );
     if (!rateLimitResult.allowed) {
-      console.log('[CHECKOUT] Rate limit exceeded');
-      return rateLimitExceededResponse(rateLimitResult, Object.fromEntries(corsHeaders));
+      console.log("[CHECKOUT] Rate limit exceeded");
+      return rateLimitExceededResponse(
+        rateLimitResult,
+        corsObj,
+      );
     }
 
     if (!validatedData) throw new Error("Missing validated data");
 
-    // Initialize Supabase service client for guest orders
     const supabaseService = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-
-    // Determine if this is a guest or authenticated checkout
-    const authHeader = req.headers.get('Authorization') || '';
+    const authHeader = req.headers.get("Authorization") || "";
     let userId: string | null = null;
     let userEmail: string | null = null;
 
-    if (authHeader.startsWith('Bearer ')) {
+    if (authHeader.startsWith("Bearer ")) {
       const supabaseClient = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_ANON_KEY") ?? "",
         {
           global: {
             headers: { Authorization: authHeader },
           },
-        }
+        },
       );
 
-      const token = authHeader.replace('Bearer ', '');
-      const { data: { user } } = await supabaseClient.auth.getUser(token);
+      const token = authHeader.replace("Bearer ", "");
+      const {
+        data: { user },
+      } = await supabaseClient.auth.getUser(token);
 
       if (user) {
         userId = user.id;
@@ -83,7 +194,6 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
       }
     }
 
-    // Get shipping address details
     let shippingAddress: {
       email: string;
       phone?: string;
@@ -97,34 +207,35 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
     };
 
     if (validatedData.guest_shipping) {
-      // Guest checkout - use provided shipping info
       shippingAddress = validatedData.guest_shipping;
       userEmail = validatedData.guest_shipping.email;
     } else if (validatedData.customer_address_id && userId) {
-      // Authenticated user with saved address
       const { data: address, error: addressError } = await supabaseService
-        .from('customer_addresses')
-        .select('*')
-        .eq('id', validatedData.customer_address_id)
-        .eq('user_id', userId)
+        .from("customer_addresses")
+        .select("*")
+        .eq("id", validatedData.customer_address_id)
+        .eq("user_id", userId)
         .single();
 
       if (addressError || !address) {
         return new Response(
-          JSON.stringify({ error: 'Invalid shipping address selected.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({ error: "Invalid shipping address selected." }),
+          {
+            status: 400,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          },
         );
       }
 
       // Get user email from profile
       const { data: profile } = await supabaseService
-        .from('profiles')
-        .select('email')
-        .eq('id', userId)
+        .from("profiles")
+        .select("email")
+        .eq("id", userId)
         .single();
 
       shippingAddress = {
-        email: profile?.email || '',
+        email: profile?.email || "",
         phone: address.phone || undefined,
         full_name: address.full_name,
         address_line1: address.address_line1,
@@ -136,10 +247,15 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
       };
     } else {
       return new Response(
-        JSON.stringify({ error: 'Shipping address is required.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: "Shipping address is required." }),
+        {
+          status: 400,
+          headers: { ...corsObj, "Content-Type": "application/json" },
+        },
       );
     }
+
+    const isGuestCheckout = !userId;
 
     // Verify product prices and calculate totals
     let subtotal = 0;
@@ -148,15 +264,18 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
     for (const item of validatedData.items) {
       // Fetch actual product data from database
       const { data: product, error: productError } = await supabaseService
-        .from('products')
-        .select('name, price, stock')
-        .eq('id', item.product_id)
+        .from("products")
+        .select("name, price, stock")
+        .eq("id", item.product_id)
         .single();
 
       if (productError || !product) {
         return new Response(
-          JSON.stringify({ error: 'Invalid product in cart' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({ error: "Invalid product in cart" }),
+          {
+            status: 400,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          },
         );
       }
 
@@ -167,13 +286,13 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
 
       if (item.variant_id) {
         const { data: variant } = await supabaseService
-          .from('product_variants')
-          .select('price_adjustment, size, color')
-          .eq('id', item.variant_id)
+          .from("product_variants")
+          .select("price_adjustment, size, color")
+          .eq("id", item.variant_id)
           .single();
 
         if (variant) {
-          expectedPrice += (variant.price_adjustment || 0);
+          expectedPrice += variant.price_adjustment || 0;
           variantSize = variant.size;
           variantColor = variant.color;
         }
@@ -181,8 +300,13 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
 
       if (Math.abs(item.price - expectedPrice) > 0.01) {
         return new Response(
-          JSON.stringify({ error: 'Price mismatch detected. Please refresh and try again.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({
+            error: "Price mismatch detected. Please refresh and try again.",
+          }),
+          {
+            status: 400,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          },
         );
       }
 
@@ -190,7 +314,10 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
       if (product.stock < item.quantity) {
         return new Response(
           JSON.stringify({ error: `Insufficient stock for ${product.name}` }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          {
+            status: 400,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          },
         );
       }
 
@@ -208,8 +335,8 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
 
     // Apply discount code atomically using database function with row-level locking
     if (validatedData.discount_code) {
-      const { data: discountResult, error: discountError } = await supabaseService
-        .rpc('apply_discount_code', {
+      const { data: discountResult, error: discountError } =
+        await supabaseService.rpc("apply_discount_code", {
           p_code: validatedData.discount_code,
           p_order_amount: subtotal,
         });
@@ -220,13 +347,10 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
         const result = discountResult[0];
 
         if (result.error_message) {
-          return new Response(
-            JSON.stringify({ error: result.error_message }),
-            {
-              status: 400,
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            }
-          );
+          return new Response(JSON.stringify({ error: result.error_message }), {
+            status: 400,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          });
         } else {
           discount_amount = result.discount_amount;
           discount_code_id = result.discount_id;
@@ -238,9 +362,9 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
     let shipping_cost = 9.99;
     if (validatedData.shipping_method_id) {
       const { data: shippingMethod } = await supabaseService
-        .from('shipping_methods')
-        .select('base_cost')
-        .eq('id', validatedData.shipping_method_id)
+        .from("shipping_methods")
+        .select("base_cost")
+        .eq("id", validatedData.shipping_method_id)
         .single();
 
       if (shippingMethod) {
@@ -252,19 +376,33 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
 
     const tax_rate = 0.08; // 8% tax rate
     const tax_amount = (subtotal - discount_amount) * tax_rate;
-    const total_amount = subtotal - discount_amount + shipping_cost + tax_amount;
+    const total_amount =
+      subtotal - discount_amount + shipping_cost + tax_amount;
 
     // Generate order number
     const order_number = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
-    // Generate guest user ID for guest orders
-    const guestUserId = userId || `guest_${crypto.randomUUID()}`;
+    // Resolve a real auth user for guest orders to satisfy FK constraints.
+    if (!userId && userEmail) {
+      userId = await resolveGuestUserId(
+        supabaseService,
+        userEmail,
+        shippingAddress.full_name,
+      );
+    }
+
+    if (!userId) {
+      return new Response(
+        JSON.stringify({ error: "Unable to resolve customer identity." }),
+        { status: 400, headers: { ...corsObj, "Content-Type": "application/json" } },
+      );
+    }
 
     // Create order in database
     const { data: orderData, error: orderError } = await supabaseService
-      .from('orders')
+      .from("orders")
       .insert({
-        user_id: guestUserId,
+        user_id: userId,
         order_number,
         subtotal,
         discount_amount,
@@ -272,7 +410,7 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
         shipping_cost,
         tax_amount,
         total_amount,
-        status: 'pending',
+        status: "pending",
         shipping_address_line1: shippingAddress.address_line1,
         shipping_address_line2: shippingAddress.address_line2 || null,
         shipping_city: shippingAddress.city,
@@ -280,13 +418,15 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
         shipping_postal_code: shippingAddress.postal_code,
         shipping_country: shippingAddress.country,
         shipping_method_id: validatedData.shipping_method_id || null,
-        notes: validatedData.delivery_notes || (shippingAddress.phone ? `Phone: ${shippingAddress.phone}` : null),
+        notes:
+          validatedData.delivery_notes ||
+          (shippingAddress.phone ? `Phone: ${shippingAddress.phone}` : null),
       })
       .select()
       .single();
 
     if (orderError) {
-      console.error('Order creation error:', orderError);
+      console.error("Order creation error:", orderError);
       throw new Error("Unable to create order");
     }
 
@@ -302,44 +442,41 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
     }));
 
     const { error: itemsError } = await supabaseService
-      .from('order_items')
+      .from("order_items")
       .insert(orderItems);
 
     if (itemsError) {
-      console.error('Order items error:', itemsError);
+      console.error("Order items error:", itemsError);
       throw new Error("Unable to create order items");
     }
 
     // Update stock atomically
     for (const item of validatedItems) {
       if (item.variant_id) {
-        await supabaseService.rpc('increment_variant_stock', {
+        await supabaseService.rpc("increment_variant_stock", {
           p_variant_id: item.variant_id,
-          p_quantity_change: -item.quantity
+          p_quantity_change: -item.quantity,
         });
       } else {
-        await supabaseService.rpc('increment_product_stock', {
+        await supabaseService.rpc("increment_product_stock", {
           p_product_id: item.product_id,
-          p_quantity_change: -item.quantity
+          p_quantity_change: -item.quantity,
         });
       }
     }
 
-    // Clear user's cart if authenticated
-    if (userId) {
-      await supabaseService
-        .from('cart_items')
-        .delete()
-        .eq('user_id', userId);
+    // Clear cart only for authenticated checkouts.
+    if (!isGuestCheckout && userId) {
+      await supabaseService.from("cart_items").delete().eq("user_id", userId);
     }
 
     // Send order confirmation email
     try {
-      await supabaseService.functions.invoke('send-order-confirmation', {
+      await supabaseService.functions.invoke("send-order-confirmation", {
         body: {
-          type: 'confirmation',
+          type: "confirmation",
           order_id: orderData.id,
-          guest_email: !userId ? shippingAddress.email : undefined,
+          guest_email: isGuestCheckout ? shippingAddress.email : undefined,
         },
       });
     } catch (emailError) {
@@ -349,26 +486,26 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
     // Send admin notification
     try {
       const { data: adminRoles } = await supabaseService
-        .from('user_roles')
-        .select('user_id')
-        .eq('role', 'admin');
+        .from("user_roles")
+        .select("user_id")
+        .eq("role", "admin");
 
       if (adminRoles && adminRoles.length > 0) {
-        const userIds = adminRoles.map(r => r.user_id);
+        const userIds = adminRoles.map((r) => r.user_id);
         const { data: adminProfiles } = await supabaseService
-          .from('profiles')
-          .select('email')
-          .in('id', userIds);
+          .from("profiles")
+          .select("email")
+          .in("id", userIds);
 
         if (adminProfiles && adminProfiles.length > 0) {
-          await supabaseService.functions.invoke('send-order-confirmation', {
+          await supabaseService.functions.invoke("send-order-confirmation", {
             body: {
-              type: 'admin_order_notification',
+              type: "admin_order_notification",
               orderNumber: order_number,
               orderAmount: total_amount,
-              customerEmail: shippingAddress.email || 'Guest',
-              adminEmails: adminProfiles.map(p => p.email).filter(Boolean)
-            }
+              customerEmail: shippingAddress.email || "Guest",
+              adminEmails: adminProfiles.map((p) => p.email).filter(Boolean),
+            },
           });
         }
       }
@@ -384,28 +521,36 @@ const handler = async (req: Request, validatedData: CheckoutRequest | null, cors
         total_amount,
       }),
       {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+        headers: { ...corsObj, "Content-Type": "application/json" },
+      },
     );
   } catch (error: any) {
     const errorId = crypto.randomUUID();
-    console.error('Checkout error:', error);
+    console.error("Checkout error:", error);
 
     return new Response(
       JSON.stringify({
-        error: 'Unable to process checkout. Please try again.',
-        errorId
+        error: "Unable to process checkout. Please try again.",
+        errorId,
       }),
       {
         status: 500,
-        headers: { ...Object.fromEntries(corsHeaders), 'Content-Type': 'application/json' },
-      }
+        headers: {
+          ...corsObj,
+          "Content-Type": "application/json",
+        },
+      },
     );
   }
 };
 
-serve(withValidation({
-  allowedMethods: ["POST"],
-  schema: CheckoutRequestSchema,
-  requireAuth: false
-}, handler));
+serve(
+  withValidation(
+    {
+      allowedMethods: ["POST"],
+      schema: CheckoutRequestSchema,
+      requireAuth: false,
+    },
+    handler,
+  ),
+);
