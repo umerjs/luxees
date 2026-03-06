@@ -60,6 +60,9 @@ const AdminOrders = () => {
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignOrderId, setAssignOrderId] = useState<string | null>(null);
+  const [assignOrderNumber, setAssignOrderNumber] = useState<string | null>(null);
   const { isAdmin } = useAdminAuth();
 
   const { recentOrders } = useAdminOrderTracking(isAdmin);
