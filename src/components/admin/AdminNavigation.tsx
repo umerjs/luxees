@@ -60,14 +60,10 @@ export function AdminNavigation() {
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  // Close mobile menu on route change
   useEffect(() => {
-    if (menuOpen) {
-      const timer = setTimeout(() => {
-        setMenuOpen(false);
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, [location.pathname, menuOpen]);
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
