@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.ts";
 
 /* Cozy Input & Select */
 .input-cozy,
@@ -60,32 +59,22 @@ All colors MUST be HSL.
     --tertiary: 20 70% 55%;
     --warm-cream: 40 50% 96%;
     --soft-peach: 25 70% 88%;
-    --gradient-primary: linear-gradient(
-      135deg,
-      hsl(25 85% 58%) 0%,
-      hsl(35 75% 62%) 100%
-    );
-    --gradient-secondary: linear-gradient(
-      135deg,
-      hsl(35 75% 62%) 0%,
-      hsl(45 70% 65%) 100%
-    );
-    --gradient-hero: linear-gradient(
-      135deg,
-      hsl(25 85% 58% / 0.08) 0%,
-      hsl(35 75% 62% / 0.08) 100%
-    );
-    --gradient-card: linear-gradient(
-      135deg,
-      hsl(30 50% 98%) 0%,
-      hsl(28 45% 97%) 100%
-    );
-    --gradient-warm: linear-gradient(
-      180deg,
-      hsl(28 40% 98%) 0%,
-      hsl(30 50% 96%) 50%,
-      hsl(35 45% 95%) 100%
-    );
+    --gradient-primary: linear-gradient(135deg,
+        hsl(25 85% 58%) 0%,
+        hsl(35 75% 62%) 100%);
+    --gradient-secondary: linear-gradient(135deg,
+        hsl(35 75% 62%) 0%,
+        hsl(45 70% 65%) 100%);
+    --gradient-hero: linear-gradient(135deg,
+        hsl(25 85% 58% / 0.08) 0%,
+        hsl(35 75% 62% / 0.08) 100%);
+    --gradient-card: linear-gradient(135deg,
+        hsl(30 50% 98%) 0%,
+        hsl(28 45% 97%) 100%);
+    --gradient-warm: linear-gradient(180deg,
+        hsl(28 40% 98%) 0%,
+        hsl(30 50% 96%) 50%,
+        hsl(35 45% 95%) 100%);
     --glass-bg: hsl(30 50% 98% / 0.85);
     --glass-border: hsl(30 30% 88% / 0.3);
     --shadow-sm: 0 2px 12px hsl(28 25% 25% / 0.06);
@@ -98,55 +87,37 @@ All colors MUST be HSL.
     --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
     /* Admin Panel Design Tokens - Synchronized with Storefront Warm Theme */
-    --admin-gradient-primary: linear-gradient(
-      135deg,
-      hsl(25 85% 58%) 0%,
-      hsl(35 75% 62%) 100%
-    );
-    --admin-gradient-secondary: linear-gradient(
-      135deg,
-      hsl(35 75% 62%) 0%,
-      hsl(45 70% 65%) 100%
-    );
-    --admin-gradient-success: linear-gradient(
-      135deg,
-      hsl(142 70% 45%) 0%,
-      hsl(142 60% 55%) 100%
-    );
-    --admin-gradient-warning: linear-gradient(
-      135deg,
-      hsl(45 90% 55%) 0%,
-      hsl(35 85% 55%) 100%
-    );
-    --admin-gradient-danger: linear-gradient(
-      135deg,
-      hsl(0 75% 55%) 0%,
-      hsl(350 70% 50%) 100%
-    );
-    --admin-gradient-info: linear-gradient(
-      135deg,
-      hsl(199 85% 55%) 0%,
-      hsl(180 75% 50%) 100%
-    );
-    --admin-bg: linear-gradient(
-      180deg,
-      hsl(28 40% 98%) 0%,
-      hsl(30 50% 96%) 50%,
-      hsl(35 45% 95%) 100%
-    );
+    --admin-gradient-primary: linear-gradient(135deg,
+        hsl(25 85% 58%) 0%,
+        hsl(35 75% 62%) 100%);
+    --admin-gradient-secondary: linear-gradient(135deg,
+        hsl(35 75% 62%) 0%,
+        hsl(45 70% 65%) 100%);
+    --admin-gradient-success: linear-gradient(135deg,
+        hsl(142 70% 45%) 0%,
+        hsl(142 60% 55%) 100%);
+    --admin-gradient-warning: linear-gradient(135deg,
+        hsl(45 90% 55%) 0%,
+        hsl(35 85% 55%) 100%);
+    --admin-gradient-danger: linear-gradient(135deg,
+        hsl(0 75% 55%) 0%,
+        hsl(350 70% 50%) 100%);
+    --admin-gradient-info: linear-gradient(135deg,
+        hsl(199 85% 55%) 0%,
+        hsl(180 75% 50%) 100%);
+    --admin-bg: linear-gradient(180deg,
+        hsl(28 40% 98%) 0%,
+        hsl(30 50% 96%) 50%,
+        hsl(35 45% 95%) 100%);
     --admin-card: hsl(0 0% 100%);
     --admin-shadow: 0 4px 24px hsl(25 25% 25% / 0.06);
     --admin-shadow-lg: 0 12px 48px hsl(25 25% 25% / 0.1);
-    --sale-gradient: linear-gradient(
-      135deg,
-      hsl(0 85% 55%) 0%,
-      hsl(35 90% 55%) 100%
-    );
-    --promo-gradient: linear-gradient(
-      135deg,
-      hsl(25 85% 58%) 0%,
-      hsl(35 75% 62%) 100%
-    );
+    --sale-gradient: linear-gradient(135deg,
+        hsl(0 85% 55%) 0%,
+        hsl(35 90% 55%) 100%);
+    --promo-gradient: linear-gradient(135deg,
+        hsl(25 85% 58%) 0%,
+        hsl(35 75% 62%) 100%);
   }
 
   .dark {
@@ -179,34 +150,26 @@ All colors MUST be HSL.
     --ring: 25 85% 58%;
 
     /* Dark mode adjustments */
-    --gradient-hero: linear-gradient(
-      135deg,
-      hsl(25 85% 58% / 0.12) 0%,
-      hsl(35 75% 62% / 0.12) 100%
-    );
-    --gradient-card: linear-gradient(
-      135deg,
-      hsl(28 20% 16%) 0%,
-      hsl(28 20% 18%) 100%
-    );
-    --gradient-warm: linear-gradient(
-      180deg,
-      hsl(28 15% 12%) 0%,
-      hsl(28 18% 14%) 50%,
-      hsl(28 20% 16%) 100%
-    );
+    --gradient-hero: linear-gradient(135deg,
+        hsl(25 85% 58% / 0.12) 0%,
+        hsl(35 75% 62% / 0.12) 100%);
+    --gradient-card: linear-gradient(135deg,
+        hsl(28 20% 16%) 0%,
+        hsl(28 20% 18%) 100%);
+    --gradient-warm: linear-gradient(180deg,
+        hsl(28 15% 12%) 0%,
+        hsl(28 18% 14%) 50%,
+        hsl(28 20% 16%) 100%);
     --glass-bg: hsl(28 20% 16% / 0.85);
     --glass-border: hsl(28 20% 28% / 0.3);
     --shadow-glow: 0 0 32px hsl(25 85% 58% / 0.4);
     --shadow-soft: 0 4px 24px hsl(25 70% 70% / 0.15);
 
     /* Admin Panel Dark Mode */
-    --admin-bg: linear-gradient(
-      180deg,
-      hsl(28 15% 12%) 0%,
-      hsl(28 18% 14%) 50%,
-      hsl(28 20% 16%) 100%
-    );
+    --admin-bg: linear-gradient(180deg,
+        hsl(28 15% 12%) 0%,
+        hsl(28 18% 14%) 50%,
+        hsl(28 20% 16%) 100%);
     --admin-card: hsl(28 20% 16%);
     --admin-shadow: 0 4px 24px hsl(28 30% 5% / 0.3);
     --admin-shadow-lg: 0 12px 48px hsl(28 30% 5% / 0.4);
@@ -248,6 +211,7 @@ All colors MUST be HSL.
   }
 
   @media (hover: none) and (pointer: coarse) {
+
     button,
     a,
     input,
@@ -259,6 +223,7 @@ All colors MUST be HSL.
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -429,53 +394,117 @@ All colors MUST be HSL.
   }
 
   @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   @keyframes gradientX {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+
+    50% {
+      background-position: 100% 50%;
+    }
   }
 
   @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    0% {
+      transform: translateX(-100%);
+    }
+
+    100% {
+      transform: translateX(100%);
+    }
   }
 
   @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-4px);
+    }
   }
 
   @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
+
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
   }
 
   @keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes slideInLeft {
-    from { opacity: 0; transform: translateX(-50px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 
   @keyframes slideInRight {
-    from { opacity: 0; transform: translateX(50px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(50px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 
   @keyframes scaleIn {
-    from { opacity: 0; transform: scale(0.9); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   .text-gradient {

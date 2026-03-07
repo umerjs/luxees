@@ -1,23 +1,24 @@
-import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
+import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { logger } from "@/lib/logger";
 
 /**
  * Global error handler for React Query
  */
 function handleQueryError(error: unknown) {
-  const message = error instanceof Error
-    ? error.message
-    : (typeof error === 'object' && error !== null && 'message' in error)
-      ? (error as any).message
-      : 'An error occurred';
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null && "message" in error
+        ? (error as any).message
+        : "An error occurred";
 
   // Don't show toast for abort errors (user navigation)
-  if (error instanceof Error && error.name === 'AbortError') {
+  if (error instanceof Error && error.name === "AbortError") {
     return;
   }
 
-  logger.error('Query error', error);
+  logger.error("Query error", error);
   toast.error(message);
 }
 
@@ -25,8 +26,8 @@ function handleQueryError(error: unknown) {
  * Global error handler for mutations
  */
 function handleMutationError(error: unknown) {
-  const message = error instanceof Error ? error.message : 'Operation failed';
-  logger.error('Mutation error', error);
+  const message = error instanceof Error ? error.message : "Operation failed";
+  logger.error("Mutation error", error);
   toast.error(message);
 }
 
@@ -44,19 +45,19 @@ export const queryClient = new QueryClient({
       retry: (failureCount, error) => {
         // Don't retry on 4xx errors or abort errors
         if (error instanceof Error) {
-          if (error.name === 'AbortError') return false;
-          if (error.message.includes('4')) return false;
+          if (error.name === "AbortError") return false;
+          if (error.message.includes("4")) return false;
         }
         return failureCount < 1; // Faster failure, only 1 retry
       },
       refetchOnWindowFocus: false,
-      refetchOnMount: 'always',
-      refetchOnReconnect: 'always',
-      networkMode: 'offlineFirst', // Use cached data first
+      refetchOnMount: "always",
+      refetchOnReconnect: "always",
+      networkMode: "offlineFirst", // Use cached data first
     },
     mutations: {
       retry: false,
-      networkMode: 'online',
+      networkMode: "online",
     },
   },
 });

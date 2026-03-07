@@ -23,11 +23,11 @@ function redactSensitiveData(data: unknown): unknown {
     return data;
   }
 
-  if (typeof data === 'string') {
+  if (typeof data === "string") {
     // Redact if the string looks like it contains sensitive info
     for (const pattern of SENSITIVE_PATTERNS) {
       if (pattern.test(data)) {
-        return '[REDACTED]';
+        return "[REDACTED]";
       }
     }
     return data;
@@ -37,12 +37,18 @@ function redactSensitiveData(data: unknown): unknown {
     return data.map(redactSensitiveData);
   }
 
-  if (typeof data === 'object') {
+  if (typeof data === "object") {
     const redacted: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(
+      data as Record<string, unknown>,
+    )) {
       // Check if key name suggests sensitive data
-      const isSensitiveKey = SENSITIVE_PATTERNS.some(pattern => pattern.test(key));
-      redacted[key] = isSensitiveKey ? '[REDACTED]' : redactSensitiveData(value);
+      const isSensitiveKey = SENSITIVE_PATTERNS.some((pattern) =>
+        pattern.test(key),
+      );
+      redacted[key] = isSensitiveKey
+        ? "[REDACTED]"
+        : redactSensitiveData(value);
     }
     return redacted;
   }
@@ -53,15 +59,19 @@ function redactSensitiveData(data: unknown): unknown {
 /**
  * Format error for logging
  */
-function formatError(error: unknown): { message: string; stack?: string; details?: unknown } {
+function formatError(error: unknown): {
+  message: string;
+  stack?: string;
+  details?: unknown;
+} {
   if (error instanceof Error) {
     return {
       message: error.message,
       stack: isDevelopment ? error.stack : undefined,
-      details: 'cause' in error ? redactSensitiveData(error.cause) : undefined,
+      details: "cause" in error ? redactSensitiveData(error.cause) : undefined,
     };
   }
-  
+
   return {
     message: String(error),
     details: redactSensitiveData(error),
@@ -72,7 +82,11 @@ export const logger = {
   /**
    * Log an error with optional context
    */
-  error: (message: string, error?: unknown, context?: Record<string, unknown>) => {
+  error: (
+    message: string,
+    error?: unknown,
+    context?: Record<string, unknown>,
+  ) => {
     const formattedError = error ? formatError(error) : undefined;
     const safeContext = context ? redactSensitiveData(context) : undefined;
 
@@ -81,7 +95,7 @@ export const logger = {
     } else {
       // In production, send to Sentry without sensitive data
       console.error(`[ERROR] ${message}`);
-      
+
       if (error instanceof Error) {
         Sentry.captureException(error, {
           tags: { context: message },
@@ -89,16 +103,16 @@ export const logger = {
         });
       } else {
         Sentry.captureMessage(message, {
-          level: 'error',
+          level: "error",
           extra: {
             error: formattedError,
-            ...safeContext as Record<string, unknown>,
+            ...(safeContext as Record<string, unknown>),
           },
         });
       }
     }
   },
-  
+
   /**
    * Log a warning with optional data
    */
@@ -109,12 +123,12 @@ export const logger = {
       console.warn(`[WARN] ${message}`, safeData);
     } else {
       Sentry.captureMessage(message, {
-        level: 'warning',
+        level: "warning",
         extra: { data: safeData },
       });
     }
   },
-  
+
   /**
    * Log info (development only)
    */
@@ -139,17 +153,19 @@ export const logger = {
    * Track a user action for analytics (non-PII)
    */
   track: (event: string, properties?: Record<string, unknown>) => {
-    const safeProperties = properties ? redactSensitiveData(properties) : undefined;
-    
+    const safeProperties = properties
+      ? redactSensitiveData(properties)
+      : undefined;
+
     if (isDevelopment) {
       console.log(`[TRACK] ${event}`, safeProperties);
     } else {
       // Send to analytics in production
       Sentry.addBreadcrumb({
-        category: 'user-action',
+        category: "user-action",
         message: event,
         data: safeProperties as Record<string, unknown>,
-        level: 'info',
+        level: "info",
       });
     }
   },

@@ -3,8 +3,6 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
 import { componentTagger } from "lovable-tagger";
-import tailwindcss from "tailwindcss";
-import autoprefixer from "autoprefixer";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -12,11 +10,6 @@ export default defineConfig(({ mode }) => ({
     host: "0.0.0.0",
     port: 5000,
     allowedHosts: true,
-  },
-  css: {
-    postcss: {
-      plugins: [tailwindcss(), autoprefixer()],
-    },
   },
   plugins: [
     react(),
@@ -130,15 +123,30 @@ export default defineConfig(({ mode }) => ({
     sourcemap: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          "react-vendor": ["react", "react-dom", "react-router-dom"],
-          "ui-vendor": [
-            "framer-motion",
-            "@radix-ui/react-dialog",
-            "@radix-ui/react-dropdown-menu",
-          ],
-          "form-vendor": ["react-hook-form", "zod", "@hookform/resolvers"],
-          "query-vendor": ["@tanstack/react-query"],
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+
+          const normalized = id.replaceAll("\\", "/");
+
+          if (normalized.includes("/@supabase/")) return "supabase";
+          if (normalized.includes("/@tanstack/")) return "tanstack";
+          if (
+            normalized.includes("/react-hook-form/") ||
+            normalized.includes("/@hookform/") ||
+            normalized.includes("/zod/")
+          ) {
+            return "forms";
+          }
+          if (
+            normalized.includes("/@radix-ui/") ||
+            normalized.includes("/framer-motion/") ||
+            normalized.includes("/lucide-react/")
+          ) {
+            return "ui-kit";
+          }
+          if (normalized.includes("/@tiptap/")) return "editor";
+          if (normalized.includes("/recharts/")) return "charts";
+          if (normalized.includes("/date-fns/")) return "date-utils";
         },
       },
     },
