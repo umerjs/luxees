@@ -70,7 +70,7 @@
         "vaul": "^0.9.9",
         "vite-plugin-pwa": "^1.1.0",
         "workbox-window": "^7.3.0",
-        "zod": "^4.3.6",
+        "zod": "3.23.8",
       },
       "devDependencies": {
         "@eslint/js": "^9.32.0",
@@ -1662,7 +1662,7 @@
 
     "yocto-queue": ["yocto-queue@0.1.0", "", {}, ""],
 
-    "zod": ["zod@4.3.6", "", {}, "sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg=="],
+    "zod": ["zod@3.23.8", "", {}, "sha512-XBx9AXhXktjUqnepgTiE5flcKIYWi/rme0Eaj+5Y0lftuGBq+jyRu/md4WnuxqgP1ubdpNCsYEYPxrzVHD8d6g=="],
 
     "@babel/core/semver": ["semver@6.3.1", "", { "bin": "bin/semver.js" }, ""],
 
