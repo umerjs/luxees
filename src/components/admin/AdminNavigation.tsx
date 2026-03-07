@@ -62,8 +62,11 @@ export function AdminNavigation() {
 
   // Close mobile menu on route change
   useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
+    if (menuOpen) {
+      const timer = setTimeout(() => setMenuOpen(false), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname, menuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {

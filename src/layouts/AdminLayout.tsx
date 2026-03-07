@@ -397,8 +397,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   // Close mobile menu on route change
   useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
+    if (mobileOpen) {
+      const timer = setTimeout(() => setMobileOpen(false), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname, mobileOpen]);
 
   const toggleGroup = useCallback((label: string) => {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
