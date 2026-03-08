@@ -104,11 +104,12 @@ export const SearchBar = ({
         // The ilike pattern is safely handled by Supabase's query builder
         const { data, error } = await supabase
           .from("products")
-          .select("id, name, category, price, sale_price, image_url")
+          .select("id, name, category, price, sale_price, image_url, description")
           .or(
-            `name.ilike.%${sanitizedQuery}%,category.ilike.%${sanitizedQuery}%`,
+            `name.ilike.%${sanitizedQuery}%,category.ilike.%${sanitizedQuery}%,description.ilike.%${sanitizedQuery}%`,
           )
-          .limit(6);
+          .gt("stock", 0)
+          .limit(8);
 
         if (!error && data) {
           setSuggestions(data);
