@@ -134,7 +134,7 @@ export const DbProductCard = ({
       </Link>
 
       {/* Product Info */}
-      <div className="p-3 flex-1 flex flex-col gap-1">
+      <div className="p-3 flex-1 flex flex-col gap-1 text-center">
         <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
           {category}
         </p>
@@ -144,7 +144,7 @@ export const DbProductCard = ({
           </h3>
         </Link>
 
-        <div className="flex items-baseline gap-1.5 mt-auto pt-1">
+        <div className="flex items-baseline gap-1.5 justify-center pt-1">
           <span className="font-bold text-sm text-foreground">
             {formatCurrency(price)}
           </span>
@@ -157,7 +157,7 @@ export const DbProductCard = ({
 
         {/* Rating */}
         {rating !== undefined && rating > 0 && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 justify-center">
             <div className="flex">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Star
@@ -176,24 +176,37 @@ export const DbProductCard = ({
           </div>
         )}
 
-        {/* Add to Cart — only when handler provided */}
-        {stockStatus.available && onAddToCart && (
-          <Button
-            size="sm"
-            onClick={(e) => {
-              e.preventDefault();
-              onAddToCart();
-            }}
-            className="w-full mt-2 h-9 text-xs font-semibold gradient-primary text-primary-foreground rounded-lg"
+        {/* Stock Status */}
+        <div className="flex items-center justify-center gap-1 mt-1">
+          <span
+            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+              stockStatus.available
+                ? "bg-green-500/10 text-green-600"
+                : "bg-destructive/10 text-destructive"
+            }`}
           >
-            <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
-            Add to Cart
-          </Button>
-        )}
+            <span className={`w-1.5 h-1.5 rounded-full ${stockStatus.available ? "bg-green-500" : "bg-destructive"}`} />
+            {stockStatus.available ? (stock <= 5 ? `Only ${stock} left` : "In Stock") : "Out of Stock"}
+          </span>
+        </div>
+
+        {/* Add to Cart */}
+        <Button
+          size="sm"
+          disabled={!stockStatus.available}
+          onClick={(e) => {
+            e.preventDefault();
+            onAddToCart?.();
+          }}
+          className="w-full mt-2 h-9 text-xs font-semibold gradient-primary text-primary-foreground rounded-lg disabled:opacity-50"
+        >
+          <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
+          {stockStatus.available ? "Add to Cart" : "Sold Out"}
+        </Button>
 
         {/* Low stock urgency */}
         {stock > 0 && stock <= 5 && (
-          <p className="text-[10px] text-amber-600 font-medium flex items-center gap-1 mt-1">
+          <p className="text-[10px] text-amber-600 font-medium flex items-center gap-1 justify-center mt-0.5">
             <AlertCircle className="h-3 w-3 flex-shrink-0" />
             Hurry! Limited stock
           </p>
