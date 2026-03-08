@@ -570,6 +570,36 @@ export type Database = {
         }
         Relationships: []
       }
+      employee_notes: {
+        Row: {
+          author_user_id: string
+          created_at: string
+          employee_user_id: string
+          id: string
+          note: string
+          note_type: string
+          updated_at: string
+        }
+        Insert: {
+          author_user_id: string
+          created_at?: string
+          employee_user_id: string
+          id?: string
+          note: string
+          note_type?: string
+          updated_at?: string
+        }
+        Update: {
+          author_user_id?: string
+          created_at?: string
+          employee_user_id?: string
+          id?: string
+          note?: string
+          note_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       failed_login_attempts: {
         Row: {
           created_at: string
@@ -1853,24 +1883,38 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          active: boolean
           created_at: string
+          hired_from_application_id: string | null
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
+          active?: boolean
           created_at?: string
+          hired_from_application_id?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
+          active?: boolean
           created_at?: string
+          hired_from_application_id?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_hired_from_application_id_fkey"
+            columns: ["hired_from_application_id"]
+            isOneToOne: false
+            referencedRelation: "job_applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
