@@ -8,7 +8,7 @@ interface ViewingIndicatorProps {
 /** Simulated "people viewing" social proof indicator */
 export const ViewingIndicator = ({ productId }: ViewingIndicatorProps) => {
   const [viewers, setViewers] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
     // Generate a consistent base count from product ID hash

@@ -25,7 +25,7 @@ const calcTimeLeft = (endsAt: string): TimeLeft | null => {
 
 export const SaleCountdown = ({ endsAt }: SaleCountdownProps) => {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(() => calcTimeLeft(endsAt));
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
     intervalRef.current = setInterval(() => {
