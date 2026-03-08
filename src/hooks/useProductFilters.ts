@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 
 export type SortOption = "newest" | "price-low" | "price-high" | "featured";
 export type AvailabilityOption = "all" | "in-stock" | "out-of-stock";
@@ -16,7 +17,12 @@ export const PRODUCT_SIZES = [
 ];
 
 export const useProductFilters = () => {
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get("category");
+
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    initialCategory ? [initialCategory] : [],
+  );
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
   const [selectedRatings, setSelectedRatings] = useState<number[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
@@ -24,6 +30,14 @@ export const useProductFilters = () => {
     useState<AvailabilityOption>("all");
   const [sortBy, setSortBy] = useState<string>("newest");
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Sync URL category param on navigation
+  useEffect(() => {
+    const cat = searchParams.get("category");
+    if (cat) {
+      setSelectedCategories([cat]);
+    }
+  }, [searchParams]);
 
   const toggleCategory = useCallback((category: string) => {
     setSelectedCategories((prev) => {
