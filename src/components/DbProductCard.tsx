@@ -134,7 +134,7 @@ export const DbProductCard = ({
       </Link>
 
       {/* Product Info */}
-      <div className="p-3 flex-1 flex flex-col gap-1 text-center">
+      <div className="p-3 flex-1 flex flex-col gap-1">
         <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
           {category}
         </p>
