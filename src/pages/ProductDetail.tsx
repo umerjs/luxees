@@ -1,6 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { RelatedProducts } from "@/components/RelatedProducts";
+import { SmartRelatedProducts } from "@/components/SmartRelatedProducts";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ReviewsList } from "@/components/ReviewsList";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
