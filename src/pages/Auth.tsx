@@ -309,7 +309,7 @@ export default function Auth() {
     showLogin2FA,
     login2FAEmail,
     login2FAUserId,
-  } = useAuthFlow();
+  } = useAuthFlow(searchParams.get("redirect") || undefined);
 
   const { settings } = useStoreSettings();
 
@@ -454,7 +454,7 @@ export default function Auth() {
                     <Login2FAView
                       email={login2FAEmail}
                       userId={login2FAUserId}
-                      onVerified={() => navigate("/", { replace: true })}
+                      onVerified={() => navigate(searchParams.get("redirect") || "/", { replace: true })}
                       onCancel={async () => {
                         await supabase.auth.signOut();
                         window.location.reload();

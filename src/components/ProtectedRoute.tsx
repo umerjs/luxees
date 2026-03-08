@@ -1,5 +1,5 @@
 import { useEffect, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 
@@ -11,11 +11,13 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
 
+  const location = useLocation();
+
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      navigate('/auth', { replace: true });
+      navigate(`/auth?redirect=${encodeURIComponent(location.pathname)}`, { replace: true });
     }
-  }, [isLoading, isAuthenticated, navigate]);
+  }, [isLoading, isAuthenticated, navigate, location.pathname]);
 
   if (isLoading) {
     return (

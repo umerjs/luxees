@@ -9,7 +9,7 @@ import { trackLogin, trackSignUp } from "@/lib/analytics";
  * useAuthFlow hook abstracts the complexity of sign-in, sign-up, 
  * email verification, and 2FA flows.
  */
-export const useAuthFlow = () => {
+export const useAuthFlow = (redirectTo?: string) => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -171,7 +171,7 @@ export const useAuthFlow = () => {
             } else {
                 toast.success("Welcome back!");
                 trackLogin('email');
-                navigate("/", { replace: true });
+                navigate(redirectTo || "/", { replace: true });
             }
         } catch (err: any) {
             toast.error("An error occurred during sign in");
