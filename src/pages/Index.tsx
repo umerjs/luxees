@@ -170,12 +170,12 @@ const Index = () => {
 
         <TrustBadges />
 
-        {/* CATEGORIES — horizontal scroll on mobile, grid on desktop */}
-        <section className="py-10 sm:py-16 md:py-20">
+        {/* CATEGORIES */}
+        <section className="py-12 sm:py-20 md:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8 sm:mb-12">
-                <motion.h2
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground"
+            <div className="text-center mb-10 sm:mb-14">
+              <motion.h2
+                className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-tight"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -183,12 +183,12 @@ const Index = () => {
                 Shop by{" "}
                 <span className="text-primary">Category</span>
               </motion.h2>
-              <p className="mt-2 text-sm sm:text-base text-muted-foreground">
+              <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-md mx-auto">
                 Curated with love — because every piece tells a story.
               </p>
             </div>
 
-            <div className="flex md:grid md:grid-cols-3 gap-3 sm:gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
+            <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
               {[
                 { img: product3, title: "Men", desc: "Bold & Refined", link: "/products?category=men" },
                 { img: product1, title: "Women", desc: "Graceful & Flowing", link: "/products?category=women" },
@@ -204,19 +204,20 @@ const Index = () => {
                 >
                   <Link
                     to={cat.link}
-                    className="block relative h-[50vh] sm:h-80 md:h-96 rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow group"
+                    className="block relative h-[55vh] sm:h-80 md:h-[28rem] rounded-2xl overflow-hidden group"
                   >
                     <img
                       src={cat.img}
                       alt={`${cat.title} Collection`}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-5">
-                      <h3 className="text-2xl font-bold text-white mb-0.5">{cat.title}</h3>
-                      <p className="text-sm text-white/75 mb-2">{cat.desc}</p>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-6">
+                      <h3 className="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight">{cat.title}</h3>
+                      <p className="text-sm text-white/70 mb-3">{cat.desc}</p>
+                      <span className="inline-flex items-center gap-2 text-xs font-bold text-white/90 uppercase tracking-wider group-hover:gap-3 transition-all">
                         Explore <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
