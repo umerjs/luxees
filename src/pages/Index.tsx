@@ -243,19 +243,7 @@ const Index = () => {
 
         <TrustBadges />
 
-        {/* Trending Products */}
-        <TrendingProducts limit={6} />
-
-        {/* Personalized Recommendations */}
-        <ProductRecommendations title="Recommended for You" limit={6} />
-
-        {/* Best Deals */}
-        <BestDeals limit={6} />
-
-        {/* Recently Viewed */}
-        <RecentlyViewedProducts />
-
-        {/* CATEGORIES – Cozy Cards with Depth */}
+        {/* CATEGORIES first — clear shopping intent drives higher engagement */}
         <section className="bg-background py-20 sm:py-28">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
@@ -427,6 +415,12 @@ const Index = () => {
             </motion.div>
           </div>
         </section>
+
+        {/* Discovery loop sections — keeps users browsing */}
+        <TrendingProducts limit={6} />
+        <BestDeals limit={6} />
+        <ProductRecommendations title="Recommended for You" limit={6} />
+        <RecentlyViewedProducts />
 
         {/* NEWSLETTER */}
         <section className="py-20 sm:py-28 bg-gradient-to-b from-amber-50/50 to-pink-50/50">

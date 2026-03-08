@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { getRecentlyViewedProducts } from "@/lib/recommendationEngine";
 import { DbProductCard } from "./DbProductCard";
+import { SectionHeader } from "./SectionHeader";
 import { Clock } from "lucide-react";
 
 interface RecentlyViewedProductsProps {
@@ -21,19 +22,22 @@ export const RecentlyViewedProducts = ({
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16">
+    <section className="py-10 md:py-14">
       <div className="container mx-auto px-4">
-        <div className="flex items-center gap-3 mb-8">
-          <Clock className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-2xl md:text-3xl font-bold">Recently Viewed</h2>
-        </div>
+        <SectionHeader
+          icon={Clock}
+          iconClassName="text-muted-foreground"
+          title="Recently Viewed"
+          subtitle="Pick up where you left off"
+          viewAllLink="/products"
+          viewAllLabel="Browse More"
+        />
 
-        {/* Horizontal scroll on mobile, grid on desktop */}
-        <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide md:grid md:grid-cols-4 lg:grid-cols-4 md:overflow-visible md:pb-0">
+        <div className="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide sm:grid sm:grid-cols-3 md:grid-cols-4 sm:overflow-visible sm:pb-0 sm:gap-5">
           {products.map((product) => (
             <div
               key={product.id}
-              className="flex-shrink-0 w-[60vw] sm:w-[45vw] md:w-auto snap-start"
+              className="flex-shrink-0 w-[44vw] sm:w-auto snap-start"
             >
               <DbProductCard
                 id={product.id}

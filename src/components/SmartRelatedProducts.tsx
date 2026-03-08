@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DbProductCard } from "./DbProductCard";
 import { Skeleton } from "./ui/skeleton";
+import { SectionHeader } from "./SectionHeader";
 import {
   rankProducts,
   getRecentlyViewedCategories,
@@ -24,7 +25,6 @@ export const SmartRelatedProducts = ({
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["smart-related", currentProductId, category],
     queryFn: async () => {
-      // Fetch a pool of candidates from the same + adjacent categories
       const { data, error } = await supabase
         .from("products")
         .select("*")
@@ -59,12 +59,13 @@ export const SmartRelatedProducts = ({
 
   if (isLoading) {
     return (
-      <section className="py-12 md:py-16 border-t">
+      <section className="py-10 md:py-14 border-t border-border/50">
         <div className="container mx-auto px-4">
-          <h2 className="text-2xl md:text-3xl font-bold mb-8">
-            You May Also Like
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+          <SectionHeader
+            title="You May Also Like"
+            subtitle="Handpicked based on style, price & your browsing"
+          />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-5">
             {Array.from({ length: limit }).map((_, i) => (
               <Skeleton key={i} className="aspect-[3/4] rounded-xl" />
             ))}
@@ -77,20 +78,19 @@ export const SmartRelatedProducts = ({
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16 border-t">
+    <section className="py-10 md:py-14 border-t border-border/50">
       <div className="container mx-auto px-4">
-        <h2 className="text-2xl md:text-3xl font-bold mb-2">
-          You May Also Like
-        </h2>
-        <p className="text-muted-foreground mb-8">
-          Handpicked based on style, price &amp; your browsing
-        </p>
+        <SectionHeader
+          title="You May Also Like"
+          subtitle="Handpicked based on style, price & your browsing"
+          viewAllLink="/products"
+        />
 
-        <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide md:grid md:grid-cols-3 lg:grid-cols-6 md:overflow-visible md:pb-0">
+        <div className="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible sm:pb-0 sm:gap-5">
           {products.map((product) => (
             <div
               key={product.id}
-              className="flex-shrink-0 w-[60vw] sm:w-[45vw] md:w-auto snap-start"
+              className="flex-shrink-0 w-[44vw] sm:w-auto snap-start"
             >
               <DbProductCard
                 id={product.id}
