@@ -113,7 +113,17 @@ export const DbProductCard = ({
             {!stockStatus.available ? "Out of Stock" : stock <= 5 ? `${stock} left` : "In Stock"}
           </div>
 
-          {/* Favorite Button — 44px touch target */}
+          {/* Rating Badge */}
+          {rating !== undefined && rating > 0 && (
+            <div className="absolute bottom-2 left-2 bg-background/80 backdrop-blur-sm text-[10px] font-semibold px-2 py-1 rounded-md flex items-center gap-1">
+              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              <span className="text-foreground">{rating.toFixed(1)}</span>
+              {reviewCount !== undefined && reviewCount > 0 && (
+                <span className="text-muted-foreground">({reviewCount})</span>
+              )}
+            </div>
+          )}
+
           <button
             onClick={handleToggleFavorite}
             disabled={loading}
@@ -161,26 +171,8 @@ export const DbProductCard = ({
           )}
         </div>
 
-        {/* Rating */}
-        {rating !== undefined && rating > 0 && (
-          <div className="flex items-center gap-1">
-            <div className="flex">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                  key={n}
-                  className={`h-3 w-3 ${
-                    n <= Math.round(rating)
-                      ? "fill-amber-400 text-amber-400"
-                      : "text-muted-foreground/20"
-                  }`}
-                />
-              ))}
-            </div>
-            {reviewCount !== undefined && reviewCount > 0 && (
-              <span className="text-[10px] text-muted-foreground">({reviewCount})</span>
-            )}
-          </div>
-        )}
+
+
 
         {/* Add to Cart */}
         <Button
