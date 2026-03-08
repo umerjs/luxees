@@ -156,9 +156,11 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
       });
 
       // Submit application via edge function
+      const isGeneral = jobId === "general";
       const { data, error } = await supabase.functions.invoke('submit-job-application', {
         body: {
-          jobPostingId: jobId,
+          jobPostingId: isGeneral ? null : jobId,
+          jobTitle: jobTitle,
           fullName: formData.fullName,
           email: formData.email,
           phone: formData.phone || undefined,
