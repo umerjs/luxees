@@ -344,9 +344,12 @@ export default function Auth() {
     );
   }
 
+  // Hide navigation during verification/2FA to prevent bypass
+  const showNavigation = !showVerification && !showLogin2FA;
+
   return (
     <>
-      <Navigation />
+      {showNavigation && <Navigation />}
 
       <main className="min-h-screen bg-slate-50 dark:bg-slate-950 relative overflow-hidden">
         {/* Floating Decorative Orbs */}
