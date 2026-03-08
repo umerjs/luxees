@@ -9,6 +9,8 @@ import { SocialShare } from "@/components/SocialShare";
 import { StockIndicator } from "@/components/StockIndicator";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
 import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
+import { ViewingIndicator } from "@/components/ViewingIndicator";
+import { SaleCountdown } from "@/components/SaleCountdown";
 import { TrustBadges } from "@/components/TrustBadges";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -360,6 +362,10 @@ const ProductDetail = () => {
                 </div>
 
                 <StockIndicator stock={displayStock} />
+                <ViewingIndicator productId={product.id} />
+                {product.sale_ends_at && (
+                  <SaleCountdown endsAt={product.sale_ends_at} />
+                )}
               </div>
 
               {/* Variants Selector */}
