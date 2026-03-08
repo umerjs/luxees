@@ -24,7 +24,7 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="border-t glass-card mt-20">
+    <footer className="border-t glass-card mt-10 md:mt-20 mb-16 md:mb-0">
       <div className="container mx-auto px-4 py-10 sm:py-16">
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
           {/* Brand */}
@@ -35,12 +35,12 @@ export const Footer = () => {
             <p className="text-sm text-muted-foreground mb-6 max-w-xs">
               {settings.footer_description}
             </p>
-            <div className="flex gap-4">
+            <div className="flex gap-3">
               <a
                 href={settings.social_facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-lift hover:text-primary transition-all text-muted-foreground"
+                className="flex items-center justify-center h-10 w-10 rounded-full hover:bg-muted hover:text-primary transition-all text-muted-foreground"
                 aria-label="Follow us on Facebook"
               >
                 <FacebookIcon className="h-5 w-5" />
@@ -49,7 +49,7 @@ export const Footer = () => {
                 href={settings.social_instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-lift hover:text-primary transition-all text-muted-foreground"
+                className="flex items-center justify-center h-10 w-10 rounded-full hover:bg-muted hover:text-primary transition-all text-muted-foreground"
                 aria-label="Follow us on Instagram"
               >
                 <InstagramIcon className="h-5 w-5" />
@@ -58,7 +58,7 @@ export const Footer = () => {
                 href={settings.social_whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-lift hover:text-primary transition-all text-muted-foreground"
+                className="flex items-center justify-center h-10 w-10 rounded-full hover:bg-muted hover:text-primary transition-all text-muted-foreground"
                 aria-label="Chat on WhatsApp"
               >
                 <WhatsAppIcon className="h-5 w-5" />
@@ -67,7 +67,7 @@ export const Footer = () => {
                 href={settings.social_x}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover-lift hover:text-primary transition-all text-muted-foreground"
+                className="flex items-center justify-center h-10 w-10 rounded-full hover:bg-muted hover:text-primary transition-all text-muted-foreground"
                 aria-label="Follow us on X (formerly Twitter)"
               >
                 <XIcon className="h-5 w-5" />
