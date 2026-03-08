@@ -507,8 +507,12 @@ const ProductDetail = () => {
           </div>
         </section>
 
-        <ProductRecommendations currentProductId={product.id} />
-        <RecentlyViewed />
+        <SmartRelatedProducts
+          currentProductId={product.id}
+          category={product.category}
+          price={Number(product.price)}
+        />
+        <RecentlyViewedProducts excludeProductId={product.id} />
       </main>
 
       <StickyAddToCart
