@@ -144,7 +144,7 @@ export const DbProductCard = ({
           </h3>
         </Link>
 
-        <div className="flex items-baseline gap-1.5 justify-center pt-1">
+        <div className="flex items-baseline gap-1.5 pt-1">
           <span className="font-bold text-sm text-foreground">
             {formatCurrency(price)}
           </span>
@@ -157,7 +157,7 @@ export const DbProductCard = ({
 
         {/* Rating */}
         {rating !== undefined && rating > 0 && (
-          <div className="flex items-center gap-1 justify-center">
+          <div className="flex items-center gap-1">
             <div className="flex">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Star
@@ -177,7 +177,7 @@ export const DbProductCard = ({
         )}
 
         {/* Stock Status */}
-        <div className="flex items-center justify-center gap-1 mt-1">
+        <div className="flex items-center gap-1 mt-1">
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
               stockStatus.available
