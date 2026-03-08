@@ -38,8 +38,8 @@ import {
   generateBreadcrumbSchema,
 } from "@/components/SEOHead";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { useProductView } from "@/hooks/useProductView";
+import { addRecentlyViewedProduct, trackProductClick } from "@/lib/recommendationEngine";
 import { trackAddToCart, formatProduct } from "@/lib/analytics";
 import { useProductDetails } from "@/hooks/useProductDetails";
 import { ProductDetailSkeleton } from "@/components/ProductSkeleton";
