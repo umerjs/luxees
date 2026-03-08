@@ -35,7 +35,7 @@ export const Footer = () => {
             <p className="text-sm text-muted-foreground mb-6 max-w-xs">
               {settings.footer_description}
             </p>
-            <div className="flex gap-3">
+            <div className="flex gap-1.5">
               <a
                 href={settings.social_facebook}
                 target="_blank"
