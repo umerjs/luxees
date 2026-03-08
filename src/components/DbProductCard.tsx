@@ -23,13 +23,9 @@ interface DbProductCardProps {
 const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='533' viewBox='0 0 400 533'%3E%3Crect fill='%23e5e7eb' width='400' height='533'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%239ca3af'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const getStockStatus = (stock: number) => {
-  if (stock === 0) {
-    return { label: "Out of Stock", color: "bg-red-500/90 text-white", available: false };
-  }
-  if (stock <= 5) {
-    return { label: `Only ${stock} left`, color: "bg-amber-500/90 text-white", available: true };
-  }
-  return { label: "In Stock", color: "bg-green-500/90 text-white", available: true };
+  if (stock === 0) return { label: "Out of Stock", available: false };
+  if (stock <= 5) return { label: `Only ${stock} left`, available: true };
+  return { label: "In Stock", available: true };
 };
 
 export const DbProductCard = ({
@@ -70,7 +66,7 @@ export const DbProductCard = ({
 
   return (
     <Card
-      className="card-modern border-0 overflow-hidden group gradient-card h-full flex flex-col transition-all duration-300 hover:shadow-md"
+      className="border-0 overflow-hidden group h-full flex flex-col bg-card shadow-sm hover:shadow-md transition-shadow duration-300 rounded-xl"
       role="article"
       aria-label={`${name} product card`}
     >
@@ -79,16 +75,16 @@ export const DbProductCard = ({
         className="block relative"
         aria-label={`View details for ${name}`}
       >
-        <div className="aspect-[3/4] overflow-hidden bg-muted/50 relative">
+        <div className="aspect-[3/4] overflow-hidden bg-muted/30 relative">
           {imageLoading && (
-            <div className="absolute inset-0 bg-gradient-to-r from-muted via-muted/50 to-muted animate-pulse" />
+            <div className="absolute inset-0 bg-muted animate-pulse" />
           )}
 
           <img
             src={displayImage}
             alt={`${name} - ${category}`}
             loading="lazy"
-            className={`h-full w-full object-cover transition-all duration-700 group-hover:scale-110 ${imageLoading ? "opacity-0" : "opacity-100"}`}
+            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${imageLoading ? "opacity-0" : "opacity-100"}`}
             onLoad={() => setImageLoading(false)}
             onError={() => {
               setImageError(true);
@@ -96,72 +92,41 @@ export const DbProductCard = ({
             }}
           />
 
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-            aria-hidden="true"
-          />
-
           {/* Discount Badge */}
           {discountPercent > 0 && (
-            <div className="absolute top-2 sm:top-3 right-2 sm:right-3 bg-rose-500 text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-full shadow-lg z-10">
+            <div className="absolute top-2 left-2 bg-destructive text-destructive-foreground text-[10px] font-bold px-2 py-0.5 rounded-md">
               -{discountPercent}%
             </div>
           )}
 
-          {/* Stock Badge - only show low/out */}
-          {stock <= 5 && (
-            <div
-              className={`absolute top-2 sm:top-3 ${discountPercent > 0 ? "right-16 sm:right-20" : "right-2 sm:right-3"} text-[10px] sm:text-xs px-2 sm:px-3 py-1 rounded-full font-semibold ${stockStatus.color} backdrop-blur-md shadow-lg flex items-center gap-1`}
-              aria-label={`Stock status: ${stockStatus.label}`}
-            >
-              {stock === 0 ? (
-                <AlertCircle className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
-              ) : (
-                <Package className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
-              )}
-              <span className="truncate">{stock === 0 ? "Sold" : stock}</span>
+          {/* Low Stock Badge */}
+          {stock > 0 && stock <= 5 && (
+            <div className="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-0.5">
+              <Package className="h-2.5 w-2.5" />
+              {stock} left
             </div>
           )}
 
-          {/* Favorite Button */}
+          {/* Favorite Button — 44px touch target */}
           <button
             onClick={handleToggleFavorite}
             disabled={loading}
-            className="absolute top-2 sm:top-3 left-2 sm:left-3 p-1.5 sm:p-2.5 rounded-full glass-card hover:scale-110 transition-all disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="absolute bottom-2 right-2 p-2.5 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-all min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label={isFavorite(id) ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={isFavorite(id)}
           >
             <Heart
-              className={`h-4 w-4 sm:h-5 sm:w-5 transition-all ${
-                isFavorite(id) ? "fill-primary text-primary scale-110" : "text-foreground"
+              className={`h-4 w-4 transition-all ${
+                isFavorite(id) ? "fill-primary text-primary" : "text-foreground/70"
               }`}
-              aria-hidden="true"
             />
           </button>
 
-          {/* Hover Add to Cart */}
-          {stockStatus.available && onAddToCart && (
-            <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
-              <Button
-                size="sm"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onAddToCart();
-                }}
-                className="w-full gradient-primary btn-glow text-xs sm:text-sm h-8 sm:h-10"
-              >
-                <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                <span className="hidden sm:inline">Add to Cart</span>
-                <span className="sm:hidden">Add</span>
-              </Button>
-            </div>
-          )}
-
           {/* Out of stock overlay */}
           {!stockStatus.available && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center" aria-hidden="true">
-              <span className="bg-red-500 text-white px-3 sm:px-6 py-2 sm:py-3 rounded-full font-bold text-xs sm:text-sm shadow-xl">
-                Out of Stock
+            <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] flex items-center justify-center">
+              <span className="bg-foreground text-background px-4 py-1.5 rounded-full font-semibold text-xs">
+                Sold Out
               </span>
             </div>
           )}
@@ -169,42 +134,38 @@ export const DbProductCard = ({
       </Link>
 
       {/* Product Info */}
-      <div className="p-3 sm:p-4 space-y-1.5 flex-1 flex flex-col">
-        <div className="flex items-start justify-between gap-2 flex-1">
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-medium mb-0.5">
-              {category}
-            </p>
-            <Link to={`/product/${id}`} className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm">
-              <h3 className="font-semibold text-sm sm:text-base hover:text-primary transition-colors line-clamp-2 leading-tight" title={name}>
-                {name}
-              </h3>
-            </Link>
-          </div>
+      <div className="p-3 flex-1 flex flex-col gap-1">
+        <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
+          {category}
+        </p>
+        <Link to={`/product/${id}`} className="focus:outline-none focus:ring-2 focus:ring-primary rounded-sm">
+          <h3 className="font-medium text-sm leading-snug line-clamp-2 text-foreground hover:text-primary transition-colors" title={name}>
+            {name}
+          </h3>
+        </Link>
 
-          <div className="flex-shrink-0 text-right">
-            <p className="font-bold text-sm sm:text-base text-gradient whitespace-nowrap">
-              {formatCurrency(price)}
-            </p>
-            {originalPrice && originalPrice > price && (
-              <p className="text-[10px] sm:text-xs text-muted-foreground line-through whitespace-nowrap">
-                {formatCurrency(originalPrice)}
-              </p>
-            )}
-          </div>
+        <div className="flex items-baseline gap-1.5 mt-auto pt-1">
+          <span className="font-bold text-sm text-foreground">
+            {formatCurrency(price)}
+          </span>
+          {originalPrice && originalPrice > price && (
+            <span className="text-[10px] text-muted-foreground line-through">
+              {formatCurrency(originalPrice)}
+            </span>
+          )}
         </div>
 
-        {/* Rating Stars */}
+        {/* Rating */}
         {rating !== undefined && rating > 0 && (
-          <div className="flex items-center gap-1 pt-0.5">
+          <div className="flex items-center gap-1">
             <div className="flex">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Star
                   key={n}
                   className={`h-3 w-3 ${
                     n <= Math.round(rating)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-muted-foreground/30"
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-muted-foreground/20"
                   }`}
                 />
               ))}
@@ -215,14 +176,27 @@ export const DbProductCard = ({
           </div>
         )}
 
+        {/* Add to Cart — only when handler provided */}
+        {stockStatus.available && onAddToCart && (
+          <Button
+            size="sm"
+            onClick={(e) => {
+              e.preventDefault();
+              onAddToCart();
+            }}
+            className="w-full mt-2 h-9 text-xs font-semibold gradient-primary text-primary-foreground rounded-lg"
+          >
+            <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
+            Add to Cart
+          </Button>
+        )}
+
         {/* Low stock urgency */}
         {stock > 0 && stock <= 5 && (
-          <div className="pt-1 border-t border-border/50">
-            <p className="text-[10px] sm:text-xs text-amber-600 font-medium flex items-center gap-1">
-              <AlertCircle className="h-3 w-3 flex-shrink-0" />
-              <span className="truncate">Hurry! Limited stock</span>
-            </p>
-          </div>
+          <p className="text-[10px] text-amber-600 font-medium flex items-center gap-1 mt-1">
+            <AlertCircle className="h-3 w-3 flex-shrink-0" />
+            Hurry! Limited stock
+          </p>
         )}
       </div>
     </Card>
