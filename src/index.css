@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@config "../tailwind.config.ts";
-@plugin "tailwindcss-animate";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* Cozy Input & Select */
 .input-cozy,
