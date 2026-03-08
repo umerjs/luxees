@@ -164,7 +164,14 @@ const OTPVerificationView = ({
 
       toast.success("Account verified successfully!");
 
-      // Auto sign-in after email verification if password is available
+      // Update last_email_verified_at to prevent repeated verification prompts
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      if (currentUser) {
+        await supabase
+          .from('profiles')
+          .update({ last_email_verified_at: new Date().toISOString() })
+          .eq('id', currentUser.id);
+      }
       if (password) {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
