@@ -22,6 +22,7 @@ import { TrendingProducts } from "@/components/TrendingProducts";
 import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 import { BestDeals } from "@/components/BestDeals";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
+import { NewArrivals } from "@/components/NewArrivals";
 import { useQuery } from "@tanstack/react-query";
 import { PromoBannerSlider } from "@/components/PromoBannerSlider";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
@@ -418,6 +419,7 @@ const Index = () => {
 
         {/* Discovery loop sections — keeps users browsing */}
         <TrendingProducts limit={6} />
+        <NewArrivals limit={6} />
         <BestDeals limit={6} />
         <ProductRecommendations title="Recommended for You" limit={6} />
         <RecentlyViewedProducts />
