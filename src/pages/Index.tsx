@@ -416,6 +416,12 @@ const Index = () => {
           </div>
         </section>
 
+        {/* Discovery loop sections — keeps users browsing */}
+        <TrendingProducts limit={6} />
+        <BestDeals limit={6} />
+        <ProductRecommendations title="Recommended for You" limit={6} />
+        <RecentlyViewedProducts />
+
         {/* NEWSLETTER */}
         <section className="py-20 sm:py-28 bg-gradient-to-b from-amber-50/50 to-pink-50/50">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
