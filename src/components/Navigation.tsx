@@ -126,7 +126,7 @@ export const Navigation = () => {
         }`}
     >
       <div className="container mx-auto px-4">
-        <div className="flex h-20 items-center justify-between">
+        <div className="flex h-14 md:h-20 items-center justify-between">
           {/* Logo with Glow Effect */}
           <Link to="/" className="relative group">
             <motion.div
@@ -145,8 +145,8 @@ export const Navigation = () => {
                 }}
                 className="absolute -inset-2 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-20 blur-xl transition-opacity"
               />
-              <Sparkles className="h-6 w-6 text-amber-500 relative z-10 transition-transform group-hover:rotate-12" />
-              <span className="text-2xl font-bold tracking-tighter relative z-10">
+              <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-amber-500 relative z-10 transition-transform group-hover:rotate-12" />
+              <span className="text-xl md:text-2xl font-bold tracking-tighter relative z-10">
                 <span className="bg-gradient-to-r from-amber-600 via-pink-600 to-purple-600 bg-clip-text text-transparent">
                   {settings.store_name}
                 </span>
