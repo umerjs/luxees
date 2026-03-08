@@ -367,8 +367,8 @@ const ProductDetail = () => {
                   <SaleCountdown endsAt={product.sale_ends_at} />
                 )}
                 <SocialShare
-                  url={`${window.location.origin}/products/${product.id}`}
-                  title={product.name}
+                  productName={product.name}
+                  productUrl={`/products/${product.id}`}
                 />
               </div>
 
