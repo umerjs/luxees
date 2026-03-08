@@ -112,7 +112,19 @@ export default function AdminEmployees() {
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke("get-admin-users");
       if (error) throw error;
-      return data as Employee[];
+      // Normalize data for backward compatibility with older edge function
+      return ((data || []) as Record<string, unknown>[]).map((emp): Employee => ({
+        id: emp.id as string,
+        email: emp.email as string,
+        full_name: (emp.full_name as string | null) ?? null,
+        phone: (emp.phone as string | null) ?? null,
+        role: (emp.role as string) || "user",
+        active: (emp.active as boolean) ?? true,
+        hired_at: (emp.hired_at as string | null) ?? null,
+        hired_from_application_id: (emp.hired_from_application_id as string | null) ?? null,
+        profile_created_at: (emp.profile_created_at as string) || "",
+        notes: (emp.notes as EmployeeNote[]) || [],
+      }));
     },
   });
 
