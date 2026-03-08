@@ -260,6 +260,13 @@ const Cart = () => {
             </div>
           </div>
         )}
+        {/* Cross-sell: keep users in the shopping loop */}
+        {cartItems.length > 0 && (
+          <>
+            <TrendingProducts limit={6} />
+            <RecentlyViewedProducts limit={4} />
+          </>
+        )}
       </main>
 
       <Footer />
