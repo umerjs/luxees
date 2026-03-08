@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "@/hooks/useDebounce";
+import { formatCurrency } from "@/lib/utils";
 
 interface SearchSuggestion {
   id: string;
@@ -281,15 +282,15 @@ export const SearchBar = ({
                             {product.sale_price ? (
                               <>
                                 <span className="text-xs font-semibold text-green-600">
-                                  ${product.sale_price.toFixed(2)}
+                                  {formatCurrency(product.sale_price)}
                                 </span>
                                 <span className="text-xs text-muted-foreground line-through">
-                                  ${product.price.toFixed(2)}
+                                  {formatCurrency(product.price)}
                                 </span>
                               </>
                             ) : (
                               <span className="text-xs font-semibold">
-                                ${product.price.toFixed(2)}
+                                {formatCurrency(product.price)}
                               </span>
                             )}
                           </div>

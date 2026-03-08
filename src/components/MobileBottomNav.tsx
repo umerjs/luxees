@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Grid3X3, ShoppingCart, Package, User } from "lucide-react";
+import { Home, LayoutGrid, Search, ShoppingCart, User } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
@@ -15,9 +15,9 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: "/", icon: Home, label: "Home" },
-  { to: "/products", icon: Grid3X3, label: "Shop" },
+  { to: "/products", icon: LayoutGrid, label: "Categories" },
+  { to: "/search", icon: Search, label: "Search" },
   { to: "/cart", icon: ShoppingCart, label: "Cart", showBadge: true },
-  { to: "/orders", icon: Package, label: "Orders", requiresAuth: true },
   { to: "/profile", icon: User, label: "Profile", requiresAuth: true },
 ];
 

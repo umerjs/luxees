@@ -1,6 +1,7 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { SmartRelatedProducts } from "@/components/SmartRelatedProducts";
+import { FrequentlyBoughtTogether } from "@/components/FrequentlyBoughtTogether";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ReviewsList } from "@/components/ReviewsList";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -507,6 +508,11 @@ const ProductDetail = () => {
           </div>
         </section>
 
+        <FrequentlyBoughtTogether
+          currentProductId={product.id}
+          category={product.category}
+          price={Number(product.price)}
+        />
         <SmartRelatedProducts
           currentProductId={product.id}
           category={product.category}

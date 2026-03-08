@@ -5,6 +5,7 @@ import { Button } from "./ui/button";
 import { ShoppingCart, Heart, Package, AlertCircle } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
 import { OptimizedImage } from "./OptimizedImage";
+import { formatCurrency } from "@/lib/utils";
 
 interface MemoizedProductCardProps {
   id: string;
@@ -59,7 +60,6 @@ export const MemoizedProductCard = memo(({
   const { isFavorite, toggleFavorite, loading } = useFavorites();
   
   const stockStatus = getStockStatus(stock);
-  const formattedPrice = price.toFixed(2);
   const displayImage = imageUrl || FALLBACK_IMAGE;
 
   const handleToggleFavorite = useCallback(async (e: React.MouseEvent) => {
@@ -176,10 +176,10 @@ export const MemoizedProductCard = memo(({
       </Link>
 
       {/* Product Info Section */}
-      <div className="p-5 space-y-3 flex-1 flex flex-col">
-        <div className="flex items-start justify-between gap-3 flex-1">
+      <div className="p-3 sm:p-4 md:p-5 space-y-1.5 sm:space-y-3 flex-1 flex flex-col">
+        <div className="flex items-start justify-between gap-2 sm:gap-3 flex-1">
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium mb-1">
+            <p className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-medium mb-0.5 sm:mb-1">
               {category}
             </p>
             <Link 
@@ -187,7 +187,7 @@ export const MemoizedProductCard = memo(({
               className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
             >
               <h3 
-                className="font-semibold text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
+                className="font-semibold text-sm sm:text-base md:text-lg hover:text-primary transition-colors line-clamp-2 leading-tight"
                 title={name}
               >
                 {name}
@@ -196,12 +196,12 @@ export const MemoizedProductCard = memo(({
           </div>
 
           <div className="flex-shrink-0 text-right">
-            <p className="font-bold text-xl text-gradient whitespace-nowrap">
-              ${formattedPrice}
+            <p className="font-bold text-base sm:text-lg md:text-xl text-gradient whitespace-nowrap">
+              {formatCurrency(price)}
             </p>
             {originalPrice && originalPrice > price && (
-              <p className="text-sm text-muted-foreground line-through whitespace-nowrap">
-                ${originalPrice.toFixed(2)}
+              <p className="text-xs sm:text-sm text-muted-foreground line-through whitespace-nowrap">
+                {formatCurrency(originalPrice)}
               </p>
             )}
           </div>

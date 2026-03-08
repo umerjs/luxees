@@ -1,12 +1,10 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { SmartProductGrid } from "@/components/VirtualizedProductGrid";
-import { Pagination } from "@/components/Pagination";
+import { StandardProductGrid } from "@/components/VirtualizedProductGrid";
 import { Button } from "@/components/ui/button";
-import { Filter, SlidersHorizontal, X, ChevronDown, RefreshCw } from "lucide-react";
+import { Filter, SlidersHorizontal, X, ChevronDown, RefreshCw, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { usePagination } from "@/hooks/usePagination";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useCart } from "@/hooks/useCart";
@@ -15,7 +13,7 @@ import { useImagePreload, queueImagePreload } from "@/hooks/useImagePreload";
 import { SEOHead } from "@/components/SEOHead";
 import { ProductFilters } from "@/components/ProductFilters";
 import { useProductFilters } from "@/hooks/useProductFilters";
-import { useProducts } from "@/hooks/useProducts";
+import { useInfiniteProducts } from "@/hooks/useInfiniteProducts";
 import { EmptyState } from "@/components/EmptyState";
 import { toast } from "sonner";
 
@@ -23,7 +21,7 @@ const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const { addToCart } = useCart();
-  const pagination = usePagination({ initialPageSize: 12 });
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const filterState = useProductFilters();
   const {
@@ -43,19 +41,6 @@ const Products = () => {
     activeFiltersCount,
     searchQuery,
   } = filterState;
-
-  // Reset pagination when filters change
-  useEffect(() => {
-    pagination.goToPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    selectedCategories,
-    priceRange,
-    selectedRatings,
-    availabilityFilter,
-    sortBy,
-    searchQuery,
-  ]);
 
   // Fetch categories
   const { data: categoriesData } = useQuery({
@@ -78,28 +63,32 @@ const Products = () => {
     return ["All", ...dbCategories];
   }, [categoriesData]);
 
-  // Use the abstracted products hook
+  // Infinite products query
   const {
-    data: productsData,
+    data: infiniteData,
     isLoading: loading,
     isError,
     refetch,
-  } = useProducts(
-    {
-      categories: selectedCategories,
-      sortBy: sortBy as any,
-      searchQuery,
-      priceRange,
-      availabilityFilter,
-      selectedRatings,
-      selectedSizes,
-    },
-    pagination.currentPage,
-    pagination.pageSize
-  );
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteProducts({
+    categories: selectedCategories,
+    sortBy,
+    searchQuery,
+    priceRange,
+    availabilityFilter,
+    selectedRatings,
+    selectedSizes,
+    pageSize: 12,
+  });
 
-  const products = useMemo(() => productsData?.products || [], [productsData?.products]);
-  const totalCount = productsData?.totalCount || 0;
+  // Flatten pages into single array
+  const products = useMemo(
+    () => infiniteData?.pages.flatMap((p) => p.products) || [],
+    [infiniteData],
+  );
+  const totalCount = infiniteData?.pages[0]?.totalCount || 0;
 
   // Preload images
   const firstBatchImages = useMemo(() => {
@@ -118,6 +107,24 @@ const Products = () => {
     remainingImages.forEach((url) => queueImagePreload(url));
   }, [products]);
 
+  // Infinite scroll with IntersectionObserver
+  useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   const handleAddToCart = useCallback(
     async (productId: string, stock: number) => {
       if (stock === 0) {
@@ -127,8 +134,7 @@ const Products = () => {
       try {
         await addToCart(productId, null, 1);
         toast.success("Added to cart!");
-      } catch (error) {
-        console.error("Error adding to cart:", error);
+      } catch {
         toast.error("Failed to add to cart");
       }
     },
@@ -297,11 +303,11 @@ const Products = () => {
               />
             )}
 
-            {loading && <ProductGridSkeleton count={pagination.pageSize} />}
+            {loading && <ProductGridSkeleton count={12} />}
 
             {!loading && !isError && products.length > 0 && (
               <>
-                <SmartProductGrid
+                <StandardProductGrid
                   products={products}
                   loading={false}
                   onAddToCart={(productId) => {
@@ -309,25 +315,20 @@ const Products = () => {
                     if (product) handleAddToCart(productId, product.stock);
                   }}
                 />
-                <div className="mt-12 flex flex-col items-center gap-6">
-                  {/* Load More button for infinite discovery */}
-                  {products.length < totalCount && (
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      onClick={() => pagination.goToPage(pagination.currentPage + 1)}
-                      className="px-10 py-6 rounded-2xl font-bold text-base border-2 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all"
-                    >
-                      Load More Products ({totalCount - (pagination.currentPage * pagination.pageSize)} remaining)
-                    </Button>
+
+                {/* Infinite scroll sentinel */}
+                <div ref={loadMoreRef} className="flex justify-center py-8">
+                  {isFetchingNextPage && (
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <span className="text-sm font-medium">Loading more...</span>
+                    </div>
                   )}
-                  <Pagination
-                    currentPage={pagination.currentPage}
-                    totalPages={Math.ceil(totalCount / pagination.pageSize)}
-                    onPageChange={pagination.goToPage}
-                    pageSize={pagination.pageSize}
-                    onPageSizeChange={pagination.changePageSize}
-                  />
+                  {!hasNextPage && products.length > 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      You've seen all {totalCount} items
+                    </p>
+                  )}
                 </div>
               </>
             )}
