@@ -313,6 +313,15 @@ export default function Auth() {
 
   const { settings } = useStoreSettings();
 
+  // Sign out user if they navigate away during verification/2FA (prevents bypass)
+  useEffect(() => {
+    return () => {
+      if (showVerification || showLogin2FA) {
+        supabase.auth.signOut();
+      }
+    };
+  }, [showVerification, showLogin2FA]);
+
   useEffect(() => {
     document.title = isSignUp
       ? `Create Account | ${settings.store_name}`
@@ -344,9 +353,12 @@ export default function Auth() {
     );
   }
 
+  // Hide navigation during verification/2FA to prevent bypass
+  const showNavigation = !showVerification && !showLogin2FA;
+
   return (
     <>
-      <Navigation />
+      {showNavigation && <Navigation />}
 
       <main className="min-h-screen bg-slate-50 dark:bg-slate-950 relative overflow-hidden">
         {/* Floating Decorative Orbs */}
