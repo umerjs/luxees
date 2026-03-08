@@ -1,35 +1,59 @@
-import { useState, useEffect, useRef } from "react";
-import { Eye, Clock } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Eye } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ViewingIndicatorProps {
   productId: string;
 }
 
-/** Simulated "people viewing" social proof indicator */
+/** Real-time "people viewing" indicator based on product_views in the last 15 minutes */
 export const ViewingIndicator = ({ productId }: ViewingIndicatorProps) => {
-  const [viewers, setViewers] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
+  const [viewers, setViewers] = useState<number | null>(null);
+
+  const fetchViewerCount = useCallback(async () => {
+    const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+
+    const { count, error } = await supabase
+      .from("product_views")
+      .select("session_id", { count: "exact", head: true })
+      .eq("product_id", productId)
+      .gte("viewed_at", fifteenMinAgo);
+
+    if (!error && count !== null) {
+      setViewers(count);
+    }
+  }, [productId]);
 
   useEffect(() => {
-    // Generate a consistent base count from product ID hash
-    const hash = productId
-      .split("")
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const base = (hash % 12) + 3; // 3–14 viewers
-    setViewers(base);
+    fetchViewerCount();
 
-    // Subtle fluctuation every 8–15 seconds
-    intervalRef.current = setInterval(() => {
-      setViewers((prev) => {
-        const delta = Math.random() > 0.5 ? 1 : -1;
-        return Math.max(2, Math.min(20, prev + delta));
-      });
-    }, 8000 + Math.random() * 7000);
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchViewerCount, 30_000);
+
+    // Listen to realtime inserts for this product
+    const channel = supabase
+      .channel(`viewers-${productId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "product_views",
+          filter: `product_id=eq.${productId}`,
+        },
+        () => {
+          fetchViewerCount();
+        },
+      )
+      .subscribe();
 
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
+      clearInterval(interval);
+      supabase.removeChannel(channel);
     };
-  }, [productId]);
+  }, [productId, fetchViewerCount]);
+
+  if (viewers === null || viewers < 2) return null;
 
   return (
     <div className="flex items-center gap-4 text-sm text-muted-foreground">
