@@ -603,3 +603,18 @@ All colors MUST be HSL.
     display: none;
   }
 }
+
+/* Content-visibility for deferred sections — skips layout/paint until near viewport */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

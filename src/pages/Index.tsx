@@ -22,6 +22,7 @@ import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 import { BestDeals } from "@/components/BestDeals";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { NewArrivals } from "@/components/NewArrivals";
+import { ViewportLazy, SectionLoader } from "@/components/LazyLoad";
 import { useQuery } from "@tanstack/react-query";
 import { PromoBannerSlider } from "@/components/PromoBannerSlider";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
@@ -76,8 +77,8 @@ const Index = () => {
   useImagePreload(featuredImages, { priority: "high" });
 
   const fadeUp = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+    hidden: { opacity: 0, y: 16 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
   };
 
   const { settings } = useStoreSettings();
@@ -280,12 +281,22 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Discovery loop */}
-        <TrendingProducts limit={6} />
-        <NewArrivals limit={6} />
-        <BestDeals limit={6} />
-        <ProductRecommendations title="Recommended for You" limit={6} />
-        <RecentlyViewedProducts />
+        {/* Discovery loop — deferred until near viewport */}
+        <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
+          <TrendingProducts limit={6} />
+        </ViewportLazy>
+        <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
+          <NewArrivals limit={6} />
+        </ViewportLazy>
+        <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
+          <BestDeals limit={6} />
+        </ViewportLazy>
+        <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
+          <ProductRecommendations title="Recommended for You" limit={6} />
+        </ViewportLazy>
+        <ViewportLazy fallback={<SectionLoader />} rootMargin="200px">
+          <RecentlyViewedProducts />
+        </ViewportLazy>
 
         {/* NEWSLETTER */}
         <section className="py-12 sm:py-20 md:py-24">
