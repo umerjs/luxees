@@ -174,8 +174,8 @@ const Index = () => {
         <section className="py-10 sm:py-16 md:py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8 sm:mb-12">
-              <motion.h2
-                className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground"
+                <motion.h2
+                className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -235,7 +235,7 @@ const Index = () => {
                 <Star className="w-3.5 h-3.5" fill="currentColor" />
                 Trending Now
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
                 Featured Collection
               </h2>
             </div>
@@ -292,7 +292,7 @@ const Index = () => {
                 Newsletter
               </div>
 
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-2">
                 Stay in the <span className="text-primary">Loop</span>
               </h2>
 
