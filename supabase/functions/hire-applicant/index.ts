@@ -114,14 +114,12 @@ serve(async (req: Request) => {
 
         // 5. Assign Role
         if (targetUserId) {
-            // Remove existing role constraints if any (we want to overwrite or add?)
-            // The implementation plan says "Assign role".
-            // Let's first delete any existing role to be clean (single role system)
             await supabaseAdmin.from("user_roles").delete().eq("user_id", targetUserId);
 
             const { error: roleError } = await supabaseAdmin.from("user_roles").insert({
                 user_id: targetUserId,
-                role: role
+                role: role,
+                hired_from_application_id: applicationId,
             });
 
             if (roleError) throw roleError;
