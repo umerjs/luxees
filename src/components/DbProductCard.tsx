@@ -99,13 +99,19 @@ export const DbProductCard = ({
             </div>
           )}
 
-          {/* Low Stock Badge */}
-          {stock > 0 && stock <= 5 && (
-            <div className="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-0.5">
-              <Package className="h-2.5 w-2.5" />
-              {stock} left
-            </div>
-          )}
+          {/* Stock Status Badge */}
+          <div
+            className={`absolute top-2 right-2 text-[10px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-0.5 ${
+              !stockStatus.available
+                ? "bg-destructive/90 text-destructive-foreground"
+                : stock <= 5
+                  ? "bg-amber-500 text-white"
+                  : "bg-green-600/90 text-white"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${stockStatus.available ? "bg-white" : "bg-white/70"}`} />
+            {!stockStatus.available ? "Out of Stock" : stock <= 5 ? `${stock} left` : "In Stock"}
+          </div>
 
           {/* Favorite Button — 44px touch target */}
           <button
@@ -176,20 +182,6 @@ export const DbProductCard = ({
           </div>
         )}
 
-        {/* Stock Status */}
-        <div className="flex items-center gap-1 mt-1">
-          <span
-            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-              stockStatus.available
-                ? "bg-green-500/10 text-green-600"
-                : "bg-destructive/10 text-destructive"
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${stockStatus.available ? "bg-green-500" : "bg-destructive"}`} />
-            {stockStatus.available ? (stock <= 5 ? `Only ${stock} left` : "In Stock") : "Out of Stock"}
-          </span>
-        </div>
-
         {/* Add to Cart */}
         <Button
           size="sm"
@@ -203,14 +195,6 @@ export const DbProductCard = ({
           <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
           {stockStatus.available ? "Add to Cart" : "Sold Out"}
         </Button>
-
-        {/* Low stock urgency */}
-        {stock > 0 && stock <= 5 && (
-          <p className="text-[10px] text-amber-600 font-medium flex items-center gap-1 justify-center mt-0.5">
-            <AlertCircle className="h-3 w-3 flex-shrink-0" />
-            Hurry! Limited stock
-          </p>
-        )}
       </div>
     </Card>
   );
