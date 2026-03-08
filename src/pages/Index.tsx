@@ -9,7 +9,7 @@ import product2 from "@/assets/product-2.jpg";
 import product3 from "@/assets/product-3.jpg";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { TrustBadges } from "@/components/TrustBadges";
+import { HomeTrustBadges } from "@/components/HomeTrustBadges";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { AdvertisementPopup } from "@/components/AdvertisementPopup";
 import { OrganizationSchema } from "@/components/OrganizationSchema";
@@ -168,9 +168,7 @@ const Index = () => {
           </div>
         </section>
 
-        <section className="container mx-auto px-4 py-8">
-          <TrustBadges />
-        </section>
+        <HomeTrustBadges />
 
         {/* CATEGORIES */}
         <section className="py-12 sm:py-20 md:py-24">
