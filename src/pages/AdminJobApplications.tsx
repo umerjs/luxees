@@ -128,6 +128,8 @@ const AdminJobApplications = () => {
         return "bg-green-500/10 text-green-700 border-green-500/20";
       case "rejected":
         return "bg-red-500/10 text-red-700 border-red-500/20";
+      case "hired":
+        return "bg-emerald-500/10 text-emerald-700 border-emerald-500/20";
       default:
         return "bg-muted";
     }

@@ -15,7 +15,6 @@ serve(async (req) => {
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    // Get JWT from Authorization header
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       return new Response(
@@ -25,26 +24,21 @@ serve(async (req) => {
     }
 
     const token = authHeader.replace('Bearer ', '');
-
-    // Create client with user's JWT to verify authentication
     const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
 
-    // Verify user is authenticated
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
     if (authError || !user) {
-      console.error('Auth error:', authError);
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Create service role client for admin verification
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Verify caller is an admin using service role
+    // Verify caller is admin
     const { data: roleData, error: roleError } = await supabaseService
       .from('user_roles')
       .select('role')
@@ -53,22 +47,18 @@ serve(async (req) => {
       .single();
 
     if (roleError || !roleData) {
-      console.error('Role verification failed:', roleError);
       return new Response(
         JSON.stringify({ error: 'Forbidden: Admin access required' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Fetch all user roles (not just admins) using service role
+    // Fetch all user roles with active status and hire origin
     const { data: userRoles, error: rolesError } = await supabaseService
       .from('user_roles')
-      .select('user_id, role');
+      .select('user_id, role, active, created_at, hired_from_application_id');
 
-    if (rolesError) {
-      console.error('Error fetching user roles:', rolesError);
-      throw rolesError;
-    }
+    if (rolesError) throw rolesError;
 
     if (!userRoles || userRoles.length === 0) {
       return new Response(
@@ -79,25 +69,57 @@ serve(async (req) => {
 
     const userIds = userRoles.map(r => r.user_id);
 
-    // Fetch profiles for these users
-    const { data: profiles, error: profilesError } = await supabaseService
-      .from('profiles')
-      .select('id, email, full_name')
-      .in('id', userIds);
+    // Fetch profiles and employee notes in parallel
+    const [profilesResult, notesResult] = await Promise.all([
+      supabaseService
+        .from('profiles')
+        .select('id, email, full_name, phone, created_at')
+        .in('id', userIds),
+      supabaseService
+        .from('employee_notes')
+        .select('id, employee_user_id, author_user_id, note, note_type, created_at')
+        .in('employee_user_id', userIds)
+        .order('created_at', { ascending: false }),
+    ]);
 
-    if (profilesError) {
-      console.error('Error fetching profiles:', profilesError);
-      throw profilesError;
+    if (profilesResult.error) throw profilesResult.error;
+
+    // Get author names for notes
+    const authorIds = [...new Set((notesResult.data || []).map(n => n.author_user_id))];
+    let authorProfiles: Record<string, string> = {};
+    if (authorIds.length > 0) {
+      const { data: authors } = await supabaseService
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', authorIds);
+      if (authors) {
+        authorProfiles = Object.fromEntries(
+          authors.map(a => [a.id, a.full_name || a.email])
+        );
+      }
     }
 
-    // Combine role and profile data
-    const employees = profiles?.map(profile => {
-      const userRoleRaw = userRoles.find(r => r.user_id === profile.id);
+    // Combine data
+    const employees = profilesResult.data?.map(profile => {
+      const roleRecord = userRoles.find(r => r.user_id === profile.id);
+      const notes = (notesResult.data || [])
+        .filter(n => n.employee_user_id === profile.id)
+        .map(n => ({
+          ...n,
+          author_name: authorProfiles[n.author_user_id] || 'Unknown',
+        }));
+
       return {
         id: profile.id,
         email: profile.email,
         full_name: profile.full_name,
-        role: userRoleRaw?.role || 'user'
+        phone: profile.phone,
+        role: roleRecord?.role || 'user',
+        active: roleRecord?.active ?? true,
+        hired_at: roleRecord?.created_at,
+        hired_from_application_id: roleRecord?.hired_from_application_id,
+        profile_created_at: profile.created_at,
+        notes,
       };
     }) || [];
 
@@ -108,6 +130,8 @@ serve(async (req) => {
 
   } catch (error: any) {
     console.error('Error in get-admin-users:', error);
+    const origin = req.headers.get('origin');
+    const corsHeaders = getCorsHeaders(origin);
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
