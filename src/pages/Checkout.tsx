@@ -73,11 +73,11 @@ const Checkout = () => {
       />
       <Navigation />
 
-      <main className="container mx-auto px-4 py-12 flex-1">
+      <main className="container mx-auto px-4 py-6 md:py-12 flex-1">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-slate-200 dark:border-slate-800 pb-8"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-8 md:mb-12 border-b border-slate-200 dark:border-slate-800 pb-6 md:pb-8"
         >
           <div className="flex items-center gap-5">
             <Button
@@ -89,7 +89,7 @@ const Checkout = () => {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h1 className="text-4xl font-display font-bold tracking-tight">
+              <h1 className="text-2xl md:text-4xl font-display font-bold tracking-tight">
                 Checkout
               </h1>
               <p className="text-slate-500 font-medium mt-1">
@@ -111,9 +111,9 @@ const Checkout = () => {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Main Checkout Form */}
-          <div className="lg:col-span-8 space-y-10" ref={formSectionRef}>
+          <div className="lg:col-span-8 space-y-6 md:space-y-10" ref={formSectionRef}>
             <section className="space-y-8" aria-label="Contact and shipping">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-amber-600/20">
@@ -124,7 +124,7 @@ const Checkout = () => {
                 </h2>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
+              <div className="bg-white dark:bg-slate-900 p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 md:space-y-8">
                 <ContactInformation register={register} errors={errors} />
                 <div className="h-px bg-slate-100 dark:bg-slate-800" />
                 <ShippingAddress
@@ -148,7 +148,7 @@ const Checkout = () => {
                 </h2>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="bg-white dark:bg-slate-900 p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm">
                 <DeliveryMethod
                   shippingMethods={shippingMethods}
                   selectedMethod={selectedShippingMethod || undefined}

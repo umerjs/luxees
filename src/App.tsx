@@ -11,6 +11,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { PageLoader } from "@/components/PageLoader";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 
 // Lazy load all pages for code splitting
 const Index = lazy(() => import("@/pages/Index"));
@@ -84,6 +85,7 @@ const AppContent = () => {
   useRoutePreload();
   usePageTracking();
   return (
+    <div className="pb-16 md:pb-0">
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Index />} />
@@ -359,6 +361,8 @@ const AppContent = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
+    <MobileBottomNav />
+    </div>
   );
 };
 

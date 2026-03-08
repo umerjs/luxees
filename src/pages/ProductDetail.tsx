@@ -233,16 +233,16 @@ const ProductDetail = () => {
       <Navigation />
 
       <main className="flex-1">
-        <div className="container mx-auto px-4 pt-8">
+        <div className="container mx-auto px-4 pt-4 md:pt-8">
           <Breadcrumbs productName={product.name} category={product.category} />
         </div>
 
-        <section className="container mx-auto px-4 py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+        <section className="container mx-auto px-4 py-6 md:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
             {/* Gallery Section */}
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
               <div
-                className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
+                className="relative aspect-square md:aspect-[3/4] rounded-2xl md:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
                 onClick={() => setIsZoomOpen(true)}
@@ -255,7 +255,7 @@ const ProductDetail = () => {
                   style={{ transform: isHovering ? `scale(1.15)` : "scale(1)" }}
                 />
 
-                <div className="absolute top-4 right-4">
+                <div className="absolute top-3 md:top-4 right-3 md:right-4">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -263,7 +263,7 @@ const ProductDetail = () => {
                       e.stopPropagation();
                       toggleFavorite(product.id);
                     }}
-                    className={`rounded-full shadow-lg backdrop-blur-md ${isFavorite(product.id) ? "bg-pink-500 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
+                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 md:h-11 md:w-11 ${isFavorite(product.id) ? "bg-pink-500 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
                   >
                     <Heart
                       className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`}
@@ -273,12 +273,12 @@ const ProductDetail = () => {
               </div>
 
               {productImages.length > 1 && (
-                <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                <div className="flex gap-2 md:gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
                   {productImages.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${
+                      className={`flex-shrink-0 w-16 h-20 md:w-24 md:h-32 rounded-xl md:rounded-2xl overflow-hidden border-2 transition-all snap-start ${
                         idx === selectedImageIndex
                           ? "border-amber-600 ring-4 ring-amber-600/5"
                           : "border-transparent opacity-60 hover:opacity-100"
@@ -288,6 +288,7 @@ const ProductDetail = () => {
                         src={img}
                         alt=""
                         className="w-full h-full object-cover"
+                        loading="lazy"
                       />
                     </button>
                   ))}
@@ -296,7 +297,7 @@ const ProductDetail = () => {
             </div>
 
             {/* Info Section */}
-            <div className="space-y-10">
+            <div className="space-y-6 md:space-y-10">
               <div className="space-y-4">
                 <Badge
                   variant="secondary"
@@ -304,7 +305,7 @@ const ProductDetail = () => {
                 >
                   {product.category}
                 </Badge>
-                <h1 className="text-4xl md:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight">
+                <h1 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight">
                   {product.name}
                 </h1>
 
@@ -325,8 +326,8 @@ const ProductDetail = () => {
                   </div>
                 )}
 
-                <div className="flex items-baseline gap-4 pt-2">
-                  <span className="text-4xl font-bold text-slate-900 dark:text-white">
+                <div className="flex items-baseline gap-3 md:gap-4 pt-2 flex-wrap">
+                  <span className="text-2xl md:text-4xl font-bold text-slate-900 dark:text-white">
                     {formatCurrency(finalPrice)}
                   </span>
                   {hasDiscount && (
@@ -379,7 +380,7 @@ const ProductDetail = () => {
               )}
 
               {/* Controls */}
-              <div className="flex gap-6 items-end">
+              <div className="flex flex-col sm:flex-row gap-4 md:gap-6 items-stretch sm:items-end" id="main-add-to-cart">
                 <div className="space-y-4">
                   <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">
                     Quantity
@@ -411,7 +412,7 @@ const ProductDetail = () => {
 
                 <Button
                   size="lg"
-                  className="flex-1 h-16 rounded-2xl text-lg font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-600/20 transition-all active:scale-[0.98]"
+                  className="flex-1 h-14 md:h-16 rounded-2xl text-base md:text-lg font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-600/20 transition-all active:scale-[0.98]"
                   onClick={handleAddToCart}
                   disabled={displayStock <= 0}
                 >

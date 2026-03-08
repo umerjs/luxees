@@ -566,4 +566,40 @@ All colors MUST be HSL.
     box-shadow: var(--shadow-lg);
     transform: translateY(-6px);
   }
+
+  /* Mobile bottom nav safe area */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Add bottom padding to pages when mobile nav is visible */
+  .pb-mobile-nav {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Disable card hover lift on touch devices for better UX */
+  @media (hover: none) and (pointer: coarse) {
+    .card-modern:hover {
+      transform: none;
+      box-shadow: var(--shadow-md);
+    }
+
+    .cozy-card:hover {
+      transform: none;
+    }
+
+    .hover-lift:hover {
+      transform: none;
+    }
+  }
+
+  /* Scrollbar hide utility */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }
