@@ -99,13 +99,19 @@ export const DbProductCard = ({
             </div>
           )}
 
-          {/* Low Stock Badge */}
-          {stock > 0 && stock <= 5 && (
-            <div className="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-0.5">
-              <Package className="h-2.5 w-2.5" />
-              {stock} left
-            </div>
-          )}
+          {/* Stock Status Badge */}
+          <div
+            className={`absolute top-2 right-2 text-[10px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-0.5 ${
+              !stockStatus.available
+                ? "bg-destructive/90 text-destructive-foreground"
+                : stock <= 5
+                  ? "bg-amber-500 text-white"
+                  : "bg-green-600/90 text-white"
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${stockStatus.available ? "bg-white" : "bg-white/70"}`} />
+            {!stockStatus.available ? "Out of Stock" : stock <= 5 ? `${stock} left` : "In Stock"}
+          </div>
 
           {/* Favorite Button — 44px touch target */}
           <button
