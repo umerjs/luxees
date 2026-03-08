@@ -111,7 +111,7 @@ const Index = () => {
       <AdvertisementPopup />
       <main id="main-content" className="flex-grow" role="main">
         {/* HERO SECTION – Full screen with elegant design */}
-        <section className="relative min-h-[90vh] overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
+        <section className="relative min-h-[80vh] md:min-h-[90vh] overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
           {/* Background Image with Overlay */}
           <div className="absolute inset-0">
             <img
@@ -140,7 +140,7 @@ const Index = () => {
           />
 
           {/* Hero Content */}
-          <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 min-h-[90vh] flex items-center">
+          <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 min-h-[80vh] md:min-h-[90vh] flex items-center">
             <motion.div
               className="max-w-3xl py-20"
               initial="hidden"
@@ -244,7 +244,7 @@ const Index = () => {
         <TrustBadges />
 
         {/* CATEGORIES first — clear shopping intent drives higher engagement */}
-        <section className="bg-background py-20 sm:py-28">
+        <section className="bg-background py-12 sm:py-20 md:py-28">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
               <motion.div
@@ -310,7 +310,7 @@ const Index = () => {
                   transition={{ delay: i * 0.15 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -8 }}
-                  className="group flex-shrink-0 w-[85vw] md:w-auto snap-center"
+                  className="group flex-shrink-0 w-[75vw] sm:w-[85vw] md:w-auto snap-center"
                 >
                   <Link
                     to={cat.link}
@@ -343,7 +343,7 @@ const Index = () => {
         </section>
 
         {/* FEATURED PRODUCTS */}
-        <section className="bg-gradient-to-b from-background to-amber-50/30 py-20 sm:py-28">
+        <section className="bg-gradient-to-b from-background to-amber-50/30 py-12 sm:py-20 md:py-28">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <motion.div
@@ -423,7 +423,7 @@ const Index = () => {
         <RecentlyViewedProducts />
 
         {/* NEWSLETTER */}
-        <section className="py-20 sm:py-28 bg-gradient-to-b from-amber-50/50 to-pink-50/50">
+        <section className="py-12 sm:py-20 md:py-28 bg-gradient-to-b from-amber-50/50 to-pink-50/50">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="max-w-3xl mx-auto bg-white/80 backdrop-blur-lg p-8 sm:p-12 rounded-2xl shadow-xl border border-border/50 text-center"

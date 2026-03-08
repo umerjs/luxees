@@ -34,11 +34,11 @@ export const StickyAddToCart = ({
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-16 md:bottom-0 left-0 right-0 bg-background/95 backdrop-blur-lg border-t border-border/50 shadow-[0_-4px_20px_hsl(0_0%_0%/0.1)] z-40 safe-area-bottom">
+    <div className="fixed bottom-16 md:bottom-0 left-0 right-0 bg-background/95 backdrop-blur-lg border-t border-border/50 shadow-[0_-4px_20px_hsl(0_0%_0%/0.1)] z-40 md:safe-area-bottom">
       <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm truncate">{productName}</p>
-          <p className="text-lg font-bold text-slate-900 dark:text-white">
+          <p className="text-base font-bold text-foreground">
             {formatCurrency(price)}
           </p>
         </div>

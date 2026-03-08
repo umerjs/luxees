@@ -26,9 +26,9 @@ export const TrustBadges = () => {
   ];
 
   return (
-    <section className="bg-gradient-to-r from-amber-50 via-orange-50/50 to-pink-50 border-y border-border/50 py-12">
+    <section className="bg-gradient-to-r from-amber-50 via-orange-50/50 to-pink-50 border-y border-border/50 py-6 md:py-12">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
           {badges.map((badge, index) => (
             <motion.div 
               key={index} 
