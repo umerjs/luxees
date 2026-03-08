@@ -7,6 +7,7 @@ const badges = [
   { icon: CreditCard, title: "Flexible Payment", desc: "All cards accepted" },
 ];
 
+/** Compact inline trust badges for Product Detail pages */
 export const TrustBadges = () => {
   return (
     <div className="grid grid-cols-2 gap-3">
