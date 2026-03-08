@@ -10,7 +10,7 @@ import autoprefixer from "autoprefixer";
 export default defineConfig(({ mode }) => ({
   css: {
     postcss: {
-      plugins: [tailwindcss(), autoprefixer()],
+      plugins: [tailwindcss() as any, autoprefixer() as any],
     },
   },
   server: {
