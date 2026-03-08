@@ -17,6 +17,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { CartSkeleton } from "@/components/ProductSkeleton";
 import { SEOHead } from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
+import { TrendingProducts } from "@/components/TrendingProducts";
+import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 
 const Cart = () => {
   const navigate = useNavigate();
