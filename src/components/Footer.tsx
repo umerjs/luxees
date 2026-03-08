@@ -24,7 +24,7 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="border-t glass-card mt-10 md:mt-20 mb-16 md:mb-0">
+    <footer className="border-t bg-card mt-10 md:mt-20 pb-32 md:pb-0">
       <div className="container mx-auto px-4 py-10 sm:py-16">
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
           {/* Brand */}
