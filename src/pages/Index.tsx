@@ -168,7 +168,9 @@ const Index = () => {
           </div>
         </section>
 
-        <TrustBadges />
+        <section className="container mx-auto px-4 py-8">
+          <TrustBadges />
+        </section>
 
         {/* CATEGORIES */}
         <section className="py-12 sm:py-20 md:py-24">
