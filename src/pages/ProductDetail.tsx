@@ -366,6 +366,10 @@ const ProductDetail = () => {
                 {product.sale_ends_at && (
                   <SaleCountdown endsAt={product.sale_ends_at} />
                 )}
+                <SocialShare
+                  url={`${window.location.origin}/products/${product.id}`}
+                  title={product.name}
+                />
               </div>
 
               {/* Variants Selector */}
