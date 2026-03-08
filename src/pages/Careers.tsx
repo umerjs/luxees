@@ -184,7 +184,13 @@ const Careers = () => {
             We're always looking for talented individuals. Send us your resume
             and we'll keep you in mind for future opportunities.
           </p>
-          <Button size="lg" className="gradient-primary btn-glow">
+          <Button
+            size="lg"
+            className="gradient-primary btn-glow"
+            onClick={() =>
+              handleApplyClick({ id: "general", title: "General Application" })
+            }
+          >
             Send Your Resume
           </Button>
         </div>

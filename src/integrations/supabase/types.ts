@@ -852,7 +852,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          job_posting_id: string
+          job_posting_id: string | null
           phone: string | null
           resume_path: string
           status: string
@@ -864,7 +864,7 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          job_posting_id: string
+          job_posting_id?: string | null
           phone?: string | null
           resume_path: string
           status?: string
@@ -876,7 +876,7 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
-          job_posting_id?: string
+          job_posting_id?: string | null
           phone?: string | null
           resume_path?: string
           status?: string

@@ -5,7 +5,7 @@ import { withValidation } from '../_shared/withValidation.ts';
 
 // Comprehensive validation schema
 const jobApplicationSchema = z.object({
-  jobPostingId: z.string().uuid({ message: "Invalid job posting ID" }),
+  jobPostingId: z.string().uuid({ message: "Invalid job posting ID" }).optional().nullable(),
   jobTitle: z.string().max(255).optional(),
   fullName: z
     .string()
@@ -200,7 +200,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
     const { data: application, error: insertError } = await supabase
       .from('job_applications')
       .insert({
-        job_posting_id: validatedData.jobPostingId,
+        job_posting_id: validatedData.jobPostingId || null,
         full_name: validatedData.fullName,
         email: validatedData.email,
         phone: validatedData.phone || null,
