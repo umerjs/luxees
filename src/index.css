@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
+@plugin "tailwindcss-animate";
 
 /* Cozy Input & Select */
 .input-cozy,
@@ -53,6 +54,15 @@ All colors MUST be HSL.
 
     --radius: 1rem;
 
+    /* Sidebar tokens */
+    --sidebar-background: 30 50% 98%;
+    --sidebar-foreground: 28 15% 15%;
+    --sidebar-primary: 25 85% 58%;
+    --sidebar-primary-foreground: 30 50% 98%;
+    --sidebar-accent: 35 75% 62%;
+    --sidebar-accent-foreground: 30 50% 98%;
+    --sidebar-border: 30 30% 88%;
+    --sidebar-ring: 25 85% 58%;
     /* Cozy 2025 Design Tokens */
     --primary-glow: 25 95% 72%;
     --secondary-glow: 35 80% 75%;
