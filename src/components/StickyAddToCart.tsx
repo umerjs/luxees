@@ -46,7 +46,7 @@ export const StickyAddToCart = ({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 md:safe-area-bottom"
+          className="fixed bottom-[4rem] md:bottom-0 inset-x-0 z-30"
         >
           {/* Frosted glass bar */}
           <div className="bg-card/85 backdrop-blur-xl border-t border-border/30 shadow-[0_-8px_32px_hsl(0_0%_0%/0.12)]">
