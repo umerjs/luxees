@@ -1,13 +1,13 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { RelatedProducts } from "@/components/RelatedProducts";
+import { SmartRelatedProducts } from "@/components/SmartRelatedProducts";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ReviewsList } from "@/components/ReviewsList";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SocialShare } from "@/components/SocialShare";
 import { StockIndicator } from "@/components/StockIndicator";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
-import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 import { TrustBadges } from "@/components/TrustBadges";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,8 +38,8 @@ import {
   generateBreadcrumbSchema,
 } from "@/components/SEOHead";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { useProductView } from "@/hooks/useProductView";
+import { addRecentlyViewedProduct, trackProductClick } from "@/lib/recommendationEngine";
 import { trackAddToCart, formatProduct } from "@/lib/analytics";
 import { useProductDetails } from "@/hooks/useProductDetails";
 import { ProductDetailSkeleton } from "@/components/ProductSkeleton";
@@ -70,6 +70,22 @@ const ProductDetail = () => {
   } = useProductDetails(id);
 
   useProductView(id);
+
+  // Track in locally-stored recently viewed & click counts
+  useEffect(() => {
+    if (productData?.product) {
+      const p = productData.product;
+      addRecentlyViewedProduct({
+        id: p.id,
+        name: p.name,
+        price: Number(p.price),
+        image_url: p.image_url,
+        category: p.category,
+        stock: p.stock,
+      });
+      trackProductClick(p.id);
+    }
+  }, [productData?.product]);
 
   // Sync variant selection when data loads
   useEffect(() => {
@@ -491,8 +507,12 @@ const ProductDetail = () => {
           </div>
         </section>
 
-        <ProductRecommendations currentProductId={product.id} />
-        <RecentlyViewed />
+        <SmartRelatedProducts
+          currentProductId={product.id}
+          category={product.category}
+          price={Number(product.price)}
+        />
+        <RecentlyViewedProducts excludeProductId={product.id} />
       </main>
 
       <StickyAddToCart

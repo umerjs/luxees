@@ -309,7 +309,18 @@ const Products = () => {
                     if (product) handleAddToCart(productId, product.stock);
                   }}
                 />
-                <div className="mt-16 flex justify-center">
+                <div className="mt-12 flex flex-col items-center gap-6">
+                  {/* Load More button for infinite discovery */}
+                  {products.length < totalCount && (
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={() => pagination.goToPage(pagination.currentPage + 1)}
+                      className="px-10 py-6 rounded-2xl font-bold text-base border-2 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all"
+                    >
+                      Load More Products ({totalCount - (pagination.currentPage * pagination.pageSize)} remaining)
+                    </Button>
+                  )}
                   <Pagination
                     currentPage={pagination.currentPage}
                     totalPages={Math.ceil(totalCount / pagination.pageSize)}

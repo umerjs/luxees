@@ -18,6 +18,9 @@ import { AccessibilityNav } from "@/components/AccessibilityNav";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { ProductRecommendations } from "@/components/ProductRecommendations";
+import { TrendingProducts } from "@/components/TrendingProducts";
+import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
+import { BestDeals } from "@/components/BestDeals";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { PromoBannerSlider } from "@/components/PromoBannerSlider";
@@ -240,8 +243,17 @@ const Index = () => {
 
         <TrustBadges />
 
+        {/* Trending Products */}
+        <TrendingProducts limit={6} />
+
         {/* Personalized Recommendations */}
         <ProductRecommendations title="Recommended for You" limit={6} />
+
+        {/* Best Deals */}
+        <BestDeals limit={6} />
+
+        {/* Recently Viewed */}
+        <RecentlyViewedProducts />
 
         {/* CATEGORIES – Cozy Cards with Depth */}
         <section className="bg-background py-20 sm:py-28">
