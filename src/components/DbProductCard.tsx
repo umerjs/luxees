@@ -171,26 +171,8 @@ export const DbProductCard = ({
           )}
         </div>
 
-        {/* Rating */}
-        {rating !== undefined && rating > 0 && (
-          <div className="flex items-center gap-1">
-            <div className="flex">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                  key={n}
-                  className={`h-3 w-3 ${
-                    n <= Math.round(rating)
-                      ? "fill-amber-400 text-amber-400"
-                      : "text-muted-foreground/20"
-                  }`}
-                />
-              ))}
-            </div>
-            {reviewCount !== undefined && reviewCount > 0 && (
-              <span className="text-[10px] text-muted-foreground">({reviewCount})</span>
-            )}
-          </div>
-        )}
+
+
 
         {/* Add to Cart */}
         <Button
