@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SocialShare } from "@/components/SocialShare";
 import { StockIndicator } from "@/components/StockIndicator";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
-import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 import { TrustBadges } from "@/components/TrustBadges";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,6 +70,22 @@ const ProductDetail = () => {
   } = useProductDetails(id);
 
   useProductView(id);
+
+  // Track in locally-stored recently viewed & click counts
+  useEffect(() => {
+    if (productData?.product) {
+      const p = productData.product;
+      addRecentlyViewedProduct({
+        id: p.id,
+        name: p.name,
+        price: Number(p.price),
+        image_url: p.image_url,
+        category: p.category,
+        stock: p.stock,
+      });
+      trackProductClick(p.id);
+    }
+  }, [productData?.product]);
 
   // Sync variant selection when data loads
   useEffect(() => {
