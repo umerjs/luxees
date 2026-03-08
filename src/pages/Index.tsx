@@ -243,8 +243,17 @@ const Index = () => {
 
         <TrustBadges />
 
+        {/* Trending Products */}
+        <TrendingProducts limit={6} />
+
         {/* Personalized Recommendations */}
         <ProductRecommendations title="Recommended for You" limit={6} />
+
+        {/* Best Deals */}
+        <BestDeals limit={6} />
+
+        {/* Recently Viewed */}
+        <RecentlyViewedProducts />
 
         {/* CATEGORIES – Cozy Cards with Depth */}
         <section className="bg-background py-20 sm:py-28">
