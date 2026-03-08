@@ -170,12 +170,12 @@ const Index = () => {
 
         <TrustBadges />
 
-        {/* CATEGORIES — horizontal scroll on mobile, grid on desktop */}
-        <section className="py-10 sm:py-16 md:py-20">
+        {/* CATEGORIES */}
+        <section className="py-12 sm:py-20 md:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8 sm:mb-12">
-                <motion.h2
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground"
+            <div className="text-center mb-10 sm:mb-14">
+              <motion.h2
+                className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-tight"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -183,12 +183,12 @@ const Index = () => {
                 Shop by{" "}
                 <span className="text-primary">Category</span>
               </motion.h2>
-              <p className="mt-2 text-sm sm:text-base text-muted-foreground">
+              <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-md mx-auto">
                 Curated with love — because every piece tells a story.
               </p>
             </div>
 
-            <div className="flex md:grid md:grid-cols-3 gap-3 sm:gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
+            <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
               {[
                 { img: product3, title: "Men", desc: "Bold & Refined", link: "/products?category=men" },
                 { img: product1, title: "Women", desc: "Graceful & Flowing", link: "/products?category=women" },
@@ -204,19 +204,20 @@ const Index = () => {
                 >
                   <Link
                     to={cat.link}
-                    className="block relative h-[50vh] sm:h-80 md:h-96 rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow group"
+                    className="block relative h-[55vh] sm:h-80 md:h-[28rem] rounded-2xl overflow-hidden group"
                   >
                     <img
                       src={cat.img}
                       alt={`${cat.title} Collection`}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-5">
-                      <h3 className="text-2xl font-bold text-white mb-0.5">{cat.title}</h3>
-                      <p className="text-sm text-white/75 mb-2">{cat.desc}</p>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-6">
+                      <h3 className="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight">{cat.title}</h3>
+                      <p className="text-sm text-white/70 mb-3">{cat.desc}</p>
+                      <span className="inline-flex items-center gap-2 text-xs font-bold text-white/90 uppercase tracking-wider group-hover:gap-3 transition-all">
                         Explore <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
@@ -227,20 +228,23 @@ const Index = () => {
           </div>
         </section>
 
-        {/* FEATURED PRODUCTS — 2-col mobile, 3-col desktop */}
-        <section className="py-10 sm:py-16 md:py-20 bg-muted/30">
+        {/* FEATURED PRODUCTS */}
+        <section className="py-12 sm:py-20 md:py-24 bg-muted/20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8 sm:mb-12">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
+            <div className="text-center mb-10 sm:mb-14">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold mb-4 tracking-wide uppercase">
                 <Star className="w-3.5 h-3.5" fill="currentColor" />
-                Trending Now
+                Curated for You
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-tight">
                 Featured Collection
               </h2>
+              <p className="mt-3 text-muted-foreground text-sm sm:text-base max-w-lg mx-auto">
+                Hand-picked pieces that define modern elegance.
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
               {isLoading ? (
                 <ProductGridSkeleton count={6} />
               ) : featuredProducts.length > 0 ? (
@@ -256,73 +260,84 @@ const Index = () => {
                   />
                 ))
               ) : (
-                <p className="col-span-full text-center text-muted-foreground py-12">
+                <p className="col-span-full text-center text-muted-foreground py-16 text-sm">
                   No featured items yet. Check back soon!
                 </p>
               )}
             </div>
 
-            <div className="text-center mt-8 sm:mt-10">
+            <div className="text-center mt-10 sm:mt-14">
               <Link to="/products">
                 <Button
                   size="lg"
-                  className="gradient-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all h-12 px-8 rounded-xl font-bold group"
+                  className="gradient-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all h-13 px-10 rounded-xl font-bold group text-sm"
                 >
                   View All Products
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Discovery loop — keeps users browsing */}
+        {/* Discovery loop */}
         <TrendingProducts limit={6} />
         <NewArrivals limit={6} />
         <BestDeals limit={6} />
         <ProductRecommendations title="Recommended for You" limit={6} />
         <RecentlyViewedProducts />
 
-        {/* NEWSLETTER — inline section */}
-        <section className="py-10 sm:py-16 md:py-20 bg-gradient-to-b from-muted/30 to-background">
+        {/* NEWSLETTER */}
+        <section className="py-12 sm:py-20 md:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mx-auto bg-card p-6 sm:p-10 rounded-2xl shadow-lg border border-border/50 text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-                <Sparkles className="w-3.5 h-3.5" />
-                Newsletter
-              </div>
+            <motion.div
+              className="max-w-2xl mx-auto bg-card p-8 sm:p-12 rounded-3xl shadow-xl border border-border/30 text-center relative overflow-hidden"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              {/* Decorative gradient blobs */}
+              <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/5 blur-3xl" />
+              <div className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full bg-accent/5 blur-3xl" />
 
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-2">
-                Stay in the <span className="text-primary">Loop</span>
-              </h2>
+              <div className="relative">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold mb-5 tracking-wide uppercase">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Newsletter
+                </div>
 
-              <p className="text-muted-foreground mb-6 text-sm sm:text-base max-w-md mx-auto">
-                First looks, secret drops, and cozy surprises — delivered to your inbox.
-              </p>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-3 tracking-tight">
+                  Stay in the <span className="text-primary">Loop</span>
+                </h2>
 
-              <form
-                onSubmit={handleNewsletterSubmit}
-                className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
-              >
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="you@email.com"
-                  className="flex-1 px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm"
-                  required
-                />
-                <Button
-                  type="submit"
-                  className="gradient-primary text-primary-foreground shadow-md hover:shadow-lg transition-all h-12 px-6 rounded-xl font-bold text-sm border-0"
+                <p className="text-muted-foreground mb-8 text-sm sm:text-base max-w-md mx-auto">
+                  First looks, exclusive drops, and special offers — delivered to your inbox.
+                </p>
+
+                <form
+                  onSubmit={handleNewsletterSubmit}
+                  className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
                 >
-                  Subscribe
-                </Button>
-              </form>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="you@email.com"
+                    className="flex-1 px-5 py-3.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm"
+                    required
+                  />
+                  <Button
+                    type="submit"
+                    className="gradient-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all h-12 px-7 rounded-xl font-bold text-sm border-0"
+                  >
+                    Subscribe
+                  </Button>
+                </form>
 
-              <p className="text-xs text-muted-foreground mt-3">
-                No spam. Unsubscribe anytime.
-              </p>
-            </div>
+                <p className="text-xs text-muted-foreground mt-4">
+                  No spam, ever. Unsubscribe anytime.
+                </p>
+              </div>
+            </motion.div>
           </div>
         </section>
       </main>
