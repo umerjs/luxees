@@ -5,13 +5,21 @@ import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
 
-const NAV_ITEMS = [
+interface NavItem {
+  to: string;
+  icon: typeof Home;
+  label: string;
+  showBadge?: boolean;
+  requiresAuth?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
   { to: "/", icon: Home, label: "Home" },
   { to: "/products", icon: Grid3X3, label: "Shop" },
   { to: "/cart", icon: ShoppingCart, label: "Cart", showBadge: true },
   { to: "/orders", icon: Package, label: "Orders", requiresAuth: true },
   { to: "/profile", icon: User, label: "Profile", requiresAuth: true },
-] as const;
+];
 
 export const MobileBottomNav = memo(function MobileBottomNav() {
   const location = useLocation();
