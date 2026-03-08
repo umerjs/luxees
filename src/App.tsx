@@ -364,7 +364,6 @@ const AppContent = () => {
     <MobileBottomNav />
     </div>
   );
-  );
 };
 
 import { StoreSettingsProvider } from "@/contexts/StoreSettingsContext";
