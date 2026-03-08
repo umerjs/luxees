@@ -23,7 +23,7 @@ export const SectionHeader = ({
     <div className="flex flex-col items-center text-center gap-1 mb-8">
       <div className="flex items-center gap-2">
         {Icon && <Icon className={`h-5 w-5 ${iconClassName}`} />}
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight">
           {title}
         </h2>
       </div>
