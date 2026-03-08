@@ -313,6 +313,15 @@ export default function Auth() {
 
   const { settings } = useStoreSettings();
 
+  // Sign out user if they navigate away during verification/2FA (prevents bypass)
+  useEffect(() => {
+    return () => {
+      if (showVerification || showLogin2FA) {
+        supabase.auth.signOut();
+      }
+    };
+  }, [showVerification, showLogin2FA]);
+
   useEffect(() => {
     document.title = isSignUp
       ? `Create Account | ${settings.store_name}`
