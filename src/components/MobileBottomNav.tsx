@@ -26,7 +26,6 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
   const { cartCount } = useCart();
   const { isAuthenticated } = useAuth();
 
-  // Hide on admin/employee/checkout/auth pages
   const hiddenPrefixes = ["/admin", "/employee", "/checkout", "/auth"];
   if (hiddenPrefixes.some((prefix) => location.pathname.startsWith(prefix))) {
     return null;
@@ -34,10 +33,11 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-50 bg-background/95 backdrop-blur-lg border-t border-border/50 shadow-[0_-4px_20px_hsl(0_0%_0%/0.08)] md:hidden safe-area-bottom"
+      className="fixed bottom-0 inset-x-0 z-50 bg-background border-t border-border/50 shadow-[0_-2px_12px_hsl(0_0%_0%/0.06)] md:hidden"
       aria-label="Mobile navigation"
+      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="flex items-center justify-around h-16 px-2">
+      <div className="flex items-stretch justify-around h-14">
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.to === "/"
@@ -51,18 +51,17 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
             <Link
               key={item.to}
               to={href}
-              className={`relative flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] rounded-xl transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 flex-1 min-h-[44px] transition-colors ${
                 isActive
                   ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground active:text-foreground"
               }`}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
             >
               <div className="relative">
                 <item.icon
-                  className={`h-5 w-5 transition-transform ${isActive ? "scale-110" : ""}`}
-                  strokeWidth={isActive ? 2.5 : 2}
+                  className={`h-5 w-5 ${isActive ? "stroke-[2.5]" : "stroke-[1.75]"}`}
                 />
                 {item.showBadge && (
                   <AnimatePresence>
@@ -71,7 +70,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         exit={{ scale: 0 }}
-                        className="absolute -top-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground"
+                        className="absolute -top-1 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground"
                       >
                         {cartCount > 9 ? "9+" : cartCount}
                       </motion.span>
@@ -79,19 +78,9 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
                   </AnimatePresence>
                 )}
               </div>
-              <span
-                className={`text-[10px] font-medium leading-none ${isActive ? "font-semibold" : ""}`}
-              >
+              <span className={`text-[10px] leading-none ${isActive ? "font-semibold" : "font-medium"}`}>
                 {item.label}
               </span>
-
-              {isActive && (
-                <motion.div
-                  layoutId="mobile-nav-indicator"
-                  className="absolute -top-px inset-x-2 h-0.5 rounded-full bg-primary"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
             </Link>
           );
         })}
