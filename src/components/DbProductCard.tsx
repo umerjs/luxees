@@ -1,9 +1,11 @@
+import { useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { useState } from "react";
-import { ShoppingCart, Heart, Star } from "lucide-react";
+import { AlertCircle, Heart, ShoppingCart, Star } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
 import { logger } from "@/lib/logger";
 import { formatCurrency } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
 
 interface DbProductCardProps {
   id: string;
@@ -22,9 +24,30 @@ const FALLBACK_IMAGE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='533' viewBox='0 0 400 533'%3E%3Crect fill='%23e5e7eb' width='400' height='533'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' fill='%239ca3af'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const getStockStatus = (stock: number) => {
-  if (stock === 0) return { label: "Out of Stock", available: false };
-  if (stock <= 5) return { label: `Only ${stock} left`, available: true };
-  return { label: "In Stock", available: true };
+  if (stock <= 0) {
+    return {
+      label: "Sold Out",
+      available: false,
+      lowStock: false,
+      badgeClass: "bg-red-600/95 text-white",
+    };
+  }
+
+  if (stock <= 5) {
+    return {
+      label: `Only ${stock} left`,
+      available: true,
+      lowStock: true,
+      badgeClass: "bg-amber-500/95 text-white",
+    };
+  }
+
+  return {
+    label: "In Stock",
+    available: true,
+    lowStock: false,
+    badgeClass: "bg-emerald-600/95 text-white",
+  };
 };
 
 export const DbProductCard = ({
@@ -41,6 +64,8 @@ export const DbProductCard = ({
 }: DbProductCardProps) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
 
   const isValidPrice = !isNaN(Number(price)) && Number(price) >= 0;
   if (!isValidPrice) {
@@ -50,166 +75,199 @@ export const DbProductCard = ({
   const stockStatus = getStockStatus(stock);
   const { isFavorite, toggleFavorite, loading } = useFavorites();
   const displayImage = imageError || !imageUrl ? FALLBACK_IMAGE : imageUrl;
+  const productUrl = `/products/${id}`;
 
   const discountPercent =
     originalPrice && originalPrice > price
       ? Math.round((1 - price / originalPrice) * 100)
       : 0;
+  const favoriteActive = isFavorite(id);
 
-  const handleToggleFavorite = async (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleToggleFavorite = async (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    if (loading) return;
-    await toggleFavorite(id);
+    if (loading || isTogglingFavorite) return;
+
+    setIsTogglingFavorite(true);
+    try {
+      await toggleFavorite(id);
+    } finally {
+      setIsTogglingFavorite(false);
+    }
+  };
+
+  const handleAddToCart = async () => {
+    if (!onAddToCart || !stockStatus.available || isAddingToCart) return;
+
+    setIsAddingToCart(true);
+    try {
+      await onAddToCart();
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   return (
-    <article
-      className="group h-full flex flex-col bg-card rounded-2xl overflow-hidden border border-border/40 hover:border-border transition-all duration-300 hover:shadow-lg"
+    <Card
+      className="card-modern group relative h-full overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      role="article"
       aria-label={`${name} product card`}
     >
-      <Link
-        to={`/product/${id}`}
-        className="block relative"
-        aria-label={`View details for ${name}`}
-      >
-        <div className="aspect-[3/4] overflow-hidden bg-muted/20 relative">
-          {imageLoading && (
-            <div className="absolute inset-0 bg-muted animate-pulse" />
-          )}
-
-          <img
-            src={displayImage}
-            alt={`${name} - ${category}`}
-            loading="lazy"
-            decoding="async"
-            className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${imageLoading ? "opacity-0" : "opacity-100"}`}
-            onLoad={() => setImageLoading(false)}
-            onError={() => {
-              setImageError(true);
-              setImageLoading(false);
-            }}
-          />
-
-          {/* Top overlay — badges */}
-          <div className="absolute top-0 inset-x-0 p-3 flex justify-between items-start pointer-events-none">
-            {/* Left: Discount badge */}
-            <div>
-              {discountPercent > 0 && (
-                <span className="inline-block bg-destructive text-destructive-foreground text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm">
-                  -{discountPercent}%
-                </span>
-              )}
-            </div>
-
-            {/* Right: Wishlist button */}
-            <button
-              onClick={handleToggleFavorite}
-              disabled={loading}
-              className="pointer-events-auto p-2 rounded-full bg-card/90 shadow-sm hover:bg-card hover:shadow-md transition-all min-h-[36px] min-w-[36px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary"
-              aria-label={isFavorite(id) ? "Remove from wishlist" : "Add to wishlist"}
-              aria-pressed={isFavorite(id)}
-            >
-              <Heart
-                className={`h-4 w-4 transition-all ${
-                  isFavorite(id) ? "fill-primary text-primary scale-110" : "text-muted-foreground"
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Bottom overlay — rating + stock */}
-          <div className="absolute bottom-0 inset-x-0 p-3 flex justify-between items-end pointer-events-none">
-            {/* Rating */}
-            {rating !== undefined && rating > 0 ? (
-              <span className="inline-flex items-center gap-1 bg-card/90 shadow-sm text-[11px] font-semibold px-2.5 py-1 rounded-lg">
-                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                <span className="text-foreground">{rating.toFixed(1)}</span>
-                {reviewCount !== undefined && reviewCount > 0 && (
-                  <span className="text-muted-foreground">({reviewCount})</span>
-                )}
-              </span>
-            ) : (
-              <span />
+      <div className="relative">
+        <Link
+          to={productUrl}
+          className="block"
+          aria-label={`View details for ${name}`}
+        >
+          <div className="relative aspect-[3/4] overflow-hidden bg-muted/30">
+            {imageLoading && (
+              <div className="absolute inset-0 animate-pulse bg-muted/70" />
             )}
 
-            {/* Stock */}
-            <span
-              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow-sm ${
-                !stockStatus.available
-                  ? "bg-destructive/90 text-destructive-foreground"
-                  : stock <= 5
-                    ? "bg-amber-500/90 text-white"
-                    : "bg-emerald-600/90 text-white"
+            <img
+              src={displayImage}
+              alt={`${name} - ${category}`}
+              loading="lazy"
+              decoding="async"
+              className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
+                imageLoading ? "opacity-0" : "opacity-100"
               }`}
+              onLoad={() => setImageLoading(false)}
+              onError={() => {
+                setImageError(true);
+                setImageLoading(false);
+              }}
+            />
+
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"
+              aria-hidden="true"
+            />
+          </div>
+        </Link>
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            {discountPercent > 0 && (
+              <span className="pointer-events-auto inline-flex items-center rounded-full bg-destructive px-2.5 py-1 text-[11px] font-bold text-destructive-foreground shadow-sm">
+                -{discountPercent}%
+              </span>
+            )}
+            <span
+              className={`pointer-events-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm ${stockStatus.badgeClass}`}
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${stockStatus.available ? "bg-white animate-pulse" : "bg-white/60"}`}
-              />
-              {!stockStatus.available
-                ? "Sold Out"
-                : stock <= 5
-                  ? `${stock} left`
-                  : "In Stock"}
+              {stockStatus.lowStock && (
+                <AlertCircle className="h-3 w-3" aria-hidden="true" />
+              )}
+              {stockStatus.label}
             </span>
           </div>
 
-          {/* Out of stock overlay */}
-          {!stockStatus.available && (
-            <div className="absolute inset-0 bg-background/40 backdrop-blur-[2px] flex items-center justify-center">
-              <span className="bg-foreground text-background px-5 py-2 rounded-full font-bold text-xs tracking-wide uppercase">
-                Sold Out
-              </span>
-            </div>
-          )}
+          <button
+            onClick={handleToggleFavorite}
+            disabled={loading || isTogglingFavorite}
+            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md transition-all duration-300 hover:scale-105 hover:bg-card disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-primary"
+            aria-label={
+              favoriteActive ? "Remove from wishlist" : "Add to wishlist"
+            }
+            aria-pressed={favoriteActive}
+          >
+            <Heart
+              className={`h-4 w-4 transition-all ${
+                favoriteActive
+                  ? "fill-primary text-primary scale-110"
+                  : "text-foreground/70"
+              } ${isTogglingFavorite ? "animate-pulse" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
-      </Link>
 
-      {/* Product Info */}
-      <div className="p-3.5 sm:p-4 flex-1 flex flex-col">
-        <p className="text-[10px] sm:text-[11px] text-primary/70 uppercase tracking-widest font-semibold mb-1">
+        {rating !== undefined && rating > 0 && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-start">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm">
+              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              {rating.toFixed(1)}
+              {reviewCount !== undefined && reviewCount > 0 && (
+                <span className="text-white/75">({reviewCount})</span>
+              )}
+            </span>
+          </div>
+        )}
+
+        {!stockStatus.available && (
+          <div
+            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[1px]"
+            aria-hidden="true"
+          >
+            <span className="rounded-full bg-black/75 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-white">
+              Sold Out
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           {category}
         </p>
 
         <Link
-          to={`/product/${id}`}
-          className="focus:outline-none focus:ring-2 focus:ring-primary rounded-sm"
+          to={productUrl}
+          className="rounded-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         >
           <h3
-            className="font-semibold text-sm sm:text-[15px] leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors"
+            className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base"
             title={name}
           >
             {name}
           </h3>
         </Link>
 
-        <div className="flex items-baseline gap-2 mt-2">
-          <span className="font-bold text-base sm:text-lg text-foreground">
+        <div className="mt-3 flex items-end gap-2">
+          <p className="text-lg font-bold leading-none text-foreground">
             {formatCurrency(price)}
-          </span>
+          </p>
           {originalPrice && originalPrice > price && (
-            <span className="text-xs text-muted-foreground line-through">
+            <p className="text-xs text-muted-foreground line-through">
               {formatCurrency(originalPrice)}
-            </span>
+            </p>
           )}
         </div>
 
-        {/* Spacer */}
-        <div className="flex-1 min-h-2" />
+        {stockStatus.lowStock && (
+          <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            <AlertCircle className="h-3 w-3" aria-hidden="true" />
+            Limited stock available
+          </div>
+        )}
 
-        {/* Add to Cart */}
-        <button
-          disabled={!stockStatus.available}
-          onClick={(e) => {
-            e.preventDefault();
-            onAddToCart?.();
-          }}
-          className="w-full mt-3 h-10 sm:h-11 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed gradient-primary text-primary-foreground shadow-sm hover:shadow-md active:scale-[0.98]"
-        >
-          <ShoppingCart className="h-4 w-4" />
-          {stockStatus.available ? "Add to Cart" : "Sold Out"}
-        </button>
+        <div className="mt-4 flex-1" />
+
+        {onAddToCart ? (
+          <Button
+            onClick={handleAddToCart}
+            disabled={!stockStatus.available || isAddingToCart}
+            className="h-10 w-full rounded-xl gradient-primary text-primary-foreground shadow-lg transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isAddingToCart ? (
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            ) : (
+              <>
+                <ShoppingCart className="mr-1.5 h-4 w-4" />
+                {stockStatus.available ? "Add to Cart" : "Sold Out"}
+              </>
+            )}
+          </Button>
+        ) : (
+          <Button
+            asChild
+            variant="outline"
+            className="h-10 w-full rounded-xl border-border/60 bg-background/70 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <Link to={productUrl}>View Details</Link>
+          </Button>
+        )}
       </div>
-    </article>
+    </Card>
   );
 };
