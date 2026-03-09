@@ -14,7 +14,7 @@ Preferred communication style: Simple, everyday language.
 
 - **React 19** with **TypeScript** — the entire UI is a Vite-powered SPA
 - **Vite** as the build tool with SWC for fast compilation, configured to serve on port 5000 (`host: "0.0.0.0"`)
-- **Tailwind CSS 4** with a custom "Cozy 2025" design system (warm amber/gold theme with HSL CSS variables defined in `src/index.css`)
+- **Tailwind CSS 3.4.17** with a custom "Cozy 2025" design system (warm amber/gold theme with HSL CSS variables defined in `src/index.css`), configured via `postcss.config.js`
 - **shadcn/ui** components built on Radix UI primitives — configured in `components.json` with path aliases (`@/components/ui`)
 - **Framer Motion** for animations and page transitions
 - **TanStack Query** for server state management, caching, and data synchronization
@@ -148,4 +148,14 @@ Extensive admin panel with dedicated pages for:
 - **vite-plugin-pwa** — Progressive Web App support
 - **lovable-tagger** — Development component tagging (dev only)
 - **TypeScript 5** with strict mode
-- **ESLint** with React hooks and Reavct Refresh plugins
+- **ESLint** with React hooks and React Refresh plugins
+
+## Latest Fixes (March 9, 2026)
+
+- **PostCSS Configuration**: Fixed Tailwind v3.4.17 integration by:
+  - Creating `postcss.config.js` with proper `tailwindcss` + `autoprefixer` plugins
+  - Removing conflicting inline PostCSS config from `vite.config.ts`
+  - Resolved "Cannot apply unknown utility class px-4" error
+  - Dev server now running successfully on port 5000 with zero build errors
+- **Vite Config**: Cleaned up unused tailwindcss/autoprefixer imports from `vite.config.ts`
+- **All ESLint warnings**: Previously resolved (28 low-priority warnings, 0 errors)
