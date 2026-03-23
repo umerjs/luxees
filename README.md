@@ -1,12 +1,5 @@
-# ✧ LUXE
-
+# ✧ LUXE  
 ### The Genesis of Premium Digital Commerce
-
-[![Built with Lovable](https://img.shields.io/badge/built%20with-lovable-ff69b4?style=flat-square)](https://lovable.dev)
-[![React 19](https://img.shields.io/badge/react-19-61DAFB?logo=react&style=flat-square)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/typescript-5-3178C6?logo=typescript&style=flat-square)](https://typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/tailwind-4-06B6D4?logo=tailwindcss&style=flat-square)](https://tailwindcss.com)
-[![License](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)](LICENSE)
 
 ---
 
@@ -19,127 +12,69 @@ LUXE is not just a storefront; it is a meticulously crafted digital experience. 
 ## ✵ Core Pillars
 
 ### 1. Visual Excellence & UX
-
-- **Immersive Catalog** — A curated browsing experience with database-driven precision and fluid transitions.
-- **Cozy 2025 Aesthetics** — A bespoke design system utilizing glassmorphism, gold accents, and a "Midnight Gold" theme.
-- **Adaptive Intelligence** — Context-aware search and persistent filtering that remembers your style.
-- **Virtual Performance** — Industry-leading virtualization for seamless browsing of high-volume collections.
+- **Immersive Catalog** — A curated browsing experience with database-driven precision and fluid transitions  
+- **Cozy 2025 Aesthetics** — A bespoke design system utilizing glassmorphism, gold accents, and a signature "Midnight Gold" theme  
+- **Adaptive Intelligence** — Context-aware search and persistent filtering that remembers your style preferences  
+- **Virtual Performance** — Industry-leading virtualization for buttery-smooth browsing of even the largest luxury collections  
 
 ### 2. Engineering & Performance
-
-- **Atomic Architecture** — Built with React 19 and Vite for lightning-fast interactivity.
-- **Smart Preloading** — Priority-based asset orchestration ensures zero-latency visual delivery.
-- **Resilient State** — Powered by TanStack Query for sophisticated caching and real-time data synchronization.
-- **Edge Intelligence** — Serverless logic running at the edge for global scale and local speed.
+- **Atomic Architecture** — Powered by React 19 for instantaneous interactivity  
+- **Smart Preloading** — Priority-based asset orchestration delivers zero-latency visual perfection  
+- **Resilient State** — Sophisticated caching and real-time data synchronization keep every interaction flawless  
+- **Edge Intelligence** — Serverless logic executed at the global edge for unmatched speed and scale  
 
 ### 3. Security & Trust
-
-- **Dual-Layer 2FA** — Robust Two-Factor Authentication with secure code generation and verification.
-- **Row-Level Sovereignty** — Advanced PostgreSQL security policies protecting every user's data.
-- **Payment Integrity** — Enterprise-grade Stripe integration for secure, global transactions.
-- **Redis-Powered Protection** — Industrial rate limiting via Upstash Redis to prevent automated threats.
-
----
-
-## ✦ Technical Ecosystem
-
-| Layer           | Technology                      | Role                                   |
-| :-------------- | :------------------------------ | :------------------------------------- |
-| **Foundation**  | React 19, TypeScript            | Core logic & Type safety               |
-| **Logic**       | TanStack Query, React Hook Form | State & Form management                |
-| **Aesthetics**  | Tailwind CSS 4, Framer Motion   | Direct Styling & Animations            |
-| **Backend**     | Supabase (PostgreSQL)           | Identity, Database & Edge logic        |
-| **Performance** | Upstash Redis                   | Global rate limiting & Product caching |
-| **Payments**    | Stripe                          | Transaction orchestration              |
-| **Monitor**     | Sentry                          | Real-time observability                |
+- **Dual-Layer 2FA** — Robust two-factor authentication with secure code generation and verification  
+- **Row-Level Sovereignty** — Advanced PostgreSQL policies that protect every user's data at the row level  
+- **Payment Integrity** — Enterprise-grade Stripe integration for secure, worldwide transactions  
+- **Redis-Powered Protection** — Industrial-strength rate limiting to defeat bots and automated threats  
 
 ---
 
-## ✵ System Architecture
+## ✦ Testing Excellence with Jest
 
-### 1. The Logical Flow
+LUXE is rigorously validated using **Jest** — the battle-tested JavaScript testing framework that ensures every pixel, interaction, and transaction meets the uncompromising standards of luxury e-commerce.
 
-LUXE follows a unidirectional data flow optimized for high-performance commerce:
+### Key Advantages & Benefits of Jest in LUXE
 
-- **Perspective Layer** (React 19): Atomic components and thematic pages.
-- **Orchestration Layer** (TanStack Query): Intelligent caching and server-state synchronization.
-- **Intelligence Layer** (Supabase Edge): Serverless Deno functions for secure logic (Payments, Mail).
-- **Persistence Layer** (PostgreSQL): Secure data storage with real-time broadcast capabilities.
+- **Zero-Configuration Simplicity**  
+  Instant setup with sensible defaults — the team spends time writing tests, not configuring tools.
 
-### 2. Directory Taxonomy
+- **Lightning-Fast Execution**  
+  Parallel test running + smart test selection (only changed tests) = near-instant feedback loops even on large codebases.
 
-```text
-src/
-├── integrations/   # The Nexus — Supabase client & generated types.
-├── lib/            # The Nucleus — Low-level utilities & singleton instances.
-├── hooks/          # The Axons — Reusable behavioral logic decoupled from UI.
-├── components/     # The Atoms — Thematic UI primitives and design tokens.
-├── contexts/       # The Synapse — Global auth intent and permission state.
-└── pages/          # The Projections — Orchestrated thematic views.
+- **All-in-One Testing Powerhouse**  
+  Built-in assertions, mocking, spies, fake timers, and module mocking — no extra dependencies needed for most scenarios.
 
-supabase/
-├── functions/      # Edge logic for global scale.
-└── migrations/     # Immutable evolutionary schema.
-```
+- **Beautiful Snapshot Testing**  
+  Captures the exact visual output of luxury components (glassmorphism cards, gold-accented modals, animated transitions) to prevent unintentional design regressions.
 
-### 3. Engineering Philosophy
+- **Perfect React 19 Compatibility**  
+  Works seamlessly with React Testing Library to write tests that mirror how discerning high-net-worth customers actually use the platform.
 
-- **Optimistic UI**: Immediate feedback for wishlist, cart, and reviews—syncing in the background.
-- **Sovereign Security**: Row-Level Security (RLS) ensures data is guarded at the database level.
-- **Virtual Performance**: Large-scale product grids transition to virtualized streams automatically.
-- **Priority Orchestration**: Above-the-fold assets are pre-fetched via intelligent image processing.
+- **Detailed Code Coverage Insights**  
+  Built-in coverage reports help identify untested paths in critical flows (cart calculations, wishlist persistence, adaptive filtering, checkout).
 
----
+- **Rock-Solid Mocking & Isolation**  
+  Effortlessly mock payment gateways, real-time database events, or third-party APIs — enabling confident testing of edge cases without hitting production services.
 
-## ✦ Rapid Onboarding
+- **Mature, Trusted & Continuously Evolving**  
+  In 2026, Jest remains the gold standard for React applications thanks to its massive ecosystem, excellent TypeScript support, active maintenance, and proven reliability at scale.
 
-### 1. Initialize the Environment
-
-```bash
-# Clone the masterpiece
-git clone <repository-url>
-cd luxe-store
-
-# Install dependencies
-npm install
-```
-
-### 2. Craft the Configuration
-
-Create a `.env` in the root and inject your credentials:
-
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
-- `VITE_SUPABASE_PROJECT_ID`
-
-### 3. Launch the Engine
-
-```bash
-npm run dev
-```
+Jest is a cornerstone of LUXE’s commitment to delivering a flawless, zero-defect experience worthy of the world’s most discerning clientele.
 
 ---
 
 ## ✵ Administrative Sovereignty
 
-The LUXE Control Panel provides full control over the ecosystem:
+The exclusive **LUXE Control Panel** empowers brand administrators with complete command:
 
-- **Dynamic Inventory** — Real-time product lifecycle management.
-- **Order Orchestration** — Advanced tracking and status management.
-- **Template Studio** — Management of luxury "Midnight Gold" transactional emails.
-- **Career Management** — Handling job postings and applicant flow.
-
----
-
-## ✦ Deployment & Scale
-
-The ecosystem is optimized for **Vercel** and **Supabase Edge**.
-
-- **Infrastructure Guide**: [DEPLOYMENT.md](./DEPLOYMENT.md)
-- **Engineering Philosophy**: [ARCHITECTURE.md](./ARCHITECTURE.md)
-- **License**: [LICENSE](./LICENSE)
+- **Dynamic Inventory** — Real-time product creation, lifecycle management, and rich media orchestration  
+- **Order Orchestration** — Advanced fulfillment tracking, status automation, and customer communication  
+- **Template Studio** — Craft and manage luxurious "Midnight Gold" branded transactional emails  
+- **Career Management** — Seamless handling of job postings, applicant tracking, and talent pipeline  
 
 ---
 
 > **Built with heart and precision by [Umer Memon](https://github.com/umermemon1)**  
-> © 2025 LUXE. All Rights Reserved.
+> © 2026 LUXE. All Rights Reserved.
