@@ -202,7 +202,7 @@ export const SearchBar = ({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
-              className="h-[52px] px-6 bg-gradient-to-r from-amber-500 to-pink-500 text-white font-medium hover:from-amber-600 hover:to-pink-600 transition-all flex items-center gap-2 rounded-2xl shadow-lg shadow-pink-500/10"
+              className="h-[52px] px-6 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium hover:from-amber-600 hover:to-orange-600 transition-all flex items-center gap-2 rounded-2xl shadow-lg shadow-orange-500/10"
             >
               <span className="hidden sm:inline">Search</span>
               <ArrowRight className="h-4 w-4" />
@@ -255,7 +255,7 @@ export const SearchBar = ({
                         onClick={() =>
                           handleProductClick(product.id, product.name)
                         }
-                        className="w-full flex items-center gap-3 p-2 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-xl transition-all group"
+                        className="w-full flex items-center gap-3 p-2 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all group"
                       >
                         <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden flex-shrink-0">
                           {product.image_url ? (
@@ -338,7 +338,7 @@ export const SearchBar = ({
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: index * 0.05 }}
                             onClick={() => handleSearch(search)}
-                            className="px-3 py-1.5 text-sm bg-muted hover:bg-gradient-to-r hover:from-amber-500/20 hover:to-pink-500/20 rounded-full transition-all"
+                            className="px-3 py-1.5 text-sm bg-muted hover:bg-gradient-to-r hover:from-amber-500/20 hover:to-orange-500/20 rounded-full transition-all"
                           >
                             {search}
                           </motion.button>
@@ -361,7 +361,7 @@ export const SearchBar = ({
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: index * 0.05 }}
                           onClick={() => handleSearch(search)}
-                          className="px-3 py-1.5 text-sm border border-border/50 hover:border-amber-500/50 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-full transition-all flex items-center gap-1.5"
+                          className="px-3 py-1.5 text-sm border border-border/50 hover:border-amber-500/50 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-full transition-all flex items-center gap-1.5"
                         >
                           <TrendingUp className="h-3 w-3 text-amber-500" />
                           {search}
@@ -384,7 +384,7 @@ export const SearchBar = ({
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: index * 0.05 }}
                           onClick={() => handleCategoryClick(category.name)}
-                          className="p-3 bg-gradient-to-br from-muted to-muted/50 hover:from-amber-500/10 hover:to-pink-500/10 rounded-xl transition-all text-center group"
+                          className="p-3 bg-gradient-to-br from-muted to-muted/50 hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all text-center group"
                         >
                           <span className="text-2xl mb-1 block group-hover:scale-110 transition-transform">
                             {category.icon}

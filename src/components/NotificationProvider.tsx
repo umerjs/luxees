@@ -95,7 +95,7 @@ export function NotificationPermissionBanner() {
           <div className="bg-white/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-amber-200/50 p-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-pink-500 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
                   <Bell className="h-5 w-5 text-white" />
                 </div>
               </div>
@@ -110,7 +110,7 @@ export function NotificationPermissionBanner() {
                   <Button
                     size="sm"
                     onClick={handleEnable}
-                    className="bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white text-xs h-8"
+                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs h-8"
                   >
                     <Bell className="h-3 w-3 mr-1" />
                     Enable

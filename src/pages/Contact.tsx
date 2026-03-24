@@ -113,7 +113,7 @@ const Contact = () => {
       title: "Phone",
       content: settings.store_phone || "+92 300 1234567",
       description: "Mon-Fri, 9am-6pm PKT",
-      gradient: "from-pink-500 to-rose-500",
+      gradient: "from-orange-500 to-amber-500",
     },
     {
       icon: MapPin,
@@ -127,7 +127,7 @@ const Contact = () => {
       title: "Store Hours",
       content: "Mon-Sat: 11am-9pm",
       description: "Sun: 12pm-8pm",
-      gradient: "from-pink-600 to-purple-600",
+      gradient: "from-teal-500 to-emerald-500",
     },
   ];
 
@@ -156,7 +156,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-pink-50">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
       <SEOHead
         title="Contact Us"
         description={`Get in touch with ${settings.store_name} customer support. Email: ${settings.support_email} | Phone: ${settings.store_phone}`}
@@ -173,7 +173,7 @@ const Contact = () => {
         className="py-20"
       >
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-amber-600 to-pink-600 bg-clip-text text-transparent mb-6">
+          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-6">
             Get in Touch
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
@@ -404,7 +404,7 @@ const Contact = () => {
                     <Button
                       type="submit"
                       size="lg"
-                      className="w-full bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-bold h-14 rounded-xl shadow-lg flex items-center justify-center gap-3"
+                      className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold h-14 rounded-xl shadow-lg flex items-center justify-center gap-3"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? (

@@ -143,11 +143,11 @@ export const Navigation = () => {
                   repeat: Infinity,
                   ease: "linear",
                 }}
-                className="absolute -inset-2 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-20 blur-xl transition-opacity"
+                className="absolute -inset-2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 rounded-full opacity-0 group-hover:opacity-20 blur-xl transition-opacity"
               />
               <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-amber-500 relative z-10 transition-transform group-hover:rotate-12" />
               <span className="text-xl md:text-2xl font-bold tracking-tighter relative z-10">
-                <span className="bg-gradient-to-r from-amber-600 via-pink-600 to-purple-600 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-500 bg-clip-text text-transparent">
                   {settings.store_name}
                 </span>
               </span>
@@ -166,7 +166,7 @@ export const Navigation = () => {
                 <Link
                   to={link.to}
                   className={`relative text-sm font-semibold transition-all duration-300 group py-2 px-4 rounded-full ${link.highlight
-                    ? "text-white bg-gradient-to-r from-amber-500 to-pink-500 hover:shadow-glow hover:-translate-y-0.5"
+                    ? "text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:shadow-glow hover:-translate-y-0.5"
                     : "text-foreground/80 hover:text-foreground hover:bg-soft-peach/20"
                     }`}
                 >
@@ -180,12 +180,12 @@ export const Navigation = () => {
                   {!link.highlight && (
                     <>
                       <motion.span
-                        className="absolute -bottom-1 left-0 h-0.5 bg-gradient-to-r from-amber-500 to-pink-500"
+                        className="absolute -bottom-1 left-0 h-0.5 bg-gradient-to-r from-amber-500 to-orange-500"
                         initial={{ width: 0 }}
                         whileHover={{ width: "100%" }}
                         transition={{ duration: 0.3 }}
                       />
-                      <span className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-pink-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity -z-10" />
+                      <span className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity -z-10" />
                     </>
                   )}
                 </Link>
@@ -203,7 +203,7 @@ export const Navigation = () => {
                 onClick={() => setSearchOpen(!searchOpen)}
                 aria-label={searchOpen ? "Close search" : "Open search"}
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-amber-500/20 to-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <span className="absolute inset-0 bg-gradient-to-r from-amber-500/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 {searchOpen ? <X className="h-5 w-5 relative z-10" /> : <Search className="h-5 w-5 relative z-10" />}
               </Button>
             </motion.div>
@@ -211,7 +211,7 @@ export const Navigation = () => {
             <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
               <Link to="/wishlist" aria-label="Wishlist">
                 <Button variant="ghost" size="icon" className="relative rounded-full overflow-visible group">
-                  <span className="absolute inset-0 bg-gradient-to-r from-pink-500/20 to-red-500/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
+                  <span className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
                   <Heart className="h-5 w-5 relative z-10" />
                   <AnimatePresence>
                     {wishlistCount > 0 && (
@@ -219,7 +219,7 @@ export const Navigation = () => {
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         exit={{ scale: 0 }}
-                        className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-[10px] font-bold text-white shadow-lg z-50"
+                        className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-[10px] font-bold text-white shadow-lg z-50"
                       >
                         {wishlistCount}
                       </motion.span>
@@ -240,7 +240,7 @@ export const Navigation = () => {
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         exit={{ scale: 0 }}
-                        className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-[10px] font-bold text-white shadow-lg z-50"
+                        className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-[10px] font-bold text-white shadow-lg z-50"
                       >
                         {cartCount}
                       </motion.span>
@@ -255,7 +255,7 @@ export const Navigation = () => {
                 <DropdownMenuTrigger asChild>
                   <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
                     <Button variant="ghost" size="icon" className="rounded-full relative overflow-hidden group">
-                      <span className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="absolute inset-0 bg-gradient-to-r from-amber-500/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                       <User className="h-5 w-5 relative z-10" />
                     </Button>
                   </motion.div>
@@ -266,19 +266,19 @@ export const Navigation = () => {
                       {user.email}
                     </div>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10">
+                    <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10">
                       <User className="mr-2 h-4 w-4" />
                       Profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate("/orders")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10">
+                    <DropdownMenuItem onClick={() => navigate("/orders")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10">
                       <ShoppingCart className="mr-2 h-4 w-4" />
                       Orders
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate("/wishlist")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10">
+                    <DropdownMenuItem onClick={() => navigate("/wishlist")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10">
                       <Heart className="mr-2 h-4 w-4" />
                       Wishlist
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate("/account-settings")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10">
+                    <DropdownMenuItem onClick={() => navigate("/account-settings")} className="cursor-pointer hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10">
                       <User className="mr-2 h-4 w-4" />
                       Account Settings
                     </DropdownMenuItem>
@@ -296,7 +296,7 @@ export const Navigation = () => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="hidden md:flex border border-border/50 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 transition-all relative overflow-hidden group"
+                    className="hidden md:flex border border-border/50 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 transition-all relative overflow-hidden group"
                     onClick={() => navigate("/auth")}
                   >
                     <span className="relative z-10">Login</span>
@@ -305,10 +305,10 @@ export const Navigation = () => {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button
                     size="sm"
-                    className="bg-gradient-to-r from-amber-500 to-pink-500 text-white border-0 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group"
+                    className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group"
                     onClick={() => navigate("/auth?tab=signup")}
                   >
-                    <span className="absolute inset-0 bg-gradient-to-r from-pink-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <span className="absolute inset-0 bg-gradient-to-r from-orange-500 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <span className="relative z-10">Sign Up</span>
                   </Button>
                 </motion.div>
@@ -358,7 +358,7 @@ export const Navigation = () => {
                     <Link
                       to={link.to}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-lg transition-colors"
+                      className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -371,21 +371,21 @@ export const Navigation = () => {
                       <Link
                         to="/profile"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-lg transition-colors"
+                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
                       >
                         Profile
                       </Link>
                       <Link
                         to="/orders"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-lg transition-colors"
+                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
                       >
                         Orders
                       </Link>
                       <Link
                         to="/wishlist"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-pink-500/10 rounded-lg transition-colors"
+                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
                       >
                         Wishlist
                       </Link>
@@ -412,7 +412,7 @@ export const Navigation = () => {
                         Login
                       </Button>
                       <Button
-                        className="w-full bg-gradient-to-r from-amber-500 to-pink-500"
+                        className="w-full bg-gradient-to-r from-amber-500 to-orange-500"
                         onClick={() => {
                           navigate("/auth?tab=signup");
                           setMobileMenuOpen(false);

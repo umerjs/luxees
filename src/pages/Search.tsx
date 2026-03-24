@@ -125,7 +125,7 @@ const Search = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-pink-50">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-100">
       <Navigation />
       <main className="flex-grow container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
@@ -160,7 +160,7 @@ const Search = () => {
                 <Button
                   type="submit"
                   disabled={isSearching}
-                  className="h-14 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all text-base"
+                  className="h-14 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all text-base"
                 >
                   {isSearching ? "Searching..." : "Search"}
                 </Button>

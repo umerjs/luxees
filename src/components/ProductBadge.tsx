@@ -57,7 +57,7 @@ export const ProductBadge = ({
     new: {
       label: "New",
       icon: <Sparkles className={sizeConfig.icon} aria-hidden="true" />,
-      className: "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/30 border-0",
+      className: "bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md shadow-teal-500/30 border-0",
       ariaLabel: "New product",
       animation: animated ? "animate-pulse" : ""
     },
@@ -80,7 +80,7 @@ export const ProductBadge = ({
     limited: {
       label: "Limited",
       icon: <Zap className={sizeConfig.icon} aria-hidden="true" />,
-      className: "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/30 border-0",
+      className: "bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-md shadow-amber-700/30 border-0",
       ariaLabel: "Limited edition product",
       animation: animated ? "animate-pulse" : ""
     }

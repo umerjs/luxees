@@ -267,7 +267,7 @@ export default function Sale() {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center mb-8"
               >
-                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium mb-4 shadow-lg shadow-purple-500/25">
+                <div className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-full text-sm font-medium mb-4 shadow-lg shadow-amber-500/25">
                   <Sparkles className="h-4 w-4" />
                   Active Promo Codes
                   <Sparkles className="h-4 w-4" />
@@ -287,22 +287,22 @@ export default function Sale() {
                     whileHover={{ scale: 1.02, y: -4 }}
                     className="relative group"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-violet-500/20 to-purple-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-amber-500/20 to-orange-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div
                       className="relative bg-card border-2 border-dashed border-primary/30 hover:border-primary/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm hover:shadow-lg"
                       onClick={() => handleCopyCode(discount.code)}
                     >
                       {/* Decorative corner */}
                       <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden rounded-tr-2xl">
-                        <div className="absolute -top-8 -right-8 w-16 h-16 bg-gradient-to-br from-violet-500 to-purple-600 rotate-45 flex items-end justify-center pb-2">
+                        <div className="absolute -top-8 -right-8 w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-500 rotate-45 flex items-end justify-center pb-2">
                           <Percent className="h-4 w-4 text-white rotate-[-45deg]" />
                         </div>
                       </div>
 
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">
-                          <div className="p-2 rounded-lg bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/40 dark:to-purple-900/40">
-                            <Tag className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                          <div className="p-2 rounded-lg bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/40 dark:to-orange-900/40">
+                            <Tag className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                           </div>
                           <code className="font-mono font-bold text-lg text-foreground bg-muted px-3 py-1 rounded-lg">
                             {discount.code}
@@ -312,7 +312,7 @@ export default function Sale() {
 
                       <div className="space-y-2">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-3xl font-black bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+                          <span className="text-3xl font-black bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
                             {discount.discount_type === "percentage"
                               ? `${discount.discount_value}%`
                               : `$${discount.discount_value}`}

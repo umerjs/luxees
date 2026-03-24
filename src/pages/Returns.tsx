@@ -145,15 +145,15 @@ const Returns = () => {
       title: "Submit Request",
       description:
         "Fill out the return form with your order details and reason for return.",
-      color: "from-blue-500/20 to-cyan-500/20",
-      iconColor: "text-blue-500",
+      color: "from-sky-500/20 to-cyan-500/20",
+      iconColor: "text-sky-500",
     },
     {
       icon: Package,
       title: "Pack Items",
       description: "Place items in original packaging with all tags attached.",
-      color: "from-purple-500/20 to-pink-500/20",
-      iconColor: "text-purple-500",
+      color: "from-amber-500/20 to-yellow-400/20",
+      iconColor: "text-amber-600",
     },
     {
       icon: Truck,
