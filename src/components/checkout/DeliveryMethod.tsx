@@ -5,7 +5,7 @@ import { formatCurrency } from "@/lib/utils";
 interface ShippingMethod {
     id: string;
     name: string;
-    description: string;
+    description: string | null;
     base_cost: number;
     estimated_days_min: number;
     estimated_days_max: number;
