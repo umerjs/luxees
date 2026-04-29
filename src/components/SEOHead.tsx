@@ -136,7 +136,7 @@ export const SEOHead = ({
       const script = document.getElementById("page-structured-data");
       if (script) script.remove();
     };
-  }, [fullTitle, truncatedDescription, keywords, fullCanonical, ogImage, ogType, structuredData, noIndex, author, publishedTime, modifiedTime, siteName]);
+  }, [fullTitle, truncatedDescription, keywords, fullCanonical, ogImage, fullOgImage, ogType, structuredData, noIndex, author, publishedTime, modifiedTime, siteName]);
 
   return null;
 };

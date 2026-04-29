@@ -1,0 +1,314 @@
+# Development & Deployment Guide — LUXE
+
+> **Last Updated:** March 30, 2026
+> **When to read:** when setting up locally, building, or deploying
+> **Read time:** 10-15 minutes
+
+Everything you need to run, build, and deploy the LUXE store.
+
+---
+
+## Local Development
+
+### Requirements
+
+- Node.js 18 or higher
+- npm (or pnpm)
+
+### Setup
+
+```bash
+# Install dependencies
+npm install
+
+# Start the dev server (port 5000)
+npm run dev
+```
+
+The app runs at `http://localhost:5000`. On Replit it is accessible via the preview pane automatically.
+
+### Environment Variables
+
+The following variables must be set (via `.env` locally, or Replit Secrets in the cloud):
+
+| Variable                        | Description                                      |
+| ------------------------------- | ------------------------------------------------ |
+| `VITE_SUPABASE_URL`             | Supabase project URL                             |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/public key                         |
+| `VITE_SUPABASE_PROJECT_ID`      | Supabase project ID (used in edge function URLs) |
+
+These are prefixed with `VITE_` so they are injected into the browser bundle by Vite at build time.
+
+---
+
+## Available Scripts
+
+| Command           | Purpose                              |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Start Vite dev server on port 5000   |
+| `npm run build`   | Production build (output to `dist/`) |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint`    | Run ESLint                           |
+
+---
+
+## Vite Configuration
+
+Key settings in `vite.config.ts`:
+
+```ts
+server: {
+  host: "0.0.0.0",  // Required for Replit preview pane
+  port: 5000,
+}
+```
+
+The `allowedHosts` should include the Replit dev domain if proxying through an iframe. Vite's dev server must allow all hosts since the preview pane proxies requests via a different origin.
+
+### PostCSS / Tailwind
+
+Tailwind CSS v3.4.17 is configured through `postcss.config.js` only:
+
+```js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+```
+
+Do **not** add `tailwindcss` or `autoprefixer` to `vite.config.ts` — they belong in PostCSS config exclusively.
+
+---
+
+## Project Build
+
+### Production Build
+
+```bash
+npm run build
+```
+
+Output goes to `dist/`. Vite code-splits the bundle by route (all pages are lazy-loaded), so the initial bundle is small. The `dist/` folder contains:
+
+- `index.html` — the single HTML entry point
+- `assets/` — hashed JS/CSS chunks and images
+
+### PWA
+
+The app is a Progressive Web App via `vite-plugin-pwa`. The service worker is auto-generated and handles:
+
+- Asset pre-caching for offline use
+- Auto-update prompts when a new build is deployed
+
+---
+
+## Supabase Edge Functions
+
+Edge functions live in `supabase/functions/`. Each is a Deno TypeScript module.
+
+### Deploying Edge Functions
+
+```bash
+# Deploy all functions
+supabase functions deploy
+
+# Deploy a specific function
+supabase functions deploy send-2fa-code
+```
+
+### Local Development with Functions
+
+```bash
+supabase start          # Start local Supabase stack
+supabase functions serve  # Serve functions locally
+```
+
+### Key Functions
+
+| Function                  | Trigger                   |
+| ------------------------- | ------------------------- |
+| `stripe-checkout`         | POST from checkout page   |
+| `stripe-webhook`          | Stripe webhook events     |
+| `send-2fa-code`           | 2FA email OTP request     |
+| `verify-2fa-code`         | 2FA code verification     |
+| `send-order-confirmation` | New order placed          |
+| `newsletter-subscribe`    | Newsletter form submit    |
+| `get-recommendations`     | Product detail page       |
+| `get-dashboard-stats`     | Admin dashboard load      |
+| `send-bulk-email`         | Admin email campaign      |
+| `manage-employee-role`    | Admin employee management |
+| `abandoned-cart-reminder` | Scheduled job             |
+
+---
+
+## Database
+
+LUXE uses **Supabase PostgreSQL**.
+
+### Key Tables
+
+| Table                      | Purpose                                  |
+| -------------------------- | ---------------------------------------- |
+| `products`                 | Product catalog                          |
+| `categories`               | Product categories                       |
+| `orders`                   | Customer orders                          |
+| `order_items`              | Line items per order                     |
+| `profiles`                 | User profiles                            |
+| `user_roles`               | Role assignments (admin, employee roles) |
+| `favorites`                | Wishlist items                           |
+| `reviews`                  | Product reviews                          |
+| `discount_codes`           | Promo codes                              |
+| `shipping_methods`         | Shipping options and rates               |
+| `store_settings`           | Dynamic key/value store config           |
+| `blog_posts`               | Blog content                             |
+| `faqs`                     | FAQ entries                              |
+| `job_postings`             | Career listings                          |
+| `job_applications`         | Applicant submissions                    |
+| `advertisements`           | Promo banners                            |
+| `newsletter_subscribers`   | Email list                               |
+| `email_campaigns`          | Bulk email records                       |
+| `notification_preferences` | Per-user notification settings           |
+| `abandoned_cart_emails`    | Abandoned cart tracking                  |
+
+### Row-Level Security (RLS)
+
+RLS is enabled on most tables. Notable exceptions during development:
+
+- `store_settings` — RLS disabled (key/value config readable by all)
+- `products` — RLS disabled for development
+- Email-related tables — RLS disabled for development
+
+**Re-enable RLS before any public production launch.**
+
+### Schema Changes
+
+When making schema changes:
+
+1. Write and test SQL in Supabase Studio
+2. Add migration files to `supabase/migrations/` for version control
+3. Run `supabase db push` to apply to remote
+
+---
+
+## Deployment (Vercel)
+
+The app is deployed on **Vercel** as a static SPA.
+
+### vercel.json
+
+```json
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The SPA rewrite ensures all routes resolve to `index.html`, allowing React Router to handle client-side navigation.
+
+### Deploying
+
+```bash
+# Via Vercel CLI
+vercel deploy --prod
+
+# Or push to the connected GitHub branch for auto-deploy
+git push origin main
+```
+
+### Environment Variables on Vercel
+
+Set in the Vercel project dashboard under Settings → Environment Variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_PROJECT_ID`
+
+---
+
+## Monitoring & Observability
+
+### Sentry
+
+Sentry is initialised in `src/main.tsx` with:
+
+- Error boundary wrapping the entire app
+- Performance tracing on route changes
+
+Errors are automatically captured and sent to the configured Sentry DSN.
+
+### Google Analytics
+
+Google Analytics (gtag.js) tracks page views with ID `G-8ET9035WN0`. Page tracking is handled by the `usePageTracking` hook which fires on every route change.
+
+### Logs
+
+In development, `src/lib/logger.ts` provides a structured logger:
+
+```ts
+import { logger } from "@/lib/logger";
+logger.info("Cart loaded", { itemCount: 3 });
+logger.error("Checkout failed", error);
+```
+
+In production, Sentry captures all `logger.error` calls automatically.
+
+---
+
+## Troubleshooting
+
+### Dev Server Not Showing in Preview
+
+1. Confirm the `Frontend` workflow is running (`npm run dev`)
+2. Check the server is bound to `0.0.0.0` (not `127.0.0.1`)
+3. Verify port is set to `5000`
+4. Hard-refresh the preview pane after restarting the workflow
+
+### Tailwind Classes Not Applying
+
+The most common cause is a misconfigured PostCSS setup. Ensure:
+
+- `postcss.config.js` exists with `tailwindcss: {}` plugin
+- `vite.config.ts` does **not** import `tailwindcss` or `autoprefixer`
+- `tailwind.config.ts` content array includes `./src/**/*.{ts,tsx}`
+
+### Supabase Not Loading Data
+
+Check the browser console for API key errors. The Supabase anon key must match the project URL. Fallbacks are in place (guest cart preserved, default shipping method injected) so the checkout flow will not break entirely.
+
+### TypeScript Errors After Editing
+
+```bash
+npx tsc --noEmit
+```
+
+Fix all errors before committing. The most common issues are:
+
+- Accessing properties not in an interface (check `src/integrations/supabase/types.ts`)
+- Missing imports after moving code between files
+- Wrong return types in async functions
+
+---
+
+## Updating the Docs
+
+When you make a significant change, update:
+
+1. `replit.md` — always (this is the agent memory file)
+2. `README.md` — if features are added or removed
+3. `ARCHITECTURE.md` — if the tech stack or structure changes
+4. `AGENTS.md` — if new rules or conventions are established
+5. This file — if the dev/deploy process changes

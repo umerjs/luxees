@@ -40,7 +40,7 @@ export const BestDeals = ({ limit = 6 }: BestDealsProps) => {
         <div className="container mx-auto px-4">
           <SectionHeader
             icon={Flame}
-            iconClassName="text-rose-500"
+            iconClassName="text-amber-500"
             title="Best Deals"
             subtitle="Biggest savings right now"
             viewAllLink="/sale"
@@ -62,7 +62,7 @@ export const BestDeals = ({ limit = 6 }: BestDealsProps) => {
       <div className="container mx-auto px-4">
         <SectionHeader
           icon={Flame}
-          iconClassName="text-rose-500"
+          iconClassName="text-amber-500"
           title="Best Deals"
           subtitle="Biggest savings right now"
           viewAllLink="/sale"

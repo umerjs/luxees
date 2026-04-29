@@ -34,7 +34,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Plus, Edit, Trash2, X, ChevronDown, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, X, ChevronDown, Loader2, Upload, Download, Eye, EyeOff, Package2, Star, Sparkles } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -42,6 +42,8 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/layouts/AdminLayout";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
 import { ProductDialog } from "@/components/admin/ProductDialog";
+import { useRealtimeInventory } from "@/hooks/useRealtimeInventory";
+import { parseCSV, importProducts } from "@/lib/csvImport";
 
 type Product = {
   id: string;
@@ -79,6 +81,8 @@ const AdminProducts = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkStockDialogOpen, setBulkStockDialogOpen] = useState(false);
+  const [bulkStockValue, setBulkStockValue] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -191,6 +195,9 @@ const AdminProducts = () => {
   const products = queryData?.products || [];
   const totalPages = Math.ceil((queryData?.total || 0) / itemsPerPage);
 
+  // Enable realtime sync
+  useRealtimeInventory();
+
   // Mutations
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -216,6 +223,44 @@ const AdminProducts = () => {
     },
   });
 
+  const bulkToggleFeaturedMutation = useMutation({
+    mutationFn: async ({ ids, value }: { ids: string[]; value: boolean }) => {
+      const { error } = await supabase.from("products").update({ is_featured: value }).in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: (_, { ids, value }) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      setSelectedIds([]);
+      toast({ title: `${ids.length} products ${value ? "featured" : "unfeatured"}` });
+    },
+  });
+
+  const bulkToggleNewArrivalMutation = useMutation({
+    mutationFn: async ({ ids, value }: { ids: string[]; value: boolean }) => {
+      const { error } = await supabase.from("products").update({ is_new_arrival: value }).in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: (_, { ids, value }) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      setSelectedIds([]);
+      toast({ title: `${ids.length} products marked as ${value ? "new arrivals" : "regular"}` });
+    },
+  });
+
+  const bulkStockMutation = useMutation({
+    mutationFn: async ({ ids, stock }: { ids: string[]; stock: number }) => {
+      const { error } = await supabase.from("products").update({ stock }).in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: (_, { ids }) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      setSelectedIds([]);
+      setBulkStockDialogOpen(false);
+      setBulkStockValue("");
+      toast({ title: `Stock updated for ${ids.length} products` });
+    },
+  });
+
   const handleAdd = () => {
     setSelectedProduct(null);
     setDialogOpen(true);
@@ -234,6 +279,97 @@ const AdminProducts = () => {
   const handleBulkDelete = () => {
     if (selectedIds.length === 0) return;
     bulkDeleteMutation.mutate(selectedIds);
+  };
+
+  const handleBulkStock = () => {
+    const stock = parseInt(bulkStockValue);
+    if (isNaN(stock) || stock < 0) {
+      toast({ title: "Invalid stock value", variant: "destructive" });
+      return;
+    }
+    bulkStockMutation.mutate({ ids: selectedIds, stock });
+  };
+
+  const handleExportCSV = () => {
+    if (products.length === 0) return;
+    const headers = ["ID", "Name", "Description", "Category", "Price", "Sale Price", "Stock", "Featured", "New Arrival"];
+    const rows = products.map((p) => [
+      p.id,
+      p.name,
+      p.description || "",
+      p.category,
+      p.price,
+      p.sale_price || "",
+      p.stock,
+      p.is_featured ? "Yes" : "No",
+      p.is_new_arrival ? "Yes" : "No",
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map((cell) => `"${cell}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `products-${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "CSV exported" });
+  };
+
+  const handleDownloadTemplate = () => {
+    const headers = ["Name", "Description", "Category", "Price", "Sale_Price", "Stock", "Is_Featured", "Is_New_Arrival", "Stripe_Enabled"];
+    const example = [
+      "Premium Silk Dress",
+      "Elegant silk dress perfect for formal occasions",
+      "dresses",
+      "12500",
+      "10000",
+      "50",
+      "Yes",
+      "Yes",
+      "Yes",
+    ];
+    const csv = [headers, example].map((row) => row.map((cell) => `"${cell}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "product-import-template.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "Template downloaded" });
+  };
+
+  const handleImportCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const text = event.target?.result as string;
+        const products = parseCSV(text);
+        
+        toast({ title: "Importing...", description: `Processing ${products.length} products` });
+        
+        const { success, failed } = await importProducts(products);
+        
+        queryClient.invalidateQueries({ queryKey: ["products"] });
+        
+        if (failed > 0) {
+          toast({
+            title: "Import completed with errors",
+            description: `${success} imported, ${failed} failed`,
+            variant: "destructive",
+          });
+        } else {
+          toast({ title: "Import successful", description: `${success} products imported` });
+        }
+      } catch (err: any) {
+        toast({ title: "Import failed", description: err.message, variant: "destructive" });
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
   };
 
   // Reset page when filters change
@@ -262,9 +398,30 @@ const AdminProducts = () => {
               {queryData ? `${queryData.total} products` : "Loading..."}
             </p>
           </div>
-          <Button onClick={handleAdd} className="bg-gradient-to-r from-amber-500 to-orange-600">
-            <Plus className="mr-2 h-4 w-4" /> Add Product
-          </Button>
+          <div className="flex gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Upload className="mr-2 h-4 w-4" /> Import <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleDownloadTemplate}>
+                  <Download className="mr-2 h-4 w-4" /> Download Template
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => document.getElementById("csv-import")?.click()}>
+                  <Upload className="mr-2 h-4 w-4" /> Upload CSV
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <input type="file" accept=".csv" onChange={handleImportCSV} className="hidden" id="csv-import" />
+            <Button variant="outline" onClick={handleExportCSV} disabled={products.length === 0}>
+              <Download className="mr-2 h-4 w-4" /> Export CSV
+            </Button>
+            <Button onClick={handleAdd} className="bg-gradient-to-r from-amber-500 to-orange-600">
+              <Plus className="mr-2 h-4 w-4" /> Add Product
+            </Button>
+          </div>
         </div>
 
         {/* Bulk Actions */}
@@ -290,6 +447,27 @@ const AdminProducts = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
+                  <DropdownMenuLabel>Visibility</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => bulkToggleFeaturedMutation.mutate({ ids: selectedIds, value: true })}>
+                    <Eye className="mr-2 h-4 w-4" /> Mark as Featured
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => bulkToggleFeaturedMutation.mutate({ ids: selectedIds, value: false })}>
+                    <EyeOff className="mr-2 h-4 w-4" /> Unmark Featured
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>New Arrivals</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => bulkToggleNewArrivalMutation.mutate({ ids: selectedIds, value: true })}>
+                    <Plus className="mr-2 h-4 w-4" /> Mark as New Arrival
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => bulkToggleNewArrivalMutation.mutate({ ids: selectedIds, value: false })}>
+                    <X className="mr-2 h-4 w-4" /> Unmark New Arrival
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Inventory</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => setBulkStockDialogOpen(true)}>
+                    <Package2 className="mr-2 h-4 w-4" /> Set Stock Level
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem className="text-destructive" onClick={handleBulkDelete}>
                     <Trash2 className="mr-2 h-4 w-4" /> Delete Selected
                   </DropdownMenuItem>
@@ -390,7 +568,19 @@ const AdminProducts = () => {
                           <div className="flex items-center gap-4">
                             <img src={product.image_url || "/placeholder.svg"} alt={product.name} className="w-12 h-12 rounded-lg object-cover border" />
                             <div>
-                              <p className="font-medium">{product.name}</p>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium">{product.name}</p>
+                                {product.is_featured && (
+                                  <Badge variant="default" className="bg-amber-500 text-white">
+                                    <Star className="h-3 w-3 mr-1" /> Featured
+                                  </Badge>
+                                )}
+                                {product.is_new_arrival && (
+                                  <Badge variant="default" className="bg-emerald-500 text-white">
+                                    <Sparkles className="h-3 w-3 mr-1" /> New
+                                  </Badge>
+                                )}
+                              </div>
                               <p className="text-xs text-muted-foreground">{product.id}</p>
                             </div>
                           </div>
@@ -461,6 +651,32 @@ const AdminProducts = () => {
                 className="bg-destructive"
               >
                 Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={bulkStockDialogOpen} onOpenChange={setBulkStockDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Set Stock Level</AlertDialogTitle>
+              <AlertDialogDescription>
+                Set the same stock level for {selectedIds.length} selected product{selectedIds.length > 1 ? "s" : ""}.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="py-4">
+              <Input
+                type="number"
+                min="0"
+                placeholder="Enter stock quantity"
+                value={bulkStockValue}
+                onChange={(e) => setBulkStockValue(e.target.value)}
+              />
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleBulkStock} className="bg-amber-600">
+                Update Stock
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

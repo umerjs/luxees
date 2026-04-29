@@ -13,6 +13,9 @@ export const usePageTracking = () => {
   const location = useLocation();
 
   useEffect(() => {
+    // Auto-scroll to top on route change
+    window.scrollTo(0, 0);
+
     if (typeof window.gtag === 'function') {
       window.gtag('config', 'G-8ET9035WN0', {
         page_path: location.pathname + location.search,

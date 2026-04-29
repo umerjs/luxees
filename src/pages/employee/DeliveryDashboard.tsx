@@ -45,6 +45,110 @@ const STATUS_LABELS: Record<string, string> = {
   delivered: "Delivered",
 };
 
+interface DeliveryCardProps {
+  delivery: Delivery;
+  updatingId: string | null;
+  onStatusUpdate: (id: string, status: string) => void;
+  onOpenMap: (address: string) => void;
+  onCall: (phone: string) => void;
+}
+
+const DeliveryCard = ({
+  delivery,
+  updatingId,
+  onStatusUpdate,
+  onOpenMap,
+  onCall,
+}: DeliveryCardProps) => {
+  const nextStatus = STATUS_FLOW[delivery.status];
+  const isUpdating = updatingId === delivery.id;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card className="overflow-hidden border-l-4 border-l-amber-500 hover:shadow-md transition-shadow">
+        <CardContent className="p-5">
+          <div className="flex justify-between items-start mb-3">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-bold text-lg truncate">{delivery.order_number}</h3>
+                <Badge
+                  variant={delivery.status === "out_for_delivery" ? "default" : "secondary"}
+                  className="capitalize text-xs"
+                >
+                  {STATUS_LABELS[delivery.status] ?? delivery.status}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                {delivery.customer} · {format(new Date(delivery.created_at), "MMM dd, h:mm a")}
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onOpenMap(delivery.address)}
+              title="Open in Maps"
+            >
+              <Navigation className="h-5 w-5 text-amber-600" />
+            </Button>
+          </div>
+
+          <div className="space-y-2 mb-4">
+            <div className="flex items-start gap-3">
+              <MapPin className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
+              <p className="text-sm font-medium text-foreground">{delivery.address}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Package className="h-5 w-5 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">{delivery.packages} Package(s)</p>
+            </div>
+            {delivery.instructions && (
+              <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg text-sm text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                <span className="font-semibold">Note:</span> {delivery.instructions}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border">
+            <Button variant="outline" className="w-full" onClick={() => onCall(delivery.phone)}>
+              <Phone className="h-4 w-4 mr-2" />
+              Call
+            </Button>
+            {nextStatus ? (
+              <Button
+                className={`w-full ${
+                  nextStatus === "delivered"
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-amber-600 hover:bg-amber-700"
+                } text-white`}
+                onClick={() => onStatusUpdate(delivery.id, nextStatus)}
+                disabled={isUpdating}
+              >
+                {isUpdating ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : nextStatus === "delivered" ? (
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                ) : (
+                  <Truck className="h-4 w-4 mr-2" />
+                )}
+                {STATUS_LABELS[nextStatus]}
+              </Button>
+            ) : (
+              <Button variant="secondary" className="w-full" disabled>
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Completed
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
 const DeliveryDashboard = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("active");
@@ -58,7 +162,6 @@ const DeliveryDashboard = () => {
     try {
       setLoading(true);
 
-      // Fetch assignments for this delivery user
       const { data: assignments, error: assignError } = await supabase
         .from("delivery_assignments")
         .select("order_id, status, notes")
@@ -73,7 +176,6 @@ const DeliveryDashboard = () => {
 
       const orderIds = assignments.map((a) => a.order_id);
 
-      // Fetch orders for these assignments
       const { data, error } = await supabase
         .from("orders")
         .select(
@@ -85,9 +187,7 @@ const DeliveryDashboard = () => {
 
       if (error) throw error;
 
-      const assignmentMap = new Map(
-        assignments.map((a) => [a.order_id, a])
-      );
+      const assignmentMap = new Map(assignments.map((a) => [a.order_id, a]));
 
       // Cast: supabase typegen can't resolve the orders.user_id -> profiles join,
       // so the inferred row is a SelectQueryError. The relation works at runtime.
@@ -108,11 +208,7 @@ const DeliveryDashboard = () => {
           id: order.id,
           order_number: order.order_number,
           customer: order.profiles?.full_name ?? "Customer",
-          address: [
-            order.shipping_address_line1,
-            order.shipping_city,
-            order.shipping_state,
-          ]
+          address: [order.shipping_address_line1, order.shipping_city, order.shipping_state]
             .filter(Boolean)
             .join(", "),
           city: order.shipping_city ?? "",
@@ -138,19 +234,14 @@ const DeliveryDashboard = () => {
     fetchDeliveries();
   }, [fetchDeliveries]);
 
-  // Realtime subscription
   useEffect(() => {
     const channel = supabase
       .channel("delivery-assignments-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "delivery_assignments" },
-        () => fetchDeliveries()
+      .on("postgres_changes", { event: "*", schema: "public", table: "delivery_assignments" }, () =>
+        fetchDeliveries()
       )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "orders" },
-        () => fetchDeliveries()
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () =>
+        fetchDeliveries()
       )
       .subscribe();
 
@@ -159,23 +250,15 @@ const DeliveryDashboard = () => {
     };
   }, [fetchDeliveries]);
 
-  const handleStatusUpdate = async (orderId: string, newStatus: string) => {
+  const handleStatusUpdate = useCallback(async (orderId: string, newStatus: string) => {
     try {
       setUpdatingId(orderId);
       const updateData: Record<string, unknown> = { status: newStatus };
-      if (newStatus === "delivered") {
-        updateData.delivered_at = new Date().toISOString();
-      }
+      if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
 
-      // Update order status
-      const { error } = await supabase
-        .from("orders")
-        .update(updateData)
-        .eq("id", orderId);
-
+      const { error } = await supabase.from("orders").update(updateData).eq("id", orderId);
       if (error) throw error;
 
-      // Update assignment status
       const assignmentStatus =
         newStatus === "delivered"
           ? "delivered"
@@ -187,26 +270,16 @@ const DeliveryDashboard = () => {
         .from("delivery_assignments")
         .update({
           status: assignmentStatus,
-          ...(newStatus === "delivered"
-            ? { delivered_at: new Date().toISOString() }
-            : {}),
-          ...(newStatus === "out_for_delivery"
-            ? { picked_up_at: new Date().toISOString() }
-            : {}),
+          ...(newStatus === "delivered" ? { delivered_at: new Date().toISOString() } : {}),
+          ...(newStatus === "out_for_delivery" ? { picked_up_at: new Date().toISOString() } : {}),
           updated_at: new Date().toISOString(),
         })
         .eq("order_id", orderId);
 
-      toast.success(
-        `Order marked as ${STATUS_LABELS[newStatus] ?? newStatus}`
-      );
-
-      // Optimistic update
+      toast.success(`Order marked as ${STATUS_LABELS[newStatus] ?? newStatus}`);
       setDeliveries((prev) =>
         prev.map((d) =>
-          d.id === orderId
-            ? { ...d, status: newStatus, assignment_status: assignmentStatus }
-            : d
+          d.id === orderId ? { ...d, status: newStatus, assignment_status: assignmentStatus } : d
         )
       );
     } catch (err: unknown) {
@@ -215,19 +288,19 @@ const DeliveryDashboard = () => {
     } finally {
       setUpdatingId(null);
     }
-  };
+  }, []);
 
-  const openMap = (address: string) => {
+  const openMap = useCallback((address: string) => {
     window.open(
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
       "_blank"
     );
-  };
+  }, []);
 
-  const callCustomer = (phone: string) => {
+  const callCustomer = useCallback((phone: string) => {
     if (phone) window.location.href = `tel:${phone}`;
     else toast.error("No phone number available");
-  };
+  }, []);
 
   const filtered = deliveries.filter((d) => {
     const q = searchQuery.toLowerCase();
@@ -245,9 +318,7 @@ const DeliveryDashboard = () => {
   });
 
   const activeCount = deliveries.filter((d) => d.status !== "delivered").length;
-  const completedCount = deliveries.filter(
-    (d) => d.status === "delivered"
-  ).length;
+  const completedCount = deliveries.filter((d) => d.status === "delivered").length;
 
   if (loading) {
     return (
@@ -256,108 +327,6 @@ const DeliveryDashboard = () => {
       </div>
     );
   }
-
-  const DeliveryCard = ({ delivery }: { delivery: Delivery }) => {
-    const nextStatus = STATUS_FLOW[delivery.status];
-    const isUpdating = updatingId === delivery.id;
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        <Card className="overflow-hidden border-l-4 border-l-amber-500 hover:shadow-md transition-shadow">
-          <CardContent className="p-5">
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-bold text-lg truncate">
-                    {delivery.order_number}
-                  </h3>
-                  <Badge
-                    variant={
-                      delivery.status === "out_for_delivery"
-                        ? "default"
-                        : "secondary"
-                    }
-                    className="capitalize text-xs"
-                  >
-                    {STATUS_LABELS[delivery.status] ?? delivery.status}
-                  </Badge>
-                </div>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {delivery.customer} ·{" "}
-                  {format(new Date(delivery.created_at), "MMM dd, h:mm a")}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => openMap(delivery.address)}
-                title="Open in Maps"
-              >
-                <Navigation className="h-5 w-5 text-blue-600" />
-              </Button>
-            </div>
-
-            <div className="space-y-2 mb-4">
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
-                <p className="text-sm font-medium text-foreground">
-                  {delivery.address}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Package className="h-5 w-5 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
-                  {delivery.packages} Package(s)
-                </p>
-              </div>
-              {delivery.instructions && (
-                <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg text-sm text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                  <span className="font-semibold">Note:</span>{" "}
-                  {delivery.instructions}
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => callCustomer(delivery.phone)}
-              >
-                <Phone className="h-4 w-4 mr-2" />
-                Call
-              </Button>
-              {nextStatus ? (
-                <Button
-                  className={`w-full ${nextStatus === "delivered" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-600 hover:bg-amber-700"} text-white`}
-                  onClick={() => handleStatusUpdate(delivery.id, nextStatus)}
-                  disabled={isUpdating}
-                >
-                  {isUpdating ? (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  ) : nextStatus === "delivered" ? (
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                  ) : (
-                    <Truck className="h-4 w-4 mr-2" />
-                  )}
-                  {STATUS_LABELS[nextStatus]}
-                </Button>
-              ) : (
-                <Button variant="secondary" className="w-full" disabled>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Completed
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-    );
-  };
 
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
@@ -388,36 +357,45 @@ const DeliveryDashboard = () => {
         onClear={() => setSearchQuery("")}
       />
 
-      <Tabs
-        defaultValue="active"
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full"
-      >
+      <Tabs defaultValue="active" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="active">Active ({activeCount})</TabsTrigger>
-          <TabsTrigger value="completed">
-            Completed ({completedCount})
-          </TabsTrigger>
+          <TabsTrigger value="completed">Completed ({completedCount})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="active" className="space-y-4 mt-4">
           {filtered.length > 0 ? (
-            filtered.map((d) => <DeliveryCard key={d.id} delivery={d} />)
+            filtered.map((d) => (
+              <DeliveryCard
+                key={d.id}
+                delivery={d}
+                updatingId={updatingId}
+                onStatusUpdate={handleStatusUpdate}
+                onOpenMap={openMap}
+                onCall={callCustomer}
+              />
+            ))
           ) : (
             <div className="text-center py-16 text-muted-foreground">
               <CheckCircle className="h-12 w-12 mx-auto mb-3 text-emerald-500" />
               <p className="font-medium">No assigned deliveries!</p>
-              <p className="text-sm mt-1">
-                Orders will appear here when assigned to you.
-              </p>
+              <p className="text-sm mt-1">Orders will appear here when assigned to you.</p>
             </div>
           )}
         </TabsContent>
 
         <TabsContent value="completed" className="space-y-4 mt-4">
           {filtered.length > 0 ? (
-            filtered.map((d) => <DeliveryCard key={d.id} delivery={d} />)
+            filtered.map((d) => (
+              <DeliveryCard
+                key={d.id}
+                delivery={d}
+                updatingId={updatingId}
+                onStatusUpdate={handleStatusUpdate}
+                onOpenMap={openMap}
+                onCall={callCustomer}
+              />
+            ))
           ) : (
             <div className="text-center py-16 text-muted-foreground">
               <Package className="h-12 w-12 mx-auto mb-3 opacity-30" />

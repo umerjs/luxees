@@ -10,22 +10,22 @@ const ShippingInfo = () => {
       icon: Truck,
       name: "Standard Shipping",
       time: "3-5 Business Days",
-      cost: "Free on orders over $100",
-      description: "Reliable delivery to your doorstep with tracking included.",
+      cost: "Free on orders over PKR 5,000",
+      description: "Reliable delivery to your doorstep with real-time tracking included.",
     },
     {
       icon: Zap,
       name: "Express Shipping",
       time: "1-2 Business Days",
-      cost: "$15.00",
+      cost: "PKR 500",
       description: "Fast delivery for when you need it quickly.",
     },
     {
       icon: Package,
       name: "Next Day Delivery",
       time: "1 Business Day",
-      cost: "$25.00",
-      description: "Order by 2 PM for next day delivery (select areas only).",
+      cost: "PKR 800",
+      description: "Order by 2 PM for next day delivery (major cities only).",
     },
     {
       icon: Globe,
@@ -117,10 +117,10 @@ const ShippingInfo = () => {
                     Shipping Carriers
                   </h3>
                   <p className="text-muted-foreground">
-                    We partner with trusted carriers including USPS, UPS, and
-                    FedEx to ensure your orders arrive safely and on time. The
-                    carrier used for your order will depend on your location and
-                    selected shipping method.
+                    We partner with trusted carriers including TCS, Leopards, and
+                    M&P Courier to ensure your orders arrive safely and on time.
+                    The carrier used for your order will depend on your location
+                    and selected shipping method.
                   </p>
                 </div>
 
@@ -129,7 +129,7 @@ const ShippingInfo = () => {
                     Signature Requirements
                   </h3>
                   <p className="text-muted-foreground">
-                    For orders over $300, adult signature confirmation is
+                    For orders over PKR 30,000, adult signature confirmation is
                     required upon delivery. This ensures your valuable items are
                     delivered securely. If you won't be home, the carrier will
                     leave a notice for pickup or redelivery.
@@ -174,9 +174,10 @@ const ShippingInfo = () => {
                     Currency & Pricing
                   </h3>
                   <p className="text-muted-foreground">
-                    All prices are listed in USD. Your credit card company or
-                    bank will convert the amount to your local currency.
-                    Exchange rates and conversion fees may apply.
+                    All prices are listed in Pakistani Rupees (PKR). For
+                    international orders, your bank will convert the amount to
+                    your local currency. Exchange rates and conversion fees may
+                    apply.
                   </p>
                 </div>
               </div>

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Zap, Gift, Percent, Clock, Sparkles, Tag } from "lucide-react";
-import { Button } from "./ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/utils";
 
@@ -30,36 +29,36 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   tag: Tag,
 };
 
-// Fallback banners if no database banners exist
+// Upgraded to luxury palettes instead of generic bright neon
 const defaultPromos: PromoBanner[] = [
   {
     id: "1",
-    title: "Flash Sale",
-    subtitle: "Up to 50% OFF — Limited Time Only!",
-    cta_text: "Shop Now",
+    title: "The Archive Sale",
+    subtitle: "Curated selections up to 50% off",
+    cta_text: "Shop the Archive",
     cta_link: "/sale",
-    bg_gradient: "from-red-500 via-orange-500 to-amber-500",
-    icon_type: "zap",
-    badge: "HOT"
+    bg_gradient: "from-[#292524] via-[#1c1917] to-[#0c0a09]", // Obsidian Mode
+    icon_type: "sparkles",
+    badge: "PRIVATE"
   },
   {
     id: "2",
-    title: "New Season Collection",
-    subtitle: "Fresh styles just dropped — Be the first to shop",
-    cta_text: "Discover Now",
+    title: "SS26 Collection",
+    subtitle: "The new uniform has arrived",
+    cta_text: "Explore Now",
     cta_link: "/new-arrivals",
-    bg_gradient: "from-amber-500 via-orange-400 to-yellow-400",
-    icon_type: "sparkles",
+    bg_gradient: "from-[#431407] via-[#2d0d04] to-[#1a0702]", // Deep Espresso
+    icon_type: "tag",
     badge: "NEW"
   },
   {
     id: "3",
-    title: "Free Shipping",
-    subtitle: `On all orders over ${formatCurrency(5000)} — No code needed`,
-    cta_text: "Start Shopping",
-    cta_link: "/products",
-    bg_gradient: "from-emerald-500 via-teal-500 to-cyan-500",
-    icon_type: "percent",
+    title: "Complimentary Shipping",
+    subtitle: `On all orders over ${formatCurrency(5000)} globally`,
+    cta_text: "View Details",
+    cta_link: "/shipping",
+    bg_gradient: "from-[#78350f] via-[#451a03] to-[#290f02]", // Amber Gold
+    icon_type: "gift",
     badge: null
   }
 ];
@@ -74,7 +73,6 @@ export const PromoBannerSlider = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch sale settings
         const { data: settingsData } = await supabase
           .from("sale_settings" as never)
           .select("sale_navbar_visible")
@@ -85,7 +83,6 @@ export const PromoBannerSlider = () => {
           setIsVisible((settingsData as SaleSettings).sale_navbar_visible);
         }
 
-        // Fetch active banners
         const { data: bannersData } = await supabase
           .from("sale_banners" as never)
           .select("*")
@@ -104,7 +101,6 @@ export const PromoBannerSlider = () => {
 
     fetchData();
 
-    // Subscribe to realtime changes
     const settingsChannel = supabase
       .channel('sale-settings-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sale_settings' }, (payload) => {
@@ -117,7 +113,6 @@ export const PromoBannerSlider = () => {
     const bannersChannel = supabase
       .channel('sale-banners-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sale_banners' }, () => {
-        // Refetch banners on any change
         supabase
           .from("sale_banners" as never)
           .select("*")
@@ -148,11 +143,10 @@ export const PromoBannerSlider = () => {
   useEffect(() => {
     if (isPaused || promos.length <= 1) return;
 
-    const interval = setInterval(nextSlide, 5000);
+    const interval = setInterval(nextSlide, 6000); // Slower, more elegant rotation
     return () => clearInterval(interval);
   }, [isPaused, nextSlide, promos.length]);
 
-  // Reset index if it's out of bounds
   useEffect(() => {
     if (currentIndex >= promos.length) {
       setCurrentIndex(0);
@@ -164,118 +158,119 @@ export const PromoBannerSlider = () => {
   }
 
   const currentPromo = promos[currentIndex];
+  // Map any known legacy generic neon gradients to the sleek new tones if pulling from DB
+  let gradientClass = currentPromo.bg_gradient;
+  if (gradientClass.includes("red-500")) {
+    gradientClass = "from-[#431407] via-[#2d0d04] to-[#1a0702]";
+  } else if (gradientClass.includes("emerald") || gradientClass.includes("teal")) {
+    gradientClass = "from-[#292524] via-[#1c1917] to-[#0c0a09]";
+  } else if (gradientClass.includes("amber-500 via-orange-400")) {
+     gradientClass = "from-[#78350f] via-[#451a03] to-[#290f02]";
+  }
+
   const IconComponent = iconMap[currentPromo.icon_type] || Zap;
 
   return (
     <div
-      className="relative overflow-hidden"
+      className="relative overflow-hidden font-sans border-b border-stone-800"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <AnimatePresence mode="wait">
         <motion.div
           key={currentPromo.id}
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -50 }}
-          transition={{ duration: 0.4 }}
-          className={`relative bg-gradient-to-r ${currentPromo.bg_gradient} py-3 sm:py-4`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: "easeInOut" }}
+          className={`relative bg-gradient-to-r ${gradientClass} py-2.5 sm:py-3`}
         >
-          {/* Background pattern */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,white_1px,transparent_1px)] bg-[length:20px_20px]" />
-          </div>
+          {/* Subtle noise/shimmer overlay instead of the generic dots */}
+          <div className="absolute inset-0 bg-black/10 mix-blend-overlay pointer-events-none" />
+          <motion.div 
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent skew-x-12"
+            animate={{ x: ["-200%", "200%"] }}
+            transition={{ duration: 8, ease: "linear", repeat: Infinity }}
+          />
 
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="flex items-center justify-between gap-4">
-              {/* Left Arrow - Hidden on mobile */}
-              {promos.length > 1 && (
-                <button
-                  onClick={prevSlide}
-                  className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
-                  aria-label="Previous promotion"
+          <div className="container mx-auto px-4 sm:px-6 relative z-10 flex items-center justify-between">
+            {/* Left Button */}
+            {promos.length > 1 ? (
+              <button
+                onClick={prevSlide}
+                className="hidden sm:flex items-center justify-center w-7 h-7 rounded-sm border border-white/10 text-white/50 hover:text-white hover:border-white/40 hover:bg-white/5 transition-all outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+                aria-label="Previous promotion"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+            ) : <div className="hidden sm:block w-7" />}
+
+            {/* Central Content */}
+            <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 text-center sm:text-left">
+              <div className="flex items-center gap-2.5">
+                {currentPromo.badge && (
+                  <span className="px-1.5 py-[1px] text-[8px] sm:text-[9px] font-bold tracking-[0.2em] border border-white/40 text-white uppercase rounded-[2px] bg-white/5">
+                    {currentPromo.badge}
+                  </span>
+                )}
+                
+                <h3 className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] text-white/95 uppercase">
+                  {currentPromo.title}
+                </h3>
+              </div>
+
+              <span className="hidden sm:block text-white/30 text-xs">|</span>
+
+              <div className="flex items-center gap-3">
+                <p className="text-[10px] sm:text-[11px] text-white/70 tracking-wide font-medium">
+                  {currentPromo.subtitle}
+                </p>
+
+                <Link 
+                  to={currentPromo.cta_link}
+                  className="hidden sm:flex items-center gap-1 text-[10px] font-bold tracking-[0.15em] uppercase text-white group"
                 >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-              )}
-
-              {/* Content */}
-              <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-center sm:text-left">
-                {/* Icon & Badge */}
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 text-white">
-                    <IconComponent className="h-6 w-6" />
-                  </div>
-                  {currentPromo.badge && (
-                    <span className="px-2 py-0.5 text-xs font-bold bg-white text-slate-900 rounded-full animate-pulse">
-                      {currentPromo.badge}
-                    </span>
-                  )}
-                </div>
-
-                {/* Text */}
-                <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3">
-                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-white whitespace-nowrap">
-                    {currentPromo.title}
-                  </h3>
-                  <span className="hidden sm:block text-white/60">|</span>
-                  <p className="text-xs sm:text-sm text-white/90 line-clamp-1">
-                    {currentPromo.subtitle}
-                  </p>
-                </div>
-
-                {/* CTA Button */}
-                <Link to={currentPromo.cta_link}>
-                  <Button
-                    size="sm"
-                    className="bg-white text-slate-900 hover:bg-white/90 font-semibold shadow-md hover:shadow-lg transition-all text-xs sm:text-sm px-4 py-1.5 rounded-full group"
-                  >
+                  <span className="border-b border-white/30 pb-[1px] group-hover:border-white transition-colors">
                     {currentPromo.cta_text}
-                    <ChevronRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-                  </Button>
+                  </span>
+                  <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
-
-              {/* Right Arrow - Hidden on mobile */}
-              {promos.length > 1 && (
-                <button
-                  onClick={nextSlide}
-                  className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
-                  aria-label="Next promotion"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              )}
             </div>
 
-            {/* Dots indicator */}
-            {promos.length > 1 && (
-              <div className="flex items-center justify-center gap-1.5 mt-2 sm:mt-3">
-                {promos.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentIndex(index)}
-                    className={`transition-all duration-300 rounded-full ${index === currentIndex
-                        ? "w-6 h-1.5 bg-white"
-                        : "w-1.5 h-1.5 bg-white/40 hover:bg-white/60"
-                      }`}
-                    aria-label={`Go to promotion ${index + 1}`}
-                  />
-                ))}
-              </div>
-            )}
+            {/* Right Button */}
+            {promos.length > 1 ? (
+              <button
+                onClick={nextSlide}
+                className="hidden sm:flex items-center justify-center w-7 h-7 rounded-sm border border-white/10 text-white/50 hover:text-white hover:border-white/40 hover:bg-white/5 transition-all outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+                aria-label="Next promotion"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            ) : <div className="hidden sm:block w-7" />}
           </div>
 
-          {/* Timer indicator */}
+          {/* Elegant Progress Line */}
           {!isPaused && promos.length > 1 && (
             <motion.div
-              className="absolute bottom-0 left-0 h-0.5 bg-white/50"
+              className="absolute bottom-0 left-0 h-[1px] bg-white/30"
               initial={{ width: "0%" }}
               animate={{ width: "100%" }}
-              transition={{ duration: 5, ease: "linear" }}
+              transition={{ duration: 6, ease: "linear" }}
               key={`timer-${currentIndex}`}
             />
           )}
+
+          {/* Mobile CTA (rendered below the text for better spacing) */}
+          <div className="sm:hidden mt-1.5 flex justify-center w-full relative z-10">
+            <Link 
+              to={currentPromo.cta_link}
+              className="flex items-center gap-1 text-[9px] font-bold tracking-[0.15em] uppercase text-white/90 border-b border-white/30 pb-[1px] active:border-white transition-colors"
+            >
+              {currentPromo.cta_text}
+              <ChevronRight className="w-2.5 h-2.5" />
+            </Link>
+          </div>
         </motion.div>
       </AnimatePresence>
     </div>

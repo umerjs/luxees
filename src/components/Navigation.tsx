@@ -334,94 +334,181 @@ export const Navigation = () => {
           )}
         </AnimatePresence>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu - Enhanced */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
               className="lg:hidden overflow-hidden border-t border-border/30"
             >
-              <div className="py-4 space-y-2">
-                {/* Mobile Search */}
-                <SearchBar isOpen={true} onClose={() => setMobileMenuOpen(false)} isMobile />
-
-                {navLinks.map((link, index) => (
-                  <motion.div
-                    key={link.to}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
+              <div className="py-6 space-y-1 max-h-[70vh] overflow-y-auto">
+                {/* Quick Actions Section */}
+                <div className="px-4 mb-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Quick Actions</p>
+                  <div className="grid grid-cols-2 gap-2">
                     <Link
-                      to={link.to}
+                      to="/search"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
+                      className="flex items-center gap-2 p-3 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-all"
                     >
-                      {link.label}
+                      <Search className="h-4 w-4 text-amber-500" />
+                      <span className="text-sm font-semibold">Search</span>
                     </Link>
-                  </motion.div>
-                ))}
+                    <Link
+                      to="/cart"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 p-3 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-all relative"
+                    >
+                      <ShoppingCart className="h-4 w-4 text-amber-500" />
+                      <span className="text-sm font-semibold">Cart</span>
+                      {cartCount > 0 && (
+                        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">
+                          {cartCount}
+                        </span>
+                      )}
+                    </Link>
+                  </div>
+                </div>
 
-                <div className="border-t border-border/30 pt-4 mt-4">
+                {/* Main Navigation Links */}
+                <div className="px-4 mb-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Shop</p>
+                  <div className="space-y-1">
+                    {navLinks.map((link, index) => (
+                      <motion.div
+                        key={link.to}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                      >
+                        <Link
+                          to={link.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`flex items-center justify-between px-4 py-3.5 text-base font-semibold rounded-xl transition-all ${
+                            link.highlight
+                              ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg"
+                              : "text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10"
+                          }`}
+                        >
+                          <span>{link.label}</span>
+                          {link.highlight && (
+                            <span className="flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-white opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                            </span>
+                          )}
+                        </Link>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Account Section */}
+                <div className="border-t border-border/30 pt-4 px-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Account</p>
                   {isAuthenticated && user ? (
-                    <div className="space-y-2">
+                    <div className="space-y-1">
+                      <div className="mb-3 p-3 rounded-xl bg-muted/50">
+                        <p className="text-xs text-muted-foreground mb-1">Signed in as</p>
+                        <p className="text-sm font-semibold truncate">{user.email}</p>
+                      </div>
                       <Link
                         to="/profile"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
+                        className="flex items-center gap-3 px-4 py-3.5 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all"
                       >
-                        Profile
+                        <User className="h-5 w-5 text-amber-500" />
+                        <span>Profile</span>
                       </Link>
                       <Link
                         to="/orders"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
+                        className="flex items-center gap-3 px-4 py-3.5 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all"
                       >
-                        Orders
+                        <ShoppingCart className="h-5 w-5 text-amber-500" />
+                        <span>Orders</span>
                       </Link>
                       <Link
                         to="/wishlist"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-lg transition-colors"
+                        className="flex items-center gap-3 px-4 py-3.5 text-base font-medium text-foreground hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all"
                       >
-                        Wishlist
+                        <Heart className="h-5 w-5 text-amber-500" />
+                        <span>Wishlist</span>
                       </Link>
                       <button
                         onClick={() => {
                           handleLogout();
                           setMobileMenuOpen(false);
                         }}
-                        className="block w-full text-left px-4 py-3 text-base font-medium text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                        className="flex items-center gap-3 px-4 py-3.5 text-base font-medium text-red-500 hover:bg-red-500/10 rounded-xl transition-all w-full text-left"
                       >
-                        Logout
+                        <LogOut className="h-5 w-5" />
+                        <span>Logout</span>
                       </button>
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-2 px-2">
+                    <div className="space-y-2">
                       <Button
                         variant="outline"
-                        className="w-full"
+                        className="w-full h-12 text-base font-semibold rounded-xl border-2"
                         onClick={() => {
                           navigate("/auth");
                           setMobileMenuOpen(false);
                         }}
                       >
+                        <User className="mr-2 h-5 w-5" />
                         Login
                       </Button>
                       <Button
-                        className="w-full bg-gradient-to-r from-amber-500 to-orange-500"
+                        className="w-full h-12 text-base font-semibold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 shadow-lg"
                         onClick={() => {
                           navigate("/auth?tab=signup");
                           setMobileMenuOpen(false);
                         }}
                       >
+                        <Sparkles className="mr-2 h-5 w-5" />
                         Sign Up
                       </Button>
                     </div>
                   )}
+                </div>
+
+                {/* Additional Links */}
+                <div className="border-t border-border/30 pt-4 px-4">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <Link
+                      to="/about"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-muted-foreground hover:text-foreground transition-colors py-2"
+                    >
+                      About Us
+                    </Link>
+                    <Link
+                      to="/contact"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-muted-foreground hover:text-foreground transition-colors py-2"
+                    >
+                      Contact
+                    </Link>
+                    <Link
+                      to="/shipping-info"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-muted-foreground hover:text-foreground transition-colors py-2"
+                    >
+                      Shipping
+                    </Link>
+                    <Link
+                      to="/faq"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-muted-foreground hover:text-foreground transition-colors py-2"
+                    >
+                      FAQ
+                    </Link>
+                  </div>
                 </div>
               </div>
             </motion.div>

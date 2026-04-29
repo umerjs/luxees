@@ -31,6 +31,7 @@ import { formatCurrency } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useEmployeeOrders } from "@/hooks/useEmployeeOrders";
 import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
 
 const STATUS_OPTIONS = ["pending", "processing", "shipped", "delivered", "cancelled"] as const;
 
@@ -50,6 +51,14 @@ const EmployeeOrders = () => {
     updateOrderStatus,
     orders,
   } = useEmployeeOrders();
+
+  const [pendingStatus, setPendingStatus] = useState<string>("");
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setPendingStatus(selectedOrder.status);
+    }
+  }, [selectedOrder]);
 
   if (loading) {
     return (
@@ -248,8 +257,8 @@ const EmployeeOrders = () => {
               <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Management Action</p>
               <div className="flex gap-4">
                 <Select
-                  value={selectedOrder?.status}
-                  onValueChange={(val) => selectedOrder && updateOrderStatus(selectedOrder.id, val)}
+                  value={pendingStatus || selectedOrder?.status || ""}
+                  onValueChange={setPendingStatus}
                 >
                   <SelectTrigger className="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800">
                     <SelectValue />
@@ -262,7 +271,15 @@ const EmployeeOrders = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button className="rounded-xl px-6 bg-slate-900 border-slate-900 dark:bg-white dark:text-slate-900">
+                <Button
+                  className="rounded-xl px-6 bg-slate-900 border-slate-900 dark:bg-white dark:text-slate-900"
+                  disabled={!pendingStatus || pendingStatus === selectedOrder?.status}
+                  onClick={() => {
+                    if (selectedOrder && pendingStatus) {
+                      updateOrderStatus(selectedOrder.id, pendingStatus);
+                    }
+                  }}
+                >
                   Save Changes
                 </Button>
               </div>

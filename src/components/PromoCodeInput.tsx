@@ -5,6 +5,7 @@ import { Tag, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
+import { formatCurrency } from "@/lib/utils";
 
 interface PromoCodeInputProps {
   subtotal: number;
@@ -92,7 +93,7 @@ export const PromoCodeInput = ({
             value: result.discount_value,
             code: promoCode.toUpperCase(),
           });
-          toast.success(`Promo code applied! $${result.discount_amount.toFixed(2)} discount added.`);
+          toast.success(`Promo code applied! ${formatCurrency(result.discount_amount)} discount added.`);
           setPromoCode("");
         }
       }
@@ -119,7 +120,7 @@ export const PromoCodeInput = ({
           <div>
             <span className="font-semibold text-foreground tracking-wide">{appliedDiscount.code}</span>
             <div className="text-xs text-primary font-medium">
-              -${appliedDiscount.amount.toFixed(2)} savings
+              -{formatCurrency(appliedDiscount.amount)} savings
             </div>
           </div>
         </div>

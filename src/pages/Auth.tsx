@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -35,6 +35,8 @@ import {
 import { Login2FAView } from "@/components/auth/Login2FAView";
 import { useAuthFlow } from "@/hooks/useAuthFlow";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
+import { sanitizeRedirectPath } from "@/lib/authSecurity";
+import { logger } from "@/lib/logger";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -179,7 +181,7 @@ const OTPVerificationView = ({
         });
 
         if (signInError) {
-          console.error("Auto sign-in failed after verification:", signInError);
+          logger.warn("Auto sign-in failed after verification", signInError);
           toast.info("Email verified! Please sign in to continue.");
           onVerified();
           navigate("/auth", { replace: true });
@@ -192,8 +194,8 @@ const OTPVerificationView = ({
         onVerified();
         navigate("/auth", { replace: true });
       }
-    } catch (error) {
-      console.error("Verification error:", error);
+    } catch (error: unknown) {
+      logger.warn("Verification error", error);
       toast.error("Failed to verify code");
     } finally {
       setVerifying(false);
@@ -290,6 +292,8 @@ const OTPVerificationView = ({
 export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const hasHandledOAuthCallback = useRef(false);
+  const safeRedirectPath = sanitizeRedirectPath(searchParams.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(
     searchParams.get("tab") === "signup",
   );
@@ -305,6 +309,8 @@ export default function Auth() {
     loading,
     errors,
     handleSignIn,
+    handleGoogleSignIn,
+    handleOAuthCallback,
     handleSignUp,
     handleResendVerification,
     // Verification state
@@ -316,7 +322,7 @@ export default function Auth() {
     showLogin2FA,
     login2FAEmail,
     login2FAUserId,
-  } = useAuthFlow(searchParams.get("redirect") || undefined);
+  } = useAuthFlow(safeRedirectPath);
 
   const { settings } = useStoreSettings();
 
@@ -334,6 +340,14 @@ export default function Auth() {
       ? `Create Account | ${settings.store_name}`
       : `Sign In | ${settings.store_name}`;
   }, [isSignUp, settings.store_name]);
+
+  useEffect(() => {
+    if (searchParams.get("oauth") !== "google") return;
+    if (hasHandledOAuthCallback.current) return;
+
+    hasHandledOAuthCallback.current = true;
+    void handleOAuthCallback();
+  }, [searchParams, handleOAuthCallback]);
 
   const onSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -473,7 +487,7 @@ export default function Auth() {
                     <Login2FAView
                       email={login2FAEmail}
                       userId={login2FAUserId}
-                      onVerified={() => navigate(searchParams.get("redirect") || "/", { replace: true })}
+                      onVerified={() => navigate(safeRedirectPath, { replace: true })}
                       onCancel={async () => {
                         await supabase.auth.signOut();
                         window.location.reload();
@@ -705,9 +719,8 @@ export default function Auth() {
                           <Button
                             variant="outline"
                             className="flex-1 h-12 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold"
-                            onClick={() =>
-                              toast.info("Google Login coming soon!")
-                            }
+                            onClick={handleGoogleSignIn}
+                            disabled={loading}
                           >
                             <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
                               <path
@@ -727,7 +740,7 @@ export default function Auth() {
                                 fill="#EA4335"
                               />
                             </svg>
-                            Google
+                            {loading ? "Please wait..." : "Google"}
                           </Button>
                         </div>
 

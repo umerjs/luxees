@@ -4,6 +4,36 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { signInSchema, signUpSchema } from "@/lib/validation/schemas";
 import { trackLogin, trackSignUp } from "@/lib/analytics";
+import { logger } from "@/lib/logger";
+import {
+    getDeviceScopedIdentifier,
+    sanitizeRedirectPath,
+} from "@/lib/authSecurity";
+
+function readOAuthErrorFromHash(): string | null {
+    const hash = window.location.hash.startsWith("#")
+        ? window.location.hash.slice(1)
+        : window.location.hash;
+    if (!hash) return null;
+
+    const params = new URLSearchParams(hash);
+    const errorCode = params.get("error_code");
+    const errorDescription = params.get("error_description");
+
+    if (!errorCode && !errorDescription) return null;
+    return errorDescription ?? "OAuth authentication failed.";
+}
+
+function clearTransientOAuthParams(): void {
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.delete("oauth");
+
+    if (currentUrl.hash.includes("error_code") || currentUrl.hash.includes("error_description")) {
+        currentUrl.hash = "";
+    }
+
+    window.history.replaceState({}, document.title, `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+}
 
 /**
  * useAuthFlow hook abstracts the complexity of sign-in, sign-up, 
@@ -11,6 +41,7 @@ import { trackLogin, trackSignUp } from "@/lib/analytics";
  */
 export const useAuthFlow = (redirectTo?: string) => {
     const navigate = useNavigate();
+    const safeRedirectPath = sanitizeRedirectPath(redirectTo) || "/";
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -144,7 +175,7 @@ export const useAuthFlow = (redirectTo?: string) => {
             });
 
             if (statusError || !statusData?.success) {
-                console.error("2FA check error:", statusError);
+                logger.warn("2FA check failed", statusError);
                 toast.error("Security check failed. Please try signing in again.");
                 await supabase.auth.signOut();
                 return;
@@ -171,10 +202,141 @@ export const useAuthFlow = (redirectTo?: string) => {
             } else {
                 toast.success("Welcome back!");
                 trackLogin('email');
-                navigate(redirectTo || "/", { replace: true });
+                navigate(safeRedirectPath, { replace: true });
             }
-        } catch (err) {
+        } catch {
             toast.error("An error occurred during sign in");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleGoogleSignIn = async () => {
+        setLoading(true);
+        setErrors({});
+
+        try {
+            const deviceIdentifier = getDeviceScopedIdentifier("google-oauth");
+            const { data: rateData, error: rateError } = await supabase.rpc(
+                "check_login_rate_limit",
+                {
+                    p_identifier: `google-oauth:${deviceIdentifier}`,
+                    p_max_requests: 8,
+                    p_lockout_minutes: 15,
+                },
+            );
+
+            if (rateError) {
+                toast.error("Security check failed. Please try again.");
+                return;
+            }
+
+            const rateStatus = rateData?.[0];
+            if (rateStatus?.is_blocked) {
+                toast.error(
+                    "Too many Google sign-in attempts. Please wait and try again.",
+                );
+                return;
+            }
+
+            const callbackUrl = new URL("/auth", window.location.origin);
+            callbackUrl.searchParams.set("oauth", "google");
+            if (safeRedirectPath !== "/") {
+                callbackUrl.searchParams.set("redirect", safeRedirectPath);
+            }
+
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: callbackUrl.toString(),
+                    queryParams: {
+                        access_type: "offline",
+                        prompt: "consent",
+                    },
+                },
+            });
+
+            if (error) {
+                toast.error(error.message || "Google sign-in failed.");
+                return;
+            }
+        } catch (error) {
+            logger.warn("Google sign-in initialization failed", error);
+            toast.error("Unable to start Google sign-in.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleOAuthCallback = async () => {
+        setLoading(true);
+        try {
+            const oauthErrorMessage = readOAuthErrorFromHash();
+            if (oauthErrorMessage) {
+                clearTransientOAuthParams();
+                toast.error(oauthErrorMessage);
+                return;
+            }
+
+            const {
+                data: { session },
+                error: sessionError,
+            } = await supabase.auth.getSession();
+
+            if (sessionError || !session?.user) {
+                clearTransientOAuthParams();
+                toast.error("Google sign-in callback failed. Please try again.");
+                return;
+            }
+
+            const { data: statusData, error: statusError } =
+                await supabase.functions.invoke("check-2fa-status", {
+                    body: { userId: session.user.id },
+                });
+
+            if (statusError || !statusData?.success) {
+                logger.warn("OAuth 2FA status check failed", statusError);
+                clearTransientOAuthParams();
+                toast.error("Security check failed. Please sign in again.");
+                await supabase.auth.signOut();
+                return;
+            }
+
+            if (statusData.enabled) {
+                const { data: sendData, error: sendError } =
+                    await supabase.functions.invoke("send-2fa-code", {
+                        body: {
+                            userId: session.user.id,
+                            email: statusData.email || session.user.email,
+                            type: "login",
+                        },
+                    });
+
+                if (sendError || !sendData?.success) {
+                    clearTransientOAuthParams();
+                    toast.error(
+                        sendData?.error || "Failed to send 2FA code. Please try again.",
+                    );
+                    await supabase.auth.signOut();
+                    return;
+                }
+
+                setLogin2FAEmail(statusData.email || session.user.email || "");
+                setLogin2FAUserId(session.user.id);
+                setShowLogin2FA(true);
+                clearTransientOAuthParams();
+                return;
+            }
+
+            clearTransientOAuthParams();
+            toast.success("Signed in with Google.");
+            trackLogin("google");
+            navigate(safeRedirectPath, { replace: true });
+        } catch (error) {
+            logger.warn("OAuth callback verification failed", error);
+            clearTransientOAuthParams();
+            toast.error("Unable to complete Google sign-in.");
+            await supabase.auth.signOut();
         } finally {
             setLoading(false);
         }
@@ -234,7 +396,7 @@ export const useAuthFlow = (redirectTo?: string) => {
             setShowVerification(true);
             toast.info("Please verify your email address. OTP sent.");
             trackSignUp('email');
-        } catch (err) {
+        } catch {
             toast.error("An error occurred during sign up");
         } finally {
             setLoading(false);
@@ -262,6 +424,8 @@ export const useAuthFlow = (redirectTo?: string) => {
         errors,
         setErrors,
         handleSignIn,
+        handleGoogleSignIn,
+        handleOAuthCallback,
         handleSignUp,
         handleResendVerification,
         // Verification state

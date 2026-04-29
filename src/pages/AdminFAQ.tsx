@@ -662,7 +662,7 @@ export default function AdminFAQ() {
             </DialogHeader>
             <Form {...categoryForm}>
               <form
-                onSubmit={categoryForm.handleSubmit((v) =>
+                onSubmit={categoryForm.handleSubmit((v: CategoryFormValues) =>
                   saveCategoryMutation.mutate(v),
                 )}
                 className="space-y-4"
@@ -752,7 +752,7 @@ export default function AdminFAQ() {
             </DialogHeader>
             <Form {...itemForm}>
               <form
-                onSubmit={itemForm.handleSubmit((v) =>
+                onSubmit={itemForm.handleSubmit((v: FAQItemFormValues) =>
                   saveItemMutation.mutate(v),
                 )}
                 className="space-y-4"

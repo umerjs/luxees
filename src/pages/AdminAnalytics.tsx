@@ -1,14 +1,14 @@
 import AdminLayout from "@/layouts/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrendingUp, ShoppingBag, Users, DollarSign, Package, Star } from "lucide-react";
-import { format, subDays, addDays } from "date-fns";
+import { TrendingUp, ShoppingBag, Users, DollarSign, Package, Star, ArrowUp, ArrowDown, Activity, CreditCard } from "lucide-react";
+import { format, subDays, addDays, eachDayOfInterval, startOfDay } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { DateRange } from "react-day-picker";
-import { Calendar as CalendarIcon, Filter } from "lucide-react";
+import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -17,6 +17,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { Area, AreaChart, Bar, BarChart, Line, LineChart, Pie, PieChart, Cell, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
 
 const AdminAnalytics = () => {
   const [date, setDate] = useState<DateRange | undefined>({
@@ -88,7 +95,73 @@ const AdminAnalytics = () => {
       const totalOrders = orders?.length || 0;
       const pendingOrders = orders?.filter((o) => o.status === "pending").length || 0;
       const completedOrders = orders?.filter((o) => o.status === "delivered").length || 0;
+      const processingOrders = orders?.filter((o) => o.status === "processing").length || 0;
+      const shippedOrders = orders?.filter((o) => o.status === "shipped").length || 0;
       const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
+      // Revenue by day for chart
+      const days = eachDayOfInterval({
+        start: date?.from || subDays(new Date(), 30),
+        end: date?.to || new Date(),
+      });
+
+      const revenueByDay = days.map((day) => {
+        const dayStart = startOfDay(day);
+        const dayEnd = addDays(dayStart, 1);
+        const dayOrders = orders?.filter(
+          (o) =>
+            new Date(o.created_at) >= dayStart &&
+            new Date(o.created_at) < dayEnd
+        ) || [];
+        const revenue = dayOrders.reduce((sum, o) => sum + o.total_amount, 0);
+        return {
+          date: format(day, "MMM dd"),
+          revenue,
+          orders: dayOrders.length,
+        };
+      });
+
+      // Order status distribution
+      const orderStatusData = [
+        { status: "Pending", count: pendingOrders, color: "#f59e0b" },
+        { status: "Processing", count: processingOrders, color: "#3b82f6" },
+        { status: "Shipped", count: shippedOrders, color: "#8b5cf6" },
+        { status: "Delivered", count: completedOrders, color: "#10b981" },
+      ];
+
+      // Category performance
+      const categoryRevenue: Record<string, number> = {};
+      orderItems?.forEach((item) => {
+        const product = products?.find((p) => p.name === item.product_name);
+        const category = (product as any)?.categories?.name || "Other";
+        if (!categoryRevenue[category]) categoryRevenue[category] = 0;
+        categoryRevenue[category] += item.price * item.quantity;
+      });
+
+      const categoryData = Object.entries(categoryRevenue)
+        .map(([category, revenue]) => ({ category, revenue }))
+        .sort((a, b) => b.revenue - a.revenue);
+
+      // Calculate growth (compare to previous period)
+      const periodDays = days.length;
+      const previousStart = subDays(date?.from || subDays(new Date(), 30), periodDays);
+      const previousEnd = date?.from || subDays(new Date(), 30);
+
+      const { data: previousOrders } = await supabase
+        .from("orders")
+        .select("total_amount")
+        .gte("created_at", previousStart.toISOString())
+        .lt("created_at", previousEnd.toISOString());
+
+      const previousRevenue = previousOrders?.reduce((sum, o) => sum + o.total_amount, 0) || 0;
+      const revenueGrowth = previousRevenue > 0
+        ? ((totalRevenue - previousRevenue) / previousRevenue) * 100
+        : 0;
+
+      const previousOrderCount = previousOrders?.length || 0;
+      const orderGrowth = previousOrderCount > 0
+        ? ((totalOrders - previousOrderCount) / previousOrderCount) * 100
+        : 0;
 
       // Low stock products
       type ProductWithCategory = {
@@ -125,10 +198,17 @@ const AdminAnalytics = () => {
         avgOrderValue,
         pendingOrders,
         completedOrders,
+        processingOrders,
+        shippedOrders,
         topProducts,
         lowStockProducts,
         recentReviews,
         totalProducts: products?.length || 0,
+        revenueByDay,
+        orderStatusData,
+        categoryData,
+        revenueGrowth,
+        orderGrowth,
       };
     },
   });
@@ -194,38 +274,68 @@ const AdminAnalytics = () => {
           <>
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <Card>
+              <Card className="border-amber-500/20">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+                  <DollarSign className="h-4 w-4 text-amber-600" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
                     {formatCurrency(analytics?.totalRevenue || 0)}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Last 30 days
-                  </p>
+                  <div className="flex items-center gap-1 mt-1">
+                    {analytics?.revenueGrowth && analytics.revenueGrowth > 0 ? (
+                      <>
+                        <ArrowUp className="h-3 w-3 text-emerald-600" />
+                        <span className="text-xs text-emerald-600 font-medium">
+                          +{analytics.revenueGrowth.toFixed(1)}%
+                        </span>
+                      </>
+                    ) : analytics?.revenueGrowth && analytics.revenueGrowth < 0 ? (
+                      <>
+                        <ArrowDown className="h-3 w-3 text-red-600" />
+                        <span className="text-xs text-red-600 font-medium">
+                          {analytics.revenueGrowth.toFixed(1)}%
+                        </span>
+                      </>
+                    ) : null}
+                    <span className="text-xs text-muted-foreground ml-1">vs previous period</span>
+                  </div>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="border-primary/20">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
-                  <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+                  <ShoppingBag className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{analytics?.totalOrders}</div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {analytics?.completedOrders} completed
-                  </p>
+                  <div className="flex items-center gap-1 mt-1">
+                    {analytics?.orderGrowth && analytics.orderGrowth > 0 ? (
+                      <>
+                        <ArrowUp className="h-3 w-3 text-emerald-600" />
+                        <span className="text-xs text-emerald-600 font-medium">
+                          +{analytics.orderGrowth.toFixed(1)}%
+                        </span>
+                      </>
+                    ) : analytics?.orderGrowth && analytics.orderGrowth < 0 ? (
+                      <>
+                        <ArrowDown className="h-3 w-3 text-red-600" />
+                        <span className="text-xs text-red-600 font-medium">
+                          {analytics.orderGrowth.toFixed(1)}%
+                        </span>
+                      </>
+                    ) : null}
+                    <span className="text-xs text-muted-foreground ml-1">vs previous period</span>
+                  </div>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="border-primary/20">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium">Customers</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <Users className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{analytics?.totalCustomers}</div>
@@ -235,10 +345,10 @@ const AdminAnalytics = () => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="border-primary/20">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium">Avg Order Value</CardTitle>
-                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                  <TrendingUp className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
@@ -250,6 +360,195 @@ const AdminAnalytics = () => {
                 </CardContent>
               </Card>
             </div>
+
+            {/* Charts Section */}
+            <Tabs defaultValue="revenue" className="mb-8">
+              <TabsList className="grid w-full grid-cols-3 max-w-md">
+                <TabsTrigger value="revenue">Revenue</TabsTrigger>
+                <TabsTrigger value="orders">Orders</TabsTrigger>
+                <TabsTrigger value="categories">Categories</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="revenue" className="mt-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Revenue Over Time</CardTitle>
+                    <CardDescription>Daily revenue for selected period</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-[300px]">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={analytics?.revenueByDay}>
+                          <defs>
+                            <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.8}/>
+                              <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                          <XAxis dataKey="date" className="text-xs" />
+                          <YAxis className="text-xs" tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                          <ChartTooltip
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                return (
+                                  <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                    <div className="grid grid-cols-2 gap-2">
+                                      <div className="flex flex-col">
+                                        <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                          Revenue
+                                        </span>
+                                        <span className="font-bold text-muted-foreground">
+                                          {formatCurrency(payload[0].value as number)}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="revenue"
+                            stroke="#f59e0b"
+                            fillOpacity={1}
+                            fill="url(#colorRevenue)"
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="orders" className="mt-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Orders Over Time</CardTitle>
+                      <CardDescription>Daily order count</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={analytics?.revenueByDay}>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                            <XAxis dataKey="date" className="text-xs" />
+                            <YAxis className="text-xs" />
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
+                                  return (
+                                    <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                      <div className="grid grid-cols-2 gap-2">
+                                        <div className="flex flex-col">
+                                          <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                            Orders
+                                          </span>
+                                          <span className="font-bold text-muted-foreground">
+                                            {payload[0].value}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Bar dataKey="orders" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Order Status Distribution</CardTitle>
+                      <CardDescription>Current order statuses</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={analytics?.orderStatusData}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ payload, percent }) => {
+                                const status =
+                                  typeof payload === "object" &&
+                                    payload !== null &&
+                                    "status" in payload &&
+                                    typeof payload.status === "string"
+                                    ? payload.status
+                                    : "Unknown";
+                                const ratio = typeof percent === "number" ? percent : 0;
+                                return `${status} ${(ratio * 100).toFixed(0)}%`;
+                              }}
+                              outerRadius={80}
+                              fill="#8884d8"
+                              dataKey="count"
+                            >
+                              {analytics?.orderStatusData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.color} />
+                              ))}
+                            </Pie>
+                            <ChartTooltip />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="categories" className="mt-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Revenue by Category</CardTitle>
+                    <CardDescription>Top performing categories</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-[300px]">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={analytics?.categoryData} layout="vertical">
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                          <XAxis type="number" className="text-xs" tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                          <YAxis dataKey="category" type="category" className="text-xs" width={100} />
+                          <ChartTooltip
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                return (
+                                  <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                    <div className="grid grid-cols-2 gap-2">
+                                      <div className="flex flex-col">
+                                        <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                          Revenue
+                                        </span>
+                                        <span className="font-bold text-muted-foreground">
+                                          {formatCurrency(payload[0].value as number)}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Bar dataKey="revenue" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
               {/* Top Products */}

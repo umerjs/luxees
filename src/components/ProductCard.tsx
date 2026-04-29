@@ -1,11 +1,13 @@
 import { useState, type MouseEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Heart, ShoppingCart } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useCart } from "@/hooks/useCart";
 import { logger } from "@/lib/logger";
 import { formatCurrency } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
+import { toast } from "sonner";
 
 interface ProductCardProps {
   id: string | number;
@@ -15,6 +17,7 @@ interface ProductCardProps {
   category: string;
   stock?: number;
   onAddToCart?: (productId: string | number) => void;
+  useBuiltInCart?: boolean; // New prop to use built-in cart functionality
 }
 
 const FALLBACK_IMAGE =
@@ -55,8 +58,11 @@ export const ProductCard = ({
   category,
   stock = 10,
   onAddToCart,
+  useBuiltInCart = true,
 }: ProductCardProps) => {
   const { isFavorite, toggleFavorite, loading } = useFavorites();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
@@ -84,12 +90,30 @@ export const ProductCard = ({
     }
   };
 
-  const handleQuickAdd = async () => {
-    if (!onAddToCart || !stockStatus.available || isAddingToCart) return;
+  const handleQuickAdd = async (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!stockStatus.available || isAddingToCart) return;
 
     setIsAddingToCart(true);
     try {
-      await onAddToCart(id);
+      if (onAddToCart) {
+        // Use custom handler if provided
+        await onAddToCart(id);
+      } else if (useBuiltInCart) {
+        // Use built-in cart functionality
+        const success = await addToCart(String(id), null, 1);
+        if (success) {
+          toast.success("Added to cart!", {
+            description: `${name} has been added to your cart`,
+            action: {
+              label: "View Cart",
+              onClick: () => navigate("/cart"),
+            },
+          });
+        }
+      }
     } finally {
       setIsAddingToCart(false);
     }
@@ -166,7 +190,7 @@ export const ProductCard = ({
 
         {stockStatus.available && (
           <div className="absolute inset-x-3 bottom-3">
-            {onAddToCart ? (
+            {(onAddToCart || useBuiltInCart) ? (
               <Button
                 size="sm"
                 onClick={handleQuickAdd}

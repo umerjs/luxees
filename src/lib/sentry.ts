@@ -27,7 +27,7 @@ export function initSentry() {
     replaysOnErrorSampleRate: 1.0, // 100% of sessions with errors
     
     // Data sanitization
-    beforeSend(event, hint) {
+    beforeSend(event: Sentry.ErrorEvent, hint: Sentry.EventHint) {
       // Remove sensitive data from error reports
       if (event.request) {
         delete event.request.cookies;
@@ -55,7 +55,7 @@ export function initSentry() {
       
       // Sanitize breadcrumbs
       if (event.breadcrumbs) {
-        event.breadcrumbs = event.breadcrumbs.map(breadcrumb => {
+        event.breadcrumbs = event.breadcrumbs.map((breadcrumb: Sentry.Breadcrumb) => {
           if (breadcrumb.data) {
             const sanitized = { ...breadcrumb.data };
             delete sanitized.token;

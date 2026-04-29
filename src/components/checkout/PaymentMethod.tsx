@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
+import React from "react";
 
 interface PaymentMethodProps {
     method: "cod" | "stripe";
@@ -24,6 +25,17 @@ export const PaymentMethod = ({
     hasShippingMethod,
 }: PaymentMethodProps) => {
     const { settings } = useStoreSettings();
+
+    // Auto-select first available payment method if none selected
+    React.useEffect(() => {
+        if (!method) {
+            if (settings.cod_enabled) {
+                onSelect("cod");
+            } else if (settings.stripe_enabled) {
+                onSelect("stripe");
+            }
+        }
+    }, [method, settings.cod_enabled, settings.stripe_enabled, onSelect]);
 
     // Fallback if both are disabled
     if (!settings.cod_enabled && !settings.stripe_enabled) {

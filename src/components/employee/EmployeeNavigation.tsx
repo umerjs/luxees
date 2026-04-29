@@ -13,6 +13,8 @@ import {
   MessageSquare,
   FileText,
   Settings,
+  Warehouse,
+  PenSquare,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -32,9 +34,12 @@ const baseNavItems = [
 
 const roleSpecificItems = [
   { label: "Deliveries", href: "/employee/delivery", icon: Truck, roles: ["admin", "delivery"] },
-  { label: "Job Applications", href: "/admin/job-applications", icon: FileText, roles: ["admin", "support"] },
-  { label: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
   { label: "Support", href: "/employee/support", icon: MessageSquare, roles: ["admin", "support"] },
+  { label: "Warehouse Ops", href: "/employee/warehouse", icon: Warehouse, roles: ["admin", "warehouse"] },
+  { label: "Product Manager", href: "/employee/product-manager", icon: Package, roles: ["admin", "product_manager"] },
+  { label: "Content Creator", href: "/employee/content-creator", icon: PenSquare, roles: ["admin", "content_creator"] },
+  { label: "Job Applications", href: "/admin/job-applications", icon: FileText, roles: ["admin", "support", "content_creator"] },
+  { label: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
 ];
 
 export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps) => {

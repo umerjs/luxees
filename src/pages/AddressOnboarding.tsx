@@ -240,7 +240,7 @@ export default function AddressOnboarding() {
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="absolute bottom-32 right-16 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl"
+            className="absolute bottom-32 right-16 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl"
             animate={{ y: [0, 20, 0], scale: [1, 1.05, 1] }}
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
           />

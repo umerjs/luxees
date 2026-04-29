@@ -22,6 +22,7 @@ import {
 import { Package, AlertTriangle, Loader2, Minus, Plus } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 interface Product {
   id: string;
@@ -197,7 +198,7 @@ const EmployeeInventory = () => {
                         </div>
                       </TableCell>
                       <TableCell className="capitalize text-muted-foreground">{product.category}</TableCell>
-                      <TableCell>${product.price.toFixed(2)}</TableCell>
+                      <TableCell>{formatCurrency(product.price)}</TableCell>
                       <TableCell className="font-mono font-medium">{product.stock}</TableCell>
                       <TableCell>
                         {product.stock === 0 ? (
