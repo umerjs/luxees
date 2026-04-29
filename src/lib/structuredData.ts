@@ -61,6 +61,9 @@ interface OrganizationSettings {
   support_email?: string;
   store_phone?: string;
   footer_description?: string;
+  social_facebook?: string;
+  social_instagram?: string;
+  social_x?: string;
 }
 export const generateOrganizationSchema = (settings?: OrganizationSettings): OrganizationSchema => {
   const baseUrl = window.location.origin;

@@ -206,6 +206,10 @@ interface LocalBusinessSettings {
   store_address?: string;
   store_phone?: string;
   support_email?: string;
+  social_facebook?: string;
+  social_instagram?: string;
+  social_x?: string;
+  social_whatsapp?: string;
 }
 export const generateLocalBusinessSchema = (settings?: LocalBusinessSettings) => ({
   "@context": "https://schema.org",

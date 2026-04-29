@@ -15,8 +15,9 @@ interface BlogPostForSchema {
   published_at?: string | null;
   created_at: string;
   updated_at?: string | null;
-  cover_image_url?: string | null;
-  author_name?: string | null;
+  author?: string | null;
+  image_url?: string | null;
+  category?: string | null;
 }
 // Reusable SEO Schema Component (you can later extract to src/components/seo/BlogPostSchema.tsx)
 const BlogPostSchema = ({ post }: { post: BlogPostForSchema }) => {
