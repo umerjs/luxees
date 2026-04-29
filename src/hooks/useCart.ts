@@ -253,8 +253,8 @@ export const useCart = () => {
         // without a custom RPC, but we can parallelize or use a single upsert if we 
         // provide the primary keys.
         // Cast: upsert by primary key — runtime only needs id+changed fields,
-        // but the generated insert type requires full row. Safe because rows already exist.
-        promises.push(supabase.from("cart_items").upsert(updates as unknown as Parameters<ReturnType<typeof supabase.from<"cart_items">>["upsert"]>[0]));
+        // but generated insert type requires full row. Safe because rows already exist.
+        promises.push(supabase.from("cart_items").upsert(updates as unknown as CartInsert[]));
       }
       if (inserts.length > 0) {
         promises.push(supabase.from("cart_items").insert(inserts));
