@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 
 const WarehouseDashboard = () => {
