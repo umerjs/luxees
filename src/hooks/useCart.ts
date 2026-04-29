@@ -182,9 +182,6 @@ export const useCart = () => {
       type ExistingCartItem = { id: string; quantity: number; product_id: string; variant_id: string | null };
       type CartUpdate = {
         id: string;
-        user_id: string;
-        product_id: string;
-        variant_id: string | null;
         quantity: number;
         updated_at: string;
       };
