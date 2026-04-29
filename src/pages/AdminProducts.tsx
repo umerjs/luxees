@@ -172,7 +172,7 @@ const AdminProducts = () => {
         description: item.description,
         price: Number(item.price),
         sale_price: item.sale_price == null ? null : Number(item.sale_price),
-        category: item.categories?.name ?? item.category,
+        category: item.categories?.name ?? item.category ?? "",
         stock: item.stock,
         image_url: item.image_url,
         is_featured: item.is_featured ?? false,
