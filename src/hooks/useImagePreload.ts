@@ -77,7 +77,8 @@ export const preloadImages = async (
   priority: "high" | "low" = "low"
 ): Promise<void[]> => {
   if (priority === "high") {
-    return Promise.allSettled(images.map(preloadImage)) as any;
+    await Promise.allSettled(images.map(preloadImage));
+    return [];
   } else {
     images.forEach(queueImagePreload);
     return Promise.resolve([]);

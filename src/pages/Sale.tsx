@@ -81,7 +81,7 @@ export default function Sale() {
     fetchSaleData();
 
     const timer = setInterval(() => {
-      setTimeLeft((prev: any) => {
+      setTimeLeft((prev) => {
         if (prev.seconds > 0) {
           return { ...prev, seconds: prev.seconds - 1 };
         } else if (prev.minutes > 0) {

@@ -173,7 +173,7 @@ export const useAuthFlow = (redirectTo?: string) => {
                 trackLogin('email');
                 navigate(redirectTo || "/", { replace: true });
             }
-        } catch (err: any) {
+        } catch (err) {
             toast.error("An error occurred during sign in");
         } finally {
             setLoading(false);
@@ -234,7 +234,7 @@ export const useAuthFlow = (redirectTo?: string) => {
             setShowVerification(true);
             toast.info("Please verify your email address. OTP sent.");
             trackSignUp('email');
-        } catch (err: any) {
+        } catch (err) {
             toast.error("An error occurred during sign up");
         } finally {
             setLoading(false);

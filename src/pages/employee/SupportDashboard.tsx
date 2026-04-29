@@ -9,6 +9,7 @@ import { MessageSquare } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 interface ReturnRequest {
     id: string;
@@ -46,8 +47,8 @@ const SupportDashboard = () => {
                 ...prev,
                 open: (data || []).filter(t => t.status === 'pending').length
             }));
-        } catch (error: any) {
-            console.error("Error fetching tickets:", error.message);
+        } catch (error) {
+            console.error("Error fetching tickets:", getErrorMessage(error));
             toast.error("Failed to load support requests");
         } finally {
             setLoading(false);

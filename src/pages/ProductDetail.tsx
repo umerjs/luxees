@@ -57,7 +57,8 @@ const ProductDetail = () => {
   const { settings } = useStoreSettings();
 
   const [quantity, setQuantity] = useState(1);
-  const [selectedVariant, setSelectedVariant] = useState<any>(null);
+  type ProductVariant = { id: string; stock: number; [key: string]: unknown };
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -93,10 +94,10 @@ const ProductDetail = () => {
   // Sync variant selection when data loads
   useEffect(() => {
     if (productData?.variants?.length) {
-      const inStock = productData.variants.find((v: any) => v.stock > 0);
-      const target = inStock || productData.variants[0];
+      const inStock = (productData.variants as ProductVariant[]).find((v) => v.stock > 0);
+      const target = inStock || (productData.variants[0] as ProductVariant);
       const timer = setTimeout(() => {
-        setSelectedVariant((prev: any) => prev?.id === target.id ? prev : target);
+        setSelectedVariant((prev) => prev?.id === target.id ? prev : target);
       }, 0);
       return () => clearTimeout(timer);
     }

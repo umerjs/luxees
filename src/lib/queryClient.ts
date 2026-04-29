@@ -9,8 +9,9 @@ function handleQueryError(error: unknown) {
   const message =
     error instanceof Error
       ? error.message
-      : typeof error === "object" && error !== null && "message" in error
-        ? (error as any).message
+      : typeof error === "object" && error !== null && "message" in error &&
+          typeof (error as { message: unknown }).message === "string"
+        ? (error as { message: string }).message
         : "An error occurred";
 
   // Don't show toast for abort errors (user navigation)

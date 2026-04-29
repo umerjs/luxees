@@ -15,11 +15,18 @@ import {
 } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 
 const WarehouseDashboard = () => {
-    const [pendingOrders, setPendingOrders] = useState<any[]>([]);
+    interface PendingOrder {
+      id: string;
+      order_number?: string | null;
+      created_at: string;
+      total_amount: number;
+      notes?: string | null;
+    }
+    const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
     const [lowStockCount, setLowStockCount] = useState(0);
     const [shippedToday, setShippedToday] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -60,8 +67,8 @@ const WarehouseDashboard = () => {
             if (shippedError) throw shippedError;
             setShippedToday(shipped || 0);
 
-        } catch (error: any) {
-            console.error("Error fetching warehouse data:", error.message);
+        } catch (error) {
+            console.error("Error fetching warehouse data:", getErrorMessage(error));
             toast.error("Failed to load warehouse data");
         } finally {
             setLoading(false);

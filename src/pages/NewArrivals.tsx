@@ -35,7 +35,7 @@ const NewArrivals = () => {
         if (error) throw error;
 
         setNewProducts(
-          (data || []).map((p: any) => ({
+          (data || []).map((p) => ({
             ...p,
             price: Number(p.price),
           })),

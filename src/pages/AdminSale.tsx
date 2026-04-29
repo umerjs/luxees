@@ -13,7 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Pencil, Trash2, Zap, Gift, Percent, Sparkles, Clock, Tag, Eye, EyeOff, CreditCard } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
 
@@ -138,8 +138,8 @@ const AdminSale = () => {
 
       setSettings({ ...settings, ...updates });
       toast.success("Settings updated");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update settings");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to update settings"));
     }
   };
 
@@ -156,8 +156,8 @@ const AdminSale = () => {
         p.id === productId ? { ...p, stripe_enabled: enabled } : p
       ));
       toast.success(`Stripe ${enabled ? 'enabled' : 'disabled'} for product`);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update product");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to update product"));
     }
   };
 
@@ -210,8 +210,8 @@ const AdminSale = () => {
       setBanners(banners.filter(b => b.id !== selectedBanner.id));
       toast.success("Banner deleted");
       setShowDeleteDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete banner");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to delete banner"));
     }
   };
 
@@ -238,8 +238,8 @@ const AdminSale = () => {
 
       setShowBannerDialog(false);
       fetchData();
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save banner");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to save banner"));
     }
   };
 

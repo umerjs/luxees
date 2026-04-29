@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Mail, Shield, CheckCircle2, AlertCircle, Loader2, ArrowRight, KeyRound, RefreshCw } from "lucide-react";
 import { Spinner } from "@/components/ui/loading";
 import { logger } from "@/lib/logger";
+import { getErrorMessage } from "@/lib/utils";
 
 export function EmailTwoFactorSetup() {
   const [loading, setLoading] = useState(false);
@@ -43,7 +44,7 @@ export function EmailTwoFactorSetup() {
 
       if (error) throw error;
       setIs2FAEnabled(data.enabled || false);
-    } catch (error: any) {
+    } catch (error) {
       logger.error("Error checking 2FA status", error);
       toast.error("Failed to check security status");
     } finally {
@@ -71,9 +72,9 @@ export function EmailTwoFactorSetup() {
       setVerificationStep(true);
       setCountdown(60);
       toast.success("Verification code sent to your email");
-    } catch (error: any) {
+    } catch (error) {
       logger.error("Error enabling 2FA", error);
-      toast.error(error.message || "Failed to send verification code");
+      toast.error(getErrorMessage(error, "Failed to send verification code"));
     } finally {
       setLoading(false);
     }
@@ -108,9 +109,9 @@ export function EmailTwoFactorSetup() {
       setVerificationStep(false);
       setVerificationCode("");
       toast.success("Two-factor authentication enabled!");
-    } catch (error: any) {
+    } catch (error) {
       logger.error("Error verifying 2FA code", error);
-      toast.error(error.message || "Failed to verify code");
+      toast.error(getErrorMessage(error, "Failed to verify code"));
     } finally {
       setLoading(false);
     }
@@ -132,7 +133,7 @@ export function EmailTwoFactorSetup() {
 
       setIs2FAEnabled(false);
       toast.success("2FA has been disabled");
-    } catch (error: any) {
+    } catch (error) {
       logger.error("Error disabling 2FA", error);
       toast.error("Failed to disable 2FA");
     } finally {

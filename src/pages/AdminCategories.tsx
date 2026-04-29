@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
+import { getErrorMessage } from "@/lib/utils";
 
 type Category = {
   id: string;
@@ -48,7 +49,7 @@ const AdminCategories = () => {
 
       if (error) throw error;
       setCategories(data || []);
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to load categories");
       console.error(error);
     } finally {
@@ -91,8 +92,8 @@ const AdminCategories = () => {
       toast.success("Category deleted successfully");
       fetchCategories();
       setShowDeleteDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete category");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to delete category"));
       console.error(error);
     }
   };
@@ -120,8 +121,8 @@ const AdminCategories = () => {
 
       fetchCategories();
       setShowDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save category");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to save category"));
       console.error(error);
     }
   };

@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, GripVertical, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getErrorMessage } from "@/lib/utils";
 
 type Product = {
   id?: string;
@@ -315,11 +316,11 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
       onSuccess();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error saving product:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to save product",
+        description: getErrorMessage(error, "Failed to save product"),
         variant: "destructive",
       });
     } finally {

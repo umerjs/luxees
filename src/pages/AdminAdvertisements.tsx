@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, Pencil, Trash2, Upload, Image as ImageIcon, Eye, Calendar, Link as LinkIcon } from "lucide-react";
 import { format } from "date-fns";
+import { getErrorMessage } from "@/lib/utils";
 
 interface Advertisement {
   id: string;
@@ -62,10 +63,10 @@ const AdminAdvertisements = () => {
 
       if (error) throw error;
       setAdvertisements(data || []);
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -119,10 +120,10 @@ const AdminAdvertisements = () => {
         title: "Success",
         description: "Image uploaded successfully",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Upload failed",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     } finally {
@@ -203,10 +204,10 @@ const AdminAdvertisements = () => {
 
       setDialogOpen(false);
       fetchAdvertisements();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -224,10 +225,10 @@ const AdminAdvertisements = () => {
       if (error) throw error;
       toast({ title: "Success", description: "Advertisement deleted" });
       fetchAdvertisements();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }
@@ -242,10 +243,10 @@ const AdminAdvertisements = () => {
 
       if (error) throw error;
       fetchAdvertisements();
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: error.message,
+        description: getErrorMessage(error),
         variant: "destructive",
       });
     }

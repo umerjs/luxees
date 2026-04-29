@@ -56,6 +56,9 @@ import { toast } from "sonner";
 
 const AdminUsers = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  // Selected user is a profile row enriched at view time with orders/cart/wishlist —
+  // keep loose to avoid duplicating the join shape across this 800-line file.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [userDialogOpen, setUserDialogOpen] = useState(false);
   const [date, setDate] = useState<DateRange | undefined>(undefined);
@@ -217,12 +220,12 @@ const AdminUsers = () => {
     return matchesSearch && matchesDate;
   });
 
-  const handleViewUser = (user: any) => {
+  const handleViewUser = (user: unknown) => {
     setSelectedUser(user);
     setUserDialogOpen(true);
   };
 
-  const calculateUserStats = (orders: any[]) => {
+  const calculateUserStats = (orders: Array<{ total_amount?: number | null }> | undefined) => {
     if (!orders || orders.length === 0)
       return { totalOrders: 0, totalSpent: 0, avgOrderValue: 0 };
     const totalOrders = orders.length;
