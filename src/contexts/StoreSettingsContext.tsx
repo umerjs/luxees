@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { logger } from '@/lib/logger';
 
 export interface StoreSettings {
     store_name: string;
@@ -17,6 +18,11 @@ export interface StoreSettings {
     currency: string;
     announcement_text?: string;
     announcement_enabled?: boolean;
+}
+
+interface StoreSettingRow {
+    key: keyof StoreSettings;
+    value: string;
 }
 
 interface StoreSettingsContextType {
@@ -53,10 +59,13 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
                 .from('store_settings')
                 .select('key, value');
 
-            if (error) throw error;
+            if (error) {
+                logger.warn("Store settings not available, using defaults", error);
+                return;
+            }
 
             if (data) {
-                const mappedSettings = data.reduce((acc: any, item: any) => {
+                const mappedSettings = (data as StoreSettingRow[]).reduce<Partial<StoreSettings>>((acc, item) => {
                     // Handle boolean strings
                     if (item.value === 'true') acc[item.key] = true;
                     else if (item.value === 'false') acc[item.key] = false;
@@ -70,7 +79,7 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
                 }));
             }
         } catch (err) {
-            console.error('Error loading store settings:', err);
+            logger.warn("Failed to load store settings, using defaults", err);
         } finally {
             setLoading(false);
         }

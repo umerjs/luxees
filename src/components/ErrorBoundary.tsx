@@ -79,7 +79,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-export default Sentry.withErrorBoundary(ErrorBoundary, {
+const SentryErrorBoundary = Sentry.withErrorBoundary(ErrorBoundary, {
   fallback: (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
@@ -90,3 +90,5 @@ export default Sentry.withErrorBoundary(ErrorBoundary, {
   ),
   showDialog: false,
 });
+
+export default SentryErrorBoundary;

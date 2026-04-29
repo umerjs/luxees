@@ -200,9 +200,17 @@ const ProductDetail = () => {
       return toast.error(`Only ${displayStock} available`);
 
     try {
-      await addToCartDb(product.id, selectedVariant?.id || null, quantity);
-      trackAddToCart(formatProduct(product, quantity), finalPrice * quantity);
-      toast.success("Added to cart!");
+      const success = await addToCartDb(product.id, selectedVariant?.id || null, quantity);
+      if (success) {
+        trackAddToCart(formatProduct(product, quantity), finalPrice * quantity);
+        toast.success(`${quantity} item(s) added to cart!`, {
+          description: "View your cart to proceed to checkout",
+          action: {
+            label: "View Cart",
+            onClick: () => navigate("/cart"),
+          },
+        });
+      }
     } catch (err) {
       toast.error("Failed to add to cart");
     }
@@ -272,6 +280,11 @@ const ProductDetail = () => {
                   alt={product.name}
                   className="w-full h-full object-cover transition-transform duration-700"
                   style={{ transform: isHovering ? `scale(1.15)` : "scale(1)" }}
+                  loading="eager"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = "/placeholder.svg";
+                  }}
                 />
 
                 <div className="absolute top-3 md:top-4 right-3 md:right-4">
@@ -282,7 +295,7 @@ const ProductDetail = () => {
                       e.stopPropagation();
                       toggleFavorite(product.id);
                     }}
-                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 md:h-11 md:w-11 ${isFavorite(product.id) ? "bg-pink-500 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
+                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 md:h-11 md:w-11 ${isFavorite(product.id) ? "bg-amber-600 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
                   >
                     <Heart
                       className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`}
@@ -308,6 +321,10 @@ const ProductDetail = () => {
                         alt=""
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "/placeholder.svg";
+                        }}
                       />
                     </button>
                   ))}

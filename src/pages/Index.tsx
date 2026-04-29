@@ -142,7 +142,8 @@ const Index = () => {
               </h1>
 
               <p className="text-base sm:text-lg text-white/80 mb-8 max-w-md font-light leading-relaxed">
-                Wrap yourself in handcrafted elegance. Where comfort meets timeless style.
+                Wrap yourself in handcrafted elegance. Where comfort meets
+                timeless style.
               </p>
 
               <div className="flex gap-3 w-full sm:w-auto">
@@ -181,8 +182,7 @@ const Index = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                Shop by{" "}
-                <span className="text-primary">Category</span>
+                Shop by <span className="text-primary">Category</span>
               </motion.h2>
               <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-md mx-auto">
                 Curated with love — because every piece tells a story.
@@ -191,9 +191,24 @@ const Index = () => {
 
             <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
               {[
-                { img: product3, title: "Men", desc: "Bold & Refined", link: "/products?category=men" },
-                { img: product1, title: "Women", desc: "Graceful & Flowing", link: "/products?category=women" },
-                { img: product2, title: "Accessories", desc: "Little Luxuries", link: "/products?category=accessories" },
+                {
+                  img: product3,
+                  title: "Men",
+                  desc: "Bold & Refined",
+                  link: "/products?category=men",
+                },
+                {
+                  img: product1,
+                  title: "Women",
+                  desc: "Graceful & Flowing",
+                  link: "/products?category=women",
+                },
+                {
+                  img: product2,
+                  title: "Accessories",
+                  desc: "Little Luxuries",
+                  link: "/products?category=accessories",
+                },
               ].map((cat, i) => (
                 <motion.div
                   key={cat.title}
@@ -216,7 +231,9 @@ const Index = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <h3 className="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight">{cat.title}</h3>
+                      <h3 className="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight">
+                        {cat.title}
+                      </h3>
                       <p className="text-sm text-white/70 mb-3">{cat.desc}</p>
                       <span className="inline-flex items-center gap-2 text-xs font-bold text-white/90 uppercase tracking-wider group-hover:gap-3 transition-all">
                         Explore <ArrowRight className="h-3.5 w-3.5" />
@@ -322,7 +339,8 @@ const Index = () => {
                 </h2>
 
                 <p className="text-muted-foreground mb-8 text-sm sm:text-base max-w-md mx-auto">
-                  First looks, exclusive drops, and special offers — delivered to your inbox.
+                  First looks, exclusive drops, and special offers — delivered
+                  to your inbox.
                 </p>
 
                 <form

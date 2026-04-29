@@ -82,17 +82,36 @@ export const useCheckout = () => {
   // Fetch shipping methods
   useEffect(() => {
     const fetchShippingMethods = async () => {
-      const { data, error } = await supabase
-        .from("shipping_methods")
-        .select("*")
-        .eq("active", true)
-        .order("base_cost", { ascending: true });
+      const fallback: ShippingMethod[] = [
+        {
+          id: "standard",
+          name: "Standard Delivery",
+          description: "Delivered to your doorstep",
+          base_cost: 0,
+          estimated_days_min: 3,
+          estimated_days_max: 5,
+          active: true,
+        },
+      ];
 
-      if (!error && data) {
-        setShippingMethods(data);
-        if (data.length > 0) {
+      try {
+        const { data, error } = await supabase
+          .from("shipping_methods")
+          .select("*")
+          .eq("active", true)
+          .order("base_cost", { ascending: true });
+
+        if (!error && data && data.length > 0) {
+          setShippingMethods(data);
           setSelectedShippingMethod(data[0]);
+        } else {
+          // Supabase unavailable or no methods configured — use fallback
+          setShippingMethods(fallback);
+          setSelectedShippingMethod(fallback[0]);
         }
+      } catch {
+        setShippingMethods(fallback);
+        setSelectedShippingMethod(fallback[0]);
       }
     };
 

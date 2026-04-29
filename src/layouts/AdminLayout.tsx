@@ -44,6 +44,7 @@ import {
   UserCheck,
   RotateCcw,
   ShoppingBag,
+  Warehouse,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -438,6 +439,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       label: "Catalog",
       items: [
         { to: "/admin/products", label: "Products", icon: Package },
+        { to: "/admin/inventory", label: "Inventory", icon: Warehouse },
         { to: "/admin/categories", label: "Categories", icon: Tag },
       ],
     },

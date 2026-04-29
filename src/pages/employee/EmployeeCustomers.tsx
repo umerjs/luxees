@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Users, Eye, Loader2, ShoppingBag } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -232,7 +233,7 @@ const EmployeeCustomers = () => {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium">${order.total_amount.toFixed(2)}</p>
+                          <p className="font-medium">{formatCurrency(order.total_amount)}</p>
                           <span className="text-xs capitalize text-muted-foreground">{order.status}</span>
                         </div>
                       </div>

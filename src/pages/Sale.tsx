@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
+import { formatCurrency } from "@/lib/utils";
 
 interface SaleProduct {
   id: string;
@@ -341,11 +342,11 @@ export default function Sale() {
                             {discount.minimum_purchase &&
                               discount.minimum_purchase > 0 && (
                                 <span className="text-xs text-muted-foreground">
-                                  Min. ${discount.minimum_purchase}
+                                  Min. {formatCurrency(discount.minimum_purchase)}
                                 </span>
                               )}
                           </div>
-                          <div className="flex items-center gap-1 text-sm font-medium text-violet-600 dark:text-violet-400">
+                          <div className="flex items-center gap-1 text-sm font-medium text-amber-600 dark:text-amber-400">
                             {copiedCode === discount.code ? (
                               <>
                                 <Check className="h-4 w-4" />
@@ -488,7 +489,7 @@ export default function Sale() {
                   ease: "easeInOut",
                   delay: 1,
                 }}
-                className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-pink-500 rounded-full blur-[120px]"
+                className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-amber-500 rounded-full blur-[120px]"
               />
             </div>
 

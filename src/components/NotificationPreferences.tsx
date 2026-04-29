@@ -188,7 +188,7 @@ export const NotificationPreferences = () => {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Desktop Alerts</h4>
               <p className="text-xs text-slate-500 mt-1">Real-time browser notifications</p>
             </div>
-            <div className="px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-purple-100 dark:border-purple-800">
+            <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Browser
             </div>
           </div>

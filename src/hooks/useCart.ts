@@ -136,7 +136,20 @@ export const useCart = () => {
       setCartItems(enrichedItems);
     } catch (error) {
       logger.error("Error loading guest cart", error);
-      setCartItems([]);
+      // Fallback: keep any guest items as basic entries so the cart isn't lost
+      // on a Supabase connectivity failure
+      const rawItems = getGuestCart();
+      if (rawItems.length > 0) {
+        const basicItems: CartItem[] = rawItems.map((item, index) => ({
+          id: `guest_${index}`,
+          product_id: item.product_id,
+          variant_id: item.variant_id,
+          quantity: item.quantity,
+        }));
+        setCartItems(basicItems);
+      } else {
+        setCartItems([]);
+      }
     } finally {
       setLoading(false);
     }

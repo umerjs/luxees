@@ -31,4 +31,18 @@ export default tseslint.config(
       "react-hooks/exhaustive-deps": "warn",
     },
   },
+  {
+    files: [
+      "src/components/ui/**/*.tsx",
+      "src/contexts/**/*.tsx",
+      "src/components/LazyLoad.tsx",
+      "src/components/PageLoader.tsx",
+      "src/components/ProductBadge.tsx",
+      "src/components/RecentlyViewed.tsx",
+      "src/components/SEOHead.tsx"
+    ],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  }
 );
