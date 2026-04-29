@@ -60,8 +60,8 @@ const WarehouseDashboard = () => {
             if (shippedError) throw shippedError;
             setShippedToday(shipped || 0);
 
-        } catch (error: any) {
-            console.error("Error fetching warehouse data:", error.message);
+        } catch (error) {
+            console.error("Error fetching warehouse data:", getErrorMessage(error));
             toast.error("Failed to load warehouse data");
         } finally {
             setLoading(false);

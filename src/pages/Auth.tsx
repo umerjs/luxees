@@ -192,7 +192,7 @@ const OTPVerificationView = ({
         onVerified();
         navigate("/auth", { replace: true });
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Verification error:", error);
       toast.error("Failed to verify code");
     } finally {
