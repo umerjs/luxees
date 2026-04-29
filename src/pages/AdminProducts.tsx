@@ -151,7 +151,22 @@ const AdminProducts = () => {
       const { data, error, count } = await q;
       if (error) throw error;
 
-      const products: Product[] = (data || []).map((item: any) => ({
+      type ProductRow = {
+        id: string;
+        name: string;
+        description: string | null;
+        price: number | string;
+        sale_price: number | string | null;
+        category: string | null;
+        categories?: { name?: string | null } | null;
+        stock: number;
+        image_url: string | null;
+        is_featured?: boolean | null;
+        is_new_arrival?: boolean | null;
+        stripe_enabled?: boolean | null;
+        created_at: string;
+      };
+      const products: Product[] = ((data || []) as ProductRow[]).map((item) => ({
         id: item.id,
         name: item.name,
         description: item.description,

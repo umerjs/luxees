@@ -89,7 +89,7 @@ const DeliveryDashboard = () => {
         assignments.map((a) => [a.order_id, a])
       );
 
-      const transformed: Delivery[] = (data ?? []).map((order: any) => {
+      const transformed: Delivery[] = (data ?? []).map((order) => {
         const assignment = assignmentMap.get(order.id);
         return {
           id: order.id,
