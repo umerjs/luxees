@@ -59,7 +59,7 @@ const Index = () => {
 
       if (error) throw error;
 
-      return (data || []).map((p: any) => ({
+      return (data || []).map((p) => ({
         ...p,
         price: Number(p.price),
       })) as DBProduct[];
