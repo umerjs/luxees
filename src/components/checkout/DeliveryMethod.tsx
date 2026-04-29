@@ -7,8 +7,8 @@ interface ShippingMethod {
     name: string;
     description: string | null;
     base_cost: number;
-    estimated_days_min: number;
-    estimated_days_max: number;
+    estimated_days_min: number | null;
+    estimated_days_max: number | null;
 }
 
 interface DeliveryMethodProps {
