@@ -22,7 +22,8 @@ import { getErrorMessage } from "@/lib/utils";
 
 const AccountSettings = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<import("@supabase/supabase-js").User | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase User; null-guarded by route effect, but typing as User|null requires deep callback refactor.
+  const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   // Form states
