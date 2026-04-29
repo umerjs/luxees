@@ -91,7 +91,13 @@ const AdminAnalytics = () => {
       const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
       // Low stock products
-      type ProductWithCategory = { stock: number; categories?: { name?: string | null } | null; [key: string]: unknown };
+      type ProductWithCategory = {
+        id: string;
+        name: string;
+        stock: number;
+        categories?: { name?: string | null } | null;
+        [key: string]: unknown;
+      };
       const lowStockProducts = ((products || []) as ProductWithCategory[])
         .filter((p) => p.stock < 10)
         .map((p) => ({
