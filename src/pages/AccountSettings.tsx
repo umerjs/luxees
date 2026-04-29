@@ -22,7 +22,7 @@ import { getErrorMessage } from "@/lib/utils";
 
 const AccountSettings = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<import("@supabase/supabase-js").User | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Form states

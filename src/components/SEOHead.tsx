@@ -199,7 +199,15 @@ export const generateBreadcrumbSchema = (items: Array<{ name: string; url: strin
 /**
  * Generate LocalBusiness/ClothingStore structured data
  */
-export const generateLocalBusinessSchema = (settings?: any) => ({
+interface LocalBusinessSettings {
+  store_name?: string;
+  footer_description?: string;
+  currency?: string;
+  store_address?: string;
+  store_phone?: string;
+  support_email?: string;
+}
+export const generateLocalBusinessSchema = (settings?: LocalBusinessSettings) => ({
   "@context": "https://schema.org",
   "@type": "ClothingStore",
   "@id": `${BASE_URL}/#organization`,

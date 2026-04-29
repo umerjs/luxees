@@ -19,7 +19,8 @@ import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 
 const WarehouseDashboard = () => {
-    const [pendingOrders, setPendingOrders] = useState<any[]>([]);
+    type PendingOrder = { id: string; order_number?: string; [key: string]: unknown };
+    const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
     const [lowStockCount, setLowStockCount] = useState(0);
     const [shippedToday, setShippedToday] = useState(0);
     const [loading, setLoading] = useState(true);

@@ -363,7 +363,15 @@ const AdminDashboard = () => {
   );
 };
 
-const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: any) => (
+interface StatCardProps {
+  title: string;
+  value: React.ReactNode;
+  icon: React.ComponentType<{ className?: string }>;
+  trend: React.ReactNode;
+  trendUp: boolean;
+  color: string;
+}
+const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: StatCardProps) => (
   <Card className="border-none bg-white dark:bg-slate-900 shadow-xl shadow-slate-200/40 dark:shadow-none overflow-hidden rounded-[2.5rem] group hover:scale-[1.02] transition-all duration-300">
     <CardContent className="p-8 relative">
       <div className={`absolute -right-4 -top-4 w-24 h-24 bg-${color}-500/5 rounded-full group-hover:scale-150 transition-transform duration-700`} />
