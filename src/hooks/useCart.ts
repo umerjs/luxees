@@ -180,8 +180,20 @@ export const useCart = () => {
 
       // Create a lookup map for O(1) access
       type ExistingCartItem = { id: string; quantity: number; product_id: string; variant_id: string | null };
-      type CartUpdate = { id: string; quantity: number; updated_at: string };
-      type CartInsert = Record<string, unknown>;
+      type CartUpdate = {
+        id: string;
+        user_id: string;
+        product_id: string;
+        variant_id: string | null;
+        quantity: number;
+        updated_at: string;
+      };
+      type CartInsert = {
+        user_id: string;
+        product_id: string;
+        variant_id: string | null;
+        quantity: number;
+      };
       const existingMap = new Map<string, ExistingCartItem>();
       existingItems?.forEach(item => {
         const key = `${item.product_id}:${item.variant_id || ""}`;
