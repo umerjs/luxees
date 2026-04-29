@@ -189,7 +189,20 @@ const DeliveryDashboard = () => {
 
       const assignmentMap = new Map(assignments.map((a) => [a.order_id, a]));
 
-      const transformed: Delivery[] = (data ?? []).map((order: any) => {
+      // Cast: supabase typegen can't resolve the orders.user_id -> profiles join,
+      // so the inferred row is a SelectQueryError. The relation works at runtime.
+      type DeliveryOrderRow = {
+        id: string;
+        order_number: string;
+        status: string;
+        shipping_address_line1: string | null;
+        shipping_city: string | null;
+        shipping_state: string | null;
+        notes: string | null;
+        created_at: string;
+        profiles: { full_name: string | null; phone: string | null } | null;
+      };
+      const transformed: Delivery[] = ((data ?? []) as unknown as DeliveryOrderRow[]).map((order) => {
         const assignment = assignmentMap.get(order.id);
         return {
           id: order.id,

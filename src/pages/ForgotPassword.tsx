@@ -22,6 +22,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 import {
   InputOTP,
   InputOTPGroup,
@@ -150,8 +151,8 @@ export default function ForgotPassword() {
       toast.success("Security code dispatched to your email");
       setStep("code");
       setCountdown(60);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to send reset code");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to send reset code"));
     } finally {
       setLoading(false);
     }
@@ -168,7 +169,7 @@ export default function ForgotPassword() {
       toast.success("Verification token refreshed");
       setCountdown(60);
       setCode("");
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to resend code");
     } finally {
       setResending(false);
@@ -194,7 +195,7 @@ export default function ForgotPassword() {
         return;
       }
       setStep("password");
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Failed to verify code");
     } finally {
       setLoading(false);
@@ -221,11 +222,11 @@ export default function ForgotPassword() {
         );
       toast.success("Access restored: Password reset complete");
       setStep("success");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
       if (
-        error.message.includes("expired") ||
-        error.message.includes("Invalid")
+        getErrorMessage(error).includes("expired") ||
+        getErrorMessage(error).includes("Invalid")
       ) {
         setStep("code");
         setCode("");

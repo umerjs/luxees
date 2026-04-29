@@ -164,9 +164,16 @@ const AdminAnalytics = () => {
         : 0;
 
       // Low stock products
-      const lowStockProducts = (products || [])
+      type ProductWithCategory = {
+        id: string;
+        name: string;
+        stock: number;
+        categories?: { name?: string | null } | null;
+        [key: string]: unknown;
+      };
+      const lowStockProducts = ((products || []) as ProductWithCategory[])
         .filter((p) => p.stock < 10)
-        .map((p: any) => ({
+        .map((p) => ({
           ...p,
           category: p.categories?.name || "Uncategorized"
         }))

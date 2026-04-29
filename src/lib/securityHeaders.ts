@@ -185,8 +185,15 @@ export function logSecurityEvent(
   } else {
     // In production, send to monitoring service
     // This could be Sentry, LogRocket, or a custom endpoint
-    if (typeof window !== "undefined" && (window as any).Sentry) {
-      (window as any).Sentry.captureMessage(`Security Event: ${event}`, {
+    interface SentryGlobal {
+      captureMessage: (
+        message: string,
+        options: { level: string; extra: Record<string, unknown> },
+      ) => void;
+    }
+    const sentry = (window as unknown as { Sentry?: SentryGlobal }).Sentry;
+    if (typeof window !== "undefined" && sentry) {
+      sentry.captureMessage(`Security Event: ${event}`, {
         level: "warning",
         extra: details,
       });

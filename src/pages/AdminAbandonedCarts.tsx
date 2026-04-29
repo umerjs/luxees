@@ -58,7 +58,7 @@ const AdminAbandonedCarts = () => {
       return sentDate >= sevenDaysAgo;
     }).length || 0,
     totalValue: abandonedCarts?.reduce((sum, cart) => {
-      const items = (cart.cart_items_snapshot as any[]) || [];
+      const items = (cart.cart_items_snapshot as Array<{ price: number; quantity: number }>) || [];
       return sum + items.reduce((itemSum, item) => itemSum + (item.price * item.quantity), 0);
     }, 0) || 0,
   };

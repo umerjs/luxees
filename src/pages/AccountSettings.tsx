@@ -18,9 +18,11 @@ import {
 } from "lucide-react";
 import { PageLoader, Spinner } from "@/components/ui/loading";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { getErrorMessage } from "@/lib/utils";
 
 const AccountSettings = () => {
   const navigate = useNavigate();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase User; null-guarded by route effect, but typing as User|null requires deep callback refactor.
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -131,8 +133,8 @@ const AccountSettings = () => {
       setPendingEmail(newEmail);
       setNeedsEmailVerification(true);
       toast.success("A verification code has been dispatched to your new email");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
     setSavingEmail(false);
   };
@@ -161,7 +163,7 @@ const AccountSettings = () => {
       setPendingEmail("");
       const { data: { user: updatedUser } } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Invalid verification code. Please request a new one if needed.");
     }
   };
@@ -189,8 +191,8 @@ const AccountSettings = () => {
       setPendingPhone(newPhone);
       setNeedsPhoneVerification(true);
       toast.success("SMS verification code has been sent");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
     setSavingPhone(false);
   };
@@ -227,7 +229,7 @@ const AccountSettings = () => {
       setPendingPhone("");
       const { data: { user: updatedUser } } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
-    } catch (error: any) {
+    } catch (error) {
       toast.error("Verification failed. Please check the code and try again.");
     }
   };
@@ -239,8 +241,8 @@ const AccountSettings = () => {
       if (error) throw error;
       toast.success("A fresh verification code has been sent");
       setEmailResendCooldown(60);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -251,8 +253,8 @@ const AccountSettings = () => {
       if (error) throw error;
       toast.success("A new SMS code has been dispatched");
       setPhoneResendCooldown(60);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -284,8 +286,8 @@ const AccountSettings = () => {
       if (error) throw error;
       setIsSubscribedToNewsletter(subscribe);
       toast.success(subscribe ? "Subscription activated! Welcome to Luxee news" : "You have been unsubscribed from our newsletter");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 

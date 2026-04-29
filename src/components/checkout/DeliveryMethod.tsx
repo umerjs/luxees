@@ -5,16 +5,16 @@ import { formatCurrency } from "@/lib/utils";
 interface ShippingMethod {
     id: string;
     name: string;
-    description: string;
+    description: string | null;
     base_cost: number;
-    estimated_days_min: number;
-    estimated_days_max: number;
+    estimated_days_min: number | null;
+    estimated_days_max: number | null;
 }
 
 interface DeliveryMethodProps {
-    shippingMethods: any[];
-    selectedMethod?: any;
-    onSelect: (method: any) => void;
+    shippingMethods: ShippingMethod[];
+    selectedMethod?: ShippingMethod;
+    onSelect: (method: ShippingMethod) => void;
 }
 
 export const DeliveryMethod = ({ shippingMethods, selectedMethod, onSelect }: DeliveryMethodProps) => {

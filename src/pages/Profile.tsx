@@ -37,7 +37,7 @@ import {
 import { useNavigate, Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 
 interface ProfileData {
   full_name?: string | null;
@@ -65,7 +65,7 @@ interface Order {
 }
 
 export default function Profile() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<import("@supabase/supabase-js").User | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -228,9 +228,9 @@ export default function Profile() {
       toast.success("Profile updated successfully");
       setEditingSection(null);
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error updating profile:", error);
-      toast.error(error.message || "Failed to save changes");
+      toast.error(getErrorMessage(error, "Failed to save changes"));
       return false;
     } finally {
       setSaving(false);

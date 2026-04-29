@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
+import { getErrorMessage } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,8 +149,8 @@ const Contact = () => {
 
       toast.success("Message sent! We've emailed you a confirmation.");
       form.reset();
-    } catch (err: any) {
-      toast.error(err?.message ?? "Failed to send. Please try again.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to send. Please try again."));
     } finally {
       setIsSubmitting(false);
     }

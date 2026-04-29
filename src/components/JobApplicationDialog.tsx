@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, Upload, X } from "lucide-react";
 import { z } from "zod";
+import { getErrorMessage } from "@/lib/utils";
 
 const applicationSchema = z.object({
   fullName: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name too long"),
@@ -187,9 +188,9 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
       toast.success("Application submitted successfully! We'll be in touch soon.");
       resetForm();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Application submission error:', error);
-      toast.error(error.message || "Failed to submit application. Please try again.");
+      toast.error(getErrorMessage(error, "Failed to submit application. Please try again."));
     } finally {
       setIsSubmitting(false);
     }

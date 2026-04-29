@@ -206,7 +206,7 @@ export default function AddressOnboarding() {
 
       toast.success("Address saved successfully! Welcome to LUXEE!");
       navigate("/", { replace: true });
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error saving address:", error);
       toast.error("Failed to save address. Please try again.");
     } finally {

@@ -192,14 +192,26 @@ export const useCart = () => {
       if (fetchError) throw fetchError;
 
       // Create a lookup map for O(1) access
-      const existingMap = new Map<string, any>();
+      type ExistingCartItem = { id: string; quantity: number; product_id: string; variant_id: string | null };
+      type CartUpdate = {
+        id: string;
+        quantity: number;
+        updated_at: string;
+      };
+      type CartInsert = {
+        user_id: string;
+        product_id: string;
+        variant_id: string | null;
+        quantity: number;
+      };
+      const existingMap = new Map<string, ExistingCartItem>();
       existingItems?.forEach(item => {
         const key = `${item.product_id}:${item.variant_id || ""}`;
-        existingMap.set(key, item);
+        existingMap.set(key, item as ExistingCartItem);
       });
 
-      const updates: any[] = [];
-      const inserts: any[] = [];
+      const updates: CartUpdate[] = [];
+      const inserts: CartInsert[] = [];
       let hadInvalidItems = false;
 
       for (const guestItem of guestItems) {
@@ -253,7 +265,9 @@ export const useCart = () => {
         // Supabase doesn't support bulk update with different values easily in one call 
         // without a custom RPC, but we can parallelize or use a single upsert if we 
         // provide the primary keys.
-        promises.push(supabase.from("cart_items").upsert(updates));
+        // Cast: upsert by primary key — runtime only needs id+changed fields,
+        // but generated insert type requires full row. Safe because rows already exist.
+        promises.push(supabase.from("cart_items").upsert(updates as unknown as CartInsert[]));
       }
       if (inserts.length > 0) {
         promises.push(supabase.from("cart_items").insert(inserts));

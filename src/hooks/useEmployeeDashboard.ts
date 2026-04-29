@@ -53,9 +53,10 @@ export const useEmployeeDashboard = () => {
 
       // Map edge function response shape to hook interface
       const serverStats = data?.stats ?? {};
-      const topProducts: LowStockProduct[] = (data?.topProducts ?? [])
-        .filter((p: any) => p.stock <= 10)
-        .map((p: any) => ({
+      type TopProductRow = { id: string; name: string; stock: number; category?: string | null };
+      const topProducts: LowStockProduct[] = ((data?.topProducts ?? []) as TopProductRow[])
+        .filter((p) => p.stock <= 10)
+        .map((p) => ({
           id: p.id,
           name: p.name,
           stock: p.stock,
