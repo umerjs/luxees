@@ -57,7 +57,7 @@ export function StoreSettings() {
       if (error) throw error;
 
       if (data) {
-        const settings = data.reduce((acc: any, item: any) => {
+        const settings = data.reduce<Record<string, string | null>>((acc, item) => {
           acc[item.key] = item.value;
           return acc;
         }, {});

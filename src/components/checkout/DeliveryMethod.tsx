@@ -12,9 +12,9 @@ interface ShippingMethod {
 }
 
 interface DeliveryMethodProps {
-    shippingMethods: any[];
-    selectedMethod?: any;
-    onSelect: (method: any) => void;
+    shippingMethods: ShippingMethod[];
+    selectedMethod?: ShippingMethod;
+    onSelect: (method: ShippingMethod) => void;
 }
 
 export const DeliveryMethod = ({ shippingMethods, selectedMethod, onSelect }: DeliveryMethodProps) => {

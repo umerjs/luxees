@@ -56,7 +56,7 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
             if (error) throw error;
 
             if (data) {
-                const mappedSettings = data.reduce((acc: any, item: any) => {
+                const mappedSettings = data.reduce<Record<string, unknown>>((acc, item) => {
                     // Handle boolean strings
                     if (item.value === 'true') acc[item.key] = true;
                     else if (item.value === 'false') acc[item.key] = false;
