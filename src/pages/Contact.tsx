@@ -149,7 +149,7 @@ const Contact = () => {
       toast.success("Message sent! We've emailed you a confirmation.");
       form.reset();
     } catch (err) {
-      toast.error(err?.message ?? "Failed to send. Please try again.");
+      toast.error(getErrorMessage(err, "Failed to send. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
