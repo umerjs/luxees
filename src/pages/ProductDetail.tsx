@@ -203,7 +203,7 @@ const ProductDetail = () => {
     try {
       const success = await addToCartDb(product.id, selectedVariant?.id || null, quantity);
       if (success) {
-        trackAddToCart(formatProduct(product, quantity), finalPrice * quantity);
+        trackAddToCart(formatProduct({ ...product, sale_price: product.sale_price ?? undefined }, quantity), finalPrice * quantity);
         toast.success(`${quantity} item(s) added to cart!`, {
           description: "View your cart to proceed to checkout",
           action: {

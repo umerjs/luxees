@@ -69,7 +69,7 @@ const Search = () => {
             value: c.name,
           })),
           ...(productsRes.data || []).map((p) => ({
-            type: "product",
+            type: "product" as const,
             value: p.name,
             id: p.id,
             category: p.category,
