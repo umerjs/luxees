@@ -56,16 +56,7 @@ interface BreadcrumbSchema {
   }>;
 }
 
-interface OrganizationSettings {
-  store_name?: string;
-  support_email?: string;
-  store_phone?: string;
-  footer_description?: string;
-  social_facebook?: string;
-  social_instagram?: string;
-  social_x?: string;
-}
-export const generateOrganizationSchema = (settings?: OrganizationSettings): OrganizationSchema => {
+export const generateOrganizationSchema = (settings?: any): OrganizationSchema => {
   const baseUrl = window.location.origin;
   const storeName = settings?.store_name || "LUXE Premium Fashion";
   const storeEmail = settings?.support_email || "contact@luxefashion.com";
@@ -175,7 +166,7 @@ export const generateBreadcrumbSchema = (
  * Helper to create structured data script element
  * Use this in useEffect or component render
  */
-export const createStructuredDataScript = (data: unknown, id: string): HTMLScriptElement => {
+export const createStructuredDataScript = (data: any, id: string): HTMLScriptElement => {
   const script = document.createElement("script");
   script.type = "application/ld+json";
   script.text = JSON.stringify(data);

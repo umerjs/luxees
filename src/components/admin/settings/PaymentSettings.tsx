@@ -32,7 +32,7 @@ export function PaymentSettings() {
       if (error) throw error;
 
       if (data) {
-        const mapped = data.reduce<Record<string, boolean>>((acc, item) => {
+        const mapped = data.reduce((acc: any, item: any) => {
           acc[item.key] = item.value === 'true';
           return acc;
         }, {});

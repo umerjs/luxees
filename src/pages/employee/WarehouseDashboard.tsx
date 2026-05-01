@@ -28,61 +28,75 @@ interface StockProduct {
   image_url: string | null;
 }
 
+interface PendingOrder {
+  id: string;
+  order_number?: string | null;
+  created_at: string;
+  total_amount: number;
+  notes?: string | null;
+  shipping_city?: string | null;
+}
+
 const WarehouseDashboard = () => {
-    interface PendingOrder {
-      id: string;
-      order_number?: string | null;
-      created_at: string;
-      total_amount: number;
-      notes?: string | null;
+  const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
+  const [lowStockCount, setLowStockCount] = useState(0);
+  const [shippedToday, setShippedToday] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 300);
+  const [searchResults, setSearchResults] = useState<StockProduct[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  const fetchData = useCallback(async () => {
+    try {
+      const [ordersRes, lowStockRes, shippedRes] = await Promise.all([
+        supabase
+          .from("orders")
+          .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
+          .in("status", ["paid", "processing"])
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("products")
+          .select("*", { count: "exact", head: true })
+          .lt("stock", 10),
+        supabase
+          .from("orders")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "shipped")
+          .gte("updated_at", new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
+      ]);
+
+      if (ordersRes.error) throw ordersRes.error;
+      if (lowStockRes.error) throw lowStockRes.error;
+      if (shippedRes.error) throw shippedRes.error;
+
+      setPendingOrders(ordersRes.data || []);
+      setLowStockCount(lowStockRes.count || 0);
+      setShippedToday(shippedRes.count || 0);
+    } catch (error) {
+      console.error("Error fetching warehouse data:", getErrorMessage(error));
+      toast.error("Failed to load warehouse data");
+    } finally {
+      setLoading(false);
     }
-    const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
-    const [lowStockCount, setLowStockCount] = useState(0);
-    const [shippedToday, setShippedToday] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [searchQuery, setSearchQuery] = useState("");
+  }, []);
 
-    const fetchData = async () => {
-        try {
-            // 1. Fetch Pending Orders (Paid but not yet shipped)
-            // Note: We might want to filter out orders that are already assigned to a courier
-            const { data: orders, error: ordersError } = await supabase
-                .from('orders')
-                .select('*')
-                .in('status', ['paid', 'processing'])
-                .order('created_at', { ascending: true });
+  useEffect(() => {
+    fetchData();
 
-            if (ordersError) throw ordersError;
-            setPendingOrders(orders || []);
+    const ordersChannel = supabase
+      .channel("warehouse_orders")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, fetchData)
+      .subscribe();
 
-            // 2. Fetch Low Stock Count
-            const { count: lowStock, error: stockError } = await supabase
-                .from('products')
-                .select('*', { count: 'exact', head: true })
-                .lt('stock', 10);
+    const productsChannel = supabase
+      .channel("warehouse_products")
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, fetchData)
+      .subscribe();
 
-            if (stockError) throw stockError;
-            setLowStockCount(lowStock || 0);
-
-            // 3. Fetch Shipped Today
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const { count: shipped, error: shippedError } = await supabase
-                .from('orders')
-                .select('*', { count: 'exact', head: true })
-                .eq('status', 'shipped')
-                .gte('updated_at', today.toISOString());
-
-            if (shippedError) throw shippedError;
-            setShippedToday(shipped || 0);
-
-        } catch (error) {
-            console.error("Error fetching warehouse data:", getErrorMessage(error));
-            toast.error("Failed to load warehouse data");
-        } finally {
-            setLoading(false);
-        }
+    return () => {
+      supabase.removeChannel(ordersChannel);
+      supabase.removeChannel(productsChannel);
     };
   }, [fetchData]);
 
@@ -104,8 +118,8 @@ const WarehouseDashboard = () => {
 
         if (error) throw error;
         setSearchResults(data || []);
-      } catch (error: any) {
-        toast.error("Search failed: " + error.message);
+      } catch (error) {
+        toast.error("Search failed: " + getErrorMessage(error));
       } finally {
         setSearching(false);
       }
@@ -124,8 +138,8 @@ const WarehouseDashboard = () => {
       if (error) throw error;
       toast.success("Order marked as Shipped");
       fetchData();
-    } catch (error: any) {
-      toast.error("Failed to update order: " + error.message);
+    } catch (error) {
+      toast.error("Failed to update order: " + getErrorMessage(error));
     }
   };
 

@@ -39,13 +39,10 @@ import { LayoutDashboard, BarChart3 } from "lucide-react";
 export function AdminCommandPalette() {
     const [open, setOpen] = React.useState(false);
     const [search, setSearch] = React.useState("");
-    interface ProductResult { id: string; name: string }
-    interface OrderResult { id: string; order_number: string }
-    interface CustomerResult { id: string; full_name: string | null; email: string | null }
     const [results, setResults] = React.useState<{
-        products: ProductResult[];
-        orders: OrderResult[];
-        customers: CustomerResult[];
+        products: any[];
+        orders: any[];
+        customers: any[];
     }>({
         products: [],
         orders: [],

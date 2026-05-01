@@ -63,8 +63,6 @@ const Returns = () => {
     description: "",
   });
 
-  // Found order shape comes from findOrderByCredentials — typed loosely here, see useReturns.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [foundOrder, setFoundOrder] = useState<any>(null);
   const [selectedItems, setSelectedItems] = useState<Record<string, number>>(
     {},

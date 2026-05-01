@@ -22,8 +22,7 @@ import {
 import { SearchInput } from "@/components/ui/SearchInput";
 import { formatDistanceToNow, format } from "date-fns";
 import { toast } from "sonner";
-import { getErrorMessage } from "@/lib/utils";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 
 interface ReturnRequest {
   id: string;
@@ -80,8 +79,8 @@ const SupportDashboard = () => {
 
       if (error) throw error;
       setTickets(data || []);
-    } catch (error: any) {
-      toast.error("Failed to load return requests: " + error.message);
+    } catch (error) {
+      toast.error("Failed to load return requests: " + getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -155,8 +154,8 @@ const SupportDashboard = () => {
       if (error) throw error;
       toast.success(`Request ${newStatus}`);
       fetchTickets();
-    } catch (error: any) {
-      toast.error("Failed to update: " + error.message);
+    } catch (error) {
+      toast.error("Failed to update: " + getErrorMessage(error));
     }
   };
 

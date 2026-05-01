@@ -8,19 +8,8 @@ import DOMPurify from "dompurify";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-interface BlogPostForSchema {
-  slug: string;
-  title: string;
-  excerpt?: string | null;
-  published_at?: string | null;
-  created_at: string;
-  updated_at?: string | null;
-  author?: string | null;
-  image_url?: string | null;
-  category?: string | null;
-}
 // Reusable SEO Schema Component (you can later extract to src/components/seo/BlogPostSchema.tsx)
-const BlogPostSchema = ({ post }: { post: BlogPostForSchema }) => {
+const BlogPostSchema = ({ post }: { post: any }) => {
   const SITE_URL = "https://luxee-store.vercel.app";
   const PUBLISHER_NAME = "Luxee Store";
   const PUBLISHER_LOGO = `${SITE_URL}/logo.png`; // Update if you have a real logo URL

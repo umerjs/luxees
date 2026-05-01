@@ -12,11 +12,28 @@ import { toast } from "sonner";
 import { logger } from "@/lib/logger";
 import { trackSearch } from "@/lib/analytics";
 
+interface SearchSuggestion {
+  type: "category" | "product";
+  value: string;
+  id?: string;
+  category?: string | null;
+  image_url?: string | null;
+}
+
+interface SearchResultProduct {
+  id: string;
+  name: string;
+  price: number;
+  image_url: string | null;
+  category: string;
+  stock: number;
+}
+
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
-  const [results, setResults] = useState<any[]>([]);
-  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [results, setResults] = useState<SearchResultProduct[]>([]);
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
 
@@ -116,7 +133,7 @@ const Search = () => {
     }
   };
 
-  const handleSuggestionClick = (suggestion: any) => {
+  const handleSuggestionClick = (suggestion: SearchSuggestion) => {
     const value = suggestion.value;
     setSearchQuery(value);
     setSearchParams({ q: value });
@@ -176,7 +193,7 @@ const Search = () => {
                     className="absolute z-50 top-full left-0 right-0 mt-3 bg-white/80 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden"
                   >
                     <div className="p-3">
-                      {suggestions.map((item: any, index: number) => (
+                      {suggestions.map((item, index: number) => (
                         <button
                           key={index}
                           onClick={() => handleSuggestionClick(item)}
@@ -230,7 +247,7 @@ const Search = () => {
           {/* Search Results */}
           {results.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {results.map((product: any) => (
+              {results.map((product) => (
                 <DbProductCard
                   key={product.id}
                   id={product.id}

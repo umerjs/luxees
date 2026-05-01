@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { getErrorMessage } from "@/lib/utils";
 
 interface Order {
     id: string;
@@ -44,8 +43,8 @@ export const useEmployeeOrders = () => {
 
             if (error) throw error;
             setOrders(data || []);
-        } catch (error) {
-            toast.error("Failed to load orders: " + getErrorMessage(error));
+        } catch (error: any) {
+            toast.error("Failed to load orders: " + error.message);
         } finally {
             setLoading(false);
         }
@@ -90,8 +89,8 @@ export const useEmployeeOrders = () => {
             if (selectedOrder?.id === orderId) {
                 setSelectedOrder({ ...selectedOrder, status: newStatus });
             }
-        } catch (error) {
-            toast.error("Failed to update: " + getErrorMessage(error));
+        } catch (error: any) {
+            toast.error("Failed to update: " + error.message);
         }
     };
 

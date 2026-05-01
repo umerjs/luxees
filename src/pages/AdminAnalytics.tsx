@@ -133,7 +133,7 @@ const AdminAnalytics = () => {
       const categoryRevenue: Record<string, number> = {};
       orderItems?.forEach((item) => {
         const product = products?.find((p) => p.name === item.product_name);
-        const category = (product as any)?.categories?.name || "Other";
+        const category = (product as ProductWithCategory | undefined)?.categories?.name || "Other";
         if (!categoryRevenue[category]) categoryRevenue[category] = 0;
         categoryRevenue[category] += item.price * item.quantity;
       });
@@ -171,6 +171,13 @@ const AdminAnalytics = () => {
         categories?: { name?: string | null } | null;
         [key: string]: unknown;
       };
+      type ReviewWithProduct = {
+        id: string;
+        rating: number;
+        review_text: string | null;
+        created_at: string;
+        products?: { name?: string | null } | null;
+      };
       const lowStockProducts = ((products || []) as ProductWithCategory[])
         .filter((p) => p.stock < 10)
         .map((p) => ({
@@ -202,7 +209,7 @@ const AdminAnalytics = () => {
         shippedOrders,
         topProducts,
         lowStockProducts,
-        recentReviews,
+        recentReviews: (recentReviews || []) as ReviewWithProduct[],
         totalProducts: products?.length || 0,
         revenueByDay,
         orderStatusData,
@@ -626,7 +633,7 @@ const AdminAnalytics = () => {
               <CardContent>
                 <div className="space-y-4">
                   {analytics?.recentReviews && analytics.recentReviews.length > 0 ? (
-                    analytics.recentReviews.map((review: any) => (
+                    analytics.recentReviews.map((review) => (
                       <div
                         key={review.id}
                         className="pb-4 border-b last:border-0"

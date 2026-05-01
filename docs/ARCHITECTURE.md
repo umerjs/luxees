@@ -1,6 +1,6 @@
 # LUXE Store — Architecture & System Design
 
-> **Last Updated:** March 30, 2026  
+> **Last Updated:** April 30, 2026  
 > **Philosophy:** Atomic modularity, optimistic performance, absolute data integrity
 > **When to read:** before refactors, new features, or backend/frontend boundary changes  
 > **Read time:** 20-40 minutes
@@ -88,6 +88,12 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 | ------- | ------------------------------------ |
 | PostCSS | Tailwind and autoprefixer processing |
 | ESLint  | Code linting                         |
+
+### Configuration Boundaries
+
+- Frontend build-time config comes from Vercel `VITE_*` variables.
+- Edge Function runtime secrets are stored in Supabase secrets.
+- Supabase reserved variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are provided by Supabase runtime.
 
 ---
 
@@ -706,7 +712,7 @@ Components configured in `components.json` with:
 git ls-files | grep ProductCard
 
 # Find by content
-grep -r "formatCurrency" src/
+rg "formatCurrency" src/
 ```
 
 ### Common File Locations

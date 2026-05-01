@@ -6,6 +6,7 @@ Use this page first to know **which doc to read and when**.
 
 ## Read Order
 
+- Start here: read root `README.md`
 - New contributor setup: read `DEVELOPMENTxDEPLOMENT.md`
 - Working on auth (Google/Supabase): read `AUTH_QUICKSTART.md` then `google-auth-setup.md`
 - Working on product admin CSV workflows: read `CSV_IMPORT_GUIDE.md`
@@ -47,4 +48,7 @@ Use this page first to know **which doc to read and when**.
 ## Notes
 
 - Historical milestone/progress docs have been removed to keep this folder task-oriented.
-- Root `README` is the product/project overview; this `docs/README.md` is the operational index.
+- Root `README.md` is the product/project overview; this `docs/README.md` is the operational index.
+- Environment ownership:
+  - Frontend `VITE_*` values live in Vercel env variables.
+  - Edge Function server secrets live in Supabase secrets.

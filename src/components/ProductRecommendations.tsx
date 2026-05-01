@@ -75,7 +75,7 @@ export const ProductRecommendations = ({
         }
 
         if (recommendationsData) {
-          const processedRecs = recommendationsData.map((p: Record<string, unknown>) => ({
+          const processedRecs = recommendationsData.map((p: any) => ({
             ...p,
             price: Number(p.price),
             stock: typeof p.stock === 'number' ? p.stock : 10,

@@ -35,9 +35,6 @@ import {
 import { Link } from "react-router-dom";
 
 const AdminReturns = () => {
-  // Selected return is a join row of return_requests with nested return_items —
-  // typed loosely here because the join shape isn't statically derivable from supabase types.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedReturn, setSelectedReturn] = useState<any>(null);
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [adminNotes, setAdminNotes] = useState("");
@@ -110,12 +107,7 @@ const AdminReturns = () => {
       refund: string;
       orderId: string;
     }) => {
-      const updateData: {
-        status: string;
-        admin_notes: string;
-        updated_at: string;
-        refund_amount?: number;
-      } = {
+      const updateData: any = {
         status,
         admin_notes: notes,
         updated_at: new Date().toISOString(),

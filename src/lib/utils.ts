@@ -5,20 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/**
- * Safely extract a human-readable message from an unknown error value.
- * Use in `catch (error)` blocks where `error` is implicitly `unknown`.
- */
-export function getErrorMessage(error: unknown, fallback = "An unexpected error occurred"): string {
-  if (error instanceof Error) return error.message;
-  if (typeof error === "string") return error;
-  if (error && typeof error === "object" && "message" in error) {
-    const msg = (error as { message: unknown }).message;
-    if (typeof msg === "string") return msg;
-  }
-  return fallback;
-}
-
 export function formatCurrency(amount: number | string): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
   if (isNaN(num)) return "PKR 0";

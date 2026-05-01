@@ -31,12 +31,11 @@ const ERROR_MESSAGES = {
   EMAIL_NOT_CONFIRMED: "Identity verify: Email not confirmed",
 } as const;
 
-const getAuthErrorMessage = (error: unknown): string => {
-  if (!error || typeof error !== "object") return ERROR_MESSAGES.INVALID_CREDENTIALS;
-  const e = error as { message?: string; name?: string; status?: number };
-  if (e.message?.includes("Email not confirmed")) return ERROR_MESSAGES.EMAIL_NOT_CONFIRMED;
-  if (e.message?.includes("network") || e.name === "NetworkError") return ERROR_MESSAGES.NETWORK_ERROR;
-  if (e.status === 429) return ERROR_MESSAGES.TOO_MANY_ATTEMPTS;
+const getAuthErrorMessage = (error: any): string => {
+  if (!error) return ERROR_MESSAGES.INVALID_CREDENTIALS;
+  if (error.message?.includes("Email not confirmed")) return ERROR_MESSAGES.EMAIL_NOT_CONFIRMED;
+  if (error.message?.includes("network") || error.name === "NetworkError") return ERROR_MESSAGES.NETWORK_ERROR;
+  if (error.status === 429) return ERROR_MESSAGES.TOO_MANY_ATTEMPTS;
   return ERROR_MESSAGES.INVALID_CREDENTIALS;
 };
 

@@ -13,7 +13,6 @@ import { FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
-import { getErrorMessage } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -103,8 +102,8 @@ const AdminJobApplications = () => {
       URL.revokeObjectURL(url);
 
       toast.success("Resume downloaded");
-    } catch (error) {
-      toast.error("Failed to download resume: " + getErrorMessage(error));
+    } catch (error: any) {
+      toast.error("Failed to download resume: " + error.message);
     }
   };
 
@@ -159,9 +158,9 @@ const AdminJobApplications = () => {
       toast.success(`Successfully hired ${selectedApplication.full_name} as ${selectedRole}`);
       setHireDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Hiring error:", error);
-      toast.error("Failed to hire applicant: " + getErrorMessage(error));
+      toast.error("Failed to hire applicant: " + error.message);
     } finally {
       setIsHiring(false);
     }

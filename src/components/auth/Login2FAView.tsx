@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/input-otp";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { getErrorMessage } from "@/lib/utils";
 
 interface Login2FAViewProps {
   email: string;
@@ -50,8 +49,8 @@ export const Login2FAView = ({
       toast.success("Verification code resent!");
       setCountdown(60);
       setOtp("");
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to resend code"));
+    } catch (error: any) {
+      toast.error(error.message || "Failed to resend code");
     } finally {
       setResending(false);
     }
@@ -85,7 +84,7 @@ export const Login2FAView = ({
 
       toast.success("Identity verified successfully!");
       onVerified();
-    } catch (error) {
+    } catch (error: any) {
       toast.error("Verification failed. Please try again.");
     } finally {
       setVerifying(false);

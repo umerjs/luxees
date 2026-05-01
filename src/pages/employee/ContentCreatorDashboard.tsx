@@ -41,6 +41,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { getErrorMessage } from "@/lib/utils";
 
 interface BlogPost {
   id: string;
@@ -110,10 +111,10 @@ const ContentCreatorDashboard = () => {
       if (jobsRes.error) throw jobsRes.error;
 
       setBlogs(blogsRes.data || []);
-      setFaqs((faqsRes.data as any) || []);
-      setJobs((jobsRes.data as any) || []);
-    } catch (error: any) {
-      toast.error("Failed to load content: " + error.message);
+      setFaqs((faqsRes.data as FAQ[]) || []);
+      setJobs((jobsRes.data as JobPosting[]) || []);
+    } catch (error) {
+      toast.error("Failed to load content: " + getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -133,8 +134,8 @@ const ContentCreatorDashboard = () => {
       if (error) throw error;
       toast.success(post.published ? "Post unpublished" : "Post published");
       fetchAll();
-    } catch (error: any) {
-      toast.error("Failed: " + error.message);
+    } catch (error) {
+      toast.error("Failed: " + getErrorMessage(error));
     }
   };
 
@@ -148,8 +149,8 @@ const ContentCreatorDashboard = () => {
       if (error) throw error;
       toast.success(job.active ? "Job deactivated" : "Job activated");
       fetchAll();
-    } catch (error: any) {
-      toast.error("Failed: " + error.message);
+    } catch (error) {
+      toast.error("Failed: " + getErrorMessage(error));
     }
   };
 
@@ -183,8 +184,8 @@ const ContentCreatorDashboard = () => {
       }
       setEditingFaq(null);
       fetchAll();
-    } catch (error: any) {
-      toast.error("Save failed: " + error.message);
+    } catch (error) {
+      toast.error("Save failed: " + getErrorMessage(error));
     } finally {
       setSavingFaq(false);
     }

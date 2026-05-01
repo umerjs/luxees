@@ -2,7 +2,6 @@ import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { getErrorMessage } from "@/lib/utils";
 
 export interface ReturnRequestData {
     orderNumber: string;
@@ -99,9 +98,9 @@ export const useReturns = () => {
 
             toast.success("Return request submitted successfully!");
             return true;
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error submitting return:", error);
-            toast.error(getErrorMessage(error, "Failed to submit return request"));
+            toast.error(error.message || "Failed to submit return request");
             return false;
         } finally {
             setLoading(false);

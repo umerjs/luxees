@@ -55,7 +55,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { cn, getErrorMessage } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { queryClient } from "@/lib/queryClient";
 import {
   Plus,
@@ -326,10 +326,10 @@ const AdminBlog = () => {
         description: "The blog post has been removed.",
       });
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: getErrorMessage(error, "Failed to delete post"),
+        description: error.message || "Failed to delete post",
         variant: "destructive",
       });
     } finally {
@@ -379,10 +379,10 @@ const AdminBlog = () => {
         title: "Image uploaded",
         description: "Featured image has been uploaded successfully.",
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Upload failed",
-        description: getErrorMessage(error, "Could not upload image"),
+        description: error.message || "Could not upload image",
         variant: "destructive",
       });
     } finally {
@@ -450,10 +450,10 @@ const AdminBlog = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
       setDialogOpen(false);
       setInitialFormValues(null);
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: getErrorMessage(error, "Failed to save post"),
+        description: error.message || "Failed to save post",
         variant: "destructive",
       });
     }

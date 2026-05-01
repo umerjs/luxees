@@ -96,7 +96,7 @@ export const useProducts = (
       if (error) throw error;
 
       return {
-        products: (data || []).map((p) => ({
+        products: (data || []).map((p: any) => ({
           ...p,
           price: Number(p.price),
         })) as Product[],

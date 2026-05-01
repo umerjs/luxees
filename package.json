@@ -8,7 +8,13 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "vercel:link": "npx vercel link",
+    "vercel:pull": "npx vercel pull --yes --environment=development",
+    "env:pull": "npx vercel env pull .env.local --environment=development",
+    "env:pull:preview": "npx vercel env pull .env.local --environment=preview",
+    "env:pull:production": "npx vercel env pull .env.local --environment=production",
+    "env:sync": "npm run vercel:pull && npm run env:pull"
   },
   "dependencies": {
     "@casl/ability": "^6.7.3",
