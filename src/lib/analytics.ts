@@ -42,7 +42,7 @@ type ProductLike = Record<string, unknown> & {
 export const formatProduct = (product: ProductLike, quantity: number = 1, index?: number): AnalyticsProduct => ({
     item_id: product.id || product.product_id || '',
     item_name: product.name || product.title || '',
-    price: parseFloat(product.price || product.sale_price || 0),
+    price: parseFloat(String(product.price ?? product.sale_price ?? 0)),
     quantity,
     item_category: product.category || product.category_name || undefined,
     item_brand: 'Luxee',

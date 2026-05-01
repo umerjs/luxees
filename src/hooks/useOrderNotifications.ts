@@ -139,8 +139,8 @@ export function useOrderNotifications() {
   );
 
   const handleOrderUpdate = useCallback((payload: RealtimePostgresChangesPayload<OrderUpdate>) => {
-    const newOrder = payload.new;
-    const oldOrder = payload.old;
+    const newOrder = payload.new as OrderUpdate;
+    const oldOrder = payload.old as Partial<OrderUpdate> | undefined;
 
     // Only notify if status changed
     if (newOrder.status !== oldOrder?.status) {
@@ -170,7 +170,7 @@ export function useOrderNotifications() {
       message: string;
       type: string;
     }>) => {
-    const notification = payload.new;
+    const notification = payload.new as { title: string; message: string; type: string };
 
     // Show toast for new notifications
     switch (notification.type) {
