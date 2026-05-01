@@ -116,7 +116,14 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
-    } = props;
+    } = props as React.ComponentProps<typeof ChartTooltipContent> & {
+      active?: boolean;
+      payload?: Array<Record<string, unknown> & { dataKey?: string; name?: string; value?: number; color?: string; payload?: unknown }>;
+      label?: unknown;
+      labelFormatter?: (value: unknown, payload: unknown) => React.ReactNode;
+      formatter?: (value: unknown, name: unknown, item: unknown, index: number, payload: unknown) => React.ReactNode;
+      color?: string;
+    };
     const { config } = useChart();
 
     const tooltipLabel = React.useMemo(() => {
@@ -159,7 +166,7 @@ const ChartTooltipContent = React.forwardRef<
       >
         {!nestLabel ? tooltipLabel : null}
         <div className="grid gap-1.5">
-          {payload.map((item, index: number) => {
+          {payload.map((item: Record<string, unknown> & { dataKey?: string; name?: string; value?: number; color?: string; payload?: unknown }, index: number) => {
             const key = `${nameKey || item.name || item.dataKey || "value"}`;
             const itemConfig = getPayloadConfigFromPayload(config, item, key);
             const itemPayload =
