@@ -65,7 +65,7 @@ const Search = () => {
 
         const combinedSuggestions = [
           ...(categoriesRes.data || []).map((c) => ({
-            type: "category",
+            type: "category" as const,
             value: c.name,
           })),
           ...(productsRes.data || []).map((p) => ({

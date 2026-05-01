@@ -111,8 +111,8 @@ const ContentCreatorDashboard = () => {
       if (jobsRes.error) throw jobsRes.error;
 
       setBlogs(blogsRes.data || []);
-      setFaqs((faqsRes.data as FAQ[]) || []);
-      setJobs((jobsRes.data as JobPosting[]) || []);
+      setFaqs(((faqsRes.data as unknown) as FAQ[]) || []);
+      setJobs(((jobsRes.data as unknown) as JobPosting[]) || []);
     } catch (error) {
       toast.error("Failed to load content: " + getErrorMessage(error));
     } finally {
