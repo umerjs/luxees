@@ -245,7 +245,12 @@ const ChartLegendContent = React.forwardRef<
     nameKey?: string;
   }
 >((props, ref) => {
-  const { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey } = props;
+  const { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey } = props as React.ComponentProps<"div"> & {
+    hideIcon?: boolean;
+    nameKey?: string;
+    payload?: Array<Record<string, unknown> & { dataKey?: string; value?: string; color?: string }>;
+    verticalAlign?: "top" | "bottom" | "middle";
+  };
   const { config } = useChart();
 
   if (!payload?.length) {
@@ -257,7 +262,7 @@ const ChartLegendContent = React.forwardRef<
       ref={ref}
       className={cn("flex items-center justify-center gap-4", verticalAlign === "top" ? "pb-3" : "pt-3", className)}
     >
-      {payload.map((item) => {
+      {payload.map((item: Record<string, unknown> & { dataKey?: string; value?: string; color?: string }) => {
         const key = `${nameKey || item.dataKey || "value"}`;
         const itemConfig = getPayloadConfigFromPayload(config, item, key);
 
