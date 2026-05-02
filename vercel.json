@@ -5,6 +5,17 @@
       "destination": "/index.html"
     },
     {
+      "source": "/products/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|pinterest|redditbot|bingbot|googlebot|google-inspectiontool|applebot|skypeuripreview|embedly|baiduspider|yandex).*"
+        }
+      ],
+      "destination": "/api/og/product?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
