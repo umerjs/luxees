@@ -5,7 +5,17 @@
 // Real users (non-crawler user agents) get redirected to the SPA route, which
 // renders the full client-side experience.
 
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+// Lightweight inline types to avoid adding @vercel/node as a dependency.
+type VercelRequest = {
+  query: Record<string, string | string[] | undefined>;
+  headers: Record<string, string | string[] | undefined>;
+};
+type VercelResponse = {
+  setHeader: (name: string, value: string) => void;
+  status: (code: number) => VercelResponse;
+  send: (body: string) => void;
+  end: () => void;
+};
 
 const SUPABASE_URL = "https://kgybyezbeeivbqwqaijg.supabase.co";
 const SUPABASE_ANON_KEY =
