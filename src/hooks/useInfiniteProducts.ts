@@ -40,15 +40,20 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         .from("products")
         .select("*", { count: "exact" });
 
-      // Category filter
-      if (categories.length > 0) {
-        query = query.in("category", categories);
+      // Category filter (case-insensitive — handles slug values like "men" matching "Men")
+      const activeCategories = categories.filter((c) => c && c !== "All");
+      if (activeCategories.length > 0) {
+        const orConditions = activeCategories
+          .map((cat) => `category.ilike.${cat}`)
+          .join(",");
+        query = query.or(orConditions);
       }
 
       // Search
       if (searchQuery) {
+        const safe = searchQuery.replace(/[,()]/g, " ");
         query = query.or(
-          `name.ilike.%${searchQuery}%,category.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`,
+          `name.ilike.%${safe}%,category.ilike.%${safe}%,description.ilike.%${safe}%`,
         );
       }
 
