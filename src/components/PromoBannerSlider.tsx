@@ -240,10 +240,10 @@ export const PromoBannerSlider = () => {
                 </div>
               </div>
 
-              <span className="hidden sm:block text-white/30 text-xs transition-colors duration-500 group-hover/banner:text-white/60">|</span>
+              <span className="hidden sm:block text-white/40 text-xs transition-colors duration-500 group-hover/banner:text-white/70">|</span>
 
               <div className="flex items-center gap-3">
-                <p className="text-[10px] sm:text-[11px] text-white/70 tracking-wide font-medium transition-colors duration-500 group-hover/banner:text-white/95">
+                <p className="text-[10px] sm:text-[11px] text-white/90 tracking-wide font-medium transition-colors duration-500 group-hover/banner:text-white">
                   {currentPromo.subtitle}
                 </p>
 
