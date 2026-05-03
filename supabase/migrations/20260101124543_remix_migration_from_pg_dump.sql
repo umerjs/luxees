@@ -454,7 +454,7 @@ BEGIN
 
     -- Use default values if settings not found
     IF v_supabase_url IS NULL THEN
-      v_supabase_url := 'https://kpectwxfpvsbareadkbt.supabase.co';
+      v_supabase_url := 'https://ystppjnzvfewdbydsayu.supabase.co';
     END IF;
     
     IF v_supabase_anon_key IS NULL THEN

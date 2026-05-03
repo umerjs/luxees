@@ -17,7 +17,7 @@ type VercelResponse = {
   end: () => void;
 };
 
-const SUPABASE_URL = "https://kgybyezbeeivbqwqaijg.supabase.co";
+const SUPABASE_URL = "https://ystppjnzvfewdbydsayu.supabase.co";
 const SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtneWJ5ZXpiZWVpdmJxd3FhaWpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcyMzg3ODAsImV4cCI6MjA4MjgxNDc4MH0.gUaglsKng-X_DBRWnTPVTIgPdvyvlPgtu0oMbCJ8q9s";
 
@@ -133,7 +133,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
     );
 
-    let product: {
+    interface ProductRow {
       id: string;
       name: string;
       description: string | null;
@@ -141,10 +141,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       image_url: string | null;
       stock: number;
       category?: string | null;
-    } | null = null;
+    }
+
+    let product: ProductRow | null = null;
 
     if (productRes.ok) {
-      const rows = (await productRes.json()) as Array<typeof product> | null;
+      const rows = (await productRes.json()) as ProductRow[] | null;
       if (Array.isArray(rows) && rows.length > 0) product = rows[0];
     }
 

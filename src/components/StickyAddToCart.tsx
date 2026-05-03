@@ -46,46 +46,34 @@ export const StickyAddToCart = ({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="fixed bottom-[4rem] md:bottom-0 inset-x-0 z-30"
+          className="fixed bottom-0 inset-x-0 z-40 lg:hidden pb-[env(safe-area-inset-bottom)]"
         >
-          {/* Frosted glass bar */}
-          <div className="bg-card/85 backdrop-blur-xl border-t border-border/30 shadow-[0_-8px_32px_hsl(0_0%_0%/0.12)]">
-            <div className="container mx-auto px-4 py-3 flex items-center gap-3">
-              {/* Product info — desktop */}
-              <div className="flex-1 min-w-0 hidden sm:block">
-                <p className="font-semibold text-sm truncate text-foreground">
-                  {productName}
+          {/* Refined Glassmorphism bar */}
+          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-8px_30px_rgba(0,0,0,0.05)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.4)]">
+            <div className="px-4 py-3 sm:px-6 flex items-center justify-between gap-4">
+              
+              {/* Price Area */}
+              <div className="flex flex-col flex-1 min-w-0">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+                  Total Price
                 </p>
-                <p className="text-lg font-bold text-primary">
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white truncate">
                   {formatCurrency(price)}
                 </p>
               </div>
 
-              {/* Price — mobile */}
-              <p className="text-lg font-bold text-primary sm:hidden flex-shrink-0">
-                {formatCurrency(price)}
-              </p>
-
-              {/* Add to Cart */}
-              <button
-                onClick={onAddToCart}
-                disabled={disabled}
-                className="shrink-0 h-12 px-5 sm:px-7 rounded-xl text-sm font-bold border-2 border-primary text-primary hover:bg-primary/10 active:scale-[0.97] transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ShoppingCart className="h-4 w-4" />
-                <span className="hidden sm:inline">Add to Cart</span>
-                <span className="sm:hidden">Cart</span>
-              </button>
-
-              {/* Buy Now */}
-              <button
-                onClick={handleBuyNow}
-                disabled={disabled}
-                className="shrink-0 h-12 px-5 sm:px-7 rounded-xl text-sm font-bold gradient-primary text-primary-foreground shadow-lg hover:shadow-xl active:scale-[0.97] transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <Zap className="h-4 w-4" />
-                Buy Now
-              </button>
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={onAddToCart}
+                  disabled={disabled}
+                  className="h-12 sm:h-14 px-6 sm:px-8 rounded-full text-sm sm:text-base font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <span>Add to Collection</span>
+                </button>
+              </div>
+              
             </div>
           </div>
         </motion.div>

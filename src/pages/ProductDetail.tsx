@@ -40,7 +40,8 @@ import {
   generateProductSchema,
   generateBreadcrumbSchema,
 } from "@/components/SEOHead";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { useProductView } from "@/hooks/useProductView";
 import { addRecentlyViewedProduct, trackProductClick } from "@/lib/recommendationEngine";
 import { trackAddToCart, formatProduct } from "@/lib/analytics";
@@ -57,7 +58,7 @@ const ProductDetail = () => {
   const { settings } = useStoreSettings();
 
   const [quantity, setQuantity] = useState(1);
-  type ProductVariant = { id: string; stock: number; [key: string]: unknown };
+  type ProductVariant = { id: string; stock: number;[key: string]: unknown };
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -261,34 +262,64 @@ const ProductDetail = () => {
       <Navigation />
 
       <main className="flex-1">
-        <div className="container mx-auto px-4 pt-4 md:pt-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-6 md:pt-8">
           <Breadcrumbs productName={product.name} category={product.category} />
         </div>
 
-        <section className="container mx-auto px-4 py-6 md:py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+        <section className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 md:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-start">
             {/* Gallery Section */}
-            <div className="space-y-4 md:space-y-6">
-              <div
-                className="relative aspect-square md:aspect-[3/4] rounded-2xl md:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
-                onMouseEnter={() => setIsHovering(true)}
-                onMouseLeave={() => setIsHovering(false)}
-                onClick={() => setIsZoomOpen(true)}
-              >
-                <motion.img
-                  layoutId="product-main-image"
-                  src={mainImage}
-                  alt={product.name}
-                  className="w-full h-full object-cover transition-transform duration-700"
-                  style={{ transform: isHovering ? `scale(1.15)` : "scale(1)" }}
-                  loading="eager"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = "/placeholder.svg";
+            <div className="space-y-4 md:space-y-6 w-full">
+              {/* Mobile Swipeable Gallery */}
+              <div className="lg:hidden relative aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group">
+                <div
+                  className="absolute inset-0 flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                  onScroll={(e) => {
+                    const scrollLeft = (e.target as HTMLElement).scrollLeft;
+                    const width = (e.target as HTMLElement).clientWidth;
+                    const newIndex = Math.round(scrollLeft / width);
+                    if (newIndex !== selectedImageIndex) {
+                      setSelectedImageIndex(newIndex);
+                    }
                   }}
-                />
+                >
+                  {productImages.length > 0 ? productImages.map((img, idx) => (
+                    <div key={idx} className="w-full h-full flex-shrink-0 snap-center relative" onClick={() => setIsZoomOpen(true)}>
+                      <img
+                        src={img || "/placeholder.svg"}
+                        alt={`${product.name} - Image ${idx + 1}`}
+                        className="absolute inset-0 w-full h-full object-cover"
+                        loading={idx === 0 ? "eager" : "lazy"}
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          if (!target.src.includes("placeholder.svg")) {
+                            target.src = "/placeholder.svg";
+                          }
+                        }}
+                      />
+                    </div>
+                  )) : (
+                    <div className="w-full h-full flex-shrink-0 snap-center relative">
+                      <img src="/placeholder.svg" alt="Placeholder" className="absolute inset-0 w-full h-full object-cover" />
+                    </div>
+                  )}
+                </div>
 
-                <div className="absolute top-3 md:top-4 right-3 md:right-4">
+                {/* Mobile Pagination Dots */}
+                {productImages.length > 1 && (
+                  <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 pointer-events-none">
+                    {productImages.map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${idx === selectedImageIndex ? "w-4 bg-white shadow-sm" : "w-1.5 bg-white/50"
+                          }`}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Mobile Favorite Button */}
+                <div className="absolute top-3 right-3 z-10">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -296,35 +327,72 @@ const ProductDetail = () => {
                       e.stopPropagation();
                       toggleFavorite(product.id);
                     }}
-                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 md:h-11 md:w-11 ${isFavorite(product.id) ? "bg-amber-600 text-white" : "bg-white/80 dark:bg-slate-900/80"}`}
+                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 ${isFavorite(product.id) ? "bg-amber-600 text-white" : "bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-white"
+                      }`}
                   >
-                    <Heart
-                      className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`}
-                    />
+                    <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
                   </Button>
                 </div>
               </div>
 
+              {/* Desktop Gallery */}
+              <div className="hidden lg:block relative aspect-[4/5] rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
+                onMouseEnter={() => setIsHovering(true)}
+                onMouseLeave={() => setIsHovering(false)}
+                onClick={() => setIsZoomOpen(true)}
+              >
+                <motion.img
+                  src={mainImage || "/placeholder.svg"}
+                  alt={product.name}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700"
+                  style={{ transform: isHovering ? `scale(1.15)` : "scale(1)" }}
+                  loading="eager"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    if (!target.src.includes("placeholder.svg")) {
+                      target.src = "/placeholder.svg";
+                    }
+                  }}
+                />
+
+                <div className="absolute top-4 right-4">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite(product.id);
+                    }}
+                    className={`rounded-full shadow-lg backdrop-blur-md h-11 w-11 transition-colors ${isFavorite(product.id) ? "bg-amber-600 text-white hover:bg-amber-700" : "bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900"
+                      }`}
+                  >
+                    <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Desktop Thumbnails */}
               {productImages.length > 1 && (
-                <div className="flex gap-2 md:gap-4 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
+                <div className="hidden lg:flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
                   {productImages.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-16 h-20 md:w-24 md:h-32 rounded-xl md:rounded-2xl overflow-hidden border-2 transition-all snap-start ${
-                        idx === selectedImageIndex
-                          ? "border-amber-600 ring-4 ring-amber-600/5"
-                          : "border-transparent opacity-60 hover:opacity-100"
-                      }`}
+                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex
+                        ? "border-amber-600 ring-4 ring-amber-600/10"
+                        : "border-transparent opacity-60 hover:opacity-100"
+                        }`}
                     >
                       <img
-                        src={img}
+                        src={img || "/placeholder.svg"}
                         alt=""
                         className="w-full h-full object-cover"
                         loading="lazy"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
-                          target.src = "/placeholder.svg";
+                          if (!target.src.includes("placeholder.svg")) {
+                            target.src = "/placeholder.svg";
+                          }
                         }}
                       />
                     </button>
@@ -334,37 +402,35 @@ const ProductDetail = () => {
             </div>
 
             {/* Info Section */}
-            <div className="space-y-6 md:space-y-10">
+            <div className="lg:sticky lg:top-28 space-y-8 md:space-y-10 w-full h-max">
+              {/* Header Info */}
               <div className="space-y-4">
-                <Badge
-                  variant="secondary"
-                  className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full px-4 py-1 border-amber-100 dark:border-amber-800"
-                >
-                  {product.category}
-                </Badge>
-                <h1 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight">
+                <div className="flex items-center justify-between">
+                  <Badge
+                    variant="secondary"
+                    className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full px-4 py-1 border-amber-100 dark:border-amber-800 text-xs font-semibold tracking-widest uppercase"
+                  >
+                    {product.category}
+                  </Badge>
+                  {aggregateRating && aggregateRating.count > 0 && (
+                    <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-100 dark:border-slate-800">
+                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                        {aggregateRating.average.toFixed(1)}
+                      </span>
+                      <span className="text-sm text-slate-400">
+                        ({aggregateRating.count})
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight md:leading-snug">
                   {product.name}
                 </h1>
 
-                {aggregateRating && aggregateRating.count > 0 && (
-                  <div className="flex items-center gap-3">
-                    <div className="flex bg-yellow-400/10 px-2 py-1 rounded-lg">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          className={`w-4 h-4 ${n <= Math.round(aggregateRating.average) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 dark:text-slate-700"}`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm font-medium text-slate-500">
-                      {aggregateRating.average.toFixed(1)} / 5.0 (
-                      {aggregateRating.count} reviews)
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-baseline gap-3 md:gap-4 pt-2 flex-wrap">
-                  <span className="text-2xl md:text-4xl font-bold text-slate-900 dark:text-white">
+                <div className="flex items-baseline gap-3 pt-2 flex-wrap">
+                  <span className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
                     {formatCurrency(finalPrice)}
                   </span>
                   {hasDiscount && (
@@ -372,18 +438,24 @@ const ProductDetail = () => {
                       <span className="text-xl text-slate-400 line-through font-light">
                         {formatCurrency(product.price)}
                       </span>
-                      <Badge className="bg-rose-500 text-white rounded-full">
+                      <Badge className="bg-rose-500 text-white rounded-full px-2 py-0.5">
                         -{discountPercent}% OFF
                       </Badge>
                     </div>
                   )}
                 </div>
+              </div>
 
+              {/* Metadata Grouping */}
+              <div className="space-y-3 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
                 <StockIndicator stock={displayStock} />
                 <ViewingIndicator productId={product.id} />
                 {product.sale_ends_at && (
                   <SaleCountdown endsAt={product.sale_ends_at} />
                 )}
+              </div>
+
+              <div className="pt-2">
                 <SocialShare
                   productName={product.name}
                   productUrl={`/products/${product.id}`}
@@ -393,8 +465,8 @@ const ProductDetail = () => {
               {/* Variants Selector */}
               {variants.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">
-                    Select Signature Size
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-500">
+                    Select Size
                   </h3>
                   <div className="flex flex-wrap gap-3">
                     {variants.map((v) => (
@@ -404,20 +476,14 @@ const ProductDetail = () => {
                           selectedVariant?.id === v.id ? "default" : "outline"
                         }
                         size="lg"
-                        className={`min-w-[80px] rounded-2xl h-14 font-bold border-2 transition-all ${
-                          selectedVariant?.id === v.id
-                            ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105"
-                            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400"
-                        }`}
+                        className={`min-w-[4rem] px-6 rounded-full h-12 font-bold border-2 transition-all ${selectedVariant?.id === v.id
+                          ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md scale-[1.02]"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400 text-slate-600 dark:text-slate-300"
+                          }`}
                         onClick={() => setSelectedVariant(v)}
                         disabled={v.stock <= 0}
                       >
                         {v.size || v.color || "Standard"}
-                        {v.stock <= 0 && (
-                          <span className="ml-2 opacity-50 text-[10px] italic">
-                            Sold
-                          </span>
-                        )}
                       </Button>
                     ))}
                   </div>
@@ -425,47 +491,42 @@ const ProductDetail = () => {
               )}
 
               {/* Controls */}
-              <div className="flex flex-col sm:flex-row gap-4 md:gap-6 items-stretch sm:items-end" id="main-add-to-cart">
-                <div className="space-y-4">
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400">
-                    Quantity
-                  </h3>
-                  <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl h-14 p-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="rounded-xl h-12 w-12 hover:bg-slate-50"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    <div className="w-12 text-center font-bold text-lg">
-                      {quantity}
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() =>
-                        setQuantity((q) => Math.min(displayStock, q + 1))
-                      }
-                      className="rounded-xl h-12 w-12 hover:bg-slate-50"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
+              <div className="flex flex-col sm:flex-row gap-4 items-stretch pb-4" id="main-add-to-cart">
+                <div className="flex items-center justify-between bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-full h-14 p-1 w-full sm:w-36">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="rounded-full h-10 w-10 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <div className="w-10 text-center font-bold text-lg">
+                    {quantity}
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() =>
+                      setQuantity((q) => Math.min(displayStock, q + 1))
+                    }
+                    className="rounded-full h-10 w-10 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
                 </div>
 
                 <Button
                   size="lg"
-                  className="flex-1 h-14 md:h-16 rounded-2xl text-base md:text-lg font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-600/20 transition-all active:scale-[0.98]"
+                  className="flex-1 h-14 rounded-full text-base font-bold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-white shadow-lg transition-all active:scale-[0.98]"
                   onClick={handleAddToCart}
                   disabled={displayStock <= 0}
                 >
                   {displayStock <= 0 ? (
                     "Join Waiting List"
                   ) : (
-                    <span className="flex items-center gap-3">
-                      <ShoppingCart className="h-6 w-6" /> Add to Collection
+                    <span className="flex items-center justify-center gap-2 w-full">
+                      <ShoppingCart className="h-5 w-5" /> Add to Collection
                     </span>
                   )}
                 </Button>
@@ -474,39 +535,39 @@ const ProductDetail = () => {
               <TrustBadges />
 
               <Tabs defaultValue="details" className="mt-12">
-                <TabsList className="w-full justify-start bg-transparent border-b border-slate-200 dark:border-slate-800 h-auto p-0 gap-8">
+                <TabsList className="w-full justify-start bg-transparent border-b border-slate-200 dark:border-slate-800 h-auto p-0 gap-6 overflow-x-auto overflow-y-hidden snap-x scrollbar-hide">
                   <TabsTrigger
                     value="details"
-                    className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent"
+                    className="text-base font-bold pb-4 data-[state=active]:border-slate-900 dark:data-[state=active]:border-white data-[state=active]:text-slate-900 dark:data-[state=active]:text-white border-b-2 border-transparent rounded-none bg-transparent text-slate-500 px-1 snap-start"
                   >
                     Story
                   </TabsTrigger>
                   <TabsTrigger
                     value="shipping"
-                    className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent"
+                    className="text-base font-bold pb-4 data-[state=active]:border-slate-900 dark:data-[state=active]:border-white data-[state=active]:text-slate-900 dark:data-[state=active]:text-white border-b-2 border-transparent rounded-none bg-transparent text-slate-500 px-1 snap-start"
                   >
                     Shipping
                   </TabsTrigger>
                   <TabsTrigger
                     value="reviews"
-                    className="text-base font-bold pb-4 data-[state=active]:border-amber-600 data-[state=active]:text-amber-600 border-b-2 border-transparent rounded-none bg-transparent"
+                    className="text-base font-bold pb-4 data-[state=active]:border-slate-900 dark:data-[state=active]:border-white data-[state=active]:text-slate-900 dark:data-[state=active]:text-white border-b-2 border-transparent rounded-none bg-transparent text-slate-500 px-1 snap-start"
                   >
                     Reviews
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent
                   value="details"
-                  className="py-8 text-slate-500 dark:text-slate-400 leading-relaxed list-disc"
+                  className="py-8 text-slate-600 dark:text-slate-300 leading-relaxed list-disc"
                 >
                   {product.description ||
                     "Every stitch is a promise of quality and luxury..."}
                 </TabsContent>
                 <TabsContent
                   value="shipping"
-                  className="py-8 text-slate-500 dark:text-slate-400"
+                  className="py-8 text-slate-600 dark:text-slate-300"
                 >
                   <div className="flex gap-4 items-center mb-4">
-                    <Package className="h-5 w-5 text-amber-500" />
+                    <Package className="h-5 w-5 text-slate-900 dark:text-white" />
                     <span>
                       Free shipping in Pakistan on orders over PKR 5,000
                     </span>
@@ -558,8 +619,11 @@ const ProductDetail = () => {
 
       <Dialog open={isZoomOpen} onOpenChange={setIsZoomOpen}>
         <DialogContent className="max-w-4xl p-0 border-none bg-transparent shadow-none [&>button]:text-white">
+          <VisuallyHidden>
+            <DialogTitle>Product Image Zoom</DialogTitle>
+          </VisuallyHidden>
           <img
-            src={mainImage}
+            src={mainImage || "/placeholder.svg"}
             alt={product.name}
             className="w-full h-auto rounded-3xl"
           />

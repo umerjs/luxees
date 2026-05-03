@@ -44,7 +44,7 @@ export const useProductDetails = (id: string | undefined) => {
 
             return {
                 product,
-                images: images?.map((img) => img.image_url) ?? [product.image_url || ""],
+                images: images && images.length > 0 ? images.map((img) => img.image_url) : (product.image_url ? [product.image_url] : []),
                 variants: variants || [],
                 rating: {
                     average: avgRating,
