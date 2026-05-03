@@ -183,26 +183,15 @@ export const PromoBannerSlider = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
-          className={`relative bg-gradient-to-r ${gradientClass} py-2.5 sm:py-3 transition-[filter] duration-500 group-hover/banner:brightness-125`}
+          className={`relative bg-gradient-to-r ${gradientClass} py-2.5 sm:py-3 transition-[filter] duration-500 group-hover/banner:brightness-110`}
         >
-          {/* Subtle noise/shimmer overlay */}
-          <div className="absolute inset-0 bg-black/10 mix-blend-overlay pointer-events-none" />
-
           {/* Animated diagonal grid (only visible on hover) */}
           <div
-            className="absolute inset-0 opacity-0 group-hover/banner:opacity-30 transition-opacity duration-700 pointer-events-none"
+            className="absolute inset-0 opacity-0 group-hover/banner:opacity-20 transition-opacity duration-700 pointer-events-none"
             style={{
               backgroundImage:
                 "linear-gradient(45deg, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(-45deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
               backgroundSize: "14px 14px",
-            }}
-          />
-
-          {/* Soft radial glow that follows the center */}
-          <div className="absolute inset-0 pointer-events-none opacity-0 group-hover/banner:opacity-100 transition-opacity duration-700"
-            style={{
-              background:
-                "radial-gradient(600px circle at 50% 50%, rgba(255,255,255,0.12), transparent 60%)",
             }}
           />
 
