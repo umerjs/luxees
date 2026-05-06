@@ -174,6 +174,8 @@ const OTPVerificationView = ({
           .update({ last_email_verified_at: new Date().toISOString() })
           .eq('id', currentUser.id);
       }
+
+      // If we have a password (fresh signup flow), try auto sign-in.
       if (password) {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
@@ -190,8 +192,18 @@ const OTPVerificationView = ({
 
         onVerified();
         navigate("/complete-profile", { replace: true });
+        return;
+      }
+
+      // No password available — check if a session already exists (signup may
+      // have created one). If yes, send the user into the app instead of
+      // bouncing them back to /auth where they'd appear "locked out".
+      const { data: { session: existingSession } } = await supabase.auth.getSession();
+      onVerified();
+      if (existingSession) {
+        navigate("/", { replace: true });
       } else {
-        onVerified();
+        toast.info("Email verified! Please sign in to continue.");
         navigate("/auth", { replace: true });
       }
     } catch (error: unknown) {
@@ -326,14 +338,20 @@ export default function Auth() {
 
   const { settings } = useStoreSettings();
 
-  // Sign out user if they navigate away during verification/2FA (prevents bypass)
+  // Sign out user only if they leave the page mid-verification (prevents bypass).
+  // Must NOT fire when verification completes successfully — that would log them
+  // back out immediately after a successful verify.
+  const verificationActiveRef = useRef(false);
+  useEffect(() => {
+    verificationActiveRef.current = showVerification || showLogin2FA;
+  }, [showVerification, showLogin2FA]);
   useEffect(() => {
     return () => {
-      if (showVerification || showLogin2FA) {
+      if (verificationActiveRef.current) {
         supabase.auth.signOut();
       }
     };
-  }, [showVerification, showLogin2FA]);
+  }, []);
 
   useEffect(() => {
     document.title = isSignUp
