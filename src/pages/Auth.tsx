@@ -329,7 +329,7 @@ export default function Auth() {
   // Sign out user only if they leave the page mid-verification (prevents bypass).
   // Must NOT fire when verification completes successfully — that would log them
   // back out immediately after a successful verify.
-  const verificationActiveRef = React.useRef(false);
+  const verificationActiveRef = useRef(false);
   useEffect(() => {
     verificationActiveRef.current = showVerification || showLogin2FA;
   }, [showVerification, showLogin2FA]);
