@@ -326,14 +326,20 @@ export default function Auth() {
 
   const { settings } = useStoreSettings();
 
-  // Sign out user if they navigate away during verification/2FA (prevents bypass)
+  // Sign out user only if they leave the page mid-verification (prevents bypass).
+  // Must NOT fire when verification completes successfully — that would log them
+  // back out immediately after a successful verify.
+  const verificationActiveRef = React.useRef(false);
+  useEffect(() => {
+    verificationActiveRef.current = showVerification || showLogin2FA;
+  }, [showVerification, showLogin2FA]);
   useEffect(() => {
     return () => {
-      if (showVerification || showLogin2FA) {
+      if (verificationActiveRef.current) {
         supabase.auth.signOut();
       }
     };
-  }, [showVerification, showLogin2FA]);
+  }, []);
 
   useEffect(() => {
     document.title = isSignUp
