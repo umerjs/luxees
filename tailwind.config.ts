@@ -8,11 +8,6 @@ export default {
     "./app/**/*.{ts,tsx}",
     "./src/**/*.{ts,tsx}",
   ],
-  safelist: [
-    {
-      pattern: /^(duration|ease)-\[.+\]$/,
-    },
-  ],
   prefix: "",
   theme: {
     container: {
