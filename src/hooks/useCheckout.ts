@@ -410,7 +410,14 @@ export const useCheckout = () => {
             delivery_notes: formData.deliveryNotes || undefined,
           },
           discount_code: appliedDiscount?.code,
-          shipping_method_id: selectedShippingMethod?.id,
+          // Only send real DB UUIDs; skip the local "standard" fallback id
+          shipping_method_id:
+            selectedShippingMethod?.id &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+              selectedShippingMethod.id,
+            )
+              ? selectedShippingMethod.id
+              : undefined,
           delivery_notes: formData.deliveryNotes || undefined,
         },
       });
