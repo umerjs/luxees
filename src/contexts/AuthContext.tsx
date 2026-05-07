@@ -57,13 +57,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((event, currentSession) => {
       if (!isMounted) return;
 
-      setSession(currentSession);
-      setUser(currentSession?.user ?? null);
-
-      // Do not force sign-outs based on temporary session nulls; only react to events.
+      // Only update state on specific events to avoid race conditions
       if (event === "SIGNED_OUT") {
         setSession(null);
         setUser(null);
+      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
       }
     });
 
@@ -77,8 +77,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           logger.warn("Error getting initial session", error);
         }
 
-        setSession(data.session ?? null);
-        setUser(data.session?.user ?? null);
+        if (data.session) {
+          setSession(data.session);
+          setUser(data.session.user);
+        }
       })
       .finally(() => {
         if (!isMounted) return;
