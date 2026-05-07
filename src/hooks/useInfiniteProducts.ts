@@ -69,6 +69,16 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         query = query.eq("stock", 0);
       }
 
+      // Ratings (min selected)
+      if (selectedRatings.length > 0) {
+        query = query.gte("rating", Math.min(...selectedRatings));
+      }
+
+      // Sizes (overlap with array column)
+      if (selectedSizes.length > 0) {
+        query = query.overlaps("sizes", selectedSizes);
+      }
+
       // Sort
       switch (sortBy) {
         case "price-low":
