@@ -17,6 +17,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/useCart";
+import { useFavorites } from "@/hooks/useFavorites";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { SearchBar } from "./SearchBar";
@@ -190,65 +191,15 @@ export const Navigation = () => {
   const { settings } = useStoreSettings();
   const { toast } = useToast();
   const { cartCount } = useCart();
+  const { favoriteCount } = useFavorites();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [wishlistCount, setWishlistCount] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
   const navRef = useRef<HTMLElement>(null);
 
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
-
-  /* ── Wishlist count ── */
-  const fetchWishlistCount = async (userId: string) => {
-    try {
-      const { count } = await supabase
-        .from("favorites")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", userId);
-      setWishlistCount(count || 0);
-    } catch (error) {
-      console.error("Error fetching wishlist count:", error);
-    }
-  };
-
-  useEffect(() => {
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-
-    const initializeWishlist = async () => {
-      if (isAuthenticated && user) {
-        await fetchWishlistCount(user.id);
-        channel = supabase
-          .channel("nav-wishlist-changes")
-          .on(
-            "postgres_changes",
-            {
-              event: "*",
-              schema: "public",
-              table: "favorites",
-              filter: `user_id=eq.${user.id}`,
-            },
-            async () => {
-              await fetchWishlistCount(user.id);
-            },
-          )
-          .subscribe();
-      } else {
-        setWishlistCount(0);
-      }
-    };
-
-    if (!isLoading) {
-      initializeWishlist();
-    }
-
-    return () => {
-      if (channel) {
-        supabase.removeChannel(channel);
-      }
-    };
-  }, [isAuthenticated, user, isLoading]);
 
   /* ── Scroll detection ── */
   useEffect(() => {
@@ -379,7 +330,7 @@ export const Navigation = () => {
 
               {/* Wishlist */}
               <Link to="/wishlist" className="hidden sm:block">
-                <IconAction ariaLabel="Wishlist" badge={wishlistCount}>
+                <IconAction ariaLabel="Wishlist" badge={favoriteCount}>
                   <Heart className="h-[18px] w-[18px]" />
                 </IconAction>
               </Link>
@@ -585,9 +536,9 @@ export const Navigation = () => {
                       >
                         <Heart className="h-4 w-4 text-primary" />
                         <span className="text-sm font-medium">Wishlist</span>
-                        {wishlistCount > 0 && (
+                        {favoriteCount > 0 && (
                           <span className="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground px-1">
-                            {wishlistCount}
+                            {favoriteCount}
                           </span>
                         )}
                       </Link>

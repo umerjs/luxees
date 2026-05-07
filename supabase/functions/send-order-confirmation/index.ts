@@ -188,10 +188,13 @@ serve(async (req) => {
           return new Response(JSON.stringify({ success: true, skipped: true }), { headers: corsHeaders });
         }
 
+        const trackingNumber =
+          (validatedData.tracking_number?.trim() || order.tracking_number?.trim()) ?? "";
+
         const { subject: s, html: h } = await renderEmail(supabaseClient, "Order Shipped", {
           userName: userName,
           orderNumber: order.order_number,
-          trackingNumber: validatedData.tracking_number || order.tracking_number || "N/A",
+          trackingNumber: trackingNumber || "Tracking number pending",
           trackingUrl: validatedData.tracking_url || "#",
         });
         subject = s; html = h;

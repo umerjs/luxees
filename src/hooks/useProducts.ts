@@ -42,8 +42,6 @@ export const useProducts = (
       if (filters.categories && filters.categories.length > 0) {
         const activeCategories = filters.categories.filter((c) => c !== "All");
         if (activeCategories.length > 0) {
-          // Try to match category by name or slug, case-insensitive
-          // For multiple categories, we need a more robust OR filter
           const orConditions = activeCategories
             .map((cat) => `category.ilike.${cat}`)
             .join(",");

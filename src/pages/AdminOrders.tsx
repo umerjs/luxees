@@ -185,7 +185,11 @@ const AdminOrders = () => {
     }
   };
 
-  const handleQuickStatus = async (orderId: string, newStatus: string) => {
+  const handleQuickStatus = async (
+    orderId: string,
+    newStatus: string,
+    trackingNumber?: string,
+  ) => {
     try {
       const { error } = await supabase
         .from('orders')
@@ -197,11 +201,17 @@ const AdminOrders = () => {
       toast.success(`Order updated to ${newStatus}`);
 
       // Trigger email notification
+      const body: Record<string, unknown> = {
+        type: newStatus,
+        order_id: orderId,
+      };
+
+      if (newStatus === 'shipped' && trackingNumber) {
+        body.tracking_number = trackingNumber;
+      }
+
       const { error: emailError } = await supabase.functions.invoke("send-order-confirmation", {
-        body: {
-          type: newStatus,
-          order_id: orderId,
-        },
+        body,
       });
 
       if (emailError) {
@@ -497,7 +507,7 @@ const AdminOrders = () => {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
-                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "shipped"); }}
+                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "shipped", order.tracking_number || undefined); }}
                                 >
                                   <ArrowUpDown className="mr-2 h-4 w-4" />
                                   Mark Shipped

@@ -51,6 +51,28 @@ export const OrderSummary = ({
     return (
         <div className="flex flex-col">
             <div className="p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
+                    <div>
+                        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
+                            <Tag className="h-3 w-3 text-amber-500" />
+                            <span>Order snapshot</span>
+                        </div>
+                        <p className="text-sm text-slate-500">
+                            Confirm quantity, shipping, and promotions before payment.
+                        </p>
+                    </div>
+                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                        {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
+                    </span>
+                </div>
+
+                {selectedShippingMethod && (
+                    <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/80 p-4 border border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300">
+                        <span className="font-semibold text-slate-900 dark:text-white">Delivery plan:</span>{" "}
+                        {selectedShippingMethod.name}
+                    </div>
+                )}
+
                 <div className="space-y-4">
                     {cartItems.map((item) => (
                         <div key={item.id} className="flex justify-between items-start gap-4 text-sm group">

@@ -40,7 +40,7 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         .from("products")
         .select("*", { count: "exact" });
 
-      // Category filter (case-insensitive — handles slug values like "men" matching "Men")
+      // Category filter (case-insensitive)
       const activeCategories = categories.filter((c) => c && c !== "All");
       if (activeCategories.length > 0) {
         const orConditions = activeCategories

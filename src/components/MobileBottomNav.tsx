@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/contexts/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "./ui/button";
@@ -27,6 +28,7 @@ interface NavItem {
 export const MobileBottomNav = memo(function MobileBottomNav() {
   const location = useLocation();
   const { cartCount } = useCart();
+  const { favoriteCount } = useFavorites();
   const { isAuthenticated } = useAuth();
   const [showQuickActions, setShowQuickActions] = useState(false);
 
@@ -40,7 +42,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
       showBadge: true,
       badgeCount: cartCount,
     },
-    { to: "/wishlist", icon: Heart, label: "Wishlist", requiresAuth: false },
+    { to: "/wishlist", icon: Heart, label: "Wishlist", requiresAuth: false, showBadge: true, badgeCount: favoriteCount },
     { to: "/profile", icon: User, label: "Account", requiresAuth: true },
   ];
 

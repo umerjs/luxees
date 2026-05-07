@@ -7,9 +7,8 @@ import {
   Trash2,
   ShoppingBag,
   ArrowRight,
-  Package,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -31,8 +30,8 @@ const Cart = () => {
     cartCount,
   } = useCart();
 
-  const shipping = subtotal > 5000 ? 0 : 250; // PKR values
-  const total = Math.max(0, subtotal + shipping);
+  const shipping = 0;
+  const total = subtotal;
 
   const handleCheckout = () => {
     navigate("/checkout");
@@ -56,21 +55,21 @@ const Cart = () => {
       />
       <Navigation />
 
-      <main className="container mx-auto px-4 py-12 flex-1">
+      <main className="container mx-auto px-4 py-10 md:py-12 flex-1">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-4 mb-12"
+          className="flex flex-col sm:flex-row sm:items-end gap-4 mb-10 md:mb-12"
         >
           <div className="p-4 bg-amber-600 text-white rounded-2xl shadow-lg shadow-amber-600/20">
             <ShoppingBag className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="text-4xl font-display font-bold tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight">
               Your Collection
             </h1>
-            <p className="text-slate-500 font-medium">
-              {cartCount} exquisite pieces curated
+            <p className="text-slate-500 font-medium mt-1">
+              {cartCount} exquisite {cartCount === 1 ? "piece" : "pieces"} curated
             </p>
           </div>
         </motion.div>
@@ -88,7 +87,7 @@ const Cart = () => {
             />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 lg:gap-12">
             {/* Cart Items */}
             <div className="lg:col-span-2 space-y-6">
               <AnimatePresence mode="popLayout">
@@ -205,9 +204,17 @@ const Cart = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[32px] p-8 sticky top-24 shadow-xl shadow-slate-200/50 dark:shadow-none"
               >
-                <h2 className="text-2xl font-display font-bold mb-8 flex items-center gap-3">
-                  Summary
-                </h2>
+                <div className="flex items-center justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-2xl font-display font-bold">Summary</h2>
+                    <p className="text-sm text-slate-500 mt-1">
+                      Review totals before confirming your selection.
+                    </p>
+                  </div>
+                  <span className="text-sm font-semibold text-slate-500">
+                    {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
+                  </span>
+                </div>
 
                 <div className="space-y-5 mb-8">
                   <div className="flex justify-between items-center">
@@ -219,13 +226,9 @@ const Cart = () => {
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500 font-medium">Delivery</span>
                     <span className="font-bold text-lg">
-                      {shipping === 0 ? (
-                        <span className="text-amber-600 font-bold">
-                          COMPLIMENTARY
-                        </span>
-                      ) : (
-                        formatCurrency(shipping)
-                      )}
+                      <span className="text-amber-600 font-bold">
+                        Calculated at checkout
+                      </span>
                     </span>
                   </div>
                   <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
@@ -248,8 +251,17 @@ const Cart = () => {
                   <ArrowRight className="ml-3 h-6 w-6" />
                 </Button>
 
-                <div className="mt-8 flex flex-col items-center gap-4 text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">
-                  <div className="flex items-center gap-3">
+                <div className="mt-8 flex flex-col items-center gap-4 text-xs text-slate-500 font-medium">
+                  {subtotal >= 5000 ? (
+                    <p className="text-center text-amber-600 font-bold">
+                      Delivery is complimentary at checkout for orders over PKR 5,000.
+                    </p>
+                  ) : (
+                    <p className="text-center">
+                      Delivery cost will be calculated at checkout.
+                    </p>
+                  )}
+                  <div className="flex items-center gap-3 uppercase tracking-[0.2em]">
                     <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                     <span>Secure Encryption</span>
                     <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
