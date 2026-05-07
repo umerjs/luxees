@@ -11,14 +11,20 @@ import {
 } from "@/lib/authSecurity";
 
 function readOAuthErrorFromHash(): string | null {
+    const queryParams = new URLSearchParams(window.location.search);
     const hash = window.location.hash.startsWith("#")
         ? window.location.hash.slice(1)
         : window.location.hash;
-    if (!hash) return null;
+    const hashParams = new URLSearchParams(hash);
 
-    const params = new URLSearchParams(hash);
-    const errorCode = params.get("error_code");
-    const errorDescription = params.get("error_description");
+    const errorCode =
+        queryParams.get("error") ||
+        queryParams.get("error_code") ||
+        hashParams.get("error") ||
+        hashParams.get("error_code");
+    const errorDescription =
+        queryParams.get("error_description") ||
+        hashParams.get("error_description");
 
     if (!errorCode && !errorDescription) return null;
     return errorDescription ?? "OAuth authentication failed.";
@@ -27,10 +33,13 @@ function readOAuthErrorFromHash(): string | null {
 function clearTransientOAuthParams(): void {
     const currentUrl = new URL(window.location.href);
     currentUrl.searchParams.delete("oauth");
-
-    if (currentUrl.hash.includes("error_code") || currentUrl.hash.includes("error_description")) {
-        currentUrl.hash = "";
-    }
+    currentUrl.searchParams.delete("error");
+    currentUrl.searchParams.delete("error_code");
+    currentUrl.searchParams.delete("error_description");
+    currentUrl.searchParams.delete("code");
+    currentUrl.searchParams.delete("state");
+    currentUrl.searchParams.delete("redirect");
+    currentUrl.hash = "";
 
     window.history.replaceState({}, document.title, `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
 }
@@ -221,7 +230,7 @@ export const useAuthFlow = (redirectTo?: string) => {
                 "check_login_rate_limit",
                 {
                     p_identifier: `google-oauth:${deviceIdentifier}`,
-                    p_max_requests: 8,
+                    p_max_attempts: 8,
                     p_lockout_minutes: 15,
                 },
             );

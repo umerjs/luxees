@@ -16,11 +16,7 @@
       "type": "image/x-icon"
     }
   ],
-  "categories": [
-    "shopping",
-    "lifestyle",
-    "fashion"
-  ],
+  "categories": ["shopping", "lifestyle", "fashion"],
   "lang": "en-US",
   "dir": "ltr",
   "prefer_related_applications": false,

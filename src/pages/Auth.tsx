@@ -8,7 +8,6 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import {
   Loader2,
-  Loader,
   Mail,
   Lock,
   User,
@@ -168,10 +167,11 @@ const OTPVerificationView = ({
 
       // If we have a password (fresh signup flow), try auto sign-in.
       if (password) {
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { data: signInData, error: signInError } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
 
         if (signInError) {
           logger.warn("Auto sign-in failed after verification", signInError);
@@ -184,9 +184,9 @@ const OTPVerificationView = ({
         // Update last_email_verified_at after successful sign-in
         if (signInData?.user) {
           await supabase
-            .from('profiles')
+            .from("profiles")
             .update({ last_email_verified_at: new Date().toISOString() })
-            .eq('id', signInData.user.id);
+            .eq("id", signInData.user.id);
         }
 
         onVerified();
@@ -195,17 +195,19 @@ const OTPVerificationView = ({
       }
 
       // No password available — wait briefly for session to establish, then check
-      await new Promise(resolve => setTimeout(resolve, 500));
-      const { data: { session: existingSession } } = await supabase.auth.getSession();
-      
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const {
+        data: { session: existingSession },
+      } = await supabase.auth.getSession();
+
       // Update profile timestamp if we have a session
       if (existingSession?.user) {
         await supabase
-          .from('profiles')
+          .from("profiles")
           .update({ last_email_verified_at: new Date().toISOString() })
-          .eq('id', existingSession.user.id);
+          .eq("id", existingSession.user.id);
       }
-      
+
       onVerified();
       if (existingSession) {
         navigate("/", { replace: true });
@@ -312,7 +314,8 @@ export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const hasHandledOAuthCallback = useRef(false);
-  const safeRedirectPath = sanitizeRedirectPath(searchParams.get("redirect")) || "/";
+  const safeRedirectPath =
+    sanitizeRedirectPath(searchParams.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(
     searchParams.get("tab") === "signup",
   );
@@ -354,7 +357,14 @@ export default function Auth() {
   }, [isSignUp, settings.store_name]);
 
   useEffect(() => {
-    if (searchParams.get("oauth") !== "google") return;
+    const isGoogleOAuth = searchParams.get("oauth") === "google";
+    const hasOAuthReturnData =
+      window.location.search.includes("code=") ||
+      window.location.search.includes("error=") ||
+      window.location.hash.includes("access_token=") ||
+      window.location.hash.includes("error_description=");
+
+    if (!isGoogleOAuth || !hasOAuthReturnData) return;
     if (hasHandledOAuthCallback.current) return;
 
     hasHandledOAuthCallback.current = true;
@@ -499,7 +509,9 @@ export default function Auth() {
                     <Login2FAView
                       email={login2FAEmail}
                       userId={login2FAUserId}
-                      onVerified={() => navigate(safeRedirectPath, { replace: true })}
+                      onVerified={() =>
+                        navigate(safeRedirectPath, { replace: true })
+                      }
                       onCancel={async () => {
                         await supabase.auth.signOut();
                         window.location.reload();
@@ -596,7 +608,6 @@ export default function Auth() {
                               )}
                             </div>
                           )}
-
                           {isSignUp && (
                             <div className="space-y-2">
                               <Label
