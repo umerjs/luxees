@@ -102,7 +102,7 @@ export const DbProductCard = ({
             loading="lazy"
             decoding="async"
             className={cn(
-              "h-full w-full object-cover transition-all duration-[900ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]",
+              "h-full w-full object-cover transition-all [transition-duration:900ms] [transition-timing-function:cubic-bezier(0.25,0.46,0.45,0.94)]",
               "group-hover:scale-[1.06]",
               imageLoading ? "opacity-0" : "opacity-100",
               isSoldOut && "grayscale-[60%]",
