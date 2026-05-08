@@ -1,6 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Raw } from "@supabase/postgrest-js";
 
 interface UseInfiniteProductsOptions {
   categories?: string[];
@@ -78,14 +77,14 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
       if (selectedSizes.length > 0) {
         const sizeList = selectedSizes.map((s) => `'${s}'`).join(", ");
         const sizeSubquery = `(SELECT product_id FROM product_variants WHERE size IN (${sizeList}))`;
-        query = query.filter("id", "in", new Raw(sizeSubquery));
+        query = query.filter("id", "in", sizeSubquery);
       }
 
       // Rating filter
       if (selectedRatings.length > 0) {
         const minRating = Math.min(...selectedRatings);
         const ratingSubquery = `(SELECT product_id FROM reviews GROUP BY product_id HAVING AVG(rating) >= ${minRating})`;
-        query = query.filter("id", "in", new Raw(ratingSubquery));
+        query = query.filter("id", "in", ratingSubquery);
       }
 
       // Sorting
