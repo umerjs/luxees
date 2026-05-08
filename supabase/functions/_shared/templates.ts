@@ -80,7 +80,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       <div style="text-align: center;">
         <a href="/products" style="background-color: #1a1a2e; color: #ffffff; padding: 18px 45px; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 12px; display: inline-block; letter-spacing: 1px; text-transform: uppercase;">Explore Collection</a>
       </div>
-    `
+    `,
   },
   "Order Confirmation": {
     subject: "Order Confirmation: #{{orderNumber}} - {{company_name}}",
@@ -100,7 +100,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         </div>
       </div>
       <p style="color: #6a6a7a; font-size: 14px; text-align: center;">A notification will be sent immediately upon shipment.</p>
-    `
+    `,
   },
   "Order Shipped": {
     subject: "Your {{company_name}} Selection is on its Way: #{{orderNumber}}",
@@ -120,7 +120,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       </div>
       
       <p style="color: #6a6a7a; font-size: 14px; line-height: 1.6;">Our carrier will deliver your package to your specified address. Please ensure someone is available to receive this exceptional delivery.</p>
-    `
+    `,
   },
   "Order Delivered": {
     subject: "Delivered: Your {{company_name}} Order #{{orderNumber}}",
@@ -135,7 +135,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       </div>
       
       <p style="color: #6a6a7a; font-size: 14px;">Should you require any further assistance, our concierge team remains at your disposal.</p>
-    `
+    `,
   },
   "Verification Code": {
     subject: "Secure Access: {{code}}",
@@ -150,7 +150,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         
         <p style="color: #b5b5c0; font-size: 13px; line-height: 1.6;">This secure code is active for 10 minutes.<br>Please do not share this code with anyone including our staff.</p>
       </div>
-    `
+    `,
   },
   "Newsletter Welcome": {
     subject: "{{company_name}}: Welcome Aboard",
@@ -174,7 +174,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       <div style="margin-top: 40px; text-align: center;">
         <a href="/products" style="border: 1.5px solid #1a1a2e; color: #1a1a2e; padding: 15px 35px; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 10px; display: inline-block; letter-spacing: 2px; text-transform: uppercase;">View Recent Drops</a>
       </div>
-    `
+    `,
   },
   "Return Approved": {
     subject: "Return Request Approved: Order #{{orderNumber}}",
@@ -186,7 +186,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="color: #6a6a7a; font-size: 14px; line-height: 1.6;">Please ship the items back to us using the instructions provided. Once we receive and inspect the items, your refund will be processed.</p>
       </div>
       <p style="color: #8a8a9a; font-size: 14px; text-align: center;">Admin Notes: {{adminNotes}}</p>
-    `
+    `,
   },
   "Return Rejected": {
     subject: "Update on Your Return Request: Order #{{orderNumber}}",
@@ -198,7 +198,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="color: #6a6a7a; font-size: 14px; line-height: 1.6;">{{adminNotes}}</p>
       </div>
       <p style="color: #6a6a7a; font-size: 14px;">If you have any questions, please contact our support team.</p>
-    `
+    `,
   },
   "Return Completed": {
     subject: "Refund Processed: Order #{{orderNumber}}",
@@ -210,7 +210,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
         <p style="margin: 5px 0 0; color: #1a1a2e; font-size: 24px; font-weight: 600;">{{refundAmount}}</p>
       </div>
       <p style="color: #6a6a7a; font-size: 14px;">The funds should appear in your account within 5-10 business days depending on your bank.</p>
-    `
+    `,
   },
   "Job Application Received": {
     subject: "New Application: {{jobTitle}} - {{applicantName}}",
@@ -225,7 +225,7 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       </div>
       
       <p style="color: #6a6a7a; font-size: 14px;">Please review the application in the hiring portal.</p>
-    `
+    `,
   },
   "Admin Order Notification": {
     subject: "New Order Received: #{{orderNumber}}",
@@ -240,8 +240,8 @@ const fallbackTemplates: Record<string, { subject: string; body: string }> = {
       </div>
       
       <p style="color: #6a6a7a; font-size: 14px;">Please process this order in the admin dashboard.</p>
-    `
-  }
+    `,
+  },
 };
 
 export async function getSenderInfo(supabaseClient: SupabaseClient) {
@@ -257,14 +257,14 @@ export async function getSenderInfo(supabaseClient: SupabaseClient) {
 
   return {
     storeName: settingsMap.store_name || "Store",
-    senderEmail: settingsMap.sender_email || "onboarding@resend.dev"
+    senderEmail: settingsMap.sender_email || "onboarding@resend.dev",
   };
 }
 
 export async function renderEmail(
   supabaseClient: SupabaseClient,
   templateName: string,
-  variables: Record<string, string | number | undefined>
+  variables: Record<string, string | number | undefined>,
 ): Promise<{ subject: string; html: string }> {
   console.log(`Rendering elevated email for template: ${templateName}`);
 
@@ -314,7 +314,7 @@ export async function renderEmail(
 export async function renderSimpleEmail(
   supabaseClient: SupabaseClient,
   subject: string,
-  message: string
+  message: string,
 ): Promise<string> {
   const { storeName } = await getSenderInfo(supabaseClient);
   const year = new Date().getFullYear();

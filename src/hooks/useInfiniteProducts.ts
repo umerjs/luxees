@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Raw } from "@supabase/postgrest-js";
 
 interface UseInfiniteProductsOptions {
   categories?: string[];
@@ -36,25 +37,29 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
       selectedSizes,
     ],
     queryFn: async ({ pageParam = 0 }) => {
+      const from = pageParam * pageSize;
+      const to = from + pageSize - 1;
+
+      const activeCategories = categories.filter((c) => c && c !== "All");
+
       let query = supabase
         .from("products")
         .select("*", { count: "exact" });
 
-      // Category filter (case-insensitive)
-      const activeCategories = categories.filter((c) => c && c !== "All");
+      // Category filter: use IN for exact match
       if (activeCategories.length > 0) {
-        const orConditions = activeCategories
-          .map((cat) => `category.ilike.${cat}`)
-          .join(",");
-        query = query.or(orConditions);
+        query = query.in("category", activeCategories);
       }
 
-      // Search
+      // Search filter: OR across name, category, description
       if (searchQuery) {
         const safe = searchQuery.replace(/[,()]/g, " ");
-        query = query.or(
-          `name.ilike.%${safe}%,category.ilike.%${safe}%,description.ilike.%${safe}%`,
-        );
+        const searchConditions = [
+          `name.ilike.%${safe}%`,
+          `category.ilike.%${safe}%`,
+          `description.ilike.%${safe}%`,
+        ];
+        query = query.or(searchConditions.join(","));
       }
 
       // Price range
@@ -69,17 +74,21 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         query = query.eq("stock", 0);
       }
 
-      // Ratings (min selected)
-      if (selectedRatings.length > 0) {
-        query = query.gte("rating", Math.min(...selectedRatings));
-      }
-
-      // Sizes (overlap with array column)
+      // Size filter
       if (selectedSizes.length > 0) {
-        query = query.overlaps("sizes", selectedSizes);
+        const sizeList = selectedSizes.map((s) => `'${s}'`).join(", ");
+        const sizeSubquery = `(SELECT product_id FROM product_variants WHERE size IN (${sizeList}))`;
+        query = query.filter("id", "in", new Raw(sizeSubquery));
       }
 
-      // Sort
+      // Rating filter
+      if (selectedRatings.length > 0) {
+        const minRating = Math.min(...selectedRatings);
+        const ratingSubquery = `(SELECT product_id FROM reviews GROUP BY product_id HAVING AVG(rating) >= ${minRating})`;
+        query = query.filter("id", "in", new Raw(ratingSubquery));
+      }
+
+      // Sorting
       switch (sortBy) {
         case "price-low":
           query = query.order("price", { ascending: true });
@@ -97,11 +106,40 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
       }
 
       // Pagination
-      const from = pageParam * pageSize;
-      const to = from + pageSize - 1;
       query = query.range(from, to);
 
       const { data, error, count } = await query;
+
+      if (error) throw error;
+
+      return {
+        products: (data || []).map((p) => ({
+          ...p,
+          price: Number(p.price),
+        })),
+        totalCount: count || 0,
+        nextPage: data && data.length === pageSize ? pageParam + 1 : undefined,
+      };
+    },
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 0,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+export const useInfiniteProductsForCategory = (category: string) => {
+  return useInfiniteQuery({
+    queryKey: ["infinite-products-category", category],
+    queryFn: async ({ pageParam = 0 }) => {
+      const pageSize = 12;
+      const from = pageParam * pageSize;
+      const to = from + pageSize - 1;
+
+      const { data, error, count } = await supabase
+        .from("products")
+        .select("*", { count: "exact" })
+        .ilike("category", category)
+        .range(from, to);
 
       if (error) throw error;
 

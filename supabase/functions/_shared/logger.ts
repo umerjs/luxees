@@ -1,11 +1,11 @@
 /**
  * Structured Logger with Field Redaction
- * 
+ *
  * Provides structured logging with automatic redaction of sensitive fields
  * to prevent data leakage in production logs.
  */
 
-type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+type LogLevel = "debug" | "info" | "warn" | "error";
 
 interface LogContext {
   [key: string]: any;
@@ -33,7 +33,7 @@ const SENSITIVE_PATTERNS = [
 ];
 
 // Fields that should be partially redacted (show first/last chars)
-const PARTIAL_REDACT_FIELDS = ['email', 'phone', 'user_id', 'order_id'];
+const PARTIAL_REDACT_FIELDS = ["email", "phone", "user_id", "order_id"];
 
 // Maximum depth for object traversal
 const MAX_DEPTH = 5;
@@ -44,7 +44,7 @@ const MAX_DEPTH = 5;
 function redactValue(key: string, value: any, depth: number = 0): any {
   // Prevent infinite recursion
   if (depth > MAX_DEPTH) {
-    return '[Max Depth Reached]';
+    return "[Max Depth Reached]";
   }
 
   // Handle null/undefined
@@ -53,18 +53,18 @@ function redactValue(key: string, value: any, depth: number = 0): any {
   }
 
   // Check if key matches sensitive patterns
-  const isSensitive = SENSITIVE_PATTERNS.some(pattern => pattern.test(key));
+  const isSensitive = SENSITIVE_PATTERNS.some((pattern) => pattern.test(key));
   if (isSensitive) {
-    return '[REDACTED]';
+    return "[REDACTED]";
   }
 
   // Partial redaction for specific fields
   if (PARTIAL_REDACT_FIELDS.includes(key.toLowerCase())) {
     const str = String(value);
-    if (str.length <= 4) return '[REDACTED]';
-    if (key.toLowerCase() === 'email') {
-      const [local, domain] = str.split('@');
-      if (!domain) return '[REDACTED]';
+    if (str.length <= 4) return "[REDACTED]";
+    if (key.toLowerCase() === "email") {
+      const [local, domain] = str.split("@");
+      if (!domain) return "[REDACTED]";
       return `${local.substring(0, 2)}***@${domain}`;
     }
     // Show first 2 and last 2 characters for other fields
@@ -73,13 +73,13 @@ function redactValue(key: string, value: any, depth: number = 0): any {
 
   // Handle arrays
   if (Array.isArray(value)) {
-    return value.map((item, index) => 
-      redactValue(`${key}[${index}]`, item, depth + 1)
+    return value.map((item, index) =>
+      redactValue(`${key}[${index}]`, item, depth + 1),
     );
   }
 
   // Handle objects
-  if (typeof value === 'object') {
+  if (typeof value === "object") {
     const redacted: any = {};
     for (const [k, v] of Object.entries(value)) {
       redacted[k] = redactValue(k, v, depth + 1);
@@ -118,15 +118,21 @@ export class Logger {
 
   constructor(config: LoggerConfig) {
     this.serviceName = config.serviceName;
-    this.environment = config.environment || Deno.env.get('DENO_ENV') || 'production';
-    this.minLevel = config.minLevel || (this.environment === 'production' ? 'info' : 'debug');
+    this.environment =
+      config.environment || Deno.env.get("DENO_ENV") || "production";
+    this.minLevel =
+      config.minLevel || (this.environment === "production" ? "info" : "debug");
   }
 
   private shouldLog(level: LogLevel): boolean {
     return this.levelPriority[level] >= this.levelPriority[this.minLevel];
   }
 
-  private formatLog(level: LogLevel, message: string, context?: LogContext): string {
+  private formatLog(
+    level: LogLevel,
+    message: string,
+    context?: LogContext,
+  ): string {
     const timestamp = new Date().toISOString();
     const logEntry = {
       timestamp,
@@ -143,8 +149,8 @@ export class Logger {
    * Log debug message (development only by default)
    */
   debug(message: string, context?: LogContext): void {
-    if (this.shouldLog('debug')) {
-      console.log(this.formatLog('debug', message, context));
+    if (this.shouldLog("debug")) {
+      console.log(this.formatLog("debug", message, context));
     }
   }
 
@@ -152,8 +158,8 @@ export class Logger {
    * Log info message
    */
   info(message: string, context?: LogContext): void {
-    if (this.shouldLog('info')) {
-      console.log(this.formatLog('info', message, context));
+    if (this.shouldLog("info")) {
+      console.log(this.formatLog("info", message, context));
     }
   }
 
@@ -161,8 +167,8 @@ export class Logger {
    * Log warning message
    */
   warn(message: string, context?: LogContext): void {
-    if (this.shouldLog('warn')) {
-      console.warn(this.formatLog('warn', message, context));
+    if (this.shouldLog("warn")) {
+      console.warn(this.formatLog("warn", message, context));
     }
   }
 
@@ -170,16 +176,19 @@ export class Logger {
    * Log error message
    */
   error(message: string, error?: Error | unknown, context?: LogContext): void {
-    if (this.shouldLog('error')) {
+    if (this.shouldLog("error")) {
       const errorContext = {
         ...context,
-        error: error instanceof Error ? {
-          name: error.name,
-          message: error.message,
-          stack: error.stack,
-        } : error,
+        error:
+          error instanceof Error
+            ? {
+                name: error.name,
+                message: error.message,
+                stack: error.stack,
+              }
+            : error,
       };
-      console.error(this.formatLog('error', message, errorContext));
+      console.error(this.formatLog("error", message, errorContext));
     }
   }
 
@@ -213,8 +222,15 @@ export class Logger {
       originalMethods.warn(message, { ...additionalContext, ...context });
     };
 
-    childLogger.error = (message: string, error?: Error | unknown, context?: LogContext) => {
-      originalMethods.error(message, error, { ...additionalContext, ...context });
+    childLogger.error = (
+      message: string,
+      error?: Error | unknown,
+      context?: LogContext,
+    ) => {
+      originalMethods.error(message, error, {
+        ...additionalContext,
+        ...context,
+      });
     };
 
     return childLogger;
@@ -224,7 +240,10 @@ export class Logger {
 /**
  * Create a logger instance for an edge function
  */
-export function createLogger(serviceName: string, config?: Partial<LoggerConfig>): Logger {
+export function createLogger(
+  serviceName: string,
+  config?: Partial<LoggerConfig>,
+): Logger {
   return new Logger({
     serviceName,
     ...config,
