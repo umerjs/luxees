@@ -59,21 +59,19 @@ const NavItem = ({
   >
     <Link
       to={link.to}
-      className={`relative text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 py-2 group ${
-        link.highlight
+      className={`relative text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 py-2 group ${link.highlight
           ? "text-primary font-semibold"
           : isActive
             ? "text-foreground"
             : "text-muted-foreground hover:text-foreground"
-      }`}
+        }`}
     >
       {link.label}
 
       {/* Animated underline */}
       <span
-        className={`absolute -bottom-0.5 left-0 h-[1.5px] bg-gradient-to-r from-primary to-accent transition-all duration-300 ease-out ${
-          isActive ? "w-full" : "w-0 group-hover:w-full"
-        }`}
+        className={`absolute -bottom-0.5 left-0 h-[1.5px] bg-gradient-to-r from-primary to-accent transition-all duration-300 ease-out ${isActive ? "w-full" : "w-0 group-hover:w-full"
+          }`}
       />
 
       {/* Sale ping dot */}
@@ -161,11 +159,10 @@ const MobileLink = ({
     <Link
       to={to}
       onClick={onClick}
-      className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
-        highlight
+      className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${highlight
           ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
           : "text-foreground hover:bg-muted/60"
-      }`}
+        }`}
     >
       <span className="flex items-center gap-3">
         {icon && (
@@ -253,12 +250,11 @@ export const Navigation = () => {
   /* ── Navigation links ── */
   const navLinks: NavLink[] = useMemo(
     () => [
-      { to: "/", label: "Home" },
+      { to: "/products", label: "Products" },
       { to: "/products?category=men", label: "Men" },
       { to: "/products?category=women", label: "Women" },
       { to: "/sale", label: "Sale", highlight: true },
-      { to: "/products?category=accessories", label: "Accessories" },
-      { to: "/new-arrivals", label: "New Arrivals", badge: "New" },
+      { to: "/new-arrivals", label: "New Arrivals"},
     ],
     [],
   );
@@ -280,11 +276,10 @@ export const Navigation = () => {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`smart-nav sticky top-0 z-50 w-full transition-all duration-500 ${
-          scrolled
+        className={`smart-nav sticky top-0 z-50 w-full transition-all duration-500 ${scrolled
             ? "bg-background/80 backdrop-blur-2xl border-b border-border/40 shadow-sm"
             : "bg-background/60 backdrop-blur-md border-b border-transparent"
-        }`}
+          }`}
       >
         <div className="container mx-auto px-4 lg:px-6">
           <div className="flex h-16 lg:h-[72px] items-center justify-between">

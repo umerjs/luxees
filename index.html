@@ -7,7 +7,7 @@
 
   <!-- Flash prevention: Apply theme class before render -->
   <script>
-    (function() {
+    (function () {
       var stored = localStorage.getItem('luxee-theme');
       var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       if (stored === 'light' || (!stored && !prefersDark)) {

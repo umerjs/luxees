@@ -1,8 +1,8 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { createLogger } from '../_shared/logger.ts';
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { createLogger } from "../_shared/logger.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 const logger = createLogger('verify-email-code');
 

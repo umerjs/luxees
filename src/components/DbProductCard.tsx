@@ -85,13 +85,15 @@ export const DbProductCard = ({
       className="group relative flex h-full flex-col"
       aria-label={`${name} product card`}
     >
-      {/* IMAGE */}
-      <Link
-        to={productUrl}
-        className="relative block overflow-hidden rounded-2xl bg-muted/40 ring-1 ring-border/50 transition-all duration-500 group-hover:ring-foreground/20 group-hover:shadow-[0_20px_50px_-20px_hsl(var(--foreground)/0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label={`View details for ${name}`}
+      {/* IMAGE CONTAINER */}
+      <div
+        className="relative block overflow-hidden rounded-2xl bg-muted/40 ring-1 ring-border/50 transition-all duration-500 group-hover:ring-foreground/20 group-hover:shadow-[0_20px_50px_-20px_hsl(var(--foreground)/0.25)]"
       >
-        <div className="relative aspect-[4/5] overflow-hidden">
+        <Link
+          to={productUrl}
+          className="relative block aspect-[4/5] overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label={`View details for ${name}`}
+        >
           {imageLoading && (
             <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-muted/60 to-muted/30" />
           )}
@@ -119,10 +121,10 @@ export const DbProductCard = ({
             className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             aria-hidden="true"
           />
-        </div>
+        </Link>
 
         {/* Top-left badges */}
-        <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
+        <div className="pointer-events-none absolute left-2 top-2 z-10 flex flex-col items-start gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
           {discountPercent > 0 && (
             <span className="rounded-md bg-foreground px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-background shadow-sm sm:px-2 sm:text-[10px]">
               −{discountPercent}%
@@ -140,7 +142,7 @@ export const DbProductCard = ({
           onClick={handleToggleFavorite}
           disabled={loading || isTogglingFavorite}
           className={cn(
-            "absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 sm:right-3 sm:top-3 sm:h-9 sm:w-9",
+            "absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-300 sm:right-3 sm:top-3 sm:h-9 sm:w-9",
             "shadow-md hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             favoriteActive
@@ -161,7 +163,7 @@ export const DbProductCard = ({
         </button>
 
         {/* Quick action bar — always visible on touch, hover-reveal on desktop */}
-        <div className="absolute inset-x-2 bottom-2 flex items-center gap-1.5 opacity-100 transition-all duration-300 ease-out sm:inset-x-3 sm:bottom-3 sm:gap-2 lg:translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
+        <div className="absolute inset-x-2 bottom-2 z-10 flex items-center gap-1.5 opacity-100 transition-all duration-300 ease-out sm:inset-x-3 sm:bottom-3 sm:gap-2 lg:translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
           {onAddToCart && !isSoldOut && (
             <Button
               onClick={handleAddToCart}
@@ -193,7 +195,7 @@ export const DbProductCard = ({
         {/* Sold-out overlay */}
         {isSoldOut && (
           <div
-            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[2px]"
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-background/40 backdrop-blur-[2px]"
             aria-hidden="true"
           >
             <span className="rounded-full bg-foreground px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-background shadow-lg sm:px-5 sm:py-2 sm:text-[11px]">
@@ -201,7 +203,7 @@ export const DbProductCard = ({
             </span>
           </div>
         )}
-      </Link>
+      </div>
 
       {/* INFO */}
       <div className="flex flex-1 flex-col px-0.5 pt-3 sm:px-1 sm:pt-4">
