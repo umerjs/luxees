@@ -41,28 +41,103 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
 
       const activeCategories = categories.filter((c) => c && c !== "All");
 
+      // ── Size filter: fetch matching product IDs via a separate query ──
+      // PostgREST does not support raw SQL subqueries; we resolve IDs first.
+      let sizeProductIds: string[] | null = null;
+      if (selectedSizes.length > 0) {
+        const { data: variantData, error: variantError } = await supabase
+          .from("product_variants")
+          .select("product_id")
+          .in("size", selectedSizes);
+
+        if (variantError) throw variantError;
+
+        if (!variantData || variantData.length === 0) {
+          // No products match the selected sizes — return empty page
+          return { products: [], totalCount: 0, nextPage: undefined };
+        }
+
+        sizeProductIds = [
+          ...new Set(variantData.map((v) => v.product_id).filter(Boolean)),
+        ] as string[];
+      }
+
+      // ── Rating filter: fetch matching product IDs via RPC or separate query ──
+      let ratingProductIds: string[] | null = null;
+      if (selectedRatings.length > 0) {
+        const minRating = Math.min(...selectedRatings);
+        // Fetch all reviews with sufficient rating and aggregate client-side
+        const { data: reviewData, error: reviewError } = await supabase
+          .from("reviews")
+          .select("product_id, rating")
+          .gte("rating", minRating);
+
+        if (reviewError) throw reviewError;
+
+        if (!reviewData || reviewData.length === 0) {
+          return { products: [], totalCount: 0, nextPage: undefined };
+        }
+
+        // Group by product_id and compute average rating
+        const ratingMap = new Map<string, { sum: number; count: number }>();
+        for (const r of reviewData) {
+          if (!r.product_id) continue;
+          const entry = ratingMap.get(r.product_id) ?? { sum: 0, count: 0 };
+          entry.sum += r.rating ?? 0;
+          entry.count += 1;
+          ratingMap.set(r.product_id, entry);
+        }
+
+        ratingProductIds = [...ratingMap.entries()]
+          .filter(([, { sum, count }]) => sum / count >= minRating)
+          .map(([id]) => id);
+
+        if (ratingProductIds.length === 0) {
+          return { products: [], totalCount: 0, nextPage: undefined };
+        }
+      }
+
+      // ── Intersect size and rating ID sets if both are active ──
+      let productIdFilter: string[] | null = null;
+      if (sizeProductIds && ratingProductIds) {
+        const ratingSet = new Set(ratingProductIds);
+        productIdFilter = sizeProductIds.filter((id) => ratingSet.has(id));
+        if (productIdFilter.length === 0) {
+          return { products: [], totalCount: 0, nextPage: undefined };
+        }
+      } else if (sizeProductIds) {
+        productIdFilter = sizeProductIds;
+      } else if (ratingProductIds) {
+        productIdFilter = ratingProductIds;
+      }
+
+      // ── Build main products query ──
       let query = supabase
         .from("products")
         .select("*", { count: "exact" });
 
-      // Category filter: use IN for exact match
+      // Category filter: ilike with trailing wildcard handles "Men" → "Mens" etc.
       if (activeCategories.length > 0) {
-        query = query.in("category", activeCategories);
+        const categoryConditions = activeCategories
+          .map((c) => `category.ilike.${c.replace(/[,()]/g, " ")}%`)
+          .join(",");
+        query = query.or(categoryConditions);
       }
 
       // Search filter: OR across name, category, description
       if (searchQuery) {
         const safe = searchQuery.replace(/[,()]/g, " ");
-        const searchConditions = [
-          `name.ilike.%${safe}%`,
-          `category.ilike.%${safe}%`,
-          `description.ilike.%${safe}%`,
-        ];
-        query = query.or(searchConditions.join(","));
+        query = query.or(
+          [
+            `name.ilike.%${safe}%`,
+            `category.ilike.%${safe}%`,
+            `description.ilike.%${safe}%`,
+          ].join(","),
+        );
       }
 
-      // Price range
-      if (priceRange && (priceRange[0] > 0 || priceRange[1] < 100000)) {
+      // Price range — only apply when the slider has actually been moved
+      if (priceRange && (priceRange[0] > 0 || priceRange[1] < 50000)) {
         query = query.gte("price", priceRange[0]).lte("price", priceRange[1]);
       }
 
@@ -73,18 +148,9 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         query = query.eq("stock", 0);
       }
 
-      // Size filter
-      if (selectedSizes.length > 0) {
-        const sizeList = selectedSizes.map((s) => `'${s}'`).join(", ");
-        const sizeSubquery = `(SELECT product_id FROM product_variants WHERE size IN (${sizeList}))`;
-        query = query.filter("id", "in", sizeSubquery);
-      }
-
-      // Rating filter
-      if (selectedRatings.length > 0) {
-        const minRating = Math.min(...selectedRatings);
-        const ratingSubquery = `(SELECT product_id FROM reviews GROUP BY product_id HAVING AVG(rating) >= ${minRating})`;
-        query = query.filter("id", "in", ratingSubquery);
+      // Size / rating ID filter (resolved above)
+      if (productIdFilter) {
+        query = query.in("id", productIdFilter);
       }
 
       // Sorting
@@ -137,7 +203,7 @@ export const useInfiniteProductsForCategory = (category: string) => {
       const { data, error, count } = await supabase
         .from("products")
         .select("*", { count: "exact" })
-        .ilike("category", category)
+        .ilike("category", `${category}%`)
         .range(from, to);
 
       if (error) throw error;

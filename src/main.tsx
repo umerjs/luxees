@@ -2,6 +2,8 @@ import { createRoot } from "react-dom/client";
 import { AbilityProvider } from "@/contexts/AbilityContext";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CartProvider } from "@/contexts/CartContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import {
   NotificationProvider,
   NotificationPermissionBanner,
@@ -33,15 +35,19 @@ if ("serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>
-    <AuthProvider>
-      <AbilityProvider>
-        <AdminAuthProvider>
-          <NotificationProvider>
-            <NotificationPermissionBanner />
-            <App />
-          </NotificationProvider>
-        </AdminAuthProvider>
-      </AbilityProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <CartProvider>
+          <AbilityProvider>
+            <AdminAuthProvider>
+              <NotificationProvider>
+                <NotificationPermissionBanner />
+                <App />
+              </NotificationProvider>
+            </AdminAuthProvider>
+          </AbilityProvider>
+        </CartProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </ErrorBoundary>,
 );

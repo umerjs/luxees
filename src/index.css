@@ -1,133 +1,132 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Cozy Input & Select ─────────────────────────────────────────────────── */
-.input-cozy,
-.select-cozy {
-  @apply w-full px-4 py-3 bg-white/70 backdrop-blur-md border border-amber-200 rounded-xl shadow-md hover:shadow-lg placeholder:text-gray-400 text-gray-800 transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500 disabled:opacity-60 disabled:cursor-not-allowed;
+/* ─── Premium Input & Select ──────────────────────────────────────────────── */
+.input-luxury,
+.select-luxury {
+  @apply w-full px-4 py-3 bg-background border border-border rounded-xl shadow-sm hover:shadow-md placeholder:text-muted-foreground text-foreground transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:opacity-60 disabled:cursor-not-allowed;
 }
 
-.input-cozy[type="email"],
-.input-cozy[type="tel"] {
-  @apply border-amber-200 focus:ring-amber-400 focus:border-amber-500;
+.input-luxury[type="email"],
+.input-luxury[type="tel"] {
+  @apply border-border focus:ring-primary/30 focus:border-primary;
 }
 
-.select-cozy {
+.select-luxury {
   @apply appearance-none bg-[length:16px_16px] bg-[position:right_1rem_center] bg-no-repeat;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f59e0b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23d4af37' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
 }
 
 /* ─── Design System — All colors MUST be HSL ─────────────────────────────── */
 
 @layer base {
   :root {
-    /* ── Core Palette ── */
-    --background: 28 40% 98%;
-    --foreground: 28 15% 15%;
+    /* ── Premium Dark Luxury Palette ── */
+    --background: 0 0% 9%;
+    --foreground: 0 0% 95%;
 
-    --card: 30 50% 98%;
-    --card-foreground: 28 15% 15%;
+    --card: 0 0% 11%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 30 50% 98%;
-    --popover-foreground: 28 15% 15%;
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 25 85% 58%;
-    --primary-foreground: 30 50% 98%;
+    --primary: 45 90% 55%;
+    --primary-foreground: 0 0% 10%;
 
-    --secondary: 30 40% 94%;
-    --secondary-foreground: 28 15% 15%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 90%;
 
-    --muted: 30 35% 92%;
-    --muted-foreground: 28 12% 42%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 55%;
 
-    --accent: 35 75% 62%;
-    --accent-foreground: 30 50% 98%;
+    --accent: 45 85% 50%;
+    --accent-foreground: 0 0% 10%;
 
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 30 50% 98%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 30 30% 88%;
-    --input: 30 30% 88%;
-    --ring: 25 85% 58%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 45 90% 55%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     /* ── Sidebar ── */
-    --sidebar-background: 30 50% 98%;
-    --sidebar-foreground: 28 15% 15%;
-    --sidebar-primary: 25 85% 58%;
-    --sidebar-primary-foreground: 30 50% 98%;
-    --sidebar-accent: 35 75% 62%;
-    --sidebar-accent-foreground: 30 50% 98%;
-    --sidebar-border: 30 30% 88%;
-    --sidebar-ring: 25 85% 58%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 45 90% 55%;
+    --sidebar-primary-foreground: 0 0% 10%;
+    --sidebar-accent: 45 85% 50%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 45 90% 55%;
 
-    /* ── Cozy 2025 Extended Tokens ── */
-    --primary-glow: 25 95% 72%;
-    --secondary-glow: 35 80% 75%;
-    --tertiary: 20 70% 55%;
-    --warm-cream: 40 50% 96%;
-    --soft-peach: 25 70% 88%;
+    /* ── Luxury Extended Tokens ── */
+    --primary-glow: 45 100% 65%;
+    --secondary-glow: 45 90% 60%;
+    --tertiary: 0 0% 20%;
+    --luxury-silver: 0 0% 75%;
+    --luxury-charcoal: 0 0% 15%;
 
-    /* ── Gradients ── */
+    /* ── Luxury Gradients ── */
     --gradient-primary: linear-gradient(
       135deg,
-      hsl(25 85% 58%) 0%,
-      hsl(35 75% 62%) 100%
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
     );
     --gradient-secondary: linear-gradient(
       135deg,
-      hsl(35 75% 62%) 0%,
-      hsl(45 70% 65%) 100%
+      hsl(0 0% 15%) 0%,
+      hsl(0 0% 12%) 100%
     );
     --gradient-hero: linear-gradient(
       135deg,
-      hsl(25 85% 58% / 0.08) 0%,
-      hsl(35 75% 62% / 0.08) 100%
+      hsl(45 90% 55% / 0.08) 0%,
+      hsl(0 0% 10% / 0.1) 100%
     );
     --gradient-card: linear-gradient(
       135deg,
-      hsl(30 50% 98%) 0%,
-      hsl(28 45% 97%) 100%
+      hsl(0 0% 11%) 0%,
+      hsl(0 0% 13%) 100%
     );
-    --gradient-warm: linear-gradient(
+    --gradient-luxury: linear-gradient(
       180deg,
-      hsl(28 40% 98%) 0%,
-      hsl(30 50% 96%) 50%,
-      hsl(35 45% 95%) 100%
+      hsl(0 0% 9%) 0%,
+      hsl(0 0% 11%) 100%
     );
     --gradient-surface: linear-gradient(
       180deg,
-      hsl(30 50% 99%) 0%,
-      hsl(28 40% 98%) 100%
+      hsl(0 0% 10%) 0%,
+      hsl(0 0% 9%) 100%
     );
     --sale-gradient: linear-gradient(
       135deg,
       hsl(0 85% 55%) 0%,
-      hsl(25 90% 55%) 50%,
-      hsl(35 90% 55%) 100%
+      hsl(15 90% 55%) 100%
     );
     --promo-gradient: linear-gradient(
       135deg,
-      hsl(25 85% 58%) 0%,
-      hsl(35 75% 62%) 100%
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
     );
 
     /* ── Glass ── */
-    --glass-bg: hsl(30 50% 98% / 0.85);
-    --glass-border: hsl(30 30% 88% / 0.3);
+    --glass-bg: hsl(0 0% 11% / 0.9);
+    --glass-border: hsl(0 0% 20% / 0.5);
 
     /* ── Shadows ── */
-    --shadow-xs: 0 1px 6px hsl(28 25% 25% / 0.04);
-    --shadow-sm: 0 2px 12px hsl(28 25% 25% / 0.06);
-    --shadow-md: 0 4px 20px hsl(28 25% 25% / 0.1);
-    --shadow-lg: 0 8px 36px hsl(28 25% 25% / 0.14);
-    --shadow-xl: 0 16px 56px hsl(28 25% 25% / 0.18);
-    --shadow-glow: 0 0 32px hsl(25 85% 58% / 0.3);
-    --shadow-glow-lg: 0 0 56px hsl(25 85% 58% / 0.4);
-    --shadow-soft: 0 4px 24px hsl(25 70% 70% / 0.2);
-    --shadow-card: 0 2px 16px hsl(28 30% 30% / 0.08);
+    --shadow-xs: 0 1px 3px hsl(0 0% 0% / 0.3);
+    --shadow-sm: 0 2px 8px hsl(0 0% 0% / 0.4);
+    --shadow-md: 0 4px 16px hsl(0 0% 0% / 0.5);
+    --shadow-lg: 0 8px 32px hsl(0 0% 0% / 0.6);
+    --shadow-xl: 0 16px 48px hsl(0 0% 0% / 0.7);
+    --shadow-glow: 0 0 24px hsl(45 90% 55% / 0.25);
+    --shadow-glow-lg: 0 0 40px hsl(45 90% 55% / 0.35);
+    --shadow-soft: 0 4px 20px hsl(0 0% 0% / 0.5);
+    --shadow-card: 0 2px 12px hsl(0 0% 0% / 0.4);
 
     /* ── Transitions ── */
     --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -139,13 +138,13 @@
     /* ── Admin Panel Tokens ── */
     --admin-gradient-primary: linear-gradient(
       135deg,
-      hsl(25 85% 58%) 0%,
-      hsl(35 75% 62%) 100%
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
     );
     --admin-gradient-secondary: linear-gradient(
       135deg,
-      hsl(35 75% 62%) 0%,
-      hsl(45 70% 65%) 100%
+      hsl(0 0% 15%) 0%,
+      hsl(0 0% 12%) 100%
     );
     --admin-gradient-success: linear-gradient(
       135deg,
@@ -155,7 +154,7 @@
     --admin-gradient-warning: linear-gradient(
       135deg,
       hsl(45 90% 55%) 0%,
-      hsl(35 85% 55%) 100%
+      hsl(45 85% 50%) 100%
     );
     --admin-gradient-danger: linear-gradient(
       135deg,
@@ -167,100 +166,158 @@
       hsl(199 85% 55%) 0%,
       hsl(180 75% 50%) 100%
     );
-    --admin-bg: linear-gradient(
-      180deg,
-      hsl(28 40% 98%) 0%,
-      hsl(30 50% 96%) 50%,
-      hsl(35 45% 95%) 100%
-    );
-    --admin-card: hsl(0 0% 100%);
-    --admin-shadow: 0 4px 24px hsl(25 25% 25% / 0.06);
-    --admin-shadow-lg: 0 12px 48px hsl(25 25% 25% / 0.1);
+    --admin-bg: linear-gradient(180deg, hsl(0 0% 9%) 0%, hsl(0 0% 11%) 100%);
+    --admin-card: hsl(0 0% 11%);
+    --admin-shadow: 0 4px 20px hsl(0 0% 0% / 0.5);
+    --admin-shadow-lg: 0 12px 40px hsl(0 0% 0% / 0.6);
   }
 
-  /* ─── Dark Mode ────────────────────────────────────────────────────────── */
-  .dark {
-    --background: 220 20% 10%;
-    --foreground: 220 15% 93%;
+  /* ─── Light Mode (Optional Override) ────────────────────────────────────────── */
+  .light {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 10%;
 
-    --card: 220 18% 13%;
-    --card-foreground: 220 15% 93%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
 
-    --popover: 220 18% 13%;
-    --popover-foreground: 220 15% 93%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
 
-    --primary: 30 90% 55%;
-    --primary-foreground: 220 20% 8%;
+    --primary: 45 90% 55%;
+    --primary-foreground: 0 0% 10%;
 
-    --secondary: 220 15% 18%;
-    --secondary-foreground: 220 15% 85%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 220 15% 18%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 45%;
 
-    --accent: 35 80% 55%;
-    --accent-foreground: 220 20% 8%;
+    --accent: 45 85% 50%;
+    --accent-foreground: 0 0% 10%;
 
-    --destructive: 0 65% 55%;
+    --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 20%;
-    --input: 220 15% 20%;
-    --ring: 30 90% 55%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 45 90% 55%;
 
-    /* ── Sidebar dark ── */
-    --sidebar-background: 220 18% 11%;
-    --sidebar-foreground: 220 15% 93%;
-    --sidebar-primary: 30 90% 55%;
-    --sidebar-primary-foreground: 220 20% 8%;
-    --sidebar-accent: 35 80% 55%;
-    --sidebar-accent-foreground: 220 20% 8%;
-    --sidebar-border: 220 15% 20%;
-    --sidebar-ring: 30 90% 55%;
+    /* ── Sidebar light ── */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 10%;
+    --sidebar-primary: 45 90% 55%;
+    --sidebar-primary-foreground: 0 0% 10%;
+    --sidebar-accent: 45 85% 50%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 45 90% 55%;
 
-    /* ── Dark Gradients ── */
+    /* ── Light Extended Tokens ── */
+    --primary-glow: 45 100% 65%;
+    --secondary-glow: 45 90% 60%;
+    --tertiary: 0 0% 90%;
+    --luxury-silver: 0 0% 95%;
+    --luxury-charcoal: 0 0% 25%;
+
+    /* ── Light Gradients ── */
+    --gradient-primary: linear-gradient(
+      135deg,
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
+    );
+    --gradient-secondary: linear-gradient(
+      135deg,
+      hsl(0 0% 90%) 0%,
+      hsl(0 0% 85%) 100%
+    );
     --gradient-hero: linear-gradient(
       135deg,
-      hsl(30 90% 55% / 0.1) 0%,
-      hsl(35 80% 55% / 0.1) 100%
+      hsl(0 0% 10% / 0.05) 0%,
+      hsl(45 90% 55% / 0.05) 100%
     );
     --gradient-card: linear-gradient(
       135deg,
-      hsl(220 18% 13%) 0%,
-      hsl(220 18% 15%) 100%
+      hsl(0 0% 100%) 0%,
+      hsl(0 0% 99%) 100%
     );
-    --gradient-warm: linear-gradient(
+    --gradient-luxury: linear-gradient(
       180deg,
-      hsl(220 20% 10%) 0%,
-      hsl(220 18% 12%) 50%,
-      hsl(220 18% 13%) 100%
+      hsl(0 0% 98%) 0%,
+      hsl(0 0% 96%) 100%
     );
     --gradient-surface: linear-gradient(
       180deg,
-      hsl(220 20% 11%) 0%,
-      hsl(220 20% 10%) 100%
+      hsl(0 0% 100%) 0%,
+      hsl(0 0% 98%) 100%
+    );
+    --sale-gradient: linear-gradient(
+      135deg,
+      hsl(0 85% 55%) 0%,
+      hsl(15 90% 55%) 100%
+    );
+    --promo-gradient: linear-gradient(
+      135deg,
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
     );
 
-    /* ── Dark Glass ── */
-    --glass-bg: hsl(220 18% 13% / 0.9);
-    --glass-border: hsl(220 15% 20% / 0.4);
+    /* ── Light Glass ── */
+    --glass-bg: hsl(0 0% 100% / 0.9);
+    --glass-border: hsl(0 0% 90% / 0.4);
 
-    /* ── Dark Shadows ── */
-    --shadow-glow: 0 0 32px hsl(30 90% 55% / 0.3);
-    --shadow-glow-lg: 0 0 56px hsl(30 90% 55% / 0.4);
-    --shadow-soft: 0 4px 24px hsl(220 30% 5% / 0.4);
-    --shadow-card: 0 2px 16px hsl(220 30% 5% / 0.3);
+    /* ── Light Shadows ── */
+    --shadow-xs: 0 1px 3px hsl(0 0% 0% / 0.05);
+    --shadow-sm: 0 2px 8px hsl(0 0% 0% / 0.08);
+    --shadow-md: 0 4px 16px hsl(0 0% 0% / 0.1);
+    --shadow-lg: 0 8px 32px hsl(0 0% 0% / 0.12);
+    --shadow-xl: 0 16px 48px hsl(0 0% 0% / 0.15);
+    --shadow-glow: 0 0 24px hsl(45 90% 55% / 0.25);
+    --shadow-glow-lg: 0 0 40px hsl(45 90% 55% / 0.35);
+    --shadow-soft: 0 4px 20px hsl(0 0% 0% / 0.1);
+    --shadow-card: 0 2px 12px hsl(0 0% 0% / 0.06);
 
-    /* ── Admin Panel Dark ── */
-    --admin-bg: linear-gradient(
-      180deg,
-      hsl(220 20% 10%) 0%,
-      hsl(220 18% 12%) 50%,
-      hsl(220 18% 13%) 100%
+    /* ── Transitions (same as dark) ── */
+    --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --transition-slow: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* ── Admin Panel Gradients (Light) ── */
+    --admin-gradient-primary: linear-gradient(
+      135deg,
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
     );
-    --admin-card: hsl(220 18% 13%);
-    --admin-shadow: 0 4px 24px hsl(220 30% 5% / 0.4);
-    --admin-shadow-lg: 0 12px 48px hsl(220 30% 5% / 0.5);
+    --admin-gradient-secondary: linear-gradient(
+      135deg,
+      hsl(0 0% 90%) 0%,
+      hsl(0 0% 85%) 100%
+    );
+    --admin-gradient-success: linear-gradient(
+      135deg,
+      hsl(142 70% 45%) 0%,
+      hsl(142 60% 55%) 100%
+    );
+    --admin-gradient-warning: linear-gradient(
+      135deg,
+      hsl(45 90% 55%) 0%,
+      hsl(45 85% 50%) 100%
+    );
+    --admin-gradient-danger: linear-gradient(
+      135deg,
+      hsl(0 75% 55%) 0%,
+      hsl(350 70% 50%) 100%
+    );
+    --admin-gradient-info: linear-gradient(
+      135deg,
+      hsl(199 85% 55%) 0%,
+      hsl(180 75% 50%) 100%
+    );
+    --admin-bg: linear-gradient(180deg, hsl(0 0% 98%) 0%, hsl(0 0% 96%) 100%);
+    --admin-card: hsl(0 0% 100%);
+    --admin-shadow: 0 4px 20px hsl(0 0% 0% / 0.08);
+    --admin-shadow-lg: 0 12px 40px hsl(0 0% 0% / 0.12);
   }
 }
 
@@ -381,23 +438,31 @@
 
   /* ── Custom Scrollbar ── */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
     @apply bg-secondary;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full;
+    @apply bg-muted-foreground/40 rounded-full;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+    @apply bg-muted-foreground/60;
   }
 }
 
 /* ─── Utility Classes ─────────────────────────────────────────────────────── */
 @layer utilities {
-  /* ── Gradient Backgrounds ── */
+  /* ── Page Shell ── */
+  .page-wrapper {
+    @apply min-h-screen flex flex-col bg-background text-foreground;
+  }
+
+  .section-container {
+    @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
   .hero-gradient {
     background: var(--gradient-hero);
   }
@@ -410,8 +475,8 @@
   .gradient-card {
     background: var(--gradient-card);
   }
-  .gradient-warm {
-    background: var(--gradient-warm);
+  .gradient-luxury {
+    background: var(--gradient-luxury);
   }
   .gradient-surface {
     background: var(--gradient-surface);
@@ -453,8 +518,8 @@
     border-bottom: 1px solid var(--glass-border);
   }
 
-  /* ── Cards ── */
-  .cozy-card {
+  /* ── Premium Cards ── */
+  .luxury-card {
     background: var(--gradient-card);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius);
@@ -462,9 +527,9 @@
     transition: var(--transition-smooth);
   }
 
-  .cozy-card:hover {
+  .luxury-card:hover {
     box-shadow: var(--shadow-lg);
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 
   .card-modern {
@@ -476,7 +541,7 @@
 
   .card-modern:hover {
     box-shadow: var(--shadow-lg);
-    transform: translateY(-8px) scale(1.02) translateZ(0);
+    transform: translateY(-6px) scale(1.01) translateZ(0);
   }
 
   /* ── Shadows ── */
@@ -490,16 +555,16 @@
     box-shadow: var(--shadow-glow-lg);
   }
 
-  /* ── Buttons ── */
+  /* ── Premium Buttons ── */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-primary-foreground transition-all;
     background: var(--gradient-primary);
     box-shadow: var(--shadow-soft);
   }
 
   .btn-primary:hover {
     box-shadow: var(--shadow-glow);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .btn-outline {
@@ -508,7 +573,7 @@
 
   .btn-outline:hover {
     @apply bg-primary text-primary-foreground;
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .btn-glow {
@@ -519,16 +584,16 @@
 
   .btn-glow:hover {
     box-shadow: var(--shadow-glow-lg);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
-  /* ── Hover Lift ── */
+  /* ── Hover Effects ── */
   .hover-lift {
     transition: var(--transition-spring);
   }
 
   .hover-lift:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
   }
 
   /* ── GPU Acceleration ── */
@@ -562,11 +627,13 @@
   }
 
   .badge-new {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-teal-500 to-emerald-500;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold;
+    background: linear-gradient(135deg, hsl(45 90% 55%), hsl(45 85% 50%));
+    color: hsl(0 0% 10%);
   }
 
   .badge-promo {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-white;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-primary-foreground;
     background: var(--promo-gradient);
   }
 
@@ -767,7 +834,7 @@
       box-shadow: var(--shadow-md);
     }
 
-    .cozy-card:hover,
+    .luxury-card:hover,
     .hover-lift:hover,
     .btn-primary:hover,
     .btn-outline:hover,

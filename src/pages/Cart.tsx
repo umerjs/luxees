@@ -30,7 +30,6 @@ const Cart = () => {
     cartCount,
   } = useCart();
 
-  const shipping = 0;
   const total = subtotal;
 
   const handleCheckout = () => {
@@ -39,7 +38,7 @@ const Cart = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+      <div className="page-wrapper">
         <Navigation />
         <CartSkeleton />
         <Footer />
@@ -48,7 +47,7 @@ const Cart = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="page-wrapper">
       <SEOHead
         title="Your Shopping Collection | LUXE"
         description="Review and manage your curated selection of luxury fashion pieces before proceeding to secure checkout."
@@ -61,14 +60,14 @@ const Cart = () => {
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col sm:flex-row sm:items-end gap-4 mb-10 md:mb-12"
         >
-          <div className="p-4 bg-amber-600 text-white rounded-2xl shadow-lg shadow-amber-600/20">
-            <ShoppingBag className="h-7 w-7" />
+          <div className="p-4 gradient-primary rounded-2xl shadow-lg shadow-primary/20">
+            <ShoppingBag className="h-7 w-7 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-foreground">
               Your Collection
             </h1>
-            <p className="text-slate-500 font-medium mt-1">
+            <p className="text-muted-foreground font-medium mt-1">
               {cartCount} exquisite {cartCount === 1 ? "piece" : "pieces"} curated
             </p>
           </div>
@@ -87,11 +86,12 @@ const Cart = () => {
             />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 lg:gap-12">
-            {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-6">
+          /* Fixed grid: items left (2fr), summary right (1fr) */
+          <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 lg:gap-12 items-start">
+            {/* Cart Items Column */}
+            <div className="space-y-4">
               <AnimatePresence mode="popLayout">
-                {cartItems.map((item, index) => {
+                {cartItems.map((item) => {
                   if (!item.product) return null;
                   const itemPrice =
                     (Number(item.product.price) || 0) +
@@ -106,9 +106,10 @@ const Cart = () => {
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20, scale: 0.95 }}
                       transition={{ duration: 0.3 }}
-                      className="flex gap-6 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm hover:shadow-md transition-all group overflow-hidden relative"
+                      className="flex gap-4 sm:gap-6 p-4 sm:p-6 bg-card border border-border rounded-2xl sm:rounded-3xl shadow-sm hover:shadow-md hover:border-border/80 transition-all group overflow-hidden"
                     >
-                      <div className="w-32 h-44 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800 flex-shrink-0 border border-slate-100 dark:border-slate-700 shadow-inner">
+                      {/* Product image */}
+                      <div className="w-24 h-32 sm:w-32 sm:h-44 overflow-hidden rounded-xl sm:rounded-2xl bg-muted flex-shrink-0 border border-border shadow-inner">
                         <img
                           src={item.product.image_url || "/placeholder.png"}
                           alt={item.product.name}
@@ -117,13 +118,13 @@ const Cart = () => {
                         />
                       </div>
 
-                      <div className="flex-1 flex flex-col justify-between py-1">
+                      <div className="flex-1 flex flex-col justify-between py-1 min-w-0">
                         <div className="space-y-2">
-                          <div className="flex justify-between items-start gap-4">
-                            <h3 className="font-bold text-xl text-slate-900 dark:text-white group-hover:text-amber-600 transition-colors uppercase tracking-tight line-clamp-1">
+                          <div className="flex justify-between items-start gap-3">
+                            <h3 className="font-bold text-base sm:text-xl text-foreground group-hover:text-primary transition-colors uppercase tracking-tight line-clamp-2">
                               {item.product.name}
                             </h3>
-                            <p className="font-bold text-xl text-amber-600">
+                            <p className="font-bold text-base sm:text-xl text-primary flex-shrink-0">
                               {formatCurrency(itemTotal)}
                             </p>
                           </div>
@@ -131,60 +132,62 @@ const Cart = () => {
                           <div className="flex flex-wrap gap-2">
                             <Badge
                               variant="outline"
-                              className="rounded-full px-3 py-1 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-xs text-slate-500"
+                              className="rounded-full px-3 py-1 bg-muted/60 border-border text-xs text-muted-foreground"
                             >
                               {item.product.category || "Collection"}
                             </Badge>
                             {item.variant?.size && (
                               <Badge
                                 variant="outline"
-                                className="rounded-full px-3 py-1 bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800 text-xs text-amber-600"
+                                className="rounded-full px-3 py-1 bg-primary/10 border-primary/20 text-xs text-primary"
                               >
                                 Size: {item.variant.size}
                               </Badge>
                             )}
                           </div>
 
-                          <p className="text-sm text-slate-400 font-medium">
+                          <p className="text-sm text-muted-foreground">
                             Unit Price: {formatCurrency(itemPrice)}
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-between mt-auto">
-                          <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
+                        <div className="flex items-center justify-between mt-auto pt-3">
+                          {/* Quantity stepper */}
+                          <div className="flex items-center bg-muted rounded-xl p-1 border border-border">
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-9 w-9 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors"
+                              className="h-8 w-8 sm:h-9 sm:w-9 hover:bg-background rounded-lg transition-colors"
                               onClick={() =>
                                 updateQuantity(item.id, item.quantity - 1)
                               }
                               disabled={item.quantity <= 1}
                             >
-                              <Minus className="h-4 w-4" />
+                              <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </Button>
-                            <span className="w-12 text-center font-bold text-base">
+                            <span className="w-10 sm:w-12 text-center font-bold text-sm sm:text-base">
                               {item.quantity}
                             </span>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-9 w-9 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-colors"
+                              className="h-8 w-8 sm:h-9 sm:w-9 hover:bg-background rounded-lg transition-colors"
                               onClick={() =>
                                 updateQuantity(item.id, item.quantity + 1)
                               }
                             >
-                              <Plus className="h-4 w-4" />
+                              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </Button>
                           </div>
 
+                          {/* Remove */}
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-xl transition-all"
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
                             onClick={() => removeFromCart(item.id)}
                           >
-                            <Trash2 className="h-4 w-4 mr-2" />
+                            <Trash2 className="h-4 w-4 mr-1.5" />
                             <span className="font-bold uppercase tracking-widest text-[10px]">
                               Remove
                             </span>
@@ -197,46 +200,44 @@ const Cart = () => {
               </AnimatePresence>
             </div>
 
-            {/* Order Summary */}
-            <div className="lg:col-span-1">
+            {/* Order Summary — sticky sidebar */}
+            <div className="lg:sticky lg:top-24">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[32px] p-8 sticky top-24 shadow-xl shadow-slate-200/50 dark:shadow-none"
+                className="bg-card border border-border rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 shadow-xl"
               >
                 <div className="flex items-center justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="text-2xl font-display font-bold">Summary</h2>
-                    <p className="text-sm text-slate-500 mt-1">
-                      Review totals before confirming your selection.
+                    <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground">Summary</h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Review totals before confirming.
                     </p>
                   </div>
-                  <span className="text-sm font-semibold text-slate-500">
+                  <span className="text-sm font-semibold text-muted-foreground">
                     {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
                   </span>
                 </div>
 
-                <div className="space-y-5 mb-8">
+                <div className="space-y-4 mb-8">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500 font-medium">Subtotal</span>
-                    <span className="font-bold text-lg">
+                    <span className="text-muted-foreground font-medium">Subtotal</span>
+                    <span className="font-bold text-lg text-foreground">
                       {formatCurrency(subtotal)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500 font-medium">Delivery</span>
-                    <span className="font-bold text-lg">
-                      <span className="text-amber-600 font-bold">
-                        Calculated at checkout
-                      </span>
+                    <span className="text-muted-foreground font-medium">Delivery</span>
+                    <span className="text-sm font-semibold text-primary">
+                      Calculated at checkout
                     </span>
                   </div>
-                  <div className="h-px bg-slate-100 dark:bg-slate-800 my-2" />
+                  <div className="h-px bg-border my-2" />
                   <div className="flex justify-between items-end pt-2">
-                    <span className="font-bold text-2xl tracking-tighter">
+                    <span className="font-bold text-xl tracking-tighter text-foreground">
                       Grand Total
                     </span>
-                    <span className="font-display font-bold text-3xl text-amber-600">
+                    <span className="font-display font-bold text-2xl sm:text-3xl text-primary">
                       {formatCurrency(total)}
                     </span>
                   </div>
@@ -244,27 +245,27 @@ const Cart = () => {
 
                 <Button
                   size="lg"
-                  className="w-full h-16 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-lg font-bold shadow-lg shadow-amber-600/30 transition-all active:scale-[0.98]"
+                  className="w-full h-14 sm:h-16 rounded-2xl gradient-primary text-primary-foreground text-base sm:text-lg font-bold shadow-lg shadow-primary/20 transition-all hover:shadow-glow active:scale-[0.98] border-0"
                   onClick={handleCheckout}
                 >
                   Confirm Selection
-                  <ArrowRight className="ml-3 h-6 w-6" />
+                  <ArrowRight className="ml-3 h-5 w-5 sm:h-6 sm:w-6" />
                 </Button>
 
-                <div className="mt-8 flex flex-col items-center gap-4 text-xs text-slate-500 font-medium">
+                <div className="mt-6 flex flex-col items-center gap-3 text-xs text-muted-foreground">
                   {subtotal >= 5000 ? (
-                    <p className="text-center text-amber-600 font-bold">
-                      Delivery is complimentary at checkout for orders over PKR 5,000.
+                    <p className="text-center text-primary font-semibold">
+                      🎁 Free delivery on this order (over PKR 5,000)
                     </p>
                   ) : (
                     <p className="text-center">
-                      Delivery cost will be calculated at checkout.
+                      Delivery cost calculated at checkout.
                     </p>
                   )}
                   <div className="flex items-center gap-3 uppercase tracking-[0.2em]">
-                    <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                     <span>Secure Encryption</span>
-                    <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                     <span>Premium Packaging</span>
                   </div>
                 </div>
@@ -272,7 +273,8 @@ const Cart = () => {
             </div>
           </div>
         )}
-        {/* Cross-sell: keep users in the shopping loop */}
+
+        {/* Cross-sell */}
         {cartItems.length > 0 && (
           <>
             <TrendingProducts limit={6} />

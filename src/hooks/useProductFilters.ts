@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
 export type SortOption = "newest" | "price-low" | "price-high" | "featured";
 export type AvailabilityOption = "all" | "in-stock" | "out-of-stock";
@@ -17,27 +17,71 @@ export const PRODUCT_SIZES = [
 ];
 
 export const useProductFilters = () => {
-  const [searchParams] = useSearchParams();
-  const initialCategory = searchParams.get("category");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    initialCategory ? [initialCategory] : [],
-  );
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
-  const [selectedRatings, setSelectedRatings] = useState<number[]>([]);
-  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  // Initialize state from URL params
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
+    const cats = searchParams.get("category");
+    return cats ? cats.split(",") : [];
+  });
+  const [priceRange, setPriceRange] = useState<[number, number]>(() => {
+    const min = searchParams.get("minPrice");
+    const max = searchParams.get("maxPrice");
+    return [min ? Number(min) : 0, max ? Number(max) : 50000];
+  });
+  const [selectedRatings, setSelectedRatings] = useState<number[]>(() => {
+    const ratings = searchParams.get("ratings");
+    return ratings ? ratings.split(",").map(Number) : [];
+  });
+  const [selectedSizes, setSelectedSizes] = useState<string[]>(() => {
+    const sizes = searchParams.get("sizes");
+    return sizes ? sizes.split(",") : [];
+  });
   const [availabilityFilter, setAvailabilityFilter] =
-    useState<AvailabilityOption>("all");
-  const [sortBy, setSortBy] = useState<string>("newest");
-  const [searchQuery, setSearchQuery] = useState("");
+    useState<AvailabilityOption>(() => {
+      const avail = searchParams.get("availability");
+      return (avail as AvailabilityOption) || "all";
+    });
+  const [sortBy, setSortBy] = useState<string>(() => {
+    return searchParams.get("sort") || "newest";
+  });
+  const [searchQuery, setSearchQuery] = useState(() => {
+    return searchParams.get("q") || "";
+  });
 
-  // Sync URL category param on navigation
+  // Sync filters to URL whenever they change
   useEffect(() => {
-    const cat = searchParams.get("category");
-    if (cat) {
-      setSelectedCategories([cat]);
+    const params = new URLSearchParams();
+
+    if (selectedCategories.length > 0) {
+      params.set("category", selectedCategories.join(","));
     }
-  }, [searchParams]);
+    if (priceRange[0] > 0) params.set("minPrice", String(priceRange[0]));
+    if (priceRange[1] < 50000) params.set("maxPrice", String(priceRange[1]));
+    if (selectedRatings.length > 0) {
+      params.set("ratings", selectedRatings.join(","));
+    }
+    if (selectedSizes.length > 0) {
+      params.set("sizes", selectedSizes.join(","));
+    }
+    if (availabilityFilter !== "all") {
+      params.set("availability", availabilityFilter);
+    }
+    if (sortBy !== "newest") params.set("sort", sortBy);
+    if (searchQuery) params.set("q", searchQuery);
+
+    setSearchParams(params, { replace: true });
+  }, [
+    selectedCategories,
+    priceRange,
+    selectedRatings,
+    selectedSizes,
+    availabilityFilter,
+    sortBy,
+    searchQuery,
+    setSearchParams,
+  ]);
 
   const toggleCategory = useCallback((category: string) => {
     setSelectedCategories((prev) => {
@@ -65,18 +109,19 @@ export const useProductFilters = () => {
 
   const clearFilters = useCallback(() => {
     setSelectedCategories([]);
-    setPriceRange([0, 5000]);
+    setPriceRange([0, 50000]);
     setSelectedRatings([]);
     setSelectedSizes([]);
     setAvailabilityFilter("all");
     setSortBy("newest");
     setSearchQuery("");
-  }, []);
+    navigate("/products", { replace: true });
+  }, [navigate]);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (selectedCategories.length > 0) count++;
-    if (priceRange[0] > 0 || priceRange[1] < 5000) count++;
+    if (priceRange[0] > 0 || priceRange[1] < 50000) count++;
     if (selectedRatings.length > 0) count++;
     if (selectedSizes.length > 0) count++;
     if (availabilityFilter !== "all") count++;

@@ -67,7 +67,7 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
           <div
             key={i}
             className={`h-1 flex-1 rounded-full transition-colors ${
-              i <= strength ? strengthColor : "bg-slate-200 dark:bg-slate-800"
+              i <= strength ? strengthColor : "bg-muted"
             }`}
           />
         ))}
@@ -383,14 +383,14 @@ export default function Auth() {
 
   if (loading && !showVerification && !showLogin2FA) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="text-center"
         >
-          <Loader2 className="h-12 w-12 animate-spin text-amber-600 mx-auto mb-4" />
-          <p className="text-slate-500 font-medium">Authenticating...</p>
+          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-muted-foreground font-medium">Authenticating...</p>
         </motion.div>
       </div>
     );
@@ -403,11 +403,11 @@ export default function Auth() {
     <>
       {showNavigation && <Navigation />}
 
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 relative overflow-hidden">
+      <main className="min-h-screen bg-background relative overflow-hidden">
         {/* Floating Decorative Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
-            className="absolute top-20 left-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl dark:bg-amber-600/5"
+            className="absolute top-20 left-10 w-72 h-72 bg-primary/8 rounded-full blur-3xl"
             animate={{
               y: [0, -20, 0],
               scale: [1, 1.1, 1],
@@ -415,7 +415,7 @@ export default function Auth() {
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="absolute bottom-32 right-16 w-96 h-96 bg-slate-400/10 rounded-full blur-3xl dark:bg-slate-700/5"
+            className="absolute bottom-32 right-16 w-96 h-96 bg-secondary/40 rounded-full blur-3xl"
             animate={{
               y: [0, 20, 0],
               scale: [1, 1.05, 1],
@@ -444,25 +444,25 @@ export default function Auth() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800 shadow-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/60 backdrop-blur-md rounded-full border border-border shadow-sm"
                   >
-                    <Sparkles className="h-4 w-4 text-amber-600" />
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium text-foreground/80">
                       Premium Fashion Experience
                     </span>
                   </motion.div>
 
                   <h1 className="text-5xl font-display font-bold leading-tight">
-                    <span className="bg-gradient-to-r from-amber-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
+                    <span className="text-gradient">
                       Your Style,
                     </span>
                     <br />
-                    <span className="text-slate-900 dark:text-white">
+                    <span className="text-foreground">
                       Your Story
                     </span>
                   </h1>
 
-                  <p className="text-lg text-slate-500 max-w-md">
+                  <p className="text-lg text-muted-foreground max-w-md">
                     Join thousands of fashion enthusiasts who trust{" "}
                     {settings.store_name} for their wardrobe essentials.
                   </p>
@@ -483,13 +483,13 @@ export default function Auth() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 + i * 0.1 }}
-                      className="text-center p-4 bg-white/60 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
+                      className="text-center p-4 bg-card/60 backdrop-blur-md rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-primary/20 transition-all"
                     >
-                      <stat.icon className="h-6 w-6 mx-auto mb-2 text-amber-600" />
-                      <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                      <stat.icon className="h-6 w-6 mx-auto mb-2 text-primary" />
+                      <p className="text-2xl font-bold text-foreground">
                         {stat.value}
                       </p>
-                      <p className="text-xs text-slate-500 font-medium">
+                      <p className="text-xs text-muted-foreground font-medium">
                         {stat.label}
                       </p>
                     </motion.div>
@@ -504,7 +504,7 @@ export default function Auth() {
                 transition={{ duration: 0.6 }}
                 className="w-full max-w-md mx-auto lg:mx-0"
               >
-                <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl shadow-amber-500/5 border border-slate-200 dark:border-slate-800">
+                <div className="bg-card/90 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-border">
                   {showLogin2FA ? (
                     <Login2FAView
                       email={login2FAEmail}
@@ -547,13 +547,13 @@ export default function Auth() {
                       </div>
 
                       {/* Toggle */}
-                      <div className="flex p-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl mb-6 border border-slate-200 dark:border-slate-700">
+                      <div className="flex p-1 bg-muted rounded-xl mb-6 border border-border">
                         <button
                           onClick={() => setIsSignUp(false)}
                           className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
                             !isSignUp
-                              ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
-                              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                              ? "bg-card text-primary shadow-sm"
+                              : "text-muted-foreground hover:text-foreground"
                           }`}
                         >
                           Sign In
@@ -562,8 +562,8 @@ export default function Auth() {
                           onClick={() => setIsSignUp(true)}
                           className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
                             isSignUp
-                              ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm"
-                              : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                              ? "bg-card text-primary shadow-sm"
+                              : "text-muted-foreground hover:text-foreground"
                           }`}
                         >
                           Sign Up
@@ -597,7 +597,7 @@ export default function Auth() {
                                   placeholder="John Doe"
                                   value={fullName}
                                   onChange={(e) => setFullName(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.fullName ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
+                                  className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.fullName ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                   required
                                 />
                               </div>
@@ -624,7 +624,7 @@ export default function Auth() {
                                   placeholder="+92 300 0000000"
                                   value={phone}
                                   onChange={(e) => setPhone(e.target.value)}
-                                  className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.phone ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
+                                  className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.phone ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                   required
                                 />
                               </div>
@@ -651,7 +651,7 @@ export default function Auth() {
                                 placeholder="you@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className={`pl-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.email ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
+                                className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.email ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                 required
                               />
                             </div>
@@ -688,7 +688,7 @@ export default function Auth() {
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className={`pl-11 pr-11 h-12 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all ${errors.password ? "border-red-500 ring-2 ring-red-500/10" : ""}`}
+                                className={`pl-11 pr-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.password ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                 required
                               />
                               <button
@@ -716,7 +716,7 @@ export default function Auth() {
                           <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] mt-2"
+                            className="w-full h-12 gradient-primary text-primary-foreground font-semibold rounded-xl shadow-lg shadow-primary/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] hover:shadow-glow mt-2 border-0"
                           >
                             {loading ? (
                               <div className="flex items-center justify-center">
@@ -744,7 +744,7 @@ export default function Auth() {
                         <div className="flex gap-4">
                           <Button
                             variant="outline"
-                            className="flex-1 h-12 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold"
+                            className="flex-1 h-12 rounded-xl border-border hover:bg-secondary font-semibold text-foreground"
                             onClick={handleGoogleSignIn}
                             disabled={loading}
                           >

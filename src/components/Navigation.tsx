@@ -20,6 +20,8 @@ import { useCart } from "@/hooks/useCart";
 import { useFavorites } from "@/hooks/useFavorites";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
+import { ThemeToggle } from "./ThemeToggle";
 import { SearchBar } from "./SearchBar";
 import {
   DropdownMenu,
@@ -200,6 +202,7 @@ export const Navigation = () => {
   const navRef = useRef<HTMLElement>(null);
 
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
+  const { toggleTheme } = useTheme();
 
   /* ── Scroll detection ── */
   useEffect(() => {
@@ -327,6 +330,11 @@ export const Navigation = () => {
                   <Search className="h-[18px] w-[18px]" />
                 )}
               </IconAction>
+
+              {/* Theme Toggle */}
+              <div className="hidden md:block">
+                <ThemeToggle />
+              </div>
 
               {/* Wishlist */}
               <Link to="/wishlist" className="hidden sm:block">
@@ -520,7 +528,7 @@ export const Navigation = () => {
                     <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground px-4 mb-2">
                       Quick Actions
                     </p>
-                    <div className="grid grid-cols-2 gap-2 px-1">
+                    <div className="grid grid-cols-3 gap-2 px-1">
                       <Link
                         to="/search"
                         onClick={closeMobile}
@@ -529,6 +537,17 @@ export const Navigation = () => {
                         <Search className="h-4 w-4 text-primary" />
                         <span className="text-sm font-medium">Search</span>
                       </Link>
+                      <button
+                        onClick={() => {
+                          toggleTheme();
+                          closeMobile();
+                        }}
+                        className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-colors active:scale-[0.97]"
+                        aria-label="Toggle theme"
+                      >
+                        <Sparkles className="h-4 w-4 text-primary" />
+                        <span className="text-sm font-medium">Theme</span>
+                      </button>
                       <Link
                         to="/wishlist"
                         onClick={closeMobile}

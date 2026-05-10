@@ -139,8 +139,8 @@ export const ProductFilters = ({
         <div className="px-1">
           <Slider
             min={0}
-            max={5000}
-            step={50}
+            max={50000}
+            step={500}
             value={priceRange}
             onValueChange={(value) => setPriceRange(value as [number, number])}
             className="py-2"
@@ -149,12 +149,12 @@ export const ProductFilters = ({
         <div className="flex items-center justify-between gap-3">
           <div className="flex-1 bg-muted/50 border border-border rounded-lg px-4 py-3">
             <span className="text-xs text-muted-foreground block mb-0.5">Min</span>
-            <span className="font-bold text-foreground">${priceRange[0]}</span>
+            <span className="font-bold text-foreground">PKR {priceRange[0].toLocaleString()}</span>
           </div>
           <div className="text-muted-foreground">—</div>
           <div className="flex-1 bg-muted/50 border border-border rounded-lg px-4 py-3 text-right">
             <span className="text-xs text-muted-foreground block mb-0.5">Max</span>
-            <span className="font-bold text-foreground">${priceRange[1]}</span>
+            <span className="font-bold text-foreground">PKR {priceRange[1].toLocaleString()}</span>
           </div>
         </div>
       </div>
