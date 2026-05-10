@@ -149,11 +149,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Pending-operations helpers (work with state, not a plain ref)
   // ---------------------------------------------------------------------------
   const addPendingOperation = useCallback((op: PendingOperation) => {
-    setPendingOperations((prev) => new Map(prev).set(op.id, op));
+    setPendingOperations((prev: Map<string, PendingOperation>) => new Map(prev).set(op.id, op));
   }, []);
 
   const removePendingOperation = useCallback((operationId: string) => {
-    setPendingOperations((prev) => {
+    setPendingOperations((prev: Map<string, PendingOperation>) => {
       const next = new Map(prev);
       next.delete(operationId);
       return next;
@@ -204,12 +204,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
 
       if (isMountedRef.current) {
-        const transformedData = (data || []).map((item) => ({
+        const transformedData = (data || []).map((item: any) => ({
           ...item,
           product: item.product
             ? {
                 ...item.product,
                 image_url: item.product.image_url ?? undefined,
+              }
+            : undefined,
+          variant: item.variant
+            ? {
+                ...item.variant,
+                size: item.variant.size ?? undefined,
+                price_adjustment: item.variant.price_adjustment ?? undefined,
               }
             : undefined,
         }));
@@ -408,7 +415,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subscription?.unsubscribe();
       clearRealtimeSubscription();
       const timeouts = operationTimeoutsRef.current;
-      timeouts.forEach((timeout) => clearTimeout(timeout));
+      timeouts.forEach((timeout: NodeJS.Timeout) => clearTimeout(timeout));
       timeouts.clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -495,9 +502,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         };
 
         // 3. Optimistic update
-        setCartItems((prev) => {
+        setCartItems((prev: CartItem[]) => {
           const existingIndex = prev.findIndex(
-            (item) =>
+            (item: CartItem) =>
               item.product_id === productId && item.variant_id === variantId,
           );
 
@@ -555,13 +562,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
           return true;
         } else {
           // Authenticated
-          const { data: existing } = await supabase
+          let query = supabase
             .from("cart_items")
             .select("id, quantity")
             .eq("user_id", currentUserId)
-            .eq("product_id", productId)
-            .is("variant_id", variantId ?? null)
-            .maybeSingle();
+            .eq("product_id", productId);
+            
+          if (variantId) {
+            query = query.eq("variant_id", variantId);
+          } else {
+            query = query.is("variant_id", null);
+          }
+
+          const { data: existing } = await query.maybeSingle();
 
           const newQuantity = (existing?.quantity || 0) + quantity;
 
@@ -631,7 +644,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       // Capture original quantity for rollback before the optimistic update.
       const originalItem = cartItemsRef.current.find(
-        (item) => item.id === cartItemId,
+        (item: CartItem) => item.id === cartItemId,
       );
       if (!originalItem) {
         toast.error("Item not found");
@@ -642,8 +655,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       try {
         // 1. Optimistic update
-        setCartItems((prev) =>
-          prev.map((item) =>
+        setCartItems((prev: CartItem[]) =>
+          prev.map((item: CartItem) =>
             item.id === cartItemId ? { ...item, quantity } : item,
           ),
         );
@@ -682,8 +695,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         logger.error("Error updating quantity", err);
 
         // FIX 6: rollback using the captured original quantity via functional setState.
-        setCartItems((prev) =>
-          prev.map((item) =>
+        setCartItems((prev: CartItem[]) =>
+          prev.map((item: CartItem) =>
             item.id === cartItemId
               ? { ...item, quantity: originalQuantity }
               : item,
@@ -706,7 +719,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     async (cartItemId: string) => {
       // Capture before optimistic remove.
       const originalItem = cartItemsRef.current.find(
-        (item) => item.id === cartItemId,
+        (item: CartItem) => item.id === cartItemId,
       );
       if (!originalItem) {
         toast.error("Item not found");
@@ -715,7 +728,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       try {
         // 1. Optimistic remove
-        setCartItems((prev) => prev.filter((item) => item.id !== cartItemId));
+        setCartItems((prev: CartItem[]) => prev.filter((item: CartItem) => item.id !== cartItemId));
 
         // 2. Guest user
         if (!userIdRef.current && cartItemId.startsWith("guest_")) {
@@ -748,7 +761,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         logger.error("Error removing from cart", err);
 
         // FIX 2: originalItem is always valid here; no broken guard needed.
-        setCartItems((prev) => [...prev, originalItem]);
+        setCartItems((prev: CartItem[]) => [...prev, originalItem]);
 
         toast.error("Failed to remove item");
       }
@@ -806,22 +819,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Computed values
   // ---------------------------------------------------------------------------
 
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotal = cartItems.reduce((sum, item) => {
+  const cartCount = cartItems.reduce((sum: number, item: CartItem) => sum + item.quantity, 0);
+  const cartTotal = cartItems.reduce((sum: number, item: CartItem) => {
     const price = item.product?.price || 0;
     const adjustment = item.variant?.price_adjustment || 0;
     return sum + (price + adjustment) * item.quantity;
   }, 0);
 
   const getItemById = useCallback(
-    (id: string) => cartItems.find((item) => item.id === id),
+    (id: string) => cartItems.find((item: CartItem) => item.id === id),
     [cartItems],
   );
 
   const hasItem = useCallback(
     (productId: string, variantId?: string | null) =>
       cartItems.some(
-        (item) =>
+        (item: CartItem) =>
           item.product_id === productId && item.variant_id === variantId,
       ),
     [cartItems],
