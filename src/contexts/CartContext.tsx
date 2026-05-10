@@ -60,6 +60,8 @@ interface CartContextType {
   isInitialized: boolean;
   cartCount: number;
   cartTotal: number;
+  // FIX 7: pendingOperations is now a plain object derived from state so consumers
+  // receive a new reference on every update and re-renders fire correctly.
   pendingOperations: Map<string, PendingOperation>;
 
   // Actions
@@ -120,98 +122,47 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
-  const pendingOperationsRef = useRef<Map<string, PendingOperation>>(new Map());
+
+  // FIX 7: use state for pendingOperations so consumers re-render when it changes.
+  const [pendingOperations, setPendingOperations] = useState<
+    Map<string, PendingOperation>
+  >(new Map());
+
+  // FIX 4: keep up-to-date refs for values used inside the auth listener closure.
+  const userIdRef = useRef<string | null>(null);
+  const cartItemsRef = useRef<CartItem[]>([]);
+
   const realtimeChannelRef = useRef<RealtimeChannel | null>(null);
   const isMountedRef = useRef(true);
   const operationTimeoutsRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
 
-  /**
-   * Initialize cart on mount and listen for auth changes
-   */
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Keep refs in sync with the latest state values.
   useEffect(() => {
-    isMountedRef.current = true;
+    userIdRef.current = userId;
+  }, [userId]);
 
-    const initializeCart = async () => {
-      try {
-        // Get current session
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const currentUserId = session?.user?.id || null;
-        setUserId(currentUserId);
+  useEffect(() => {
+    cartItemsRef.current = cartItems;
+  }, [cartItems]);
 
-        if (currentUserId) {
-          // Authenticated user - fetch from DB
-          await fetchCartItems(currentUserId);
-          setupRealtimeSubscription(currentUserId);
-        } else {
-          // Guest user - load from localStorage
-          await loadGuestCart();
-        }
-
-        if (isMountedRef.current) {
-          setIsInitialized(true);
-        }
-      } catch (err) {
-        logger.error("Failed to initialize cart", err);
-        if (isMountedRef.current) {
-          setIsInitialized(true);
-        }
-      } finally {
-        if (isMountedRef.current) {
-          setLoading(false);
-        }
-      }
-    };
-
-    initializeCart();
-
-    // Listen for auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (!isMountedRef.current) return;
-
-      const newUserId = session?.user?.id || null;
-
-      // If user logged in, migrate guest cart to their account
-      if (
-        event === "SIGNED_IN" &&
-        newUserId &&
-        userId === null &&
-        cartItems.length > 0
-      ) {
-        logger.info("User signed in with existing guest cart, migrating items");
-        // Migrate guest cart items to user's cart
-        for (const item of cartItems) {
-          await addToCart(item.product_id, item.variant_id, item.quantity);
-        }
-        clearGuestCart();
-      } else if (event === "SIGNED_OUT") {
-        // User logged out - reset to guest cart
-        clearRealtimeSubscription();
-        setCartItems([]);
-        setUserId(null);
-      } else if (event === "SIGNED_IN" && newUserId && newUserId !== userId) {
-        // User switched accounts
-        setUserId(newUserId);
-        await fetchCartItems(newUserId);
-        setupRealtimeSubscription(newUserId);
-      }
-    });
-
-    return () => {
-      isMountedRef.current = false;
-      subscription?.unsubscribe();
-      clearRealtimeSubscription();
-      // Clear all pending timeouts
-      const timeouts = operationTimeoutsRef.current;
-      timeouts.forEach((timeout) => clearTimeout(timeout));
-      timeouts.clear();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // ---------------------------------------------------------------------------
+  // Pending-operations helpers (work with state, not a plain ref)
+  // ---------------------------------------------------------------------------
+  const addPendingOperation = useCallback((op: PendingOperation) => {
+    setPendingOperations((prev) => new Map(prev).set(op.id, op));
   }, []);
+
+  const removePendingOperation = useCallback((operationId: string) => {
+    setPendingOperations((prev) => {
+      const next = new Map(prev);
+      next.delete(operationId);
+      return next;
+    });
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // Fetch / load helpers
+  // ---------------------------------------------------------------------------
 
   /**
    * Fetch cart items from Supabase for authenticated user
@@ -320,9 +271,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  /**
-   * Clear realtime subscription
-   */
+  // ---------------------------------------------------------------------------
+  // Realtime subscription
+  // ---------------------------------------------------------------------------
+
   const clearRealtimeSubscription = useCallback(() => {
     if (realtimeChannelRef.current) {
       realtimeChannelRef.current.unsubscribe();
@@ -330,15 +282,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  /**
-   * Setup real-time subscription for authenticated users
-   */
   const setupRealtimeSubscription = useCallback(
     (currentUserId: string) => {
-      // Clear existing subscription if any
       clearRealtimeSubscription();
 
-      // Subscribe to changes on this user's cart items
       const channel = supabase
         .channel(`cart_items_${currentUserId}`)
         .on(
@@ -351,10 +298,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           },
           async (payload) => {
             if (!isMountedRef.current) return;
-
             logger.info("Cart item changed via realtime", payload.eventType);
-
-            // Refetch cart to ensure consistency
             await fetchCartItems(currentUserId);
           },
         )
@@ -371,8 +315,115 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [clearRealtimeSubscription, fetchCartItems],
   );
 
+  // ---------------------------------------------------------------------------
+  // Initialise cart + auth listener
+  // ---------------------------------------------------------------------------
+
+  // FIX 4: addToCart is referenced inside the auth listener. Declare a stable ref
+  // so the listener always calls the latest version without needing it in deps.
+  const addToCartRef = useRef<CartContextType["addToCart"] | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    const initializeCart = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const currentUserId = session?.user?.id || null;
+        setUserId(currentUserId);
+        userIdRef.current = currentUserId;
+
+        if (currentUserId) {
+          await fetchCartItems(currentUserId);
+          setupRealtimeSubscription(currentUserId);
+        } else {
+          await loadGuestCart();
+        }
+
+        if (isMountedRef.current) {
+          setIsInitialized(true);
+        }
+      } catch (err) {
+        logger.error("Failed to initialize cart", err);
+        if (isMountedRef.current) {
+          setIsInitialized(true);
+        }
+      } finally {
+        if (isMountedRef.current) {
+          setLoading(false);
+        }
+      }
+    };
+
+    initializeCart();
+
+    // FIX 4: read current userId/cartItems from refs, not from the stale closure.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (!isMountedRef.current) return;
+
+      const newUserId = session?.user?.id || null;
+      const currentUserId = userIdRef.current;
+      const currentCartItems = cartItemsRef.current;
+
+      if (
+        event === "SIGNED_IN" &&
+        newUserId &&
+        currentUserId === null &&
+        currentCartItems.length > 0
+      ) {
+        logger.info("User signed in with existing guest cart, migrating items");
+        for (const item of currentCartItems) {
+          if (addToCartRef.current) {
+            await addToCartRef.current(
+              item.product_id,
+              item.variant_id,
+              item.quantity,
+            );
+          }
+        }
+        clearGuestCart();
+      } else if (event === "SIGNED_OUT") {
+        clearRealtimeSubscription();
+        setCartItems([]);
+        setUserId(null);
+        userIdRef.current = null;
+      } else if (
+        event === "SIGNED_IN" &&
+        newUserId &&
+        newUserId !== currentUserId
+      ) {
+        setUserId(newUserId);
+        userIdRef.current = newUserId;
+        await fetchCartItems(newUserId);
+        setupRealtimeSubscription(newUserId);
+      }
+    });
+
+    return () => {
+      isMountedRef.current = false;
+      subscription?.unsubscribe();
+      clearRealtimeSubscription();
+      const timeouts = operationTimeoutsRef.current;
+      timeouts.forEach((timeout) => clearTimeout(timeout));
+      timeouts.clear();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // Cart actions
+  // ---------------------------------------------------------------------------
+
   /**
-   * Optimistic add to cart with instant UI update
+   * FIX 1 + FIX 5: addToCart
+   *   – operationId is declared BEFORE the try/finally so both blocks share the
+   *     exact same string (no more missing-timestamp mismatch).
+   *   – cartItems removed from the dependency array; rollback uses a pre-captured
+   *     snapshot instead of the stale closure value.
    */
   const addToCart = useCallback(
     async (
@@ -380,11 +431,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       variantId?: string | null,
       quantity: number = 1,
     ): Promise<boolean> => {
-      // Validate input
       if (!productId || quantity < 1 || quantity > 999) {
         toast.error("Invalid product or quantity");
         return false;
       }
+
+      // FIX 1: declare operationId here so try AND finally share the same value.
+      const operationId = `add_${productId}_${variantId ?? "null"}_${Date.now()}`;
+      const temporaryId = `temp_${operationId}`;
+
+      // Capture a snapshot of cart state for potential rollback.
+      // FIX 5: use the ref so we don't need cartItems in the dep array.
+      const snapshotBeforeAdd = [...cartItemsRef.current];
 
       try {
         // 1. Fetch product and stock info
@@ -424,36 +482,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
           return false;
         }
 
-        // 3. Prepare optimistic update
-        const operationId = `add_${productId}_${variantId || "null"}_${Date.now()}`;
-        const temporaryId = `temp_${operationId}`;
-
         const optimisticItem: CartItem = {
           id: temporaryId,
           product_id: productId,
-          variant_id: variantId || null,
+          variant_id: variantId ?? null,
           quantity,
           product: {
             ...product,
             image_url: product.image_url ?? undefined,
           },
-          variant: variant || undefined,
+          variant: variant ?? undefined,
         };
 
-        // 4. Perform optimistic update
+        // 3. Optimistic update
         setCartItems((prev) => {
-          // Check if item already exists
           const existingIndex = prev.findIndex(
             (item) =>
               item.product_id === productId && item.variant_id === variantId,
           );
 
           if (existingIndex >= 0) {
-            // Update existing item
             const newQuantity = prev[existingIndex].quantity + quantity;
             if (newQuantity > availableStock) {
               toast.error(`Only ${availableStock} items available`);
-              return prev; // Don't update
+              return prev;
             }
             const updated = [...prev];
             updated[existingIndex] = {
@@ -463,29 +515,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
             return updated;
           }
 
-          // Add new item
           return [...prev, optimisticItem];
         });
 
-        // 5. Update pending operations
-        pendingOperationsRef.current.set(operationId, {
+        // 4. Track pending operation
+        addPendingOperation({
           id: operationId,
           type: "add",
           timestamp: Date.now(),
           productId,
-          variantId: variantId || undefined,
+          variantId: variantId ?? undefined,
           quantity,
         });
 
-        // 6. Set timeout for operation
         const timeout = setTimeout(() => {
-          pendingOperationsRef.current.delete(operationId);
+          removePendingOperation(operationId);
         }, OPERATION_TIMEOUT);
         operationTimeoutsRef.current.set(operationId, timeout);
 
-        // 7. Perform async database update
-        if (!userId) {
-          // Guest user - save to localStorage
+        // 5. Persist
+        const currentUserId = userIdRef.current;
+
+        if (!currentUserId) {
+          // Guest
           const guestCart = getGuestCart();
           const existingIndex = guestCart.findIndex(
             (item) =>
@@ -495,23 +547,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
           if (existingIndex >= 0) {
             guestCart[existingIndex].quantity += quantity;
           } else {
-            guestCart.push({
-              ...optimisticItem,
-              id: optimisticItem.id, // Keep temp ID for guest
-            });
+            guestCart.push({ ...optimisticItem });
           }
 
           saveGuestCart(guestCart);
           toast.success("Added to cart!");
           return true;
         } else {
-          // Authenticated user - update Supabase
+          // Authenticated
           const { data: existing } = await supabase
             .from("cart_items")
             .select("id, quantity")
-            .eq("user_id", userId)
+            .eq("user_id", currentUserId)
             .eq("product_id", productId)
-            .is("variant_id", variantId || null)
+            .is("variant_id", variantId ?? null)
             .maybeSingle();
 
           const newQuantity = (existing?.quantity || 0) + quantity;
@@ -528,49 +577,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
             if (error) throw error;
           } else {
             const { error } = await supabase.from("cart_items").insert({
-              user_id: userId,
+              user_id: currentUserId,
               product_id: productId,
-              variant_id: variantId || null,
+              variant_id: variantId ?? null,
               quantity,
             });
 
             if (error) throw error;
           }
 
-          // Refetch to get actual DB data
-          await fetchCartItems(userId);
+          await fetchCartItems(currentUserId);
           toast.success("Added to cart!");
           return true;
         }
       } catch (err) {
         logger.error("Error adding to cart", err);
 
-        // Rollback optimistic update on error
-        const existingIndex = cartItems.findIndex(
-          (item) =>
-            item.product_id === productId && item.variant_id === variantId,
-        );
-        if (existingIndex >= 0) {
-          setCartItems((prev) => {
-            const updated = [...prev];
-            if (updated[existingIndex].quantity <= 1) {
-              updated.splice(existingIndex, 1);
-            } else {
-              updated[existingIndex] = {
-                ...updated[existingIndex],
-                quantity: updated[existingIndex].quantity - 1,
-              };
-            }
-            return updated;
-          });
-        }
+        // FIX 5: rollback to the pre-captured snapshot instead of using the
+        // stale closure value of cartItems.
+        setCartItems(snapshotBeforeAdd);
 
         toast.error("Failed to add item to cart");
         return false;
       } finally {
-        // Clean up pending operation
-        const operationId = `add_${productId}_${variantId || "null"}`;
-        pendingOperationsRef.current.delete(operationId);
+        // FIX 1: operationId is the same value declared above — cleanup always works.
+        removePendingOperation(operationId);
         const timeout = operationTimeoutsRef.current.get(operationId);
         if (timeout) {
           clearTimeout(timeout);
@@ -578,11 +609,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [userId, fetchCartItems, cartItems],
+    [fetchCartItems, addPendingOperation, removePendingOperation],
   );
 
+  // Keep the ref in sync so the auth listener always has the latest version.
+  useEffect(() => {
+    addToCartRef.current = addToCart;
+  }, [addToCart]);
+
   /**
-   * Update quantity with optimistic update
+   * FIX 6: updateQuantity
+   *   – Capture original quantity before the async op.
+   *   – Rollback via functional setState so we're never using a stale closure.
    */
   const updateQuantity = useCallback(
     async (cartItemId: string, quantity: number) => {
@@ -591,16 +629,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // Capture original quantity for rollback before the optimistic update.
+      const originalItem = cartItemsRef.current.find(
+        (item) => item.id === cartItemId,
+      );
+      if (!originalItem) {
+        toast.error("Item not found");
+        return;
+      }
+
+      const originalQuantity = originalItem.quantity;
+
       try {
-        // Store original state for rollback
-        const originalItem = cartItems.find((item) => item.id === cartItemId);
-        if (!originalItem) {
-          toast.error("Item not found");
-          return;
-        }
-
-        const originalQuantity = originalItem.quantity;
-
         // 1. Optimistic update
         setCartItems((prev) =>
           prev.map((item) =>
@@ -609,7 +649,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         );
 
         // 2. Guest user
-        if (!userId && cartItemId.startsWith("guest_")) {
+        if (!userIdRef.current && cartItemId.startsWith("guest_")) {
           const guestCart = getGuestCart();
           const index = parseInt(cartItemId.replace("guest_", ""), 10);
 
@@ -632,50 +672,53 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
         if (error) throw error;
 
-        if (userId) {
-          await fetchCartItems(userId);
+        const currentUserId = userIdRef.current;
+        if (currentUserId) {
+          await fetchCartItems(currentUserId);
         }
 
         toast.success("Quantity updated");
       } catch (err) {
         logger.error("Error updating quantity", err);
 
-        // Rollback optimistic update
-        const originalItem = cartItems.find((item) => item.id === cartItemId);
-        if (originalItem) {
-          setCartItems((prev) =>
-            prev.map((item) =>
-              item.id === cartItemId
-                ? { ...item, quantity: originalItem.quantity }
-                : item,
-            ),
-          );
-        }
+        // FIX 6: rollback using the captured original quantity via functional setState.
+        setCartItems((prev) =>
+          prev.map((item) =>
+            item.id === cartItemId
+              ? { ...item, quantity: originalQuantity }
+              : item,
+          ),
+        );
 
         toast.error("Failed to update quantity");
       }
     },
-    [userId, fetchCartItems, cartItems],
+    [fetchCartItems],
   );
 
   /**
-   * Remove from cart with optimistic update
+   * FIX 2: removeFromCart
+   *   – Rollback simply restores the pre-captured originalItem.
+   *   – Removed the broken `cartItems.find(...) === undefined` guard that
+   *     always evaluated to false (stale closure) and blocked every rollback.
    */
   const removeFromCart = useCallback(
     async (cartItemId: string) => {
-      try {
-        // Store original state for rollback
-        const originalItem = cartItems.find((item) => item.id === cartItemId);
-        if (!originalItem) {
-          toast.error("Item not found");
-          return;
-        }
+      // Capture before optimistic remove.
+      const originalItem = cartItemsRef.current.find(
+        (item) => item.id === cartItemId,
+      );
+      if (!originalItem) {
+        toast.error("Item not found");
+        return;
+      }
 
+      try {
         // 1. Optimistic remove
         setCartItems((prev) => prev.filter((item) => item.id !== cartItemId));
 
         // 2. Guest user
-        if (!userId && cartItemId.startsWith("guest_")) {
+        if (!userIdRef.current && cartItemId.startsWith("guest_")) {
           const guestCart = getGuestCart();
           const index = parseInt(cartItemId.replace("guest_", ""), 10);
 
@@ -695,72 +738,74 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
         if (error) throw error;
 
-        if (userId) {
-          await fetchCartItems(userId);
+        const currentUserId = userIdRef.current;
+        if (currentUserId) {
+          await fetchCartItems(currentUserId);
         }
 
         toast.success("Item removed");
       } catch (err) {
         logger.error("Error removing from cart", err);
 
-        // Rollback optimistic update
-        if (cartItems.find((item) => item.id === cartItemId) === undefined) {
-          const originalItem = cartItems.find((item) => item.id === cartItemId);
-          if (originalItem) {
-            setCartItems((prev) => [...prev, originalItem]);
-          }
-        }
+        // FIX 2: originalItem is always valid here; no broken guard needed.
+        setCartItems((prev) => [...prev, originalItem]);
 
         toast.error("Failed to remove item");
       }
     },
-    [userId, fetchCartItems, cartItems],
+    [fetchCartItems],
   );
 
   /**
-   * Clear entire cart
+   * FIX 3: clearCart
+   *   – Restore originalItems in the catch block (they were saved but never used).
    */
   const clearCart = useCallback(async () => {
+    const originalItems = [...cartItemsRef.current];
+
     try {
       // Optimistic clear
-      const originalItems = [...cartItems];
       setCartItems([]);
 
-      if (!userId) {
+      if (!userIdRef.current) {
         clearGuestCart();
         toast.success("Cart cleared");
         return;
       }
 
-      // Authenticated user
       const { error } = await supabase
         .from("cart_items")
         .delete()
-        .eq("user_id", userId);
+        .eq("user_id", userIdRef.current);
 
       if (error) throw error;
 
       toast.success("Cart cleared");
     } catch (err) {
       logger.error("Error clearing cart", err);
+
+      // FIX 3: actually restore the original items on failure.
+      setCartItems(originalItems);
+
       toast.error("Failed to clear cart");
     }
-  }, [userId, cartItems]);
+  }, []);
 
   /**
    * Manual refetch
    */
   const refetch = useCallback(async () => {
-    if (userId) {
-      await fetchCartItems(userId);
+    if (userIdRef.current) {
+      await fetchCartItems(userIdRef.current);
     } else {
       await loadGuestCart();
     }
-  }, [userId, fetchCartItems, loadGuestCart]);
+  }, [fetchCartItems, loadGuestCart]);
 
-  /**
-   * Computed values
-   */
+  // ---------------------------------------------------------------------------
+  // Computed values
+  // ---------------------------------------------------------------------------
+
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const cartTotal = cartItems.reduce((sum, item) => {
     const price = item.product?.price || 0;
@@ -768,9 +813,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return sum + (price + adjustment) * item.quantity;
   }, 0);
 
-  /**
-   * Helper functions
-   */
   const getItemById = useCallback(
     (id: string) => cartItems.find((item) => item.id === id),
     [cartItems],
@@ -791,7 +833,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     isInitialized,
     cartCount,
     cartTotal,
-    pendingOperations: pendingOperationsRef.current,
+    pendingOperations, // FIX 7: now backed by state — consumers re-render on change
     addToCart,
     updateQuantity,
     removeFromCart,
