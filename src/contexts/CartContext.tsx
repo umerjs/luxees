@@ -134,7 +134,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const realtimeChannelRef = useRef<RealtimeChannel | null>(null);
   const isMountedRef = useRef(true);
-  const operationTimeoutsRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
+  const operationTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   // Keep refs in sync with the latest state values.
   useEffect(() => {
@@ -415,7 +415,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subscription?.unsubscribe();
       clearRealtimeSubscription();
       const timeouts = operationTimeoutsRef.current;
-      timeouts.forEach((timeout: NodeJS.Timeout) => clearTimeout(timeout));
+      timeouts.forEach((timeout) => clearTimeout(timeout));
       timeouts.clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

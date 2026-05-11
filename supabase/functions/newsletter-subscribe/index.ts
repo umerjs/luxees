@@ -1,5 +1,5 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
+import { serve } from "std/http/server.ts";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 // Constants

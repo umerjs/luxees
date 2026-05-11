@@ -1,4 +1,4 @@
-import { Redis } from 'https://esm.sh/@upstash/redis@1.31.6';
+import { Redis } from '@upstash/redis';
 
 let redis: Redis | null = null;
 
