@@ -43,43 +43,43 @@ const contactFormSchema = z.object({
   firstName: z
     .string()
     .trim()
-    .min(1, { message: "First name is required" })
-    .max(50, { message: "First name must be less than 50 characters" })
+    .min(1, { error: "First name is required" })
+    .max(50, { error: "First name must be less than 50 characters" })
     .regex(/^[a-zA-Z\s'-]+$/, {
-      message:
+      error:
         "First name can only contain letters, spaces, hyphens, and apostrophes",
     }),
   lastName: z
     .string()
     .trim()
-    .min(1, { message: "Last name is required" })
-    .max(50, { message: "Last name must be less than 50 characters" })
+    .min(1, { error: "Last name is required" })
+    .max(50, { error: "Last name must be less than 50 characters" })
     .regex(/^[a-zA-Z\s'-]+$/, {
-      message:
+      error:
         "Last name can only contain letters, spaces, hyphens, and apostrophes",
     }),
   email: z
     .string()
     .trim()
-    .min(1, { message: "Email is required" })
-    .email({ message: "Invalid email address" })
-    .max(255, { message: "Email must be less than 255 characters" }),
+    .min(1, { error: "Email is required" })
+    .email({ error: "Invalid email address" })
+    .max(255, { error: "Email must be less than 255 characters" }),
   phone: z
     .string()
     .trim()
-    .max(20, { message: "Phone number must be less than 20 characters" })
-    .regex(/^[0-9\s()+.-]*$/, { message: "Invalid phone number format" })
+    .max(20, { error: "Phone number must be less than 20 characters" })
+    .regex(/^[0-9\s()+.-]*$/, { error: "Invalid phone number format" })
     .optional()
     .or(z.literal("")),
   subject: z
     .string()
-    .min(1, { message: "Please select a subject" })
-    .max(100, { message: "Subject must be less than 100 characters" }),
+    .min(1, { error: "Please select a subject" })
+    .max(100, { error: "Subject must be less than 100 characters" }),
   message: z
     .string()
     .trim()
-    .min(10, { message: "Message must be at least 10 characters" })
-    .max(2000, { message: "Message must be less than 2000 characters" }),
+    .min(10, { error: "Message must be at least 10 characters" })
+    .max(2000, { error: "Message must be less than 2000 characters" }),
 });
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;

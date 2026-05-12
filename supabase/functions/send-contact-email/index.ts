@@ -83,7 +83,7 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 

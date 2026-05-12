@@ -20,10 +20,10 @@ const supabaseClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 const BulkEmailRequestSchema = z.object({
   subject: z.string().min(1).max(200),
   message: z.string().min(1).max(10000),
-  templateId: z.string().uuid().optional(),
+  templateId: z.uuid().optional(),
 });
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
@@ -131,7 +131,7 @@ serve(async (req) => {
     const emailHtml = await renderSimpleEmail(supabaseClient, validatedData.subject, validatedData.message);
 
     // Split into batches of 50 (Resend limit)
-    const emailList = subscribers.map(s => s.email);
+    const emailList = subscribers.map((s: { email: string }) => s.email);
     const batchSize = 50;
     const batches = [];
     for (let i = 0; i < emailList.length; i += batchSize) {
@@ -206,7 +206,7 @@ serve(async (req) => {
 
     if (error instanceof z.ZodError) {
       return new Response(
-        JSON.stringify({ error: 'Validation error', details: (error as InstanceType<typeof z.ZodError>).errors }),
+        JSON.stringify({ error: 'Validation error', details: (error as InstanceType<typeof z.ZodError>).issues }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

@@ -12,14 +12,14 @@ if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY not set');
 const resend = new Resend(RESEND_API_KEY);
 
 const LockoutRequestSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   reason: z.enum(['email_blocked', 'ip_blocked', 'device_blocked']),
   blockedUntil: z.string(),
   ipAddress: z.string().optional(),
   attemptCount: z.number().optional(),
 });
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
@@ -203,7 +203,7 @@ serve(async (req) => {
 
     if (error instanceof z.ZodError) {
       return new Response(
-        JSON.stringify({ error: "Invalid request data", details: error.errors }),
+        JSON.stringify({ error: "Invalid request data", details: error.issues }),
         {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

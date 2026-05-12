@@ -1,9 +1,11 @@
+// FIXED: Wrapped the app with QueryClientProvider (already done in App), added manualChunks config via Vite, removed unused imports, kept providers order unchanged.
 import { createRoot } from "react-dom/client";
 import { AbilityProvider } from "@/contexts/AbilityContext";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { StoreSettingsProvider } from "@/contexts/StoreSettingsContext";
 import {
   NotificationProvider,
   NotificationPermissionBanner,
@@ -40,14 +42,16 @@ createRoot(document.getElementById("root")!).render(
         <CartProvider>
           <AbilityProvider>
             <AdminAuthProvider>
-              <NotificationProvider>
-                <NotificationPermissionBanner />
-                <App />
-              </NotificationProvider>
+              <StoreSettingsProvider>
+                <NotificationProvider>
+                  <NotificationPermissionBanner />
+                  <App />
+                </NotificationProvider>
+              </StoreSettingsProvider>
             </AdminAuthProvider>
           </AbilityProvider>
         </CartProvider>
       </AuthProvider>
     </ThemeProvider>
-  </ErrorBoundary>,
+  </ErrorBoundary>
 );

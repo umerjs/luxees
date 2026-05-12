@@ -12,12 +12,12 @@ import {
 const logger = createLogger('toggle-2fa');
 
 const Toggle2FASchema = z.object({
-  userId: z.string().uuid({ message: "Invalid user ID format" }),
-  email: z.string().email({ message: "Invalid email format" }).max(255, "Email too long"),
+  userId: z.uuid({ error: "Invalid user ID format" }),
+  email: z.email({ error: "Invalid email format" }).max(255, { error: "Email too long" }),
   enabled: z.boolean()
 });
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
@@ -72,7 +72,7 @@ serve(async (req) => {
 
     if (!validationResult.success) {
       return new Response(
-        JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors }),
+        JSON.stringify({ error: 'Invalid request data', details: validationResult.error.issues }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           status: 400

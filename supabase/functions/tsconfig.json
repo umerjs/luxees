@@ -2,6 +2,10 @@
   "compilerOptions": {
     "target": "ESNext",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
+
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
     "strict": true,
     "ignoreDeprecations": "6.0",
     "allowImportingTsExtensions": true,

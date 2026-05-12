@@ -243,7 +243,7 @@ async function checkAndUpdateRateLimit(
   }
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const requestId = crypto.randomUUID();
 
   if (req.method === "OPTIONS") {
@@ -271,7 +271,7 @@ serve(async (req) => {
     const validationResult = subscribeSchema.safeParse(body);
 
     if (!validationResult.success) {
-      const errorMessage = validationResult.error.errors[0]?.message || "Invalid email address";
+      const errorMessage = validationResult.error.issues[0]?.message || "Invalid email address";
       return new Response(
         JSON.stringify({ error: errorMessage, requestId }),
         {

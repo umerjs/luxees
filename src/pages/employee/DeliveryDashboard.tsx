@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -253,7 +254,7 @@ const DeliveryDashboard = () => {
   const handleStatusUpdate = useCallback(async (orderId: string, newStatus: string) => {
     try {
       setUpdatingId(orderId);
-      const updateData: Record<string, unknown> = { status: newStatus };
+      const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
       if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
 
       const { error } = await supabase.from("orders").update(updateData).eq("id", orderId);

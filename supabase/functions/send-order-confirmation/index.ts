@@ -22,23 +22,23 @@ const getCorsHeadersForRequest = (origin: string | null) => getCorsHeaders(origi
 
 const EmailRequestSchema = z.object({
   type: z.enum(['confirmation', 'shipped', 'delivered', 'welcome', 'job_application', 'admin_order_notification', 'return_approved', 'return_rejected', 'return_completed']),
-  order_id: z.string().uuid().optional(),
-  user_id: z.string().uuid().optional(),
+  order_id: z.uuid().optional(),
+  user_id: z.uuid().optional(),
   tracking_number: z.string().optional(),
-  tracking_url: z.union([z.string().url(), z.literal(''), z.undefined()]).optional(),
-  applicationId: z.string().uuid().optional(),
+  tracking_url: z.union([z.url(), z.literal(''), z.undefined()]).optional(),
+  applicationId: z.uuid().optional(),
   jobTitle: z.string().optional(),
   applicantName: z.string().optional(),
-  applicantEmail: z.string().email().optional(),
-  adminEmails: z.array(z.string().email()).optional(),
+  applicantEmail: z.email().optional(),
+  adminEmails: z.array(z.email()).optional(),
   orderNumber: z.string().optional(),
   orderAmount: z.number().optional(),
-  customerEmail: z.string().email().optional(),
+  customerEmail: z.email().optional(),
   adminNotes: z.string().optional(),
   refundAmount: z.string().optional(),
 });
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeadersForRequest(origin);
 
@@ -162,7 +162,11 @@ serve(async (req) => {
           return new Response(JSON.stringify({ success: true, skipped: true }), { headers: corsHeaders });
         }
 
-        const itemsList = orderItems.map(item => `
+        const itemsList = orderItems.map((item: { product_name: string; quantity: number; price: number }) => `
+          <tr style="border-bottom: 1px solid #f2eee8;">
+            <td style="padding: 15px 0; color: #1a1a2e; font-size: 14px;">${item.product_name} <span style="color: #8a8a9a; font-size: 12px; margin-left: 8px;">× ${item.quantity}</span></td>
+            <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">PKR ${(item.price * item.quantity).toFixed(0)}</td>
+          </tr>
           <tr style="border-bottom: 1px solid #f2eee8;">
             <td style="padding: 15px 0; color: #1a1a2e; font-size: 14px;">${item.product_name} <span style="color: #8a8a9a; font-size: 12px; margin-left: 8px;">× ${item.quantity}</span></td>
             <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">PKR ${(item.price * item.quantity).toFixed(0)}</td>

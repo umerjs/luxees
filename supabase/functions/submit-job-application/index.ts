@@ -5,43 +5,43 @@ import { withValidation } from '../_shared/withValidation.ts';
 
 // Comprehensive validation schema
 const jobApplicationSchema = z.object({
-  jobPostingId: z.string().uuid({ message: "Invalid job posting ID" }).optional().nullable(),
+  jobPostingId: z.uuid({ error: "Invalid job posting ID" }).optional().nullable(),
   jobTitle: z.string().max(255).optional(),
   fullName: z
     .string()
     .trim()
-    .min(1, { message: "Full name is required" })
-    .max(255, { message: "Full name must be less than 255 characters" })
-    .regex(/^[a-zA-Z\s'-]+$/, "Full name can only contain letters, spaces, hyphens, and apostrophes"),
+    .min(1, { error: "Full name is required" })
+    .max(255, { error: "Full name must be less than 255 characters" })
+    .regex(/^[a-zA-Z\s'-]+$/, { error: "Full name can only contain letters, spaces, hyphens, and apostrophes" }),
   email: z
     .string()
     .trim()
-    .min(1, { message: "Email is required" })
-    .max(255, { message: "Email must be less than 255 characters" })
-    .email({ message: "Invalid email address" })
+    .min(1, { error: "Email is required" })
+    .max(255, { error: "Email must be less than 255 characters" })
+    .email({ error: "Invalid email address" })
     .toLowerCase(),
   phone: z
     .string()
     .trim()
-    .max(20, { message: "Phone number must be less than 20 characters" })
-    .regex(/^[+\d\s()-]*$/, "Invalid phone number format")
+    .max(20, { error: "Phone number must be less than 20 characters" })
+    .regex(/^[+\d\s()-]*$/, { error: "Invalid phone number format" })
     .optional()
     .or(z.literal('')),
   coverLetter: z
     .string()
     .trim()
-    .max(5000, { message: "Cover letter must be less than 5000 characters" })
+    .max(5000, { error: "Cover letter must be less than 5000 characters" })
     .optional()
     .or(z.literal('')),
   resumeFile: z.object({
-    name: z.string().max(255, { message: "File name too long" }),
+    name: z.string().max(255, { error: "File name too long" }),
     type: z.string().refine(
       (type: string) => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type),
-      { message: "Only PDF and Word documents are allowed" }
+      { error: "Only PDF and Word documents are allowed" }
     ),
-    data: z.string().min(1, { message: "File data is required" }),
+    data: z.string().min(1, { error: "File data is required" }),
   }),
-  applicantId: z.string().uuid().optional().nullable(),
+  applicantId: z.uuid().optional().nullable(),
 });
 
 // Generate device fingerprint for rate limiting
@@ -234,7 +234,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
         .eq('role', 'admin');
 
       if (adminRoles && adminRoles.length > 0) {
-        const userIds = adminRoles.map(r => r.user_id);
+        const userIds = adminRoles.map((r: { user_id: string }) => r.user_id);
         const { data: adminProfiles } = await supabase
           .from('profiles')
           .select('email')
@@ -248,7 +248,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
               jobTitle: validatedData.jobTitle || 'Position',
               applicantName: validatedData.fullName,
               applicantEmail: validatedData.email,
-              adminEmails: adminProfiles.map(p => p.email).filter(Boolean)
+              adminEmails: adminProfiles.map((p: { email: string }) => p.email).filter(Boolean)
             }
           });
           console.log('Admin notification emails sent');
@@ -290,6 +290,6 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
 
 serve(withValidation({
   allowedMethods: ["POST"],
-  schema: jobApplicationSchema,
+  schema: jobApplicationSchema as any,
   requireAuth: false
 }, handler));

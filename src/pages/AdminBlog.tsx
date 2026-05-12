@@ -75,17 +75,17 @@ import ImageExtension from "@tiptap/extension-image";
 
 const blogPostFormSchema = z.object({
   id: z.string().optional(),
-  title: z.string().min(1, "Title is required"),
+  title: z.string().min(1, { error: "Title is required" }),
   slug: z
     .string()
-    .min(1, "Slug is required")
-    .regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers and hyphens"),
-  excerpt: z.string().max(400, "Excerpt must be at most 400 characters").optional().or(z.literal("")),
-  content: z.string().min(1, "Content is required"),
-  image_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+    .min(1, { error: "Slug is required" })
+    .regex(/^[a-z0-9-]+$/, { error: "Slug can only contain lowercase letters, numbers and hyphens" }),
+  excerpt: z.string().max(400, { error: "Excerpt must be at most 400 characters" }).optional().or(z.literal("")),
+  content: z.string().min(1, { error: "Content is required" }),
+  image_url: z.string().url({ error: "Must be a valid URL" }).optional().or(z.literal("")),
   category: z.string().optional().or(z.literal("")),
   author: z.string().optional().or(z.literal("")),
-  status: z.enum(["draft", "published", "scheduled"]).default("draft"),
+  status: z.enum(["draft", "published", "scheduled"]).optional().pipe(z.enum(["draft", "published", "scheduled"]).default("draft")),
   published_at: z.string().optional().or(z.literal("")),
 });
 
@@ -230,7 +230,7 @@ const AdminBlog = () => {
     },
   });
 
-  const form = useForm<BlogPostFormValues>({
+  const form = useForm({
     resolver: zodResolver(blogPostFormSchema),
     defaultValues: {
       title: "",
@@ -404,8 +404,8 @@ const AdminBlog = () => {
             ? new Date(values.published_at).toISOString()
             : nowIso
           : values.status === "scheduled" && values.published_at
-          ? new Date(values.published_at).toISOString()
-          : null;
+            ? new Date(values.published_at).toISOString()
+            : null;
 
       const payload: Partial<BlogPostRow> = {
         title: values.title,
@@ -585,15 +585,15 @@ const AdminBlog = () => {
                                 status === "published"
                                   ? "success"
                                   : status === "scheduled"
-                                  ? "warning"
-                                  : "secondary"
+                                    ? "warning"
+                                    : "secondary"
                               }
                             >
                               {status === "published"
                                 ? "Published"
                                 : status === "scheduled"
-                                ? "Scheduled"
-                                : "Draft"}
+                                  ? "Scheduled"
+                                  : "Draft"}
                             </Badge>
                           </TableCell>
                           <TableCell>

@@ -10,14 +10,14 @@ import { withValidation } from "../_shared/withValidation.ts";
 
 // Validation schemas
 const CheckoutItemSchema = z.object({
-  product_id: z.string().uuid(),
-  variant_id: z.string().uuid().optional().nullable(),
+  product_id: z.uuid(),
+  variant_id: z.uuid().optional().nullable(),
   quantity: z.number().int().positive(),
   price: z.number().positive(),
 });
 
 const GuestShippingSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   phone: z.string().optional(),
   full_name: z.string().min(1).max(255),
   address_line1: z.string().min(1).max(500),
@@ -30,11 +30,11 @@ const GuestShippingSchema = z.object({
 });
 
 const CheckoutRequestSchema = z.object({
-  items: z.array(CheckoutItemSchema).min(1, "Cart cannot be empty"),
-  customer_address_id: z.string().uuid("Invalid address ID").optional(),
+  items: z.array(CheckoutItemSchema).min(1, { error: "Cart cannot be empty" }),
+  customer_address_id: z.uuid({ error: "Invalid address ID" }).optional(),
   guest_shipping: GuestShippingSchema.optional(),
   discount_code: z.string().optional(),
-  shipping_method_id: z.string().uuid().optional(),
+  shipping_method_id: z.uuid().optional(),
   delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
@@ -490,8 +490,8 @@ const handler = async (
         .select("user_id")
         .eq("role", "admin");
 
-      if (adminRoles && adminRoles.length > 0) {
-        const userIds = adminRoles.map((r) => r.user_id);
+      if (adminRoles && adminRoles.length> 0) {
+        const userIds = adminRoles.map((r: { user_id: string }) => r.user_id);
         const { data: adminProfiles } = await supabaseService
           .from("profiles")
           .select("email")
@@ -504,7 +504,7 @@ const handler = async (
               orderNumber: order_number,
               orderAmount: total_amount,
               customerEmail: shippingAddress.email || "Guest",
-              adminEmails: adminProfiles.map((p) => p.email).filter(Boolean),
+              adminEmails: adminProfiles.map((p: { email: string }) => p.email).filter(Boolean),
             },
           });
         }
@@ -548,7 +548,7 @@ serve(
   withValidation(
     {
       allowedMethods: ["POST"],
-      schema: CheckoutRequestSchema,
+      schema: CheckoutRequestSchema as any,
       requireAuth: false,
     },
     handler,

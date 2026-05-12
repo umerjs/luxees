@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import type { Database } from "@/integrations/supabase/types";
 
 interface Order {
     id: string;
@@ -74,7 +75,7 @@ export const useEmployeeOrders = () => {
 
     const updateOrderStatus = async (orderId: string, newStatus: string) => {
         try {
-            const updateData: Record<string, unknown> = { status: newStatus };
+            const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
             if (newStatus === "shipped") updateData.shipped_at = new Date().toISOString();
             if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
 

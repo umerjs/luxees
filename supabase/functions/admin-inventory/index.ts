@@ -2,7 +2,7 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
 
-serve(async (req) => {
+serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -39,7 +39,7 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .eq("active", true);
 
-    const isAdmin = roles?.some((r) => r.role === "admin");
+    const isAdmin = roles?.some((role: { role: string }) => role.role === "admin");
     if (!isAdmin) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,

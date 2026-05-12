@@ -7,23 +7,23 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 const logger = createLogger("verify-password-reset");
 
 const VerifyResetSchema = z.object({
-  email: z.string().email({ message: "Invalid email format" }).max(255),
+  email: z.email({ error: "Invalid email format" }).max(255),
   code: z
     .string()
-    .length(6, { message: "Code must be 6 digits" })
-    .regex(/^\d+$/, { message: "Code must contain only digits" }),
+    .length(6, { error: "Code must be 6 digits" })
+    .regex(/^\d+$/, { error: "Code must contain only digits" }),
   newPassword: z
     .string()
-    .min(8, { message: "Password must be at least 8 characters" })
-    .regex(/[a-z]/, { message: "Password must contain a lowercase letter" })
-    .regex(/[A-Z]/, { message: "Password must contain an uppercase letter" })
-    .regex(/\d/, { message: "Password must contain a number" })
-    .regex(/[@$!%*?&#^()_+=\-[\]{}|;:,.<>]/, {
-      message: "Password must contain a special character",
+    .min(8, { error: "Password must be at least 8 characters" })
+    .regex(/[a-z]/, { error: "Password must contain a lowercase letter" })
+    .regex(/[A-Z]/, { error: "Password must contain an uppercase letter" })
+    .regex(/\d/, { error: "Password must contain a number" })
+    .regex(/[@$!%*?&#^()_+=\-\[\]{}|;:,.<>]/, {
+      error: "Password must contain a special character",
     }),
 });
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
@@ -44,7 +44,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           error: "Invalid request data",
-          details: validationResult.error.errors,
+          details: validationResult.error.issues,
           valid: false,
         }),
         {
@@ -84,7 +84,7 @@ serve(async (req) => {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
-    const codeDataMatch = allCodes.find(c => c.code_hash === hashHex);
+    const codeDataMatch = allCodes.find((c: { code_hash: string }) => c.code_hash === hashHex);
 
     if (!codeDataMatch) {
       logger.warn("Invalid password reset code attempt", { email });

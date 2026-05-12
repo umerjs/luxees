@@ -98,19 +98,19 @@ interface FAQItem {
 // Schemas
 const categorySchema = z.object({
   id: z.string().optional(),
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, { error: "Name is required" }),
   description: z.string().optional(),
-  sort_order: z.number().default(0),
-  active: z.boolean().default(true),
+  sort_order: z.number().optional().pipe(z.number().default(0)),
+  active: z.boolean().optional().pipe(z.boolean().default(true)),
 });
 
 const faqItemSchema = z.object({
   id: z.string().optional(),
   category_id: z.string().optional(),
-  question: z.string().min(1, "Question is required"),
-  answer: z.string().min(1, "Answer is required"),
-  sort_order: z.number().default(0),
-  active: z.boolean().default(true),
+  question: z.string().min(1, { error: "Question is required" }),
+  answer: z.string().min(1, { error: "Answer is required" }),
+  sort_order: z.number().optional().pipe(z.number().default(0)),
+  active: z.boolean().optional().pipe(z.boolean().default(true)),
 });
 
 type CategoryFormValues = z.infer<typeof categorySchema>;
@@ -130,12 +130,12 @@ export default function AdminFAQ() {
   const [deleteType, setDeleteType] = useState<"category" | "item">("category");
 
   // Forms
-  const categoryForm = useForm<CategoryFormValues>({
+  const categoryForm = useForm({
     resolver: zodResolver(categorySchema),
     defaultValues: { name: "", description: "", sort_order: 0, active: true },
   });
 
-  const itemForm = useForm<FAQItemFormValues>({
+  const itemForm = useForm({
     resolver: zodResolver(faqItemSchema),
     defaultValues: {
       question: "",

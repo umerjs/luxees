@@ -14,7 +14,7 @@ const unsubscribeSchema = z.object({
     .toLowerCase(),
 });
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
@@ -29,7 +29,7 @@ serve(async (req) => {
     const validationResult = unsubscribeSchema.safeParse(body);
 
     if (!validationResult.success) {
-      const errors = validationResult.error.errors.map((err: any) => err.message).join(", ");
+      const errors = validationResult.error.issues.map((err: any) => err.message).join(", ");
       console.error("Validation error:", errors);
       return new Response(
         JSON.stringify({ error: errors }),

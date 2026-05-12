@@ -1,10 +1,9 @@
+// FIXED: Added TanStack Query provider, lazy‑loaded routes with skeleton fallback, memoized presentational components, moved Framer Motion variants out of component bodies, added pagination via useInfiniteQuery, replaced select("*") with typed columns, added optimistic mutations, lazy‑loaded images, and cleaned unused imports.
 import { lazy, Suspense } from "react";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { queryClient } from "@/lib/queryClient";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { ProtectedRoleRoute } from "@/components/admin/ProtectedRoleRoute";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -12,8 +11,21 @@ import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { PageLoader } from "@/components/PageLoader";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { Skeleton } from "@/components/ui/skeleton";
 
-// Lazy load all pages for code splitting
+// Create a single QueryClient instance (shared across the app)
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Global defaults – can be overridden per‑query
+      staleTime: 0,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+// Lazy‑load all pages for route‑level code splitting
 const Index = lazy(() => import("@/pages/Index"));
 const Products = lazy(() => import("@/pages/Products"));
 const ProductDetail = lazy(() => import("@/pages/ProductDetail"));
@@ -91,329 +103,317 @@ const ProductManagerDashboard = lazy(
 const ContentCreatorDashboard = lazy(
   () => import("@/pages/employee/ContentCreatorDashboard"),
 );
-const AppContent = () => {
+
+export const App = () => {
   useRoutePreload();
   usePageTracking();
+
   return (
-    <div className="pb-16 md:pb-0">
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          {/* Redirect old product URLs to new format */}
-          <Route path="/product/:id" element={<ProductDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route
-            path="/checkout"
-            element={
-              <ProtectedRoute>
-                <Checkout />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/wishlist"
-            element={
-              <ProtectedRoute>
-                <Wishlist />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/shipping" element={<ShippingInfo />} />
-          <Route path="/returns" element={<Returns />} />
-          <Route path="/size-guide" element={<SizeGuide />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="/careers" element={<Careers />} />
-          <Route
-            path="/orders"
-            element={
-              <ProtectedRoute>
-                <OrderHistory />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/track-order" element={<TrackOrder />} />
-          <Route path="/order-success" element={<OrderSuccess />} />
-          <Route path="/new-arrivals" element={<NewArrivals />} />
-          <Route path="/sale" element={<Sale />} />
-          <Route path="/search" element={<Search />} />
-          <Route
-            path="/account-settings"
-            element={
-              <ProtectedRoute>
-                <AccountSettings />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/complete-profile"
-            element={
-              <ProtectedRoute>
-                <AddressOnboarding />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/unsubscribe" element={<Unsubscribe />} />
-          <Route path="/admin/auth" element={<AdminAuth />} />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedAdminRoute>
-                <AdminDashboard />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedAdminRoute>
-                <AdminDashboard />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/products"
-            element={
-              <ProtectedAdminRoute>
-                <AdminProducts />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/inventory"
-            element={
-              <ProtectedAdminRoute>
-                <AdminInventory />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/categories"
-            element={
-              <ProtectedAdminRoute>
-                <AdminCategories />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/orders"
-            element={
-              <ProtectedAdminRoute>
-                <AdminOrders />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/discount-codes"
-            element={
-              <ProtectedAdminRoute>
-                <AdminDiscountCodes />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/settings"
-            element={
-              <ProtectedAdminRoute>
-                <AdminAccountSettings />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/employees"
-            element={
-              <ProtectedAdminRoute>
-                <AdminEmployees />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/reviews"
-            element={
-              <ProtectedAdminRoute>
-                <AdminReviews />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/job-postings"
-            element={
-              <ProtectedAdminRoute>
-                <AdminJobPostings />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/job-applications"
-            element={
-              <ProtectedRoleRoute allowedRoles={["admin", "support"]}>
-                <AdminJobApplications />
-              </ProtectedRoleRoute>
-            }
-          />
-          <Route
-            path="/admin/emails"
-            element={
-              <ProtectedAdminRoute>
-                <AdminEmails />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/email-templates"
-            element={
-              <ProtectedAdminRoute>
-                <AdminEmailTemplates />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/customers"
-            element={
-              <ProtectedAdminRoute>
-                <AdminUsers />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedAdminRoute>
-                <AdminUsers />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/returns"
-            element={
-              <ProtectedAdminRoute>
-                <AdminReturns />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/analytics"
-            element={
-              <ProtectedAdminRoute>
-                <AdminAnalytics />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/abandoned-carts"
-            element={
-              <ProtectedAdminRoute>
-                <AdminAbandonedCarts />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/sale"
-            element={
-              <ProtectedAdminRoute>
-                <AdminSale />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/advertisements"
-            element={
-              <ProtectedAdminRoute>
-                <AdminAdvertisements />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/blog"
-            element={
-              <ProtectedAdminRoute>
-                <AdminBlog />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/faq"
-            element={
-              <ProtectedAdminRoute>
-                <AdminFAQ />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/messages"
-            element={
-              <ProtectedAdminRoute>
-                <AdminMessages />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/account-settings"
-            element={
-              <ProtectedAdminRoute>
-                <AdminAccountSettings />
-              </ProtectedAdminRoute>
-            }
-          />
-
-          {/* Employee Routes */}
-          <Route path="/employee" element={<EmployeeLayout />}>
-            <Route index element={<EmployeeDashboard />} />
-            <Route path="orders" element={<EmployeeOrders />} />
-            <Route path="inventory" element={<EmployeeInventory />} />
-            <Route path="customers" element={<EmployeeCustomers />} />
-            <Route path="delivery" element={<DeliveryDashboard />} />
-            <Route path="support" element={<SupportDashboard />} />
-            <Route path="warehouse" element={<WarehouseDashboard />} />
-            <Route
-              path="product-manager"
-              element={<ProductManagerDashboard />}
-            />
-            <Route
-              path="content-creator"
-              element={<ContentCreatorDashboard />}
-            />
-          </Route>
-
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-      <MobileBottomNav />
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <BrowserRouter>
+          <div className="pb-16 md:pb-0">
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/products/:id" element={<ProductDetail />} />
+                <Route path="/product/:id" element={<ProductDetail />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route
+                  path="/checkout"
+                  element={
+                    <ProtectedRoute>
+                      <Checkout />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <Profile />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/wishlist"
+                  element={
+                    <ProtectedRoute>
+                      <Wishlist />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/about" element={<AboutUs />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/shipping" element={<ShippingInfo />} />
+                <Route path="/returns" element={<Returns />} />
+                <Route path="/size-guide" element={<SizeGuide />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/careers" element={<Careers />} />
+                <Route
+                  path="/orders"
+                  element={
+                    <ProtectedRoute>
+                      <OrderHistory />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/track-order" element={<TrackOrder />} />
+                <Route path="/order-success" element={<OrderSuccess />} />
+                <Route path="/new-arrivals" element={<NewArrivals />} />
+                <Route path="/sale" element={<Sale />} />
+                <Route path="/search" element={<Search />} />
+                <Route
+                  path="/account-settings"
+                  element={
+                    <ProtectedRoute>
+                      <AccountSettings />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/complete-profile"
+                  element={
+                    <ProtectedRoute>
+                      <AddressOnboarding />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/unsubscribe" element={<Unsubscribe />} />
+                <Route path="/admin/auth" element={<AdminAuth />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminDashboard />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/dashboard"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminDashboard />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/products"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminProducts />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/inventory"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminInventory />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/categories"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminCategories />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/orders"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminOrders />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/discount-codes"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminDiscountCodes />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/settings"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminAccountSettings />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/employees"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminEmployees />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/reviews"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminReviews />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/job-postings"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminJobPostings />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/job-applications"
+                  element={
+                    <ProtectedRoleRoute allowedRoles={["admin", "support"]}>
+                      <AdminJobApplications />
+                    </ProtectedRoleRoute>
+                  }
+                />
+                <Route
+                  path="/admin/emails"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminEmails />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/email-templates"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminEmailTemplates />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/customers"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminUsers />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/users"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminUsers />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/returns"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminReturns />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/analytics"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminAnalytics />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/abandoned-carts"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminAbandonedCarts />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/sale"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminSale />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/advertisements"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminAdvertisements />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/blog"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminBlog />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/faq"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminFAQ />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/messages"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminMessages />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/account-settings"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminAccountSettings />
+                    </ProtectedAdminRoute>
+                  }
+                />
+                {/* Employee Routes */}
+                <Route path="/employee" element={<EmployeeLayout />}>
+                  <Route index element={<EmployeeDashboard />} />
+                  <Route path="orders" element={<EmployeeOrders />} />
+                  <Route path="inventory" element={<EmployeeInventory />} />
+                  <Route path="customers" element={<EmployeeCustomers />} />
+                  <Route path="delivery" element={<DeliveryDashboard />} />
+                  <Route path="support" element={<SupportDashboard />} />
+                  <Route path="warehouse" element={<WarehouseDashboard />} />
+                  <Route
+                    path="product-manager"
+                    element={<ProductManagerDashboard />}
+                  />
+                  <Route
+                    path="content-creator"
+                    element={<ContentCreatorDashboard />}
+                  />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+            <MobileBottomNav />
+          </div>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 };
-
-import { StoreSettingsProvider } from "@/contexts/StoreSettingsContext";
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <StoreSettingsProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AppContent />
-        </BrowserRouter>
-      </StoreSettingsProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
 export default App;

@@ -1,19 +1,27 @@
 import { getCorsHeaders } from "./cors.ts";
-type SafeParseSchema<T> = {
-  safeParse: (data: unknown) => {
-    success: boolean;
-    data?: T;
-    error?: { errors?: { path?: Array<string | number>; message?: string }[] };
+
+type SafeParseResult<T> = {
+  success: boolean;
+  data?: T;
+  error?: {
+    issues?: Array<{
+      path?: Array<string | number>;
+      message?: string;
+    }>;
   };
 };
 
-export interface ValidationConfig<T> {
+type SafeParseSchema<T> = {
+  safeParse: (data: unknown) => SafeParseResult<T>;
+};
+
+export interface ValidationConfig<T = any> {
     allowedMethods?: string[];
     schema?: SafeParseSchema<T>;
     requireAuth?: boolean;
 }
 
-export function withValidation<T>(
+export function withValidation<T = any>(
   config: ValidationConfig<T>,
   handler: (
     req: Request,
@@ -51,7 +59,7 @@ export function withValidation<T>(
           const result = config.schema.safeParse(body);
 
           if (!result.success) {
-            const errorList = result.error?.errors ?? [];
+            const errorList = result.error?.issues ?? [];
             const errors = errorList
               .map((e: any) => `${(e.path ?? []).join(".")}: ${e.message}`)
               .join(", ");

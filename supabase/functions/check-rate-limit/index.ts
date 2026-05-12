@@ -31,7 +31,7 @@ const MAX_ATTEMPTS = 5 // Maximum failed attempts before blocking
 const BLOCK_DURATION_MINUTES = 15 // Block duration in minutes
 const ATTEMPT_WINDOW_MINUTES = 15 // Time window to count attempts
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 

@@ -1,5 +1,5 @@
 import { serve } from "std/http/server.ts";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { Redis } from "@upstash/redis";
 import { createLogger } from "../_shared/logger.ts";
@@ -17,11 +17,11 @@ const logger = createLogger("verify-2fa-code");
 const TWO_FA_VERIFY_LIMIT = { requests: 5, windowSeconds: 900 }; // 5 per 15 minutes
 
 const VerifyCodeSchema = z.object({
-  userId: z.string().uuid({ message: "Invalid user ID format" }),
+  userId: z.uuid({ error: "Invalid user ID format" }),
   code: z
     .string()
-    .length(6, { message: "Code must be 6 digits" })
-    .regex(/^\d+$/, { message: "Code must contain only digits" }),
+    .length(6, { error: "Code must be 6 digits" })
+    .regex(/^\d+$/, { error: "Code must contain only digits" }),
 });
 
 // Security: CRIT-001 fix — Redis-backed persistent lockout.
@@ -73,7 +73,7 @@ async function clearLockoutState(redis: Redis | null, userId: string) {
   }
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
@@ -227,7 +227,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           error: "Invalid request data",
-          details: validationResult.error.errors,
+          details: validationResult.error.issues,
           valid: false,
         }),
         {

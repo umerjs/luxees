@@ -22,7 +22,7 @@ const HANDLED_EVENTS = [
   "charge.dispute.created",
 ];
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 

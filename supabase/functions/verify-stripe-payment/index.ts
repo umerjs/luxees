@@ -19,7 +19,7 @@ const logStep = (step: string, details?: any) => {
   console.log(`[VERIFY-STRIPE-PAYMENT] ${step}${detailsStr}`);
 };
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
@@ -49,7 +49,7 @@ serve(async (req) => {
     const validationResult = VerifyPaymentSchema.safeParse(body);
 
     if (!validationResult.success) {
-      logStep("Validation failed", { errors: validationResult.error.errors });
+      logStep("Validation failed", { errors: validationResult.error.issues });
       return new Response(
         JSON.stringify({
           success: false,

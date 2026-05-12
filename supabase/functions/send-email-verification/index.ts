@@ -9,12 +9,12 @@ import { renderEmail, getSenderInfo } from '../_shared/templates.ts';
 const logger = createLogger('send-email-verification');
 
 const SendVerificationSchema = z.object({
-  email: z.string().email({ message: "Invalid email format" }).max(255),
+  email: z.email({ error: "Invalid email format" }).max(255),
 });
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
-serve(async (req) => {
+serve(async (req: Request) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
 
@@ -33,7 +33,7 @@ serve(async (req) => {
 
     if (!validationResult.success) {
       return new Response(
-        JSON.stringify({ error: 'Invalid request data', details: validationResult.error.errors }),
+        JSON.stringify({ error: 'Invalid request data', details: validationResult.error.issues }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           status: 400
