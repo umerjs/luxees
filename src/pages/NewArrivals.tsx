@@ -127,7 +127,7 @@ const NewArrivals = () => {
               />
             ))
           ) : (
-            <p className="col-span-3 text-center text-gray-500 py-12">
+            <p className="col-span-3 text-center text-muted-foreground py-12">
               No new arrivals yet. Check back soon!
             </p>
           )}

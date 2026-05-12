@@ -60,7 +60,7 @@ const Cart = () => {
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col sm:flex-row sm:items-end gap-4 mb-10 md:mb-12"
         >
-          <div className="p-4 gradient-primary rounded-2xl shadow-lg shadow-primary/20">
+          <div className="p-4 gradient-primary rounded-2xl shadow-sm">
             <ShoppingBag className="h-7 w-7 text-primary-foreground" />
           </div>
           <div>
@@ -245,7 +245,7 @@ const Cart = () => {
 
                 <Button
                   size="lg"
-                  className="w-full h-14 sm:h-16 rounded-2xl gradient-primary text-primary-foreground text-base sm:text-lg font-bold shadow-lg shadow-primary/20 transition-all hover:shadow-glow active:scale-[0.98] border-0"
+                  className="w-full h-14 sm:h-16 rounded-2xl gradient-primary text-primary-foreground text-base sm:text-lg font-bold shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98] border-0"
                   onClick={handleCheckout}
                 >
                   Confirm Selection

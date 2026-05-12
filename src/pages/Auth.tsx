@@ -66,21 +66,19 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${
-              i <= strength ? strengthColor : "bg-muted"
-            }`}
+            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-muted"
+              }`}
           />
         ))}
       </div>
       <div className="flex items-center justify-between">
         <span
-          className={`text-[10px] font-bold uppercase tracking-wider ${
-            strength <= 2
+          className={`text-[10px] font-bold uppercase tracking-wider ${strength <= 2
               ? "text-red-500"
               : strength <= 4
                 ? "text-amber-500"
                 : "text-green-500"
-          }`}
+            }`}
         >
           {strengthLabel}
         </span>
@@ -91,11 +89,11 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
             {req.met ? (
               <Check className="h-3 w-3 text-green-500" />
             ) : (
-              <X className="h-3 w-3 text-slate-400" />
+              <X className="h-3 w-3 text-muted-foreground" />
             )}
             <span
               className={
-                req.met ? "text-green-600 font-medium" : "text-slate-400"
+                req.met ? "text-green-600 font-medium" : "text-muted-foreground"
               }
             >
               {req.label}
@@ -229,16 +227,16 @@ const OTPVerificationView = ({
       animate={{ opacity: 1, scale: 1 }}
       className="text-center space-y-6"
     >
-      <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-600 to-slate-800 rounded-full shadow-lg shadow-amber-500/30">
-        <KeyRound className="h-10 w-10 text-white" />
+      <div className="inline-flex items-center justify-center w-20 h-20 bg-primary/15 rounded-full shadow-sm">
+        <KeyRound className="h-10 w-10 text-primary" />
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+        <h2 className="text-2xl font-display font-bold text-foreground">
           Verify Your Email
         </h2>
-        <p className="text-slate-500">We've sent a 6-digit code to</p>
-        <p className="font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 rounded-lg inline-block">
+        <p className="text-muted-foreground">We've sent a 6-digit code to</p>
+        <p className="font-semibold text-primary bg-primary/10 px-4 py-2 rounded-lg inline-block">
           {email}
         </p>
       </div>
@@ -255,7 +253,7 @@ const OTPVerificationView = ({
                 <InputOTPSlot
                   key={i}
                   index={i}
-                  className="w-12 h-14 text-xl border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                  className="w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               ))}
             </InputOTPGroup>
@@ -265,7 +263,7 @@ const OTPVerificationView = ({
         <Button
           onClick={handleVerify}
           disabled={otp.length !== 6 || verifying}
-          className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
         >
           {verifying ? (
             <>
@@ -280,14 +278,14 @@ const OTPVerificationView = ({
           )}
         </Button>
 
-        <p className="text-sm text-slate-400">Code expires in 10 minutes</p>
+        <p className="text-sm text-muted-foreground">Code expires in 10 minutes</p>
 
         <div className="flex flex-col gap-2">
           <Button
             variant="ghost"
             onClick={handleResend}
             disabled={countdown > 0 || resending}
-            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/10"
+            className="text-primary hover:text-primary/80 hover:bg-primary/10"
           >
             {resending ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -300,7 +298,7 @@ const OTPVerificationView = ({
           <Button
             variant="ghost"
             onClick={onBackToSignUp}
-            className="text-slate-500 hover:text-slate-700"
+            className="text-muted-foreground hover:text-foreground hover:bg-accent"
           >
             Back to Sign Up
           </Button>
@@ -533,13 +531,13 @@ export default function Auth() {
                     <>
                       {/* Logo Area */}
                       <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-600 to-slate-800 rounded-2xl mb-4 shadow-lg shadow-amber-500/20">
-                          <ShoppingBag className="h-8 w-8 text-white" />
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/15 rounded-2xl mb-4 shadow-sm">
+                          <ShoppingBag className="h-8 w-8 text-primary" />
                         </div>
-                        <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+                        <h2 className="text-2xl font-display font-bold text-foreground">
                           {isSignUp ? "Create Account" : "Welcome Back"}
                         </h2>
-                        <p className="text-sm text-slate-500 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           {isSignUp
                             ? "Start your fashion journey today"
                             : "Sign in to continue shopping"}
@@ -550,21 +548,19 @@ export default function Auth() {
                       <div className="flex p-1 bg-muted rounded-xl mb-6 border border-border">
                         <button
                           onClick={() => setIsSignUp(false)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
-                            !isSignUp
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${!isSignUp
                               ? "bg-card text-primary shadow-sm"
                               : "text-muted-foreground hover:text-foreground"
-                          }`}
+                            }`}
                         >
                           Sign In
                         </button>
                         <button
                           onClick={() => setIsSignUp(true)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
-                            isSignUp
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${isSignUp
                               ? "bg-card text-primary shadow-sm"
                               : "text-muted-foreground hover:text-foreground"
-                          }`}
+                            }`}
                         >
                           Sign Up
                         </button>
@@ -585,12 +581,12 @@ export default function Auth() {
                             <div className="space-y-2">
                               <Label
                                 htmlFor="fullName"
-                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                                className="text-sm font-semibold text-foreground pl-1"
                               >
                                 Full Name
                               </Label>
                               <div className="relative group">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
+                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                                 <Input
                                   id="fullName"
                                   type="text"
@@ -612,12 +608,12 @@ export default function Auth() {
                             <div className="space-y-2">
                               <Label
                                 htmlFor="phone"
-                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                                className="text-sm font-semibold text-foreground pl-1"
                               >
                                 Phone Number
                               </Label>
                               <div className="relative group">
-                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
+                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                                 <Input
                                   id="phone"
                                   type="tel"
@@ -639,12 +635,12 @@ export default function Auth() {
                           <div className="space-y-2">
                             <Label
                               htmlFor="email"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               Email Address
                             </Label>
                             <div className="relative group">
-                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
+                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                               <Input
                                 id="email"
                                 type="email"
@@ -667,21 +663,21 @@ export default function Auth() {
                               <Label
                                 htmlFor="password"
                                 title="Password"
-                                className="text-sm font-semibold text-slate-700 dark:text-slate-300"
+                                className="text-sm font-semibold text-foreground"
                               >
                                 Password
                               </Label>
                               {!isSignUp && (
                                 <Link
                                   to="/forgot-password"
-                                  className="text-xs font-semibold text-amber-600 hover:text-amber-700 dark:text-amber-400"
+                                  className="text-xs font-semibold text-primary hover:text-primary/80"
                                 >
                                   Forgot password?
                                 </Link>
                               )}
                             </div>
                             <div className="relative group">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-amber-500 transition-colors" />
+                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                               <Input
                                 id="password"
                                 type={showPassword ? "text" : "password"}
@@ -694,7 +690,7 @@ export default function Auth() {
                               <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                               >
                                 {showPassword ? (
                                   <EyeOff className="h-5 w-5" />
@@ -716,7 +712,7 @@ export default function Auth() {
                           <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full h-12 gradient-primary text-primary-foreground font-semibold rounded-xl shadow-lg shadow-primary/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] hover:shadow-glow mt-2 border-0"
+                            className="w-full h-12 gradient-primary text-primary-foreground font-semibold rounded-xl shadow-sm shadow-primary/20 transition-all duration-200 active:scale-[0.98] mt-2 border-0"
                           >
                             {loading ? (
                               <div className="flex items-center justify-center">
@@ -737,8 +733,8 @@ export default function Auth() {
                         </motion.form>
                       </AnimatePresence>
 
-                      <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
-                        <p className="text-sm text-slate-500 mb-4">
+                      <div className="mt-8 pt-6 border-t border-border text-center">
+                        <p className="text-sm text-muted-foreground mb-4">
                           Or continue with
                         </p>
                         <div className="flex gap-4">
@@ -770,18 +766,18 @@ export default function Auth() {
                           </Button>
                         </div>
 
-                        <p className="text-center text-xs text-slate-400 mt-6">
+                        <p className="text-center text-xs text-muted-foreground mt-6">
                           By continuing, you agree to our{" "}
                           <a
                             href="/terms"
-                            className="text-amber-600 hover:underline font-medium"
+                            className="text-primary hover:underline font-medium"
                           >
                             Terms
                           </a>{" "}
                           and{" "}
                           <a
                             href="/privacy"
-                            className="text-amber-600 hover:underline font-medium"
+                            className="text-primary hover:underline font-medium"
                           >
                             Privacy Policy
                           </a>

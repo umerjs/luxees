@@ -222,7 +222,7 @@ const ProductDetail = () => {
 
   if (isLoading)
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <ProductDetailSkeleton />
         <Footer />
@@ -231,7 +231,7 @@ const ProductDetail = () => {
 
   if (isError || !product)
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+      <div className="min-h-screen bg-background flex flex-col">
         <Navigation />
         <main className="flex-1 flex items-center justify-center p-4">
           <EmptyState
@@ -249,7 +249,7 @@ const ProductDetail = () => {
     );
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title={`${product.name} | ${settings.store_name} Premium Fashion`}
         description={
@@ -271,7 +271,7 @@ const ProductDetail = () => {
             {/* Gallery Section */}
             <div className="space-y-4 md:space-y-6 w-full">
               {/* Mobile Swipeable Gallery */}
-              <div className="lg:hidden relative aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group">
+              <div className="lg:hidden relative aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden bg-card border border-border shadow-sm group">
                 <div
                   className="absolute inset-0 flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
                   onScroll={(e) => {
@@ -327,8 +327,7 @@ const ProductDetail = () => {
                       e.stopPropagation();
                       toggleFavorite(product.id);
                     }}
-                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 ${isFavorite(product.id) ? "bg-amber-600 text-white" : "bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-white"
-                      }`}
+                    className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 ${isFavorite(product.id) ? "bg-primary text-primary-foreground" : "bg-card/90 text-foreground"}`}
                   >
                     <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
                   </Button>
@@ -336,7 +335,7 @@ const ProductDetail = () => {
               </div>
 
               {/* Desktop Gallery */}
-              <div className="hidden lg:block relative aspect-[4/5] rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm group cursor-zoom-in"
+              <div className="hidden lg:block relative aspect-[4/5] rounded-3xl overflow-hidden bg-card border border-border shadow-sm group cursor-zoom-in"
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
                 onClick={() => setIsZoomOpen(true)}
@@ -363,8 +362,7 @@ const ProductDetail = () => {
                       e.stopPropagation();
                       toggleFavorite(product.id);
                     }}
-                    className={`rounded-full shadow-lg backdrop-blur-md h-11 w-11 transition-colors ${isFavorite(product.id) ? "bg-amber-600 text-white hover:bg-amber-700" : "bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900"
-                      }`}
+                    className={`rounded-full shadow-lg backdrop-blur-md h-11 w-11 transition-colors ${isFavorite(product.id) ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-card/80 hover:bg-card"}`}
                   >
                     <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
                   </Button>
@@ -379,7 +377,7 @@ const ProductDetail = () => {
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
                       className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex
-                        ? "border-amber-600 ring-4 ring-amber-600/10"
+                        ? "border-primary ring-4 ring-primary/10"
                         : "border-transparent opacity-60 hover:opacity-100"
                         }`}
                     >
@@ -408,37 +406,37 @@ const ProductDetail = () => {
                 <div className="flex items-center justify-between">
                   <Badge
                     variant="secondary"
-                    className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full px-4 py-1 border-amber-100 dark:border-amber-800 text-xs font-semibold tracking-widest uppercase"
+                    className="bg-primary/15 text-primary rounded-full px-4 py-1 border border-primary/20 text-xs font-semibold tracking-widest uppercase"
                   >
                     {product.category}
                   </Badge>
                   {aggregateRating && aggregateRating.count > 0 && (
-                    <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border border-border">
                       <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                      <span className="text-sm font-bold text-foreground">
                         {aggregateRating.average.toFixed(1)}
                       </span>
-                      <span className="text-sm text-slate-400">
+                      <span className="text-sm text-muted-foreground">
                         ({aggregateRating.count})
                       </span>
                     </div>
                   )}
                 </div>
 
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-slate-900 dark:text-white leading-tight md:leading-snug">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-foreground leading-tight md:leading-snug">
                   {product.name}
                 </h1>
 
                 <div className="flex items-baseline gap-3 pt-2 flex-wrap">
-                  <span className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
+                  <span className="text-3xl md:text-4xl font-bold text-foreground">
                     {formatCurrency(finalPrice)}
                   </span>
                   {hasDiscount && (
                     <div className="flex items-center gap-2">
-                      <span className="text-xl text-slate-400 line-through font-light">
+                      <span className="text-xl text-muted-foreground line-through font-light">
                         {formatCurrency(product.price)}
                       </span>
-                      <Badge className="bg-rose-500 text-white rounded-full px-2 py-0.5">
+                      <Badge className="bg-rose-500/15 text-rose-400 rounded-full px-2 py-0.5">
                         -{discountPercent}% OFF
                       </Badge>
                     </div>
@@ -447,7 +445,7 @@ const ProductDetail = () => {
               </div>
 
               {/* Metadata Grouping */}
-              <div className="space-y-3 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
+              <div className="space-y-3 p-5 rounded-2xl bg-muted border border-border">
                 <StockIndicator stock={displayStock} />
                 <ViewingIndicator productId={product.id} />
                 {product.sale_ends_at && (
@@ -465,7 +463,7 @@ const ProductDetail = () => {
               {/* Variants Selector */}
               {variants.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold uppercase tracking-widest text-slate-500">
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                     Select Size
                   </h3>
                   <div className="flex flex-wrap gap-3">
@@ -477,8 +475,8 @@ const ProductDetail = () => {
                         }
                         size="lg"
                         className={`min-w-[4rem] px-6 rounded-full h-12 font-bold border-2 transition-all ${selectedVariant?.id === v.id
-                          ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md scale-[1.02]"
-                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400 text-slate-600 dark:text-slate-300"
+                          ? "bg-foreground text-background border-foreground shadow-md scale-[1.02]"
+                          : "bg-card border-border hover:border-foreground/30 text-muted-foreground"
                           }`}
                         onClick={() => setSelectedVariant(v)}
                         disabled={v.stock <= 0}
@@ -492,12 +490,12 @@ const ProductDetail = () => {
 
               {/* Controls */}
               <div className="flex flex-col sm:flex-row gap-4 items-stretch pb-4" id="main-add-to-cart">
-                <div className="flex items-center justify-between bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-full h-14 p-1 w-full sm:w-36">
+                <div className="flex items-center justify-between bg-card border-2 border-border rounded-full h-14 p-1 w-full sm:w-36">
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="rounded-full h-10 w-10 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-full h-10 w-10 hover:bg-accent"
                   >
                     <Minus className="h-4 w-4" />
                   </Button>
@@ -510,7 +508,7 @@ const ProductDetail = () => {
                     onClick={() =>
                       setQuantity((q) => Math.min(displayStock, q + 1))
                     }
-                    className="rounded-full h-10 w-10 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-full h-10 w-10 hover:bg-accent"
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -518,7 +516,7 @@ const ProductDetail = () => {
 
                 <Button
                   size="lg"
-                  className="flex-1 h-14 rounded-full text-base font-bold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-white shadow-lg transition-all active:scale-[0.98]"
+                  className="flex-1 h-14 rounded-full text-base font-bold bg-foreground hover:bg-foreground/90 text-background shadow-lg transition-all active:scale-[0.98]"
                   onClick={handleAddToCart}
                   disabled={displayStock <= 0}
                 >
@@ -535,39 +533,39 @@ const ProductDetail = () => {
               <TrustBadges />
 
               <Tabs defaultValue="details" className="mt-12">
-                <TabsList className="w-full justify-start bg-transparent border-b border-slate-200 dark:border-slate-800 h-auto p-0 gap-6 overflow-x-auto overflow-y-hidden snap-x scrollbar-hide">
+                <TabsList className="w-full justify-start bg-transparent border-b border-border h-auto p-0 gap-6 overflow-x-auto overflow-y-hidden snap-x scrollbar-hide">
                   <TabsTrigger
                     value="details"
-                    className="text-base font-bold pb-4 data-[state=active]:border-slate-900 dark:data-[state=active]:border-white data-[state=active]:text-slate-900 dark:data-[state=active]:text-white border-b-2 border-transparent rounded-none bg-transparent text-slate-500 px-1 snap-start"
+                    className="text-base font-bold pb-4 data-[state=active]:border-foreground data-[state=active]:text-foreground border-b-2 border-transparent rounded-none bg-transparent text-muted-foreground px-1 snap-start"
                   >
                     Story
                   </TabsTrigger>
                   <TabsTrigger
                     value="shipping"
-                    className="text-base font-bold pb-4 data-[state=active]:border-slate-900 dark:data-[state=active]:border-white data-[state=active]:text-slate-900 dark:data-[state=active]:text-white border-b-2 border-transparent rounded-none bg-transparent text-slate-500 px-1 snap-start"
+                    className="text-base font-bold pb-4 data-[state=active]:border-foreground data-[state=active]:text-foreground border-b-2 border-transparent rounded-none bg-transparent text-muted-foreground px-1 snap-start"
                   >
                     Shipping
                   </TabsTrigger>
                   <TabsTrigger
                     value="reviews"
-                    className="text-base font-bold pb-4 data-[state=active]:border-slate-900 dark:data-[state=active]:border-white data-[state=active]:text-slate-900 dark:data-[state=active]:text-white border-b-2 border-transparent rounded-none bg-transparent text-slate-500 px-1 snap-start"
+                    className="text-base font-bold pb-4 data-[state=active]:border-foreground data-[state=active]:text-foreground border-b-2 border-transparent rounded-none bg-transparent text-muted-foreground px-1 snap-start"
                   >
                     Reviews
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent
                   value="details"
-                  className="py-8 text-slate-600 dark:text-slate-300 leading-relaxed list-disc"
+                  className="py-8 text-muted-foreground leading-relaxed list-disc"
                 >
                   {product.description ||
                     "Every stitch is a promise of quality and luxury..."}
                 </TabsContent>
                 <TabsContent
                   value="shipping"
-                  className="py-8 text-slate-600 dark:text-slate-300"
+                  className="py-8 text-muted-foreground"
                 >
                   <div className="flex gap-4 items-center mb-4">
-                    <Package className="h-5 w-5 text-slate-900 dark:text-white" />
+                    <Package className="h-5 w-5 text-foreground" />
                     <span>
                       Free shipping in Pakistan on orders over PKR 5,000
                     </span>
@@ -583,7 +581,7 @@ const ProductDetail = () => {
                       }
                     />
                   ) : (
-                    <p className="text-center py-6 text-slate-500">
+                    <p className="text-center py-6 text-muted-foreground">
                       Please sign in to share your experience.
                     </p>
                   )}

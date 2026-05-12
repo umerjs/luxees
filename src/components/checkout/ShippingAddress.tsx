@@ -24,8 +24,8 @@ export const ShippingAddress = ({
     onSelectAddress,
     profileLoading = false,
 }: ShippingAddressProps) => {
-    const inputClasses = "h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-amber-500/20 transition-all rounded-xl";
-    const labelClasses = "text-xs font-bold text-slate-400 uppercase tracking-widest pl-1";
+    const inputClasses = "h-12 bg-background border-border focus:ring-2 focus:ring-primary/20 transition-all rounded-xl";
+    const labelClasses = "text-xs font-bold text-muted-foreground uppercase tracking-widest pl-1";
 
     const fields: Array<{ id: keyof CheckoutFormData; label: string; placeholder: string; fullWidth?: boolean }> = [
         { id: "firstName", label: "First Name", placeholder: "Umer" },
@@ -43,8 +43,8 @@ export const ShippingAddress = ({
         return (
             <div className="space-y-6">
                 <div className="flex items-center gap-3 py-8 justify-center">
-                    <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
-                    <span className="text-sm font-medium text-slate-400">Loading your shipping details...</span>
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                    <span className="text-sm font-medium text-muted-foreground">Loading your shipping details...</span>
                 </div>
             </div>
         );

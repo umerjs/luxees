@@ -65,29 +65,29 @@ const EmployeeLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
       {/* Mobile Header */}
-      <header className="md:hidden bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between sticky top-0 z-50">
+      <header className="md:hidden bg-card/80 backdrop-blur-xl border-b border-border p-4 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-gradient-to-br from-amber-600 to-slate-800 rounded-lg">
-            <Package className="h-5 w-5 text-white" />
+          <div className="p-1.5 bg-primary rounded-lg">
+            <Package className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-bold text-lg text-slate-800 dark:text-slate-100">LUXE Staff</span>
+          <span className="font-bold text-lg text-foreground">LUXE Staff</span>
         </div>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-xl">
-              <Menu className="h-6 w-6 text-slate-600 dark:text-slate-400" />
+              <Menu className="h-6 w-6 text-muted-foreground" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-0 border-r-amber-500/10">
+          <SheetContent side="left" className="w-[280px] p-0 border-r-primary/10">
             <EmployeeNavigation role={role} onNavigate={() => setIsMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
       </header>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 min-h-screen sticky top-0 h-screen shadow-xl shadow-slate-200/50 dark:shadow-none">
+      <aside className="hidden md:flex flex-col w-72 bg-card border-r border-border min-h-screen sticky top-0 h-screen shadow-xl shadow-background/50 dark:shadow-none">
         <EmployeeNavigation role={role} />
       </aside>
 

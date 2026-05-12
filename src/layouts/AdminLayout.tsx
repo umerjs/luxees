@@ -110,12 +110,12 @@ const SidebarBody = memo(function SidebarBody({
         )}
       >
         <Link to="/admin" className="flex items-center gap-3" onClick={onNavClick}>
-          <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg shadow-amber-500/20 shrink-0">
-            <Shield className="h-5 w-5 text-white" />
+          <div className="p-2 rounded-xl bg-primary shadow-lg shadow-primary/20 shrink-0">
+            <Shield className="h-5 w-5 text-primary-foreground" />
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
-              <div className="font-bold text-lg bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent truncate">
+              <div className="font-bold text-lg text-primary truncate">
                 Luxee Admin
               </div>
               <div className="text-[10px] text-muted-foreground -mt-0.5">
@@ -576,10 +576,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </Sheet>
 
         <Link to="/admin" className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600">
-            <Shield className="h-4 w-4 text-white" />
+          <div className="p-1.5 rounded-lg bg-primary">
+            <Shield className="h-4 w-4 text-primary-foreground" />
           </div>
-          <span className="font-bold text-lg bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
+          <span className="font-bold text-lg text-primary">
             Luxee Admin
           </span>
         </Link>

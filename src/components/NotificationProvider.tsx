@@ -92,11 +92,11 @@ export function NotificationPermissionBanner() {
           exit={{ opacity: 0, y: -20 }}
           className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-full mx-4"
         >
-          <div className="bg-white/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-amber-200/50 p-4">
+          <div className="bg-card/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-primary/20 p-4">
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
-                  <Bell className="h-5 w-5 text-white" />
+                <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                  <Bell className="h-5 w-5 text-primary-foreground" />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
@@ -110,7 +110,7 @@ export function NotificationPermissionBanner() {
                   <Button
                     size="sm"
                     onClick={handleEnable}
-                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs h-8"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs h-8"
                   >
                     <Bell className="h-3 w-3 mr-1" />
                     Enable

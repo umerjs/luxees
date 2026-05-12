@@ -269,7 +269,7 @@ export default function Wishlist() {
               <Button
                 onClick={() => navigate("/products")}
                 size="lg"
-                className="gradient-primary btn-glow px-8 rounded-full h-12 text-base"
+                className="gradient-primary px-8 rounded-full h-12 text-base"
               >
                 Explore Collection
               </Button>

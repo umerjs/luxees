@@ -102,7 +102,7 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
 
             {/* Action Buttons */}
             <div className="space-y-2 pt-4">
-              <Button className="w-full gradient-primary btn-glow">
+              <Button className="w-full gradient-primary">
                 <ShoppingCart className="h-4 w-4 mr-2" />
                 Add to Cart
               </Button>

@@ -131,7 +131,7 @@ export const DbProductCard = ({
             </span>
           )}
           {isLowStock && !isSoldOut && (
-            <span className="rounded-md bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm sm:px-2 sm:text-[10px]">
+            <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-400 shadow-sm sm:px-2 sm:text-[10px]">
               Only {stock} left
             </span>
           )}
@@ -146,7 +146,7 @@ export const DbProductCard = ({
             "shadow-md hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60",
             "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             favoriteActive
-              ? "bg-rose-500 text-white"
+              ? "bg-rose-500/15 text-rose-400"
               : "bg-background/85 text-foreground hover:bg-background",
           )}
           aria-label={favoriteActive ? "Remove from wishlist" : "Add to wishlist"}

@@ -48,12 +48,10 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          glow: "hsl(var(--primary-glow))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
-          glow: "hsl(var(--secondary-glow))",
         },
         tertiary: "hsl(var(--tertiary))",
         destructive: {
@@ -107,8 +105,8 @@ export default {
           "50%": { backgroundPosition: "100% 50%" },
         },
         "pulse-glow": {
-          "0%, 100%": { opacity: "0.6", transform: "scale(1)" },
-          "50%": { opacity: "1", transform: "scale(1.05)" },
+          "0%, 100%": { opacity: "0.8" },
+          "50%": { opacity: "1" },
         },
       },
       animation: {

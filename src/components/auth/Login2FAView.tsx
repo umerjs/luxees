@@ -97,18 +97,18 @@ export const Login2FAView = ({
       animate={{ opacity: 1, scale: 1 }}
       className="text-center space-y-6"
     >
-      <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-600 to-slate-800 rounded-full shadow-lg shadow-amber-500/30">
-        <KeyRound className="h-10 w-10 text-white" />
+      <div className="inline-flex items-center justify-center w-20 h-20 bg-primary/15 rounded-full shadow-sm">
+        <KeyRound className="h-10 w-10 text-primary" />
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+        <h2 className="text-2xl font-display font-bold text-foreground">
           Security Verification
         </h2>
-        <p className="text-slate-500">
+        <p className="text-muted-foreground">
           Enter the 6-digit verification code sent to
         </p>
-        <p className="font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 rounded-lg inline-block">
+        <p className="font-semibold text-primary bg-primary/10 px-4 py-2 rounded-lg inline-block">
           {email}
         </p>
       </div>
@@ -125,7 +125,7 @@ export const Login2FAView = ({
                 <InputOTPSlot
                   key={i}
                   index={i}
-                  className="w-12 h-14 text-xl border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                  className="w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               ))}
             </InputOTPGroup>
@@ -135,7 +135,7 @@ export const Login2FAView = ({
         <Button
           onClick={handleVerify}
           disabled={otp.length !== 6 || verifying}
-          className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
         >
           {verifying ? (
             <>
@@ -155,7 +155,7 @@ export const Login2FAView = ({
             variant="ghost"
             onClick={handleResend}
             disabled={countdown > 0 || resending}
-            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/10"
+            className="text-primary hover:text-primary/80 hover:bg-primary/10"
           >
             {resending ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -168,7 +168,7 @@ export const Login2FAView = ({
           <Button
             variant="ghost"
             onClick={onCancel}
-            className="text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="text-muted-foreground hover:text-foreground hover:bg-accent"
           >
             <LogOut className="mr-2 h-4 w-4" />
             Cancel & Sign Out

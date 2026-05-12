@@ -105,7 +105,7 @@ export const Footer = () => {
           {/* Brand Section */}
           <div className="lg:col-span-4 space-y-6">
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-9 h-9 md:w-10 md:h-10 rounded-[12px] flex items-center justify-center gradient-primary shadow-md group-hover:shadow-glow transition-all duration-300 group-hover:scale-105">
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-[12px] flex items-center justify-center bg-primary shadow-sm group-hover:shadow-md transition-all duration-200 group-hover:scale-105">
                 <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
               </div>
               <span className="text-2xl md:text-[28px] font-bold tracking-tight text-gradient group-hover:opacity-80 transition-opacity">
@@ -165,7 +165,7 @@ export const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Follow us on ${label}`}
-                  className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-secondary hover:bg-primary/20 text-muted-foreground hover:text-primary flex items-center justify-center transition-all duration-300 hover:scale-110 border border-border hover:border-primary/30 hover:shadow-glow"
+                  className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-secondary hover:bg-accent text-muted-foreground hover:text-accent-foreground flex items-center justify-center transition-all duration-200 hover:scale-105 border border-border hover:border-primary/30 hover:shadow-sm"
                 >
                   <Icon className="w-4 h-4" />
                 </a>
@@ -238,7 +238,7 @@ export const Footer = () => {
 
           {/* Newsletter */}
           <div className="lg:col-span-3 lg:ml-auto w-full lg:max-w-[280px]">
-            <div className="bg-secondary/60 backdrop-blur-md rounded-[20px] p-6 shadow-sm border border-border/60 hover:border-primary/20 hover:shadow-glow transition-all duration-500">
+            <div className="bg-secondary/60 backdrop-blur-md rounded-[20px] p-6 shadow-sm border border-border/60 hover:border-primary/20 hover:shadow-md transition-all duration-200">
               <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-3 text-center lg:text-left">
                 Stay in the Loop
               </h4>
@@ -252,7 +252,7 @@ export const Footer = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   className="flex items-center gap-3 p-4 rounded-xl bg-primary/10 border border-primary/20"
                 >
-                  <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 shadow-sm">
                     <Mail className="w-4 h-4 text-primary-foreground" />
                   </div>
                   <div>
@@ -277,7 +277,7 @@ export const Footer = () => {
                   </div>
                   <button
                     type="submit"
-                    className="w-full h-[46px] rounded-xl text-[13px] font-bold text-primary-foreground flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 gradient-primary shadow-md hover:shadow-glow"
+                    className="w-full h-[46px] rounded-xl text-[13px] font-bold text-primary-foreground flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary/90 bg-primary shadow-sm hover:shadow-md"
                   >
                     Subscribe
                     <ArrowRight className="w-4 h-4" />

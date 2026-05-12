@@ -59,9 +59,11 @@ export const useFavorites = () => {
           await fetchFavorites(user.id);
         }
 
-        // Realtime subscription
+        // Realtime subscription — use unique channel name to avoid "already subscribed" errors
+        // when the effect re-runs before the previous channel is fully cleaned up
+        const channelName = `favorites-changes-${user.id}-${Date.now()}`;
         channel = supabase
-          .channel('favorites-changes')
+          .channel(channelName)
           .on(
             'postgres_changes',
             {

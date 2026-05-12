@@ -58,23 +58,23 @@ export const PaymentMethod = ({
                         aria-pressed={method === "cod"}
                         aria-label="Pay with Cash on Delivery"
                         className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "cod"
-                            ? "border-amber-600 bg-amber-50/50 dark:bg-amber-900/20"
-                            : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
+                            ? "border-primary bg-primary/5"
+                            : "border-border bg-card hover:border-primary/30 shadow-sm"
                             }`}
                     >
                         <div className="flex items-center justify-between w-full mb-4">
-                            <div className={`p-3 rounded-xl ${method === 'cod' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                            <div className={`p-3 rounded-xl ${method === 'cod' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                                 <Banknote className="h-6 w-6" />
                             </div>
                             {method === 'cod' && (
-                                <div className="h-6 w-6 rounded-full bg-amber-600 text-white flex items-center justify-center">
+                                <div className="h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                                     <CheckCircle2 className="h-4 w-4" />
                                 </div>
                             )}
                         </div>
                         <div>
                             <h3 className="font-bold text-lg mb-1">Cash on Delivery</h3>
-                            <p className="text-xs text-slate-500 leading-relaxed">
+                            <p className="text-xs text-muted-foreground leading-relaxed">
                                 Pay securely upon arrival. Pakistan's most trusted payment preference.
                             </p>
                         </div>
@@ -88,23 +88,23 @@ export const PaymentMethod = ({
                         aria-pressed={method === "stripe"}
                         aria-label="Pay with card via Stripe"
                         className={`relative flex flex-col items-start p-6 rounded-2xl border-2 transition-all text-left ${method === "stripe"
-                            ? "border-amber-600 bg-amber-50/50 dark:bg-amber-900/20"
-                            : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-200 dark:hover:border-slate-700 shadow-sm"
+                            ? "border-primary bg-primary/5"
+                            : "border-border bg-card hover:border-primary/30 shadow-sm"
                             }`}
                     >
                         <div className="flex items-center justify-between w-full mb-4">
-                            <div className={`p-3 rounded-xl ${method === 'stripe' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                            <div className={`p-3 rounded-xl ${method === 'stripe' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                                 <CreditCard className="h-6 w-6" />
                             </div>
                             {method === 'stripe' && (
-                                <div className="h-6 w-6 rounded-full bg-amber-600 text-white flex items-center justify-center">
+                                <div className="h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                                     <CheckCircle2 className="h-4 w-4" />
                                 </div>
                             )}
                         </div>
                         <div>
                             <h3 className="font-bold text-lg mb-1">Digital Payment</h3>
-                            <p className="text-xs text-slate-500 leading-relaxed">
+                            <p className="text-xs text-muted-foreground leading-relaxed">
                                 Pay with Credit/Debit card via Stripe. 100% secure encrypted gateway.
                             </p>
                         </div>
@@ -139,7 +139,7 @@ export const PaymentMethod = ({
                     </Alert>
 
                     {!hasShippingMethod && (
-                        <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
+                        <p className="text-sm text-primary font-medium">
                             Please select a delivery method above before placing your order.
                         </p>
                     )}
@@ -149,10 +149,7 @@ export const PaymentMethod = ({
                         disabled={processing || isCartEmpty || !hasShippingMethod}
                         aria-busy={processing}
                         aria-disabled={processing || isCartEmpty || !hasShippingMethod}
-                        className={`w-full h-16 rounded-2xl text-lg font-bold shadow-xl transition-all active:scale-[0.98] ${method === "cod"
-                            ? "bg-slate-900 hover:bg-black text-white dark:bg-white dark:hover:bg-slate-100 dark:text-black shadow-slate-200 dark:shadow-none disabled:opacity-60"
-                            : "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30 disabled:opacity-60"
-                            }`}
+                        className={`w-full h-16 rounded-2xl text-lg font-bold shadow-sm transition-all duration-200 active:scale-[0.98] bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-60`}
                         size="lg"
                     >
                         {processing ? (

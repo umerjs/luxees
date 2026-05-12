@@ -186,7 +186,7 @@ const Careers = () => {
           </p>
           <Button
             size="lg"
-            className="gradient-primary btn-glow"
+            className="gradient-primary"
             onClick={() =>
               handleApplyClick({ id: "general", title: "General Application" })
             }

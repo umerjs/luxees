@@ -217,7 +217,7 @@ const OrderHistory = () => {
                 <Button
                   asChild
                   size="lg"
-                  className="gradient-primary btn-glow rounded-full px-8"
+                  className="gradient-primary rounded-full px-8"
                 >
                   <Link to="/products">Start Shopping</Link>
                 </Button>
@@ -366,7 +366,7 @@ const OrderHistory = () => {
                           </Button>
                           <Button
                             size="lg"
-                            className="flex-1 sm:flex-none gradient-primary btn-glow rounded-xl"
+                            className="flex-1 sm:flex-none gradient-primary rounded-xl"
                             asChild
                           >
                             <Link

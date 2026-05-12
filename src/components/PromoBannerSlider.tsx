@@ -225,16 +225,15 @@ export const PromoBannerSlider = () => {
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.1 }}
-                    className="relative px-1.5 py-[1px] text-[8px] sm:text-[9px] font-bold tracking-[0.2em] border border-white/50 text-white uppercase rounded-[2px] bg-white/10 backdrop-blur-sm shadow-[0_0_12px_rgba(255,255,255,0.15)] group-hover/banner:shadow-[0_0_20px_rgba(255,255,255,0.35)] group-hover/banner:border-white/80 transition-all duration-500"
+                    className="relative px-1.5 py-[1px] text-[8px] sm:text-[9px] font-bold tracking-[0.2em] border border-white/50 text-white uppercase rounded-[2px] bg-white/10 backdrop-blur-sm group-hover/banner:border-white/80 transition-all duration-200"
                   >
-                    <span className="absolute inset-0 rounded-[2px] bg-white/20 blur-sm opacity-0 group-hover/banner:opacity-100 transition-opacity duration-500" />
                     <span className="relative">{currentPromo.badge}</span>
                   </motion.span>
                 )}
 
                 <div className="flex items-center gap-1.5">
                   <IconComponent className="h-3 w-3 text-white/80 hidden sm:inline-block transition-transform duration-500 group-hover/banner:rotate-12 group-hover/banner:scale-125 group-hover/banner:text-white" />
-                  <h3 className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] text-white/95 uppercase drop-shadow-[0_0_8px_rgba(255,255,255,0)] group-hover/banner:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)] transition-all duration-500">
+                  <h3 className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] text-white/95 uppercase transition-colors duration-200 group-hover/banner:text-white">
                     {currentPromo.title}
                   </h3>
                 </div>

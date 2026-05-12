@@ -49,15 +49,15 @@ export const StickyAddToCart = ({
           className="fixed bottom-0 inset-x-0 z-40 lg:hidden pb-[env(safe-area-inset-bottom)]"
         >
           {/* Refined Glassmorphism bar */}
-          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-8px_30px_rgba(0,0,0,0.05)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.4)]">
+          <div className="bg-background/90 backdrop-blur-xl border-t border-border shadow-[var(--shadow-lg)]">
             <div className="px-4 py-3 sm:px-6 flex items-center justify-between gap-4">
               
               {/* Price Area */}
               <div className="flex flex-col flex-1 min-w-0">
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider truncate">
                   Total Price
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white truncate">
+                <p className="text-xl sm:text-2xl font-bold text-foreground truncate">
                   {formatCurrency(price)}
                 </p>
               </div>
@@ -67,7 +67,7 @@ export const StickyAddToCart = ({
                 <button
                   onClick={onAddToCart}
                   disabled={disabled}
-                  className="h-12 sm:h-14 px-6 sm:px-8 rounded-full text-sm sm:text-base font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-12 sm:h-14 px-6 sm:px-8 rounded-full text-sm sm:text-base font-bold bg-primary text-primary-foreground shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Add to Collection</span>

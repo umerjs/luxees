@@ -266,13 +266,13 @@ export default function Profile() {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      pending: "bg-slate-100 text-slate-700 border-slate-200",
-      processing: "bg-amber-50 text-amber-700 border-amber-100",
-      shipped: "bg-blue-50 text-blue-700 border-blue-100",
-      delivered: "bg-emerald-50 text-emerald-700 border-emerald-100",
-      cancelled: "bg-red-50 text-red-700 border-red-100",
+      pending: "bg-muted text-muted-foreground border-border",
+      processing: "bg-primary/15 text-primary border border-primary/20",
+      shipped: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
+      delivered: "bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+      cancelled: "bg-red-50 text-red-700 border-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20",
     };
-    return colors[status] || "bg-slate-100 text-slate-700 border-slate-200";
+    return colors[status] || "bg-muted text-muted-foreground border-border";
   };
 
   const formatDate = (dateString: string) => {
@@ -281,33 +281,33 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex flex-col items-center gap-4"
         >
           <div className="relative">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-600 to-slate-800 animate-pulse" />
-            <Loader2 className="h-8 w-8 animate-spin text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+            <div className="w-16 h-16 rounded-full bg-primary/15 animate-pulse" />
+            <Loader2 className="h-8 w-8 animate-spin text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
           </div>
-          <p className="text-slate-500 font-medium">Loading your profile...</p>
+          <p className="text-muted-foreground font-medium">Loading your profile...</p>
         </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-background">
       {/* Floating Decorative Orbs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <motion.div
-          className="absolute top-20 right-10 w-72 h-72 bg-amber-400/10 rounded-full blur-3xl dark:bg-amber-600/5"
+          className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl"
           animate={{ y: [0, -20, 0], scale: [1, 1.1, 1] }}
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute bottom-32 left-10 w-96 h-96 bg-slate-400/10 rounded-full blur-3xl dark:bg-slate-700/5"
+          className="absolute bottom-32 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl"
           animate={{ y: [0, 20, 0], scale: [1, 1.05, 1] }}
           transition={{
             duration: 8,
@@ -328,31 +328,31 @@ export default function Profile() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-3xl p-6 md:p-8 shadow-2xl shadow-amber-500/5 border border-slate-200 dark:border-slate-800">
+            <div className="bg-card/80 backdrop-blur-2xl rounded-3xl p-6 md:p-8 shadow-[var(--shadow-lg)] border border-border">
               <div className="flex flex-col md:flex-row items-center gap-6">
                 {/* Avatar */}
                 <div className="relative group">
-                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-3xl bg-gradient-to-br from-amber-600 to-slate-800 flex items-center justify-center shadow-xl shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-3xl bg-primary flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
                     <User className="h-12 w-12 md:h-14 md:w-14 text-white" />
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-emerald-500 rounded-xl border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-lg">
+                  <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-emerald-500 rounded-xl border-4 border-background flex items-center justify-center shadow-sm">
                     <Check className="h-4 w-4 text-white" />
                   </div>
                 </div>
 
                 {/* User Info */}
                 <div className="flex-1 text-center md:text-left">
-                  <h1 className="text-2xl md:text-3xl font-display font-bold text-slate-900 dark:text-white mb-1">
+                  <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mb-1">
                     {profile?.full_name || "Welcome!"}
                   </h1>
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-2">
-                    <p className="text-sm text-slate-500 flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
-                      <Mail className="h-3.5 w-3.5 text-amber-600" />
+                    <p className="text-sm text-muted-foreground flex items-center gap-2 bg-muted px-3 py-1.5 rounded-lg">
+                      <Mail className="h-3.5 w-3.5 text-primary" />
                       {user?.email}
                     </p>
                     {profile?.phone && (
-                      <p className="text-sm text-slate-500 flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
-                        <Phone className="h-3.5 w-3.5 text-amber-600" />
+                      <p className="text-sm text-muted-foreground flex items-center gap-2 bg-muted px-3 py-1.5 rounded-lg">
+                        <Phone className="h-3.5 w-3.5 text-primary" />
                         {profile.phone}
                       </p>
                     )}
@@ -365,16 +365,16 @@ export default function Profile() {
                     variant="outline"
                     size="sm"
                     onClick={() => navigate("/account-settings")}
-                    className="h-10 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold transition-all"
+                    className="h-10 rounded-xl border-border hover:bg-accent hover:text-accent-foreground font-semibold transition-all duration-200"
                   >
-                    <Settings className="h-4 w-4 mr-2 text-amber-600" />
+                    <Settings className="h-4 w-4 mr-2 text-primary" />
                     Settings
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={handleSignOut}
-                    className="h-10 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-600 hover:border-red-200 font-semibold transition-all"
+                    className="h-10 rounded-xl border-border hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 font-semibold transition-all duration-200"
                   >
                     <LogOut className="h-4 w-4 mr-2" />
                     Sign Out
@@ -391,29 +391,29 @@ export default function Profile() {
             transition={{ delay: 0.1 }}
           >
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-8 h-12 p-1 bg-slate-100/80 dark:bg-slate-800/50 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+              <TabsList className="grid w-full grid-cols-3 mb-8 h-12 p-1 bg-muted backdrop-blur-md rounded-2xl border border-border shadow-sm">
                 <TabsTrigger
                   value="overview"
-                  className="flex items-center gap-2 py-2 rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-amber-600 dark:data-[state=active]:text-amber-400 data-[state=active]:shadow-md transition-all font-semibold text-slate-500"
+                  className="flex items-center gap-2 py-2 rounded-xl data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all duration-200 font-semibold text-muted-foreground"
                 >
                   <User className="h-4 w-4" />
                   <span className="hidden sm:inline">My Profile</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="orders"
-                  className="flex items-center gap-2 py-2 rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-amber-600 dark:data-[state=active]:text-amber-400 data-[state=active]:shadow-md transition-all font-semibold text-slate-500"
+                  className="flex items-center gap-2 py-2 rounded-xl data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all duration-200 font-semibold text-muted-foreground"
                 >
                   <Package className="h-4 w-4" />
                   <span className="hidden sm:inline">My Orders</span>
                   {orders.length > 0 && (
-                    <span className="ml-1 bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                    <span className="ml-1 bg-primary/15 text-primary px-2 py-0.5 rounded-full text-[10px] font-bold">
                       {orders.length}
                     </span>
                   )}
                 </TabsTrigger>
                 <TabsTrigger
                   value="addresses"
-                  className="flex items-center gap-2 py-2 rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:text-amber-600 dark:data-[state=active]:text-amber-400 data-[state=active]:shadow-md transition-all font-semibold text-slate-500"
+                  className="flex items-center gap-2 py-2 rounded-xl data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all duration-200 font-semibold text-muted-foreground"
                 >
                   <MapPin className="h-4 w-4" />
                   <span className="hidden sm:inline">Address</span>
@@ -422,13 +422,13 @@ export default function Profile() {
 
               {/* PROFILE TAB */}
               <TabsContent value="overview" className="mt-0 outline-none">
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
-                  <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6">
+                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-[var(--shadow-lg)] rounded-3xl overflow-hidden">
+                  <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-6">
                     <div>
-                      <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                      <CardTitle className="text-xl font-display font-bold text-foreground">
                         Personal Information
                       </CardTitle>
-                      <CardDescription className="text-slate-500">
+                      <CardDescription className="text-muted-foreground">
                         Manage your account identity
                       </CardDescription>
                     </div>
@@ -437,7 +437,7 @@ export default function Profile() {
                         variant="ghost"
                         size="sm"
                         onClick={() => setEditingSection("profile")}
-                        className="h-10 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/20 text-amber-600 dark:text-amber-400 font-semibold"
+                        className="h-10 rounded-xl hover:bg-accent text-primary font-semibold"
                       >
                         <Edit2 className="h-4 w-4 mr-2" />
                         Edit Profile
@@ -454,7 +454,7 @@ export default function Profile() {
                           <div className="space-y-2">
                             <Label
                               htmlFor="full_name"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               Full Name
                             </Label>
@@ -464,13 +464,13 @@ export default function Profile() {
                               defaultValue={profile?.full_name || ""}
                               placeholder="Your Name"
                               required
-                              className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                             />
                           </div>
                           <div className="space-y-2">
                             <Label
                               htmlFor="phone"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               Phone Number
                             </Label>
@@ -481,15 +481,15 @@ export default function Profile() {
                               defaultValue={profile?.phone || ""}
                               placeholder="+92 300 0000000"
                               required
-                              className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                             />
                           </div>
                         </div>
-                        <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 pt-6">
+                        <div className="flex gap-3 pt-4 border-t border-border pt-6">
                           <Button
                             type="submit"
                             disabled={saving}
-                            className="bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all active:scale-95"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
                           >
                             {saving ? (
                               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -503,7 +503,7 @@ export default function Profile() {
                             variant="ghost"
                             onClick={() => setEditingSection(null)}
                             disabled={saving}
-                            className="rounded-xl font-semibold text-slate-500"
+                            className="rounded-xl font-semibold text-muted-foreground"
                           >
                             Cancel
                           </Button>
@@ -511,37 +511,37 @@ export default function Profile() {
                       </form>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                        <div className="bg-muted/50 p-5 rounded-2xl border border-border group hover:border-primary/30 transition-colors">
+                          <Label className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest pl-1">
                             Email Address
                           </Label>
-                          <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                            <Mail className="h-4 w-4 text-amber-500" />
+                          <p className="font-bold text-lg mt-1.5 text-foreground flex items-center gap-2">
+                            <Mail className="h-4 w-4 text-primary" />
                             {user?.email}
                           </p>
                         </div>
-                        <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                        <div className="bg-muted/50 p-5 rounded-2xl border border-border group hover:border-primary/30 transition-colors">
+                          <Label className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest pl-1">
                             Full Name
                           </Label>
-                          <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100 flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                          <p className="font-bold text-lg mt-1.5 text-foreground flex items-center gap-2 text-primary">
                             {profile?.full_name || "Not set"}
                           </p>
                         </div>
-                        <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                        <div className="bg-muted/50 p-5 rounded-2xl border border-border group hover:border-primary/30 transition-colors">
+                          <Label className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest pl-1">
                             Phone Number
                           </Label>
-                          <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100">
+                          <p className="font-bold text-lg mt-1.5 text-foreground">
                             {profile?.phone || "Not set"}
                           </p>
                         </div>
-                        <div className="bg-slate-50/50 dark:bg-slate-800/30 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-200 dark:hover:border-amber-900/50 transition-colors">
-                          <Label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest pl-1">
+                        <div className="bg-muted/50 p-5 rounded-2xl border border-border group hover:border-primary/30 transition-colors">
+                          <Label className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest pl-1">
                             Member Since
                           </Label>
-                          <p className="font-bold text-lg mt-1.5 text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-amber-500" />
+                          <p className="font-bold text-lg mt-1.5 text-foreground flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-primary" />
                             {user?.created_at
                               ? format(new Date(user.created_at), "MMM yyyy")
                               : "—"}
@@ -560,22 +560,22 @@ export default function Profile() {
                   className="mt-6"
                 >
                   <Link to="/account-settings">
-                    <Card className="bg-gradient-to-r from-amber-500/5 to-slate-500/5 dark:from-amber-900/10 dark:to-slate-900/10 border-slate-200/50 dark:border-slate-800/50 hover:border-amber-400/50 dark:hover:border-amber-500/50 transition-all cursor-pointer group">
+                    <Card className="bg-card/80 backdrop-blur-2xl border-border hover:border-primary/30 transition-all cursor-pointer group">
                       <CardContent className="flex items-center justify-between p-6">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-2xl bg-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-110 transition-transform">
+                          <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform">
                             <Shield className="h-6 w-6 text-white" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white">
+                            <p className="font-bold text-foreground">
                               Security Settings
                             </p>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                               Enable 2FA and update password
                             </p>
                           </div>
                         </div>
-                        <div className="h-10 w-10 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center group-hover:bg-amber-600 group-hover:border-amber-600 group-hover:text-white transition-all">
+                        <div className="h-10 w-10 rounded-full border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary group-hover:text-primary-foreground transition-all">
                           <ChevronRight className="h-5 w-5" />
                         </div>
                       </CardContent>
@@ -586,12 +586,12 @@ export default function Profile() {
 
               {/* ORDERS TAB */}
               <TabsContent value="orders" className="mt-0 outline-none">
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
-                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
-                    <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-[var(--shadow-lg)] rounded-3xl overflow-hidden">
+                  <CardHeader className="border-b border-border pb-6">
+                    <CardTitle className="text-xl font-display font-bold text-foreground">
                       Order History
                     </CardTitle>
-                    <CardDescription className="text-slate-500">
+                    <CardDescription className="text-muted-foreground">
                       Track and manage your style journey
                     </CardDescription>
                   </CardHeader>
@@ -602,19 +602,19 @@ export default function Profile() {
                         animate={{ opacity: 1, scale: 1 }}
                         className="text-center py-16"
                       >
-                        <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                          <ShoppingBag className="h-10 w-10 text-slate-400" />
+                        <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-6">
+                          <ShoppingBag className="h-10 w-10 text-muted-foreground" />
                         </div>
-                        <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2">
+                        <h3 className="text-2xl font-display font-bold text-foreground mb-2">
                           Your Wardrobe is Empty
                         </h3>
-                        <p className="text-slate-500 mb-8 max-w-sm mx-auto">
+                        <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
                           Discover our latest collections and find your next
                           favorite piece.
                         </p>
                         <Button
                           onClick={() => navigate("/")}
-                          className="h-12 px-8 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 active:scale-95 transition-all"
+                          className="h-12 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all"
                         >
                           Start Shopping
                           <ArrowRight className="ml-2 h-5 w-5" />
@@ -628,20 +628,20 @@ export default function Profile() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.05 }}
-                            className="group border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 rounded-2xl p-6 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xl transition-all duration-300 border-l-4 border-l-transparent hover:border-l-amber-600"
+                            className="group border border-border bg-card rounded-2xl p-6 hover:bg-accent hover:shadow-md transition-all duration-200 border-l-4 border-l-transparent hover:border-l-primary"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-4">
                               <div className="flex items-center gap-4">
-                                <div className="h-14 w-14 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm">
-                                  <span className="text-xs font-bold text-amber-600">
+                                <div className="h-14 w-14 rounded-2xl bg-background border border-border flex items-center justify-center shadow-sm">
+                                  <span className="text-xs font-bold text-primary">
                                     #{order.order_number.slice(-4)}
                                   </span>
                                 </div>
                                 <div>
-                                  <p className="font-bold text-slate-900 dark:text-white">
+                                  <p className="font-bold text-foreground">
                                     Order {order.order_number}
                                   </p>
-                                  <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 font-medium">
+                                  <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 font-medium">
                                     <Calendar className="h-3.5 w-3.5" />
                                     {formatDate(order.created_at)}
                                   </p>
@@ -654,23 +654,23 @@ export default function Profile() {
                               </span>
                             </div>
 
-                            <div className="space-y-3 mb-6 bg-white/60 dark:bg-slate-950/40 rounded-2xl p-5 border border-slate-100/50 dark:border-slate-800/50">
+                            <div className="space-y-3 mb-6 bg-muted/50 rounded-2xl p-5 border border-border">
                               {(order.order_items || []).map((item) => (
                                 <div
                                   key={item.id}
                                   className="flex justify-between text-sm items-center"
                                 >
                                   <div className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                                    <span className="text-slate-700 dark:text-slate-300 font-medium">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                                    <span className="text-foreground font-medium">
                                       {item.product_name}
                                     </span>
                                   </div>
                                   <div className="text-right">
-                                    <span className="text-slate-400 mr-2 text-xs">
+                                    <span className="text-muted-foreground mr-2 text-xs">
                                       x{item.quantity}
                                     </span>
-                                    <span className="font-bold text-slate-900 dark:text-white">
+                                    <span className="font-bold text-foreground">
                                       {formatCurrency(
                                         Number(item.price) * item.quantity,
                                       )}
@@ -680,18 +680,18 @@ export default function Profile() {
                               ))}
                             </div>
 
-                            <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center justify-between pt-4 border-t border-border">
                               <div>
-                                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">
+                                <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
                                   Grand Total
                                 </span>
-                                <p className="font-display font-bold text-2xl text-slate-900 dark:text-white">
+                                <p className="font-display font-bold text-2xl text-foreground">
                                   {formatCurrency(Number(order.total_amount))}
                                 </p>
                               </div>
                               <Button
                                 variant="outline"
-                                className="h-10 rounded-xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-amber-600 font-semibold transition-all shadow-sm"
+                                className="h-10 rounded-xl border-border hover:bg-accent hover:text-primary font-semibold transition-all shadow-sm"
                                 asChild
                               >
                                 <Link
@@ -712,13 +712,13 @@ export default function Profile() {
 
               {/* ADDRESS TAB */}
               <TabsContent value="addresses" className="mt-0 outline-none">
-                <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
-                  <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6">
+                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-[var(--shadow-lg)] rounded-3xl overflow-hidden">
+                  <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-6">
                     <div>
-                      <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                      <CardTitle className="text-xl font-display font-bold text-foreground">
                         Delivery Address
                       </CardTitle>
-                      <CardDescription className="text-slate-500">
+                      <CardDescription className="text-muted-foreground">
                         Your primary shipping destination
                       </CardDescription>
                     </div>
@@ -727,7 +727,7 @@ export default function Profile() {
                         variant="ghost"
                         size="sm"
                         onClick={() => setEditingSection("address")}
-                        className="h-10 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/20 text-amber-600 dark:text-amber-400 font-semibold"
+                        className="h-10 rounded-xl hover:bg-accent text-primary font-semibold"
                       >
                         <Edit2 className="h-4 w-4 mr-2" />
                         {profile?.address_line1
@@ -746,7 +746,7 @@ export default function Profile() {
                           <div className="space-y-2 md:col-span-2">
                             <Label
                               htmlFor="address_line1"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               Street Address
                             </Label>
@@ -756,13 +756,13 @@ export default function Profile() {
                               defaultValue={profile?.address_line1 || ""}
                               placeholder="House 123, Street 45"
                               required
-                              className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                             />
                           </div>
                           <div className="space-y-2 md:col-span-2">
                             <Label
                               htmlFor="address_line2"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               Apartment, Suite, Unit
                             </Label>
@@ -771,13 +771,13 @@ export default function Profile() {
                               name="address_line2"
                               defaultValue={profile?.address_line2 || ""}
                               placeholder="Apt 4B, Floor 2"
-                              className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                             />
                           </div>
                           <div className="space-y-2">
                             <Label
                               htmlFor="city"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               City
                             </Label>
@@ -787,13 +787,13 @@ export default function Profile() {
                               defaultValue={profile?.city || ""}
                               placeholder="Lahore"
                               required
-                              className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                             />
                           </div>
                           <div className="space-y-2">
                             <Label
                               htmlFor="state"
-                              className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                              className="text-sm font-semibold text-foreground pl-1"
                             >
                               State / Province
                             </Label>
@@ -803,14 +803,14 @@ export default function Profile() {
                               defaultValue={profile?.state || ""}
                               placeholder="Punjab"
                               required
-                              className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                             />
                           </div>
                           <div className="grid grid-cols-2 gap-4 md:col-span-2">
                             <div className="space-y-2">
                               <Label
                                 htmlFor="postal_code"
-                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                                className="text-sm font-semibold text-foreground pl-1"
                               >
                                 Postal Code
                               </Label>
@@ -819,13 +819,13 @@ export default function Profile() {
                                 name="postal_code"
                                 defaultValue={profile?.postal_code || ""}
                                 placeholder="54000"
-                                className="h-12 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium"
+                                className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                               />
                             </div>
                             <div className="space-y-2">
                               <Label
                                 htmlFor="country"
-                                className="text-sm font-semibold text-slate-700 dark:text-slate-300 pl-1"
+                                className="text-sm font-semibold text-foreground pl-1"
                               >
                                 Country
                               </Label>
@@ -834,16 +834,16 @@ export default function Profile() {
                                 name="country"
                                 defaultValue={profile?.country || "Pakistan"}
                                 disabled
-                                className="h-12 bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 rounded-xl font-bold text-slate-500"
+                                className="h-12 bg-muted border-border rounded-xl font-bold text-muted-foreground"
                               />
                             </div>
                           </div>
                         </div>
-                        <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 pt-6">
+                        <div className="flex gap-3 pt-4 border-t border-border pt-6">
                           <Button
                             type="submit"
                             disabled={saving}
-                            className="bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 transition-all active:scale-95"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
                           >
                             {saving ? (
                               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -859,30 +859,30 @@ export default function Profile() {
                             variant="ghost"
                             onClick={() => setEditingSection(null)}
                             disabled={saving}
-                            className="rounded-xl font-semibold text-slate-500"
+                            className="rounded-xl font-semibold text-muted-foreground"
                           >
                             Cancel
                           </Button>
                         </div>
                       </form>
                     ) : (
-                      <div className="bg-slate-50/50 dark:bg-slate-800/30 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 relative group">
+                      <div className="bg-muted/50 p-8 rounded-3xl border border-border relative group">
                         {profile?.address_line1 ? (
                           <div className="flex flex-col md:flex-row md:items-start gap-8">
-                            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm">
-                              <Home className="h-8 w-8 text-amber-600" />
+                            <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center shadow-sm">
+                              <Home className="h-8 w-8 text-primary" />
                             </div>
                             <div className="space-y-4 flex-1">
                               <div>
-                                <h4 className="font-bold text-xl text-slate-900 dark:text-white uppercase tracking-tight">
+                                <h4 className="font-bold text-xl text-foreground uppercase tracking-tight">
                                   {profile.full_name || "Your Address"}
                                 </h4>
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-[10px] font-bold mt-1 shadow-sm uppercase border border-emerald-200 dark:border-emerald-800">
                                   Default Destination
                                 </span>
                               </div>
-                              <div className="space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-                                <p className="text-slate-900 dark:text-slate-200 text-lg">
+                              <div className="space-y-1 text-muted-foreground leading-relaxed font-medium">
+                                <p className="text-foreground text-lg">
                                   {profile.address_line1}
                                 </p>
                                 {profile.address_line2 && (
@@ -894,16 +894,16 @@ export default function Profile() {
                                   {profile.city}, {profile.state}{" "}
                                   {profile.postal_code}
                                 </p>
-                                <p className="text-base font-bold text-amber-600 dark:text-amber-400 mt-2">
+                                <p className="text-base font-bold text-primary mt-2">
                                   {profile.country || "Pakistan"}
                                 </p>
                               </div>
                               {profile.phone && (
                                 <div className="pt-4 flex items-center gap-3">
-                                  <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center text-amber-600">
+                                  <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
                                     <Phone className="h-5 w-5" />
                                   </div>
-                                  <p className="font-bold text-slate-700 dark:text-slate-300">
+                                  <p className="font-bold text-foreground">
                                     {profile.phone}
                                   </p>
                                 </div>
@@ -912,19 +912,19 @@ export default function Profile() {
                           </div>
                         ) : (
                           <div className="text-center py-12">
-                            <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-3xl flex items-center justify-center mx-auto mb-6">
-                              <MapPin className="h-10 w-10 text-slate-400" />
+                            <div className="w-20 h-20 bg-muted rounded-3xl flex items-center justify-center mx-auto mb-6">
+                              <MapPin className="h-10 w-10 text-muted-foreground" />
                             </div>
-                            <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2">
+                            <h3 className="text-2xl font-display font-bold text-foreground mb-2">
                               No Shipping Route Saved
                             </h3>
-                            <p className="text-slate-500 text-base mb-8 max-w-sm mx-auto">
+                            <p className="text-muted-foreground text-base mb-8 max-w-sm mx-auto">
                               Add your delivery details now for a seamless
                               one-click checkout experience.
                             </p>
                             <Button
                               onClick={() => setEditingSection("address")}
-                              className="h-12 px-8 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/20 active:scale-95 transition-all"
+                              className="h-12 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all"
                             >
                               Add New Address
                             </Button>

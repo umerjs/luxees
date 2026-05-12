@@ -33,7 +33,7 @@ export const NewArrivals = ({ limit = 6 }: NewArrivalsProps) => {
         <div className="container mx-auto px-4">
           <SectionHeader
             icon={Sparkles}
-            iconClassName="text-amber-500"
+            iconClassName="text-primary"
             title="New Arrivals"
             subtitle="Fresh drops just for you"
             viewAllLink="/new-arrivals"
@@ -55,7 +55,7 @@ export const NewArrivals = ({ limit = 6 }: NewArrivalsProps) => {
       <div className="container mx-auto px-4">
         <SectionHeader
           icon={Sparkles}
-          iconClassName="text-amber-500"
+          iconClassName="text-primary"
           title="New Arrivals"
           subtitle="Fresh drops just for you"
           viewAllLink="/new-arrivals"

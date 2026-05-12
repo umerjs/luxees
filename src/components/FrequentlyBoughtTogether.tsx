@@ -184,7 +184,7 @@ export const FrequentlyBoughtTogether = ({
             <Button
               onClick={handleAddAllToCart}
               disabled={isAdding || selectedIds.size === 0}
-              className="gradient-primary btn-glow h-12 rounded-xl font-bold text-sm"
+              className="gradient-primary h-12 rounded-xl font-bold text-sm"
             >
               {isAdding ? (
                 <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
