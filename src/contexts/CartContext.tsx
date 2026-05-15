@@ -414,6 +414,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isMountedRef.current = false;
       subscription?.unsubscribe();
       clearRealtimeSubscription();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       const timeouts = operationTimeoutsRef.current;
       timeouts.forEach((timeout) => clearTimeout(timeout));
       timeouts.clear();

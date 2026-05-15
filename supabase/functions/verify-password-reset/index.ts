@@ -18,7 +18,7 @@ const VerifyResetSchema = z.object({
     .regex(/[a-z]/, { error: "Password must contain a lowercase letter" })
     .regex(/[A-Z]/, { error: "Password must contain an uppercase letter" })
     .regex(/\d/, { error: "Password must contain a number" })
-    .regex(/[@$!%*?&#^()_+=\-\[\]{}|;:,.<>]/, {
+    .regex(/[@$!%*?&#^()_+=\-[]{};:,.<>]/, {
       error: "Password must contain a special character",
     }),
 });

@@ -33,7 +33,7 @@ export const passwordSchema = z.string()
     { error: 'Password must contain at least one number' }
   )
   .refine(
-    (val) => /[@$!%*?&#^()_+=\-\[\]{}|;:,.<>]/.test(val),
+    (val) => /[@$!%*?&#^()_+=\-[]{};:,.<>]/.test(val),
     { error: 'Password must contain at least one special character' }
   );
 
