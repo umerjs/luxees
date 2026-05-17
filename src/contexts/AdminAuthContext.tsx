@@ -139,28 +139,12 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   ]);
 
   // Listen for auth state changes specifically for token refresh and sign out
-  useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        setIsAdmin(false);
-        setIsLoading(false);
-        lastVerifiedUserId.current = null;
-        cleanUpLegacyCache();
-      } else if (event === "TOKEN_REFRESHED") {
-        // Re-verify admin status with fresh token
-        if (user) {
-          // Use setTimeout to avoid potential deadlock
-          setTimeout(() => {
-            verifyAdminStatus(true);
-          }, 0);
-        }
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [user, verifyAdminStatus, cleanUpLegacyCache]);
+  // NOTE: Removed — the above useEffect already reacts to useAuth() state changes.
+  // The AuthContext is the SINGLE authoritative auth listener. When TOKEN_REFRESHED
+  // fires, AuthContext updates its session/user state, which triggers the useEffect
+  // above via the authAuthenticated/user dependencies. Adding a second listener here
+  // was causing race conditions where AdminAuthContext could reset state independently
+  // of AuthContext, leading to flickering admin status.
 
   const contextValue: AdminAuthContextType = {
     isAdmin,

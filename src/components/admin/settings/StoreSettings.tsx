@@ -180,7 +180,7 @@ export function StoreSettings() {
   return (
     <div className="space-y-6">
       {/* Store Info Card */}
-      <Card className="border-slate-200 dark:border-slate-700 shadow-sm">
+      <Card className="border-border dark:border-border shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Store className="h-5 w-5 text-amber-500" />
@@ -306,7 +306,7 @@ export function StoreSettings() {
       </Card>
 
       {/* Tax Rates Card */}
-      <Card className="border-slate-200 dark:border-slate-700 shadow-sm">
+      <Card className="border-border dark:border-border shadow-sm">
         <CardHeader>
           <CardTitle>Tax Configuration</CardTitle>
           <CardDescription>
@@ -320,7 +320,7 @@ export function StoreSettings() {
               <Label>Current Tax Rates</Label>
               <div className="space-y-2">
                 {taxRates.map((rate) => (
-                  <div key={rate.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                  <div key={rate.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                     <div>
                       <span className="font-medium">{rate.name}</span>
                       <span className="text-muted-foreground ml-2">({rate.country}{rate.state ? `, ${rate.state}` : ''})</span>

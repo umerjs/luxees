@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 interface PaginationProps {
   currentPage: number;
@@ -59,17 +60,17 @@ export const Pagination = ({
         <label htmlFor="pageSize" className="text-sm text-muted-foreground">
           Items per page:
         </label>
-        <select
-          id="pageSize"
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          className="h-10 rounded-lg border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+        <LuxurySelect
+          value={pageSize.toString()}
+          onValueChange={(value) => onPageSizeChange(Number(value))}
+          options={[
+            { value: "12", label: "12" },
+            { value: "24", label: "24" },
+            { value: "48", label: "48" },
+          ]}
+          width="w-[80px]"
           aria-label="Select number of items per page"
-        >
-          <option value="12">12</option>
-          <option value="24">24</option>
-          <option value="48">48</option>
-        </select>
+        />
       </div>
 
       <div className="flex items-center gap-2">

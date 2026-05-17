@@ -117,7 +117,7 @@ export const NotificationPreferences = () => {
 
   if (isLoading) {
     return (
-      <Card className="border-slate-100 dark:border-slate-800 shadow-sm bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-2xl">
+      <Card className="border-border dark:border-border shadow-sm bg-background/50 backdrop-blur-sm rounded-2xl">
         <CardContent className="h-40 flex items-center justify-center">
           <Spinner />
         </CardContent>
@@ -126,15 +126,15 @@ export const NotificationPreferences = () => {
   }
 
   return (
-    <Card className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
-      <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+    <Card className="bg-white/80 dark:bg-background/60 backdrop-blur-2xl border-border shadow-2xl shadow-amber-500/5 rounded-3xl overflow-hidden">
+      <CardHeader className="border-b border-border dark:border-border pb-6">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600">
             <BellRing className="h-6 w-6" />
           </div>
           <div>
-            <CardTitle className="text-xl font-display font-bold text-slate-900 dark:text-white">Communication Preferences</CardTitle>
-            <CardDescription className="text-slate-500">Control how we keep you updated</CardDescription>
+            <CardTitle className="text-xl font-display font-bold text-foreground">Communication Preferences</CardTitle>
+            <CardDescription className="text-muted-foreground">Control how we keep you updated</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -143,8 +143,8 @@ export const NotificationPreferences = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Order Lifecycle</h4>
-              <p className="text-xs text-slate-500 mt-1">Real-time alerts for your purchases</p>
+              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">Order Lifecycle</h4>
+              <p className="text-xs text-muted-foreground mt-1">Real-time alerts for your purchases</p>
             </div>
             <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Transactional
@@ -179,14 +179,14 @@ export const NotificationPreferences = () => {
           </div>
         </div>
 
-        <Separator className="bg-slate-100 dark:bg-slate-800" />
+        <Separator className="bg-secondary" />
 
         {/* Browser Notifications */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Desktop Alerts</h4>
-              <p className="text-xs text-slate-500 mt-1">Real-time browser notifications</p>
+              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">Desktop Alerts</h4>
+              <p className="text-xs text-muted-foreground mt-1">Real-time browser notifications</p>
             </div>
             <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Browser
@@ -203,14 +203,14 @@ export const NotificationPreferences = () => {
           />
         </div>
 
-        <Separator className="bg-slate-100 dark:bg-slate-800" />
+        <Separator className="bg-secondary" />
 
         {/* Marketing */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Inspiration & Offers</h4>
-              <p className="text-xs text-slate-500 mt-1">Updates on sales and new collections</p>
+              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">Inspiration & Offers</h4>
+              <p className="text-xs text-muted-foreground mt-1">Updates on sales and new collections</p>
             </div>
             <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Optional
@@ -261,16 +261,16 @@ interface PreferenceItemProps {
 }
 
 const PreferenceItem = ({ id, icon, label, description, checked, onCheckedChange }: PreferenceItemProps) => (
-  <div className="flex items-center justify-between p-4 bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-amber-100 dark:hover:border-amber-900/50 transition-all duration-300">
+  <div className="flex items-center justify-between p-4 bg-muted/50 dark:bg-card/30 rounded-2xl border border-border dark:border-border group hover:border-amber-100 dark:hover:border-amber-900/50 transition-all duration-300">
     <div className="flex items-center gap-4">
-      <div className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-white dark:bg-slate-900 text-amber-600 shadow-sm border border-slate-100 dark:border-slate-800" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+      <div className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-background text-amber-600 shadow-sm border border-border dark:border-border" : "bg-secondary text-muted-foreground"}`}>
         {icon}
       </div>
       <div>
-        <Label htmlFor={id} className="text-sm font-bold text-slate-900 dark:text-white cursor-pointer group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+        <Label htmlFor={id} className="text-sm font-bold text-foreground cursor-pointer group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
           {label}
         </Label>
-        <p className="text-[11px] text-slate-500 font-medium">{description}</p>
+        <p className="text-[11px] text-muted-foreground font-medium">{description}</p>
       </div>
     </div>
     <Switch

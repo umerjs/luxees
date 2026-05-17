@@ -20,24 +20,24 @@ export default function AdminAccountSettings() {
         </div>
 
         <Tabs defaultValue="store" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 h-auto p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
-            <TabsTrigger value="store" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-sm">
+          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 h-auto p-1 bg-secondary rounded-lg">
+            <TabsTrigger value="store" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-muted shadow-sm">
               <Store className="h-4 w-4" />
               <span className="hidden sm:inline">General</span>
             </TabsTrigger>
-            <TabsTrigger value="shipping" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-sm">
+            <TabsTrigger value="shipping" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-muted shadow-sm">
               <Truck className="h-4 w-4" />
               <span className="hidden sm:inline">Shipping</span>
             </TabsTrigger>
-            <TabsTrigger value="payments" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-sm">
+            <TabsTrigger value="payments" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-muted shadow-sm">
               <CreditCard className="h-4 w-4" />
               <span className="hidden sm:inline">Payments</span>
             </TabsTrigger>
-            <TabsTrigger value="team" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-sm">
+            <TabsTrigger value="team" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-muted shadow-sm">
               <Users className="h-4 w-4" />
               <span className="hidden sm:inline">Team</span>
             </TabsTrigger>
-            <TabsTrigger value="security" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-sm">
+            <TabsTrigger value="security" className="flex items-center gap-2 py-3 data-[state=active]:bg-white dark:data-[state=active]:bg-muted shadow-sm">
               <Shield className="h-4 w-4" />
               <span className="hidden sm:inline">Security</span>
             </TabsTrigger>
@@ -58,8 +58,8 @@ export default function AdminAccountSettings() {
           <TabsContent value="team" className="space-y-4 animate-in fade-in-50 duration-300">
             <Card className="border-dashed border-2">
               <CardContent className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-                <div className="p-3 bg-slate-100 dark:bg-slate-800 rounded-full">
-                  <Users className="h-8 w-8 text-slate-400" />
+                <div className="p-3 bg-secondary rounded-full">
+                  <Users className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <div className="max-w-md space-y-2">
                   <h3 className="text-lg font-semibold">Manage Team Members</h3>

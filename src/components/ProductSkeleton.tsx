@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 
 export const ProductCardSkeleton = () => {
   return (
-    <Card className="overflow-hidden border-none shadow-sm rounded-2xl bg-white dark:bg-slate-800">
+    <Card className="overflow-hidden border-none shadow-sm rounded-2xl bg-card">
       <Skeleton className="aspect-[4/5] w-full" />
       <div className="p-4 space-y-3">
         <div className="flex justify-between items-start">
@@ -85,7 +85,7 @@ export const CartSkeleton = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="flex gap-6 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl">
+            <div key={i} className="flex gap-6 p-6 bg-background border border-border rounded-3xl">
               <Skeleton className="w-32 h-44 rounded-2xl flex-shrink-0" />
               <div className="flex-1 space-y-4 py-2">
                 <div className="flex justify-between">
@@ -122,7 +122,7 @@ export const CheckoutSkeleton = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-8">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl space-y-6">
+            <div key={i} className="p-8 bg-background border border-border rounded-3xl space-y-6">
               <Skeleton className="h-8 w-48" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Skeleton className="h-12 w-full rounded-xl" />

@@ -227,7 +227,7 @@ export const Footer = () => {
                       to={to}
                       className="text-[13px] md:text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 group"
                     >
-                      <ArrowRight className="w-3.5 h-3.5 text-primary opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
+                      <ArrowRight className="w-3 h-3 text-primary opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-[2px] transition-all duration-300" />
                       {label}
                     </Link>
                   </li>

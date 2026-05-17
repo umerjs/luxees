@@ -3,7 +3,7 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { StandardProductGrid } from "@/components/VirtualizedProductGrid";
 import { Button } from "@/components/ui/button";
-import { Filter, SlidersHorizontal, X, ChevronDown, RefreshCw, Loader2 } from "lucide-react";
+import { Filter, SlidersHorizontal, X, RefreshCw, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
@@ -16,6 +16,7 @@ import { useProductFilters } from "@/hooks/useProductFilters";
 import { useInfiniteProducts } from "@/hooks/useInfiniteProducts";
 import { EmptyState } from "@/components/EmptyState";
 import { toast } from "sonner";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 const Products = () => {
   const [showFilters, setShowFilters] = useState(false);
@@ -276,18 +277,18 @@ const Products = () => {
                 </AnimatePresence>
               </div>
 
-              <div className="relative group ml-auto">
-                <select
-                  className="appearance-none bg-secondary border border-border rounded-2xl px-6 py-3.5 pr-12 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer hover:border-border/80"
+              <div className="ml-auto">
+                <LuxurySelect
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                >
-                  <option value="featured">Luxury: Curated</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="newest">Collection: Newest</option>
-                </select>
-                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none group-hover:text-foreground transition-colors" />
+                  onValueChange={setSortBy}
+                  options={[
+                    { value: "featured", label: "Luxury: Curated" },
+                    { value: "price-low", label: "Price: Low to High" },
+                    { value: "price-high", label: "Price: High to Low" },
+                    { value: "newest", label: "Collection: Newest" },
+                  ]}
+                  width="w-[220px]"
+                />
               </div>
             </div>
 

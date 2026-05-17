@@ -95,15 +95,15 @@ export function PaymentSettings() {
   return (
     <div className="space-y-6">
       {/* Stripe Card */}
-      <Card className="border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-        <CardHeader className="bg-slate-50 dark:bg-slate-800/50 pb-4">
+      <Card className="border-border dark:border-border shadow-sm overflow-hidden">
+        <CardHeader className="bg-muted/50 pb-4">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-3 text-lg">
               <CreditCard className="h-5 w-5 text-amber-500" />
               Stripe Payments
             </CardTitle>
             <div className="flex items-center gap-3">
-              <Label htmlFor="stripe-enable" className="text-sm font-medium text-slate-600 dark:text-slate-400">
+              <Label htmlFor="stripe-enable" className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
                 {settings.stripe_enabled ? 'Active' : 'Disabled'}
               </Label>
               <Switch
@@ -120,15 +120,15 @@ export function PaymentSettings() {
         </CardHeader>
         <CardContent className="pt-6">
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+            <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
               <div className="flex items-center gap-3">
-                <CreditCard className="h-5 w-5 text-slate-500" />
+                <CreditCard className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <p className="font-medium">Credit/Debit Cards</p>
                   <p className="text-sm text-muted-foreground">Visa, Mastercard, Amex</p>
                 </div>
               </div>
-              <Badge className={settings.stripe_enabled ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}>
+              <Badge className={settings.stripe_enabled ? "bg-green-100 text-green-700" : "bg-secondary text-muted-foreground"}>
                 {settings.stripe_enabled ? 'Connected' : 'Offline'}
               </Badge>
             </div>
@@ -144,15 +144,15 @@ export function PaymentSettings() {
       </Card>
 
       {/* Cash on Delivery Card */}
-      <Card className="border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-        <CardHeader className="bg-slate-50 dark:bg-slate-800/50 pb-4">
+      <Card className="border-border dark:border-border shadow-sm overflow-hidden">
+        <CardHeader className="bg-muted/50 pb-4">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-3 text-lg">
               <Wallet className="h-5 w-5 text-emerald-500" />
               Cash on Delivery
             </CardTitle>
             <div className="flex items-center gap-3">
-              <Label htmlFor="cod-enable" className="text-sm font-medium text-slate-600 dark:text-slate-400">
+              <Label htmlFor="cod-enable" className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
                 {settings.cod_enabled ? 'Available' : 'Unavailable'}
               </Label>
               <Switch

@@ -69,7 +69,7 @@ const EmployeeOrders = () => {
         </div>
         <Skeleton className="h-12 w-full max-w-md rounded-xl" />
         <Skeleton className="h-10 w-full max-w-2xl rounded-lg" />
-        <Card className="border-slate-200 dark:border-slate-800">
+        <Card className="border-border">
           <CardContent className="p-0">
             {[1, 2, 3, 4, 5].map((i) => (
               <Skeleton key={i} className="h-16 w-full border-b last:border-0" />
@@ -84,10 +84,10 @@ const EmployeeOrders = () => {
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-white">Orders</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage and track customer orders in real-time</p>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">Orders</h1>
+          <p className="text-muted-foreground mt-1">Manage and track customer orders in real-time</p>
         </div>
-        <Button variant="outline" size="sm" className="w-fit gap-2 border-slate-200 dark:border-slate-800 rounded-xl">
+        <Button variant="outline" size="sm" className="w-fit gap-2 border-border rounded-xl">
           <Filter className="h-4 w-4" />
           Filters
         </Button>
@@ -100,35 +100,35 @@ const EmployeeOrders = () => {
           onChange={(e) => setSearch(e.target.value)}
           onClear={() => setSearch("")}
           containerClassName="max-w-md w-full"
-          className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-xl shadow-sm"
+          className="bg-background border-border rounded-xl shadow-sm"
         />
       </div>
 
       <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl w-fit flex-wrap border border-slate-200 dark:border-slate-800">
-          <TabsTrigger value="all" className="rounded-lg px-4 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">
-            All <Badge variant="secondary" className="ml-2 bg-slate-200 dark:bg-slate-700">{orders.length}</Badge>
+        <TabsList className="bg-secondary p-1 rounded-xl w-fit flex-wrap border border-border">
+          <TabsTrigger value="all" className="rounded-lg px-4 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-card data-[state=active]:shadow-sm">
+            All <Badge variant="secondary" className="ml-2 bg-secondary">{orders.length}</Badge>
           </TabsTrigger>
           {STATUS_OPTIONS.map((s) => (
-            <TabsTrigger key={s} value={s} className="rounded-lg px-4 py-2 capitalize data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm">
-              {s} <Badge variant="secondary" className="ml-2 bg-slate-200 dark:bg-slate-700">{orders.filter(o => o.status === s).length}</Badge>
+            <TabsTrigger key={s} value={s} className="rounded-lg px-4 py-2 capitalize data-[state=active]:bg-white dark:data-[state=active]:bg-card data-[state=active]:shadow-sm">
+              {s} <Badge variant="secondary" className="ml-2 bg-secondary">{orders.filter(o => o.status === s).length}</Badge>
             </TabsTrigger>
           ))}
         </TabsList>
 
         <TabsContent value={activeTab} className="mt-0 outline-none">
-          <Card className="border-slate-200 dark:border-slate-800 shadow-sm shadow-slate-200/50 dark:shadow-none overflow-hidden rounded-2xl bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+          <Card className="border-border shadow-sm shadow-sm dark:shadow-none overflow-hidden rounded-2xl bg-background/50 backdrop-blur-sm">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800">
-                      <TableHead className="font-bold text-slate-500 uppercase text-[11px] tracking-wider px-6">Order Number</TableHead>
-                      <TableHead className="font-bold text-slate-500 uppercase text-[11px] tracking-wider">Date</TableHead>
-                      <TableHead className="font-bold text-slate-500 uppercase text-[11px] tracking-wider">Status</TableHead>
-                      <TableHead className="font-bold text-slate-500 uppercase text-[11px] tracking-wider">Total Amount</TableHead>
-                      <TableHead className="font-bold text-slate-500 uppercase text-[11px] tracking-wider">Destination</TableHead>
-                      <TableHead className="text-right px-6 font-bold text-slate-500 uppercase text-[11px] tracking-wider">Action</TableHead>
+                    <TableRow className="bg-muted/50 dark:bg-card/50 border-border">
+                      <TableHead className="font-bold text-muted-foreground uppercase text-[11px] tracking-wider px-6">Order Number</TableHead>
+                      <TableHead className="font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Date</TableHead>
+                      <TableHead className="font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Status</TableHead>
+                      <TableHead className="font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Total Amount</TableHead>
+                      <TableHead className="font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Destination</TableHead>
+                      <TableHead className="text-right px-6 font-bold text-muted-foreground uppercase text-[11px] tracking-wider">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -140,28 +140,28 @@ const EmployeeOrders = () => {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="group cursor-pointer hover:bg-white dark:hover:bg-slate-800/80 transition-colors border-slate-200 dark:border-slate-800"
+                            className="group cursor-pointer hover:bg-white dark:hover:bg-card/80 transition-colors border-border"
                             onClick={() => viewOrder(order)}
                           >
                             <TableCell className="px-6">
-                              <span className="font-bold text-slate-900 dark:text-white">#{order.order_number}</span>
+                              <span className="font-bold text-foreground">#{order.order_number}</span>
                             </TableCell>
-                            <TableCell className="text-slate-500 dark:text-slate-400 font-medium">
+                            <TableCell className="text-muted-foreground font-medium">
                               {format(new Date(order.created_at), "MMM dd, yyyy")}
                             </TableCell>
                             <TableCell>
                               <StatusBadge status={order.status} />
                             </TableCell>
-                            <TableCell className="font-bold text-slate-900 dark:text-white">
+                            <TableCell className="font-bold text-foreground">
                               {formatCurrency(order.total_amount)}
                             </TableCell>
-                            <TableCell className="text-slate-500 dark:text-slate-400">
+                            <TableCell className="text-muted-foreground">
                               <span className="truncate block max-w-[150px]">
                                 {order.shipping_city}, {order.shipping_state}
                               </span>
                             </TableCell>
                             <TableCell className="text-right px-6">
-                              <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                              <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-muted-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                                 <Eye className="h-4 w-4" />
                               </Button>
                             </TableCell>
@@ -169,17 +169,17 @@ const EmployeeOrders = () => {
                         ))
                       ) : (
                         <TableRow>
-                          <TableCell colSpan={6} className="text-center py-20 bg-white/50 dark:bg-slate-900/50">
+                          <TableCell colSpan={6} className="text-center py-20 bg-background/50">
                             <div className="flex flex-col items-center justify-center animate-in zoom-in-95 duration-500">
-                              <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                                <Package className="h-8 w-8 text-slate-400" />
+                              <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center mb-4">
+                                <Package className="h-8 w-8 text-muted-foreground" />
                               </div>
-                              <h3 className="text-lg font-bold text-slate-900 dark:text-white">No orders found</h3>
-                              <p className="text-slate-500 max-w-[250px] mx-auto mt-1">We couldn&apos;t find any orders matching your current filters.</p>
+                              <h3 className="text-lg font-bold text-foreground">No orders found</h3>
+                              <p className="text-muted-foreground max-w-[250px] mx-auto mt-1">We couldn&apos;t find any orders matching your current filters.</p>
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="mt-6 rounded-xl border-slate-200 dark:border-slate-800"
+                                className="mt-6 rounded-xl border-border"
                                 onClick={() => { setSearch(""); setActiveTab("all"); }}
                               >
                                 Clear All Filters
@@ -199,15 +199,15 @@ const EmployeeOrders = () => {
 
       {/* Order Detail Dialog */}
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
-        <DialogContent className="max-w-xl p-0 overflow-hidden border-none rounded-3xl bg-white dark:bg-slate-900 shadow-2xl">
-          <DialogHeader className="p-6 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+        <DialogContent className="max-w-xl p-0 overflow-hidden border-none rounded-3xl bg-background shadow-2xl">
+          <DialogHeader className="p-6 bg-muted/50 border-b border-border dark:border-border">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
                 <Package className="h-6 w-6 text-white" />
               </div>
               <div>
                 <DialogTitle className="text-xl font-display font-bold">Order Details</DialogTitle>
-                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">{selectedOrder?.order_number}</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{selectedOrder?.order_number}</p>
               </div>
               {selectedOrder && (
                 <StatusBadge status={selectedOrder.status} className="ml-auto" />
@@ -218,25 +218,25 @@ const EmployeeOrders = () => {
           <div className="p-8 space-y-8 overflow-y-auto max-h-[70vh] custom-scrollbar">
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Order Date</p>
-                <p className="font-bold text-slate-900 dark:text-white">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Date</p>
+                <p className="font-bold text-foreground">
                   {selectedOrder && format(new Date(selectedOrder.created_at), "PPP")}
                 </p>
               </div>
               <div className="space-y-1 text-right">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Value</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Total Value</p>
                 <p className="font-display font-bold text-2xl text-emerald-600 dark:text-emerald-400">
                   {selectedOrder && formatCurrency(selectedOrder.total_amount)}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Delivery Address</p>
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Delivery Address</p>
+                <p className="text-sm font-medium text-foreground dark:text-muted-foreground">
                   {selectedOrder?.shipping_city}, {selectedOrder?.shipping_state}
                 </p>
               </div>
               <div className="space-y-1 text-right">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Tracking Code</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Tracking Code</p>
                 <p className="text-sm font-bold text-amber-600 dark:text-amber-400">
                   {selectedOrder?.tracking_number || "Awaiting Shipment"}
                 </p>
@@ -254,16 +254,16 @@ const EmployeeOrders = () => {
 
             {/* Update Status */}
             <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Management Action</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Management Action</p>
               <div className="flex gap-4">
                 <Select
                   value={pendingStatus || selectedOrder?.status || ""}
                   onValueChange={setPendingStatus}
                 >
-                  <SelectTrigger className="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800">
+                  <SelectTrigger className="flex-1 rounded-xl bg-muted dark:bg-card border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl border-slate-200 dark:border-slate-800">
+                  <SelectContent className="rounded-xl border-border">
                     {STATUS_OPTIONS.map((s) => (
                       <SelectItem key={s} value={s} className="capitalize py-2 rounded-lg">
                         {s}
@@ -272,7 +272,7 @@ const EmployeeOrders = () => {
                   </SelectContent>
                 </Select>
                 <Button
-                  className="rounded-xl px-6 bg-slate-900 border-slate-900 dark:bg-white dark:text-slate-900"
+                  className="rounded-xl px-6 bg-primary text-primary-foreground border-primary dark:bg-white dark:text-foreground"
                   disabled={!pendingStatus || pendingStatus === selectedOrder?.status}
                   onClick={() => {
                     if (selectedOrder && pendingStatus) {
@@ -287,7 +287,7 @@ const EmployeeOrders = () => {
 
             {/* Order Items */}
             <div className="space-y-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Product Items</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Product Items</p>
               {loadingItems ? (
                 <div className="space-y-3">
                   {[1, 2].map((i) => <Skeleton key={i} className="h-16 w-full rounded-2xl" />)}
@@ -295,19 +295,19 @@ const EmployeeOrders = () => {
               ) : (
                 <div className="space-y-3">
                   {orderItems.map((item) => (
-                    <div key={item.id} className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:border-amber-500/30 transition-colors">
+                    <div key={item.id} className="flex justify-between items-center p-4 bg-muted dark:bg-card/30 border border-border dark:border-border rounded-2xl group hover:border-amber-500/30 transition-colors">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center">
-                          <Package className="h-6 w-6 text-slate-400" />
+                        <div className="w-12 h-12 rounded-xl bg-card border border-border dark:border-border flex items-center justify-center">
+                          <Package className="h-6 w-6 text-muted-foreground" />
                         </div>
                         <div>
-                          <p className="font-bold text-slate-900 dark:text-white capitalize leading-tight">{item.product_name}</p>
+                          <p className="font-bold text-foreground capitalize leading-tight">{item.product_name}</p>
                           <p className="text-xs font-bold text-amber-500 mt-0.5">
                             {[item.size, item.color].filter(Boolean).join(" • ") || "Standard"} × {item.quantity}
                           </p>
                         </div>
                       </div>
-                      <p className="font-display font-bold text-slate-900 dark:text-white">{formatCurrency(item.price * item.quantity)}</p>
+                      <p className="font-display font-bold text-foreground">{formatCurrency(item.price * item.quantity)}</p>
                     </div>
                   ))}
                 </div>

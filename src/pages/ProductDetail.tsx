@@ -28,10 +28,10 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { createStructuredDataScript } from "@/lib/structuredData";
 import { formatCurrency } from "@/lib/utils";
@@ -63,7 +63,8 @@ const ProductDetail = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { user: authUser } = useAuth();
+  const isAuthenticated = !!authUser;
   const [reviewRefreshTrigger, setReviewRefreshTrigger] = useState(0);
 
   // Hook handles all data fetching
@@ -104,24 +105,7 @@ const ProductDetail = () => {
     }
   }, [productData?.variants]);
 
-  // Auth state
-  useEffect(() => {
-    const checkAuth = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      setIsAuthenticated(!!session);
-    };
-    checkAuth();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_, session) => {
-      setIsAuthenticated(!!session);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
+  // Auth state is now derived from useAuth()
 
   // Structured Data Effect
   useEffect(() => {
@@ -445,7 +429,7 @@ const ProductDetail = () => {
               </div>
 
               {/* Metadata Grouping */}
-              <div className="space-y-3 p-5 rounded-2xl bg-muted border border-border">
+              <div className="space-y-3 p-5 w-fit rounded-2xl bg-muted border border-border">
                 <StockIndicator stock={displayStock} />
                 <ViewingIndicator productId={product.id} />
                 {product.sale_ends_at && (

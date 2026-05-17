@@ -222,7 +222,7 @@ const AdminDiscountCodes = () => {
   const getStatusBadge = (code: DiscountCode) => {
     if (!code.active) {
       return (
-        <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+        <Badge variant="secondary" className="bg-secondary bg-secondary text-muted-foreground dark:text-muted-foreground">
           <XCircle className="h-3 w-3 mr-1" />
           Inactive
         </Badge>
@@ -315,13 +315,13 @@ const AdminDiscountCodes = () => {
           className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white flex items-center gap-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground dark:text-white flex items-center gap-4">
               <div className="p-3 bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 rounded-2xl shadow-lg shadow-amber-500/30">
                 <Percent className="h-7 w-7 text-white" />
               </div>
               Promo Codes
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">
+            <p className="text-muted-foreground mt-2 text-lg">
               Create and manage discount codes & vouchers
             </p>
           </div>
@@ -372,7 +372,7 @@ const AdminDiscountCodes = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <Card className="mb-6 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
+          <Card className="mb-6 bg-card border-border dark:border-border shadow-sm">
             <CardContent className="p-4">
               <div className="flex flex-col sm:flex-row gap-4">
                 <SearchInput
@@ -391,7 +391,7 @@ const AdminDiscountCodes = () => {
                       onClick={() => setStatusFilter(status)}
                       className={statusFilter === status
                         ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0"
-                        : "border-slate-200 dark:border-slate-600"
+                        : "border-border dark:border-border"
                       }
                     >
                       {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -410,7 +410,7 @@ const AdminDiscountCodes = () => {
           transition={{ delay: 0.3 }}
         >
           {loading ? (
-            <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+            <Card className="bg-card border-border dark:border-border">
               <CardContent className="p-8 space-y-4">
                 {[1, 2, 3, 4].map((i) => (
                   <Skeleton key={i} className="h-16 w-full" />
@@ -418,15 +418,15 @@ const AdminDiscountCodes = () => {
               </CardContent>
             </Card>
           ) : filteredCodes.length === 0 ? (
-            <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+            <Card className="bg-card border-border dark:border-border">
               <CardContent className="text-center py-16">
                 <div className="mx-auto w-16 h-16 bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30 rounded-2xl flex items-center justify-center mb-4">
                   <Ticket className="h-8 w-8 text-amber-500" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-800 dark:text-white mb-2">
+                <h3 className="text-xl font-semibold text-foreground dark:text-white mb-2">
                   No promo codes found
                 </h3>
-                <p className="text-slate-500 mb-6 max-w-sm mx-auto">
+                <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
                   {searchTerm || statusFilter !== "all"
                     ? "Try adjusting your search or filters"
                     : "Create your first promo code to offer discounts to your customers"}
@@ -443,18 +443,18 @@ const AdminDiscountCodes = () => {
               </CardContent>
             </Card>
           ) : (
-            <Card className="overflow-hidden bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm">
+            <Card className="overflow-hidden bg-card border-border dark:border-border shadow-sm">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Code</TableHead>
-                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Discount</TableHead>
-                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Min. Purchase</TableHead>
-                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Usage</TableHead>
-                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Valid Until</TableHead>
-                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</TableHead>
-                      <TableHead className="text-right font-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Actions</TableHead>
+                    <TableRow className="bg-muted bg-secondary/50 hover:bg-muted dark:hover:bg-accent/50">
+                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Code</TableHead>
+                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Discount</TableHead>
+                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Min. Purchase</TableHead>
+                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Usage</TableHead>
+                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Valid Until</TableHead>
+                      <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Status</TableHead>
+                      <TableHead className="text-right font-semibold text-xs uppercase tracking-wider text-muted-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -464,7 +464,7 @@ const AdminDiscountCodes = () => {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        className="border-t border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30"
+                        className="border-t border-border dark:border-border hover:bg-muted dark:hover:bg-accent/30"
                       >
                         <TableCell>
                           <div className="flex items-center gap-3">
@@ -473,13 +473,13 @@ const AdminDiscountCodes = () => {
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <code className="font-mono font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                                <code className="font-mono font-bold text-foreground dark:text-white bg-secondary bg-secondary px-2 py-0.5 rounded">
                                   {code.code}
                                 </code>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 text-slate-400 hover:text-amber-500"
+                                  className="h-6 w-6 text-muted-foreground hover:text-amber-500"
                                   onClick={() => handleCopyCode(code.code)}
                                 >
                                   <Copy className="h-3 w-3" />
@@ -504,7 +504,7 @@ const AdminDiscountCodes = () => {
                             : "None"}
                         </TableCell>
                         <TableCell>
-                          <span className="text-slate-600 dark:text-slate-300">
+                          <span className="text-muted-foreground dark:text-muted-foreground">
                             {code.usage_count || 0}
                             {code.usage_limit && ` / ${code.usage_limit}`}
                           </span>

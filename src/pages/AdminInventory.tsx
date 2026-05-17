@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/layouts/AdminLayout";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
 import { useRealtimeInventory } from "@/hooks/useRealtimeInventory";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 type InventoryItem = {
   id: string;
@@ -177,15 +178,16 @@ const AdminInventory = () => {
               onClear={() => setSearch("")}
               containerClassName="w-full"
             />
-            <select
+            <LuxurySelect
               value={stockFilter}
-              onChange={(e) => setStockFilter(e.target.value as "all" | "low" | "out")}
-              className="border rounded-md px-3 py-2 bg-background"
-            >
-              <option value="all">All Stock Levels</option>
-              <option value="low">Low Stock (≤{LOW_STOCK_THRESHOLD})</option>
-              <option value="out">Out of Stock</option>
-            </select>
+              onValueChange={(value) => setStockFilter(value as "all" | "low" | "out")}
+              options={[
+                { value: "all", label: "All Stock Levels" },
+                { value: "low", label: `Low Stock (≤${LOW_STOCK_THRESHOLD})` },
+                { value: "out", label: "Out of Stock" },
+              ]}
+              width="w-full"
+            />
           </div>
         </Card>
 

@@ -45,6 +45,11 @@ Use this page first to know **which doc to read and when**.
   - **Time**: 5-10 minutes
   - **Output**: moderation process and best practices
 
+- `LUXURY_UI_QUICK_REFERENCE.md`
+  - **When to read**: implementing or refactoring frontend UI components
+  - **Time**: 5-10 minutes
+  - **Output**: correct design tokens, component classes, and structural patterns
+
 ## Notes
 
 - Historical milestone/progress docs have been removed to keep this folder task-oriented.

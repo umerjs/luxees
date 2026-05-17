@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, GripVertical, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 type Product = {
   id?: string;
@@ -362,20 +363,18 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="category">Category *</Label>
-              <select
-                id="category"
+              <LuxurySelect
                 value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background z-50 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                required
-              >
-                <option value="">Select Category</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.slug}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(value) => setFormData({ ...formData, category: value })}
+                options={[
+                  { value: "", label: "Select Category" },
+                  ...categories.map((cat) => ({
+                    value: cat.slug,
+                    label: cat.name,
+                  })),
+                ]}
+                width="w-full"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="price">Original Price (PKR) *</Label>

@@ -249,7 +249,7 @@ const ContentCreatorDashboard = () => {
         {[
           { label: "Published Posts", value: publishedCount, icon: Globe, color: "text-emerald-700", bg: "bg-emerald-50" },
           { label: "Drafts", value: draftCount, icon: Clock, color: "text-amber-700", bg: "bg-amber-50" },
-          { label: "FAQs", value: faqs.length, icon: HelpCircle, color: "text-slate-700", bg: "bg-slate-50" },
+          { label: "FAQs", value: faqs.length, icon: HelpCircle, color: "text-foreground", bg: "bg-muted" },
           { label: "Active Jobs", value: activeJobsCount, icon: Briefcase, color: "text-amber-700", bg: "bg-amber-50" },
         ].map((stat) => (
           <Card key={stat.label}>
@@ -311,13 +311,13 @@ const ContentCreatorDashboard = () => {
                       <div className="flex items-start gap-3 min-w-0">
                         <div
                           className={`p-2 rounded-lg shrink-0 ${
-                            post.published ? "bg-emerald-100" : "bg-slate-100"
+                            post.published ? "bg-emerald-100" : "bg-secondary"
                           }`}
                         >
                           {post.published ? (
                             <Globe className="h-4 w-4 text-emerald-600" />
                           ) : (
-                            <Clock className="h-4 w-4 text-slate-500" />
+                            <Clock className="h-4 w-4 text-muted-foreground" />
                           )}
                         </div>
                         <div className="min-w-0">

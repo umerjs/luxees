@@ -74,16 +74,16 @@ const AdminDashboard = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-            <h1 className="text-3xl lg:text-4xl font-display font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-3xl lg:text-4xl font-display font-black tracking-tight text-foreground">
               Enterprise <span className="text-amber-600 dark:text-amber-400">Insights</span>
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Monitoring your store&apos;s performance in real-time</p>
+            <p className="text-muted-foreground mt-2 font-medium">Monitoring your store&apos;s performance in real-time</p>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex gap-3">
-            <div className="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center gap-3 shadow-sm shadow-slate-200 dark:shadow-none">
+            <div className="px-4 py-2 bg-background border border-border rounded-2xl flex items-center gap-3 shadow-sm shadow-sm dark:shadow-none">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Live Analytics</span>
+              <span className="text-sm font-bold text-foreground dark:text-muted-foreground">Live Analytics</span>
             </div>
           </motion.div>
         </div>
@@ -138,7 +138,7 @@ const AdminDashboard = () => {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Revenue Chart */}
           <motion.div variants={item} className="lg:col-span-2">
-            <Card className="border-none shadow-xl shadow-amber-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
+            <Card className="border-none shadow-xl shadow-amber-500/5 bg-background overflow-hidden rounded-[2.5rem]">
               <CardHeader className="p-8 pb-0">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -147,11 +147,11 @@ const AdminDashboard = () => {
                     </div>
                     <div>
                       <CardTitle className="text-xl font-display font-bold">Revenue Dynamics</CardTitle>
-                      <p className="text-sm text-slate-500 font-medium">Last 7 days performance</p>
+                      <p className="text-sm text-muted-foreground font-medium">Last 7 days performance</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-display font-black text-slate-900 dark:text-white">
+                    <p className="text-2xl font-display font-black text-foreground">
                       {formatCurrency(data?.stats.todayRevenue || 0)}
                     </p>
                     <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mt-1">Today&apos;s Intake</p>
@@ -207,7 +207,7 @@ const AdminDashboard = () => {
 
           {/* Category Pie Chart */}
           <motion.div variants={item}>
-            <Card className="border-none shadow-xl shadow-orange-500/5 bg-white dark:bg-slate-900 overflow-hidden h-full rounded-[2.5rem]">
+            <Card className="border-none shadow-xl shadow-orange-500/5 bg-background overflow-hidden h-full rounded-[2.5rem]">
               <CardHeader className="p-8 pb-0">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-orange-50 dark:bg-orange-500/10 rounded-2xl">
@@ -215,7 +215,7 @@ const AdminDashboard = () => {
                   </div>
                   <div>
                     <CardTitle className="text-xl font-display font-bold">Category Distribution</CardTitle>
-                    <p className="text-sm text-slate-500 font-medium">Inventory share by type</p>
+                    <p className="text-sm text-muted-foreground font-medium">Inventory share by type</p>
                   </div>
                 </div>
               </CardHeader>
@@ -246,7 +246,7 @@ const AdminDashboard = () => {
                   {data?.categoryData.map((cat, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                      <span className="text-xs font-bold text-slate-600 dark:text-slate-400 capitalize">{cat.name}</span>
+                      <span className="text-xs font-bold text-muted-foreground dark:text-muted-foreground capitalize">{cat.name}</span>
                     </div>
                   ))}
                 </div>
@@ -258,8 +258,8 @@ const AdminDashboard = () => {
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Recent Orders List */}
           <motion.div variants={item}>
-            <Card className="border-none shadow-xl shadow-slate-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="p-8 border-b border-slate-50 dark:border-slate-800">
+            <Card className="border-none shadow-xl shadow-sm bg-background overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="p-8 border-b border-border dark:border-border">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-2xl">
@@ -267,14 +267,14 @@ const AdminDashboard = () => {
                     </div>
                     <div>
                       <CardTitle className="text-xl font-display font-bold">Recent Pipeline</CardTitle>
-                      <p className="text-sm text-slate-500 font-medium">Latest customer activity</p>
+                      <p className="text-sm text-muted-foreground font-medium">Latest customer activity</p>
                     </div>
                   </div>
                   <button
                     onClick={() => navigate("/admin/orders")}
-                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors group"
+                    className="p-2 hover:bg-secondary dark:hover:bg-card rounded-xl transition-colors group"
                   >
-                    <ChevronRight className="h-6 w-6 text-slate-400 group-hover:text-amber-600" />
+                    <ChevronRight className="h-6 w-6 text-muted-foreground group-hover:text-amber-600" />
                   </button>
                 </div>
               </CardHeader>
@@ -282,20 +282,20 @@ const AdminDashboard = () => {
                 {isLoading ? (
                   Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
                 ) : (
-                  <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                  <div className="divide-y divide-border dark:divide-border">
                     {data?.recentOrders.map((order) => (
-                      <div key={order.id} className="p-6 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <div key={order.id} className="p-6 flex items-center justify-between hover:bg-muted dark:hover:bg-card/50 transition-colors">
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center font-black text-amber-600 dark:text-amber-400">
                             {order.customer_name?.[0].toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white capitalize">{order.customer_name}</p>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{order.order_number}</p>
+                            <p className="font-bold text-foreground capitalize">{order.customer_name}</p>
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{order.order_number}</p>
                           </div>
                         </div>
                         <div className="text-right flex flex-col items-end gap-2">
-                          <p className="font-display font-black text-slate-900 dark:text-white">{formatCurrency(order.total_amount)}</p>
+                          <p className="font-display font-black text-foreground">{formatCurrency(order.total_amount)}</p>
                           <StatusBadge status={order.status} />
                         </div>
                       </div>
@@ -308,8 +308,8 @@ const AdminDashboard = () => {
 
           {/* Top Selling / Stock Alert List */}
           <motion.div variants={item}>
-            <Card className="border-none shadow-xl shadow-rose-500/5 bg-white dark:bg-slate-900 overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="p-8 border-b border-slate-50 dark:border-slate-800">
+            <Card className="border-none shadow-xl shadow-rose-500/5 bg-background overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="p-8 border-b border-border dark:border-border">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="p-3 bg-rose-50 dark:bg-rose-500/10 rounded-2xl">
@@ -317,14 +317,14 @@ const AdminDashboard = () => {
                     </div>
                     <div>
                       <CardTitle className="text-xl font-display font-bold">Priority Stock</CardTitle>
-                      <p className="text-sm text-slate-500 font-medium">Items requiring attention</p>
+                      <p className="text-sm text-muted-foreground font-medium">Items requiring attention</p>
                     </div>
                   </div>
                   <button
                     onClick={() => navigate("/admin/products")}
-                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors group"
+                    className="p-2 hover:bg-secondary dark:hover:bg-card rounded-xl transition-colors group"
                   >
-                    <ChevronRight className="h-6 w-6 text-slate-400 group-hover:text-rose-600" />
+                    <ChevronRight className="h-6 w-6 text-muted-foreground group-hover:text-rose-600" />
                   </button>
                 </div>
               </CardHeader>
@@ -332,20 +332,20 @@ const AdminDashboard = () => {
                 {isLoading ? (
                   Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
                 ) : (
-                  <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                  <div className="divide-y divide-border dark:divide-border">
                     {data?.topProducts.map((product) => (
-                      <div key={product.id} className="p-6 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <div key={product.id} className="p-6 flex items-center justify-between hover:bg-muted dark:hover:bg-card/50 transition-colors">
                         <div className="flex items-center gap-4">
                           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black ${product.stock <= 5 ? 'bg-rose-500/10 text-rose-600' : 'bg-amber-500/10 text-amber-600'}`}>
                             <Package className="h-6 w-6" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white line-clamp-1">{product.name}</p>
-                            <p className="text-xs font-bold text-slate-400 capitalize">{product.category}</p>
+                            <p className="font-bold text-foreground line-clamp-1">{product.name}</p>
+                            <p className="text-xs font-bold text-muted-foreground capitalize">{product.category}</p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-display font-black text-slate-900 dark:text-white">{formatCurrency(product.price)}</p>
+                          <p className="font-display font-black text-foreground">{formatCurrency(product.price)}</p>
                           <p className={`text-xs font-black uppercase mt-1 ${product.stock <= 5 ? 'text-rose-600' : 'text-amber-600'}`}>
                             {product.stock} in stock
                           </p>
@@ -364,7 +364,7 @@ const AdminDashboard = () => {
 };
 
 const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: any) => (
-  <Card className="border-none bg-white dark:bg-slate-900 shadow-xl shadow-slate-200/40 dark:shadow-none overflow-hidden rounded-[2.5rem] group hover:scale-[1.02] transition-all duration-300">
+  <Card className="border-none bg-background shadow-xl shadow-sm dark:shadow-none overflow-hidden rounded-[2.5rem] group hover:scale-[1.02] transition-all duration-300">
     <CardContent className="p-8 relative">
       <div className={`absolute -right-4 -top-4 w-24 h-24 bg-${color}-500/5 rounded-full group-hover:scale-150 transition-transform duration-700`} />
       <div className="flex justify-between items-start relative z-10">
@@ -377,8 +377,8 @@ const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: any) => (
         </div>
       </div>
       <div className="mt-8 relative z-10">
-        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">{title}</p>
-        <p className="text-4xl font-display font-black text-slate-900 dark:text-white mt-1.5 leading-none">
+        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground">{title}</p>
+        <p className="text-4xl font-display font-black text-foreground mt-1.5 leading-none">
           {value}
         </p>
       </div>

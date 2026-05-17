@@ -269,17 +269,17 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
         ) : orderDetails ? (
           <div className="space-y-8 p-6 overflow-y-auto max-h-[80vh] custom-scrollbar">
             {/* Order Overview */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border border-slate-100 dark:border-slate-800">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-muted/50 p-6 rounded-3xl border border-border dark:border-border">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-amber-600 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20">
                   <Package className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Order Reference</p>
-                  <p className="text-xl font-display font-black text-slate-900 dark:text-white leading-tight">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Reference</p>
+                  <p className="text-xl font-display font-black text-foreground leading-tight">
                     {orderDetails.order.order_number}
                   </p>
-                  <p className="text-xs font-medium text-slate-500 mt-0.5">
+                  <p className="text-xs font-medium text-muted-foreground mt-0.5">
                     Placed on {format(new Date(orderDetails.order.created_at), "PPP 'at' p")}
                   </p>
                 </div>
@@ -291,17 +291,17 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             <div className="space-y-4">
               <div className="flex items-center gap-2 px-1">
                 <Package className="h-5 w-5 text-amber-500" />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Order Inventory</h3>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Order Inventory</h3>
               </div>
               <div className="grid gap-3">
                 {orderDetails.items.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:border-amber-500/30 transition-all">
+                  <div key={item.id} className="flex justify-between items-center p-4 bg-background border border-border dark:border-border rounded-2xl group hover:border-amber-500/30 transition-all">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 font-bold text-xs">
+                      <div className="w-10 h-10 rounded-xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground font-bold text-xs">
                         {item.quantity}x
                       </div>
                       <div>
-                        <p className="font-bold text-slate-800 dark:text-slate-100">{item.product_name}</p>
+                        <p className="font-bold text-foreground dark:text-muted-foreground">{item.product_name}</p>
                         {(item.color || item.size) && (
                           <div className="flex gap-2 mt-0.5">
                             {item.color && <Badge variant="outline" className="text-[9px] uppercase font-bold py-0">{item.color}</Badge>}
@@ -310,7 +310,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                         )}
                       </div>
                     </div>
-                    <p className="font-display font-bold text-slate-900 dark:text-white">{formatCurrency(Number(item.price || 0))}</p>
+                    <p className="font-display font-bold text-foreground">{formatCurrency(Number(item.price || 0))}</p>
                   </div>
                 ))}
               </div>
@@ -321,16 +321,16 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
               <div className="space-y-4">
                 <div className="flex items-center gap-2 px-1">
                   <MapPin className="h-5 w-5 text-rose-500" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Shipping Logistics</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Shipping Logistics</h3>
                 </div>
-                <div className="p-6 bg-slate-50/50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 rounded-3xl space-y-3">
+                <div className="p-6 bg-muted/50 dark:bg-card/30 border border-border dark:border-border rounded-3xl space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-xs text-amber-600">
+                    <div className="w-8 h-8 rounded-full bg-card shadow-sm border border-border dark:border-border flex items-center justify-center font-bold text-xs text-amber-600">
                       {orderDetails.profile?.full_name?.[0] || "C"}
                     </div>
-                    <p className="font-bold text-slate-900 dark:text-white">{orderDetails.profile?.full_name || "Guest Customer"}</p>
+                    <p className="font-bold text-foreground">{orderDetails.profile?.full_name || "Guest Customer"}</p>
                   </div>
-                  <div className="space-y-1 pl-11 text-sm text-slate-600 dark:text-slate-400 font-medium">
+                  <div className="space-y-1 pl-11 text-sm text-muted-foreground dark:text-muted-foreground font-medium">
                     <p>{orderDetails.order.shipping_address_line1}</p>
                     {orderDetails.order.shipping_address_line2 && <p>{orderDetails.order.shipping_address_line2}</p>}
                     <p>{orderDetails.order.shipping_city}, {orderDetails.order.shipping_state} {orderDetails.order.shipping_postal_code}</p>
@@ -346,19 +346,19 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
               <div className="space-y-4">
                 <div className="flex items-center gap-2 px-1">
                   <CreditCard className="h-5 w-5 text-emerald-500" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Financial Statement</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Financial Statement</h3>
                 </div>
-                <div className="p-6 bg-slate-900 dark:bg-slate-950 text-white rounded-3xl shadow-xl shadow-slate-200 dark:shadow-none space-y-4">
+                <div className="p-6 bg-primary text-primary-foreground dark:bg-card text-white rounded-3xl shadow-xl shadow-sm dark:shadow-none space-y-4">
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Subtotal</span>
                       <span>{formatCurrency(Number(orderDetails.order.subtotal || 0))}</span>
                     </div>
-                    <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Shipping Fee</span>
                       <span>{formatCurrency(Number(orderDetails.order.shipping_cost || 0))}</span>
                     </div>
-                    <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Service Tax</span>
                       <span>{formatCurrency(Number(orderDetails.order.tax_amount || 0))}</span>
                     </div>
@@ -381,7 +381,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             <div className="grid md:grid-cols-2 gap-8">
               {orderDetails.order.tracking_number && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 px-1">Tracking Information</h3>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">Tracking Information</h3>
                   <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl">
                     <p className="text-sm font-mono font-bold text-amber-700 dark:text-amber-300">
                       {orderDetails.order.tracking_number}
@@ -397,7 +397,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
 
               {orderDetails.order.notes && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 px-1">Internal Review</h3>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">Internal Review</h3>
                   <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl italic text-sm text-amber-700 dark:text-amber-300">
                     &ldquo;{orderDetails.order.notes}&rdquo;
                   </div>
@@ -406,7 +406,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             </div>
 
             {/* Admin Actions */}
-            <div className="p-8 bg-slate-900 dark:bg-slate-950 border border-amber-500/20 rounded-[2rem] shadow-2xl shadow-amber-500/10 mt-4 overflow-hidden relative group">
+            <div className="p-8 bg-primary text-primary-foreground dark:bg-card border border-amber-500/20 rounded-[2rem] shadow-2xl shadow-amber-500/10 mt-4 overflow-hidden relative group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
 
               <div className="flex items-center gap-4 mb-8 relative z-10">
@@ -422,12 +422,12 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
               <div className="grid gap-6 relative z-10">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="status-select" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Lifecycle Stage</Label>
+                    <Label htmlFor="status-select" className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">Lifecycle Stage</Label>
                     <Select value={newStatus} onValueChange={setNewStatus}>
                       <SelectTrigger id="status-select" className="h-12 rounded-xl bg-white/5 border-white/10 text-white">
                         <SelectValue placeholder="Transition to..." />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-slate-800 bg-slate-900 text-white">
+                      <SelectContent className="rounded-xl border-border bg-primary text-primary-foreground text-white">
                         <SelectItem value="processing" className="py-2 hover:bg-white/5">
                           <div className="flex items-center gap-2">
                             <Package className="h-4 w-4 text-amber-400" />
@@ -453,7 +453,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
 
                   {newStatus === "shipped" && (
                     <div className="space-y-2 animate-in slide-in-from-right-4 duration-300">
-                      <Label htmlFor="tracking-number" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Tracking Code *</Label>
+                      <Label htmlFor="tracking-number" className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">Tracking Code *</Label>
                       <Input
                         id="tracking-number"
                         placeholder="LUX-TR-XXXXXX"

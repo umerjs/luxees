@@ -57,7 +57,7 @@ const Checkout = () => {
 
   if (cartLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted dark:bg-card">
         <Navigation />
         <CheckoutSkeleton />
         <Footer />
@@ -66,7 +66,7 @@ const Checkout = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-muted dark:bg-card text-foreground dark:text-muted-foreground">
       <SEOHead
         title="Checkout | LUXE Secure Payment"
         description="Complete your purchase with our secure and elegant checkout experience."
@@ -77,13 +77,13 @@ const Checkout = () => {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-8 md:mb-12 border-b border-slate-200 dark:border-slate-800 pb-6 md:pb-8"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-8 md:mb-12 border-b border-border pb-6 md:pb-8"
         >
           <div className="flex items-center gap-5">
             <Button
               variant="outline"
               size="icon"
-              className="rounded-2xl bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-all h-12 w-12 border-slate-200 dark:border-slate-800"
+              className="rounded-2xl bg-background shadow-sm hover:shadow-md transition-all h-12 w-12 border-border"
               onClick={() => navigate("/cart")}
             >
               <ArrowLeft className="h-5 w-5" />
@@ -92,18 +92,18 @@ const Checkout = () => {
               <h1 className="text-2xl md:text-4xl font-display font-bold tracking-tight">
                 Checkout
               </h1>
-              <p className="text-slate-500 font-medium mt-1">
+              <p className="text-muted-foreground font-medium mt-1">
                 Review your selection and secure your pieces
               </p>
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+          <div className="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
               <span>Secure Transaction</span>
             </div>
-            <div className="w-1 h-1 rounded-full bg-slate-300" />
+            <div className="w-1 h-1 rounded-full bg-muted" />
             <div className="flex items-center gap-2">
               <Lock className="h-4 w-4 text-amber-500" />
               <span>Encrypted Data</span>
@@ -124,9 +124,9 @@ const Checkout = () => {
                 </h2>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 md:space-y-8">
+              <div className="bg-background p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-border shadow-sm space-y-6 md:space-y-8">
                 <ContactInformation register={register} errors={errors} />
-                <div className="h-px bg-slate-100 dark:bg-slate-800" />
+                <div className="h-px bg-secondary" />
                 <ShippingAddress
                   register={register}
                   errors={errors}
@@ -148,7 +148,7 @@ const Checkout = () => {
                 </h2>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="bg-background p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-border shadow-sm">
                 <DeliveryMethod
                   shippingMethods={shippingMethods}
                   selectedMethod={selectedShippingMethod || undefined}
@@ -181,7 +181,7 @@ const Checkout = () => {
 
           {/* Sticky Sidebar Summary */}
           <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
-            <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none overflow-hidden">
+            <div className="bg-background rounded-[32px] border border-border shadow-xl shadow-sm dark:shadow-none overflow-hidden">
               <div className="p-8 pb-0">
                 <h2 className="text-2xl font-bold mb-6">Order Summary</h2>
               </div>
@@ -199,8 +199,8 @@ const Checkout = () => {
               />
 
               <div className="p-8 pt-0 space-y-6">
-                <div className="flex flex-col gap-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                <div className="flex flex-col gap-4 p-4 bg-muted/50 rounded-2xl border border-border dark:border-border">
+                  <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                     <Truck className="h-4 w-4 text-amber-500" />
                     <span>
                       Est. Delivery:{" "}
@@ -208,7 +208,7 @@ const Checkout = () => {
                       {selectedShippingMethod?.estimated_days_max || 5} Days
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                  <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                     <CreditCard className="h-4 w-4 text-amber-500" />
                     <span>
                       Payment:{" "}
@@ -219,7 +219,7 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                <p className="text-[10px] text-center text-slate-400 font-medium px-4">
+                <p className="text-[10px] text-center text-muted-foreground font-medium px-4">
                   By confirming selection, you agree to our Terms of Service and
                   Privacy Policy. All prices are inclusive of local taxes where
                   applicable.

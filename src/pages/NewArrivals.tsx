@@ -3,11 +3,13 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { DbProductCard } from "@/components/DbProductCard";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
 import { toast } from "sonner";
 import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 type DBProduct = {
   id: string;
@@ -82,10 +84,14 @@ const NewArrivals = () => {
       {/* Hero Section */}
       <section className="hero-gradient py-20 border-b">
         <div className="container mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 rounded-full mb-6">
-            <Sparkles className="h-4 w-4 text-accent" />
-            <span className="text-sm font-medium text-accent">Just Landed</span>
-          </div>
+          {/* Premium "Just Landed" badge */}
+          <Badge
+            variant="new"
+            className="flex items-center justify-center w-32 h-12 gap-2 mb-6 mx-auto"
+          >
+            <Sparkles className="h-4 w-4" />
+            Just Landed
+          </Badge>
           <h1 className="text-5xl md:text-6xl mb-6">New Arrivals</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Discover the latest additions to our collection. Fresh styles,
@@ -100,15 +106,16 @@ const NewArrivals = () => {
           <p className="text-muted-foreground">
             {newProducts.length} new items
           </p>
-          <select
-            className="px-4 py-2 rounded-md border bg-background text-sm"
+          <LuxurySelect
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-          >
-            <option value="newest">Sort by: Newest First</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
+            onValueChange={setSortBy}
+            options={[
+              { value: "newest", label: "Sort by: Newest First" },
+              { value: "price-asc", label: "Price: Low to High" },
+              { value: "price-desc", label: "Price: High to Low" },
+            ]}
+            width="w-[220px]"
+          />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">

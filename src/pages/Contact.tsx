@@ -176,7 +176,7 @@ const Contact = () => {
           <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-6">
             Get in Touch
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Have a question? We'd love to hear from you. Send us a message and
             we'll respond as soon as possible.
           </p>
@@ -191,7 +191,7 @@ const Contact = () => {
             <motion.h2
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-4xl font-bold text-gray-800"
+              className="text-4xl font-bold text-muted-foreground"
             >
               Contact Information
             </motion.h2>
@@ -213,13 +213,13 @@ const Contact = () => {
                         <info.icon className="h-6 w-6 text-white" />
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-bold text-lg text-gray-800">
+                        <h3 className="font-bold text-lg text-muted-foreground">
                           {info.title}
                         </h3>
-                        <p className="font-semibold text-gray-700 mt-1">
+                        <p className="font-semibold text-muted-foreground mt-1">
                           {info.content}
                         </p>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           {info.description}
                         </p>
                       </div>
@@ -234,11 +234,11 @@ const Contact = () => {
               animate={{ opacity: 1, scale: 1 }}
               className="bg-white/70 backdrop-blur-md border border-amber-200 rounded-2xl p-6 shadow-lg"
             >
-              <h3 className="font-bold text-lg text-gray-800 mb-3 flex items-center gap-2">
+              <h3 className="font-bold text-lg text-muted-foreground mb-3 flex items-center gap-2">
                 <Clock className="h-5 w-5 text-amber-600" />
                 Customer Service Hours
               </h3>
-              <div className="space-y-1 text-sm text-gray-600">
+              <div className="space-y-1 text-sm text-muted-foreground">
                 <p>Monday - Friday: 9:00 AM - 6:00 PM PKT</p>
                 <p>Saturday: 10:00 AM - 4:00 PM PKT</p>
                 <p>Sunday: Closed</p>
@@ -253,7 +253,7 @@ const Contact = () => {
             className="lg:sticky lg:top-8"
           >
             <Card className="bg-white/80 backdrop-blur-xl border border-amber-100 shadow-2xl p-8">
-              <h2 className="text-3xl font-bold text-gray-800 mb-6">
+              <h2 className="text-3xl font-bold text-muted-foreground mb-6">
                 Send us a Message
               </h2>
 
@@ -435,10 +435,10 @@ const Contact = () => {
       >
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">
+            <h2 className="text-4xl font-bold text-muted-foreground mb-4">
               Frequently Asked Questions
             </h2>
-            <p className="text-lg text-gray-600 mb-8">
+            <p className="text-lg text-muted-foreground mb-8">
               Find quick answers to common questions about orders, shipping,
               returns, and more.
             </p>

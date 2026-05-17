@@ -271,7 +271,7 @@ const AdminJobPostings = () => {
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-xl font-bold">{job.title}</h3>
                         {!job.active && (
-                          <Badge variant="outline" className="bg-muted text-muted-foreground border-slate-200">
+                          <Badge variant="outline" className="bg-muted text-muted-foreground border-border">
                             Inactive
                           </Badge>
                         )}

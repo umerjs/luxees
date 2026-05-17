@@ -268,7 +268,7 @@ const OrderHistory = () => {
                             className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 rounded-xl hover:bg-white/40 transition-colors"
                           >
                             <div className="flex items-center gap-4 flex-1">
-                              <div className="h-10 w-10 rounded-lg bg-gray-100 flex items-center justify-center border text-muted-foreground text-xs font-bold">
+                              <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center border text-muted-foreground text-xs font-bold">
                                 {item.product_name.charAt(0)}
                               </div>
                               <div>
@@ -342,7 +342,7 @@ const OrderHistory = () => {
                         ))}
                       </div>
 
-                      <div className="border-t border-dashed border-gray-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="border-t border-dashed border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div>
                           <p className="text-sm text-muted-foreground mb-1">
                             Total Amount

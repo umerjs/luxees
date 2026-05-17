@@ -133,7 +133,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
 
     return (
         <div className="flex flex-col h-[500px] bg-white rounded-xl shadow-sm border overflow-hidden">
-            <div className="p-4 border-b bg-gray-50/50 flex items-center justify-between">
+            <div className="p-4 border-b bg-muted/50 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
                         {role === 'customer' ? <Truck className="h-4 w-4" /> : <User className="h-4 w-4" />}
@@ -173,7 +173,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
                                             <div
                                                 className={`p-3 rounded-2xl text-sm ${isMe
                                                     ? 'bg-amber-500 text-white rounded-tr-none'
-                                                    : 'bg-gray-100 text-gray-800 rounded-tl-none'
+                                                    : 'bg-secondary text-muted-foreground rounded-tl-none'
                                                     }`}
                                             >
                                                 {msg.content}

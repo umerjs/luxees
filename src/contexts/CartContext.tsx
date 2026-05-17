@@ -11,6 +11,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * CartItem with all related data
@@ -118,6 +119,7 @@ function clearGuestCart(): void {
  * CartProvider component - Wraps the application with cart state management
  */
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { user: authUser, isLoading: authLoading } = useAuth();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -204,23 +206,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
 
       if (isMountedRef.current) {
-        const transformedData = (data || []).map((item: any) => ({
+        const transformedData = (data || []).map((item: Record<string, any>) => ({
           ...item,
           product: item.product
             ? {
-                ...item.product,
-                image_url: item.product.image_url ?? undefined,
-              }
+              ...item.product,
+              image_url: item.product.image_url ?? "",
+            }
             : undefined,
           variant: item.variant
             ? {
-                ...item.variant,
-                size: item.variant.size ?? undefined,
-                price_adjustment: item.variant.price_adjustment ?? undefined,
-              }
+              ...item.variant,
+              size: item.variant.size ?? undefined,
+              price_adjustment: item.variant.price_adjustment ?? undefined,
+            }
             : undefined,
         }));
-        setCartItems(transformedData);
+        setCartItems(transformedData as CartItem[]);
       }
     } catch (err) {
       logger.error("Exception while fetching cart items", err);
@@ -263,9 +265,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
           ...item,
           product: product
             ? {
-                ...product,
-                image_url: product.image_url ?? undefined,
-              }
+              ...product,
+              image_url: product.image_url ?? "",
+            }
             : undefined,
         };
       });
@@ -323,29 +325,64 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   // ---------------------------------------------------------------------------
-  // Initialise cart + auth listener
+  // Initialise cart — reactive to auth state from centralized AuthContext
   // ---------------------------------------------------------------------------
 
   // FIX 4: addToCart is referenced inside the auth listener. Declare a stable ref
   // so the listener always calls the latest version without needing it in deps.
   const addToCartRef = useRef<CartContextType["addToCart"] | null>(null);
 
+  // Track previous user ID to detect sign-in / sign-out transitions
+  const prevAuthUserIdRef = useRef<string | null | undefined>(undefined);
+
   useEffect(() => {
     isMountedRef.current = true;
 
+    const currentUserId = authUser?.id ?? null;
+    const prevUserId = prevAuthUserIdRef.current;
+
+    // Skip if auth is still loading (undefined = not yet set)
+    if (authLoading && prevUserId === undefined) {
+      return;
+    }
+
+    // No change in user ID — skip
+    if (prevUserId !== undefined && prevUserId === currentUserId) {
+      return;
+    }
+
+    prevAuthUserIdRef.current = currentUserId;
+
     const initializeCart = async () => {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const currentUserId = session?.user?.id || null;
         setUserId(currentUserId);
         userIdRef.current = currentUserId;
 
         if (currentUserId) {
+          // User just signed in — check if we need to migrate guest cart
+          if (prevUserId === null && cartItemsRef.current.length > 0) {
+            logger.info("User signed in with existing guest cart, migrating items");
+            for (const item of cartItemsRef.current) {
+              if (addToCartRef.current) {
+                await addToCartRef.current(
+                  item.product_id,
+                  item.variant_id,
+                  item.quantity,
+                );
+              }
+            }
+            clearGuestCart();
+          }
+
           await fetchCartItems(currentUserId);
           setupRealtimeSubscription(currentUserId);
         } else {
+          // User is signed out or guest — clear realtime and load guest cart
+          clearRealtimeSubscription();
+          if (prevUserId !== undefined) {
+            // Transition from signed-in to signed-out
+            setCartItems([]);
+          }
           await loadGuestCart();
         }
 
@@ -366,61 +403,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     initializeCart();
 
-    // FIX 4: read current userId/cartItems from refs, not from the stale closure.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (!isMountedRef.current) return;
-
-      const newUserId = session?.user?.id || null;
-      const currentUserId = userIdRef.current;
-      const currentCartItems = cartItemsRef.current;
-
-      if (
-        event === "SIGNED_IN" &&
-        newUserId &&
-        currentUserId === null &&
-        currentCartItems.length > 0
-      ) {
-        logger.info("User signed in with existing guest cart, migrating items");
-        for (const item of currentCartItems) {
-          if (addToCartRef.current) {
-            await addToCartRef.current(
-              item.product_id,
-              item.variant_id,
-              item.quantity,
-            );
-          }
-        }
-        clearGuestCart();
-      } else if (event === "SIGNED_OUT") {
-        clearRealtimeSubscription();
-        setCartItems([]);
-        setUserId(null);
-        userIdRef.current = null;
-      } else if (
-        event === "SIGNED_IN" &&
-        newUserId &&
-        newUserId !== currentUserId
-      ) {
-        setUserId(newUserId);
-        userIdRef.current = newUserId;
-        await fetchCartItems(newUserId);
-        setupRealtimeSubscription(newUserId);
-      }
-    });
-
-    return () => {
+    // Cleanup function — clears all pending timeouts and realtime subscription
+    const cleanup = () => {
       isMountedRef.current = false;
-      subscription?.unsubscribe();
       clearRealtimeSubscription();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // Capture the ref value before cleanup to avoid stale reference
       const timeouts = operationTimeoutsRef.current;
       timeouts.forEach((timeout) => clearTimeout(timeout));
       timeouts.clear();
     };
+
+    return cleanup;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authUser?.id, authLoading]);
 
   // ---------------------------------------------------------------------------
   // Cart actions
@@ -497,7 +492,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           quantity,
           product: {
             ...product,
-            image_url: product.image_url ?? undefined,
+            image_url: product.image_url ?? "",
           },
           variant: variant ?? undefined,
         };
@@ -568,7 +563,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             .select("id, quantity")
             .eq("user_id", currentUserId)
             .eq("product_id", productId);
-            
+
           if (variantId) {
             query = query.eq("variant_id", variantId);
           } else {

@@ -44,6 +44,7 @@ import { TableSkeleton } from "@/components/admin/TableSkeleton";
 import { ProductDialog } from "@/components/admin/ProductDialog";
 import { useRealtimeInventory } from "@/hooks/useRealtimeInventory";
 import { parseCSV, importProducts } from "@/lib/csvImport";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 type Product = {
   id: string;
@@ -494,53 +495,55 @@ const AdminProducts = () => {
               />
             </div>
 
-            <select
+            <LuxurySelect
               value={filters.category}
-              onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-              className="border rounded-md px-3 py-2 bg-background"
-            >
-              <option value="all">All Categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.name}>{c.name}</option>
-              ))}
-            </select>
+              onValueChange={(value) => setFilters({ ...filters, category: value })}
+              options={[
+                { value: "all", label: "All Categories" },
+                ...categories.map((c) => ({ value: c.name, label: c.name })),
+              ]}
+              width="w-full"
+            />
 
-            <select
+            <LuxurySelect
               value={filters.priceRange}
-              onChange={(e) => setFilters({ ...filters, priceRange: e.target.value })}
-              className="border rounded-md px-3 py-2 bg-background"
-            >
-              <option value="all">All Prices</option>
-              <option value="0-500">Under {formatCurrency(500)}</option>
-              <option value="500-1000">{formatCurrency(500)} - {formatCurrency(1000)}</option>
-              <option value="1000-3000">{formatCurrency(1000)} - {formatCurrency(3000)}</option>
-              <option value="3000-10000">{formatCurrency(3000)} - {formatCurrency(10000)}</option>
-              <option value="10000+">{formatCurrency(10000)}+</option>
-            </select>
+              onValueChange={(value) => setFilters({ ...filters, priceRange: value })}
+              options={[
+                { value: "all", label: "All Prices" },
+                { value: "0-500", label: `Under ${formatCurrency(500)}` },
+                { value: "500-1000", label: `${formatCurrency(500)} - ${formatCurrency(1000)}` },
+                { value: "1000-3000", label: `${formatCurrency(1000)} - ${formatCurrency(3000)}` },
+                { value: "3000-10000", label: `${formatCurrency(3000)} - ${formatCurrency(10000)}` },
+                { value: "10000+", label: `${formatCurrency(10000)}+` },
+              ]}
+              width="w-full"
+            />
 
-            <select
+            <LuxurySelect
               value={filters.stockLevel}
-              onChange={(e) => setFilters({ ...filters, stockLevel: e.target.value })}
-              className="border rounded-md px-3 py-2 bg-background"
-            >
-              <option value="all">All Stock</option>
-              <option value="in-stock">In Stock</option>
-              <option value="low-stock">Low Stock (≤50)</option>
-              <option value="out-of-stock">Out of Stock</option>
-            </select>
+              onValueChange={(value) => setFilters({ ...filters, stockLevel: value })}
+              options={[
+                { value: "all", label: "All Stock" },
+                { value: "in-stock", label: "In Stock" },
+                { value: "low-stock", label: "Low Stock (≤50)" },
+                { value: "out-of-stock", label: "Out of Stock" },
+              ]}
+              width="w-full"
+            />
 
-            <select
+            <LuxurySelect
               value={filters.sortBy}
-              onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
-              className="border rounded-md px-3 py-2 bg-background"
-            >
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="stock-low">Stock: Low to High</option>
-              <option value="stock-high">Stock: High to Low</option>
-            </select>
+              onValueChange={(value) => setFilters({ ...filters, sortBy: value })}
+              options={[
+                { value: "newest", label: "Newest" },
+                { value: "oldest", label: "Oldest" },
+                { value: "price-low", label: "Price: Low to High" },
+                { value: "price-high", label: "Price: High to Low" },
+                { value: "stock-low", label: "Stock: Low to High" },
+                { value: "stock-high", label: "Stock: High to Low" },
+              ]}
+              width="w-full"
+            />
           </div>
         </Card>
 

@@ -225,7 +225,7 @@ const AdminAnalytics = () => {
       <main className="container mx-auto px-4 py-8">
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-          <h1 className="text-3xl font-bold text-slate-800 dark:text-white">
+          <h1 className="text-3xl font-bold text-foreground dark:text-white">
             Analytics Overview
           </h1>
 
@@ -236,7 +236,7 @@ const AdminAnalytics = () => {
                   id="date"
                   variant={"outline"}
                   className={cn(
-                    "w-[260px] justify-start text-left font-normal bg-white dark:bg-slate-800",
+                    "w-[260px] justify-start text-left font-normal bg-card",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -646,7 +646,7 @@ const AdminAnalytics = () => {
                                 key={i}
                                 className={`h-4 w-4 ${i < review.rating
                                   ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-300"
+                                  : "text-muted-foreground"
                                   }`}
                               />
                             ))}

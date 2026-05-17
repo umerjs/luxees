@@ -76,7 +76,7 @@ const EmployeeLayout = () => {
         </div>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-xl">
+            <Button variant="ghost" size="icon" className="rounded-xl" aria-label="Open Mobile Menu">
               <Menu className="h-6 w-6 text-muted-foreground" />
             </Button>
           </SheetTrigger>

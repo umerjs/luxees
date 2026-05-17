@@ -209,7 +209,7 @@ const ProductManagerDashboard = () => {
         {[
           {
             label: "Total Products", value: totalProducts, icon: Package,
-            color: "text-slate-700", bg: "bg-slate-50", active: filter === "all",
+            color: "text-foreground", bg: "bg-muted", active: filter === "all",
             onClick: () => setFilter("all"),
           },
           {

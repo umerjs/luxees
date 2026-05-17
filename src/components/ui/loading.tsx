@@ -11,28 +11,28 @@ export const PageLoader = memo(() => {
         {/* Animated Logo Ring */}
         <div className="relative w-20 h-20">
           {/* Outer spinning ring with gradient */}
-          <div className="absolute inset-0 rounded-full border-4 border-transparent bg-gradient-to-r from-primary via-accent to-primary bg-[length:300%_100%] animate-gradient-x" 
-               style={{ 
-                 mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                 maskComposite: 'xor',
-                 WebkitMaskComposite: 'xor',
-                 padding: '4px'
-               }} />
-          
+          <div className="absolute inset-0 rounded-full border-4 border-transparent bg-gradient-to-r from-primary via-accent to-primary bg-[length:300%_100%] animate-gradient-x"
+            style={{
+              mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+              maskComposite: 'xor',
+              WebkitMaskComposite: 'xor',
+              padding: '4px'
+            }} />
+
           {/* Inner pulsing circle */}
           <div className="absolute inset-3 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 animate-pulse" />
-          
+
           {/* Center brand icon */}
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="text-2xl font-display font-bold text-gradient animate-pulse">L</span>
           </div>
-          
+
           {/* Orbiting dot */}
           <div className="absolute inset-0 animate-spin-slow">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1 w-2 h-2 rounded-full bg-primary shadow-lg shadow-primary/50" />
           </div>
         </div>
-        
+
         {/* Loading text with shimmer */}
         <div className="text-center space-y-2">
           <p className="text-sm font-medium text-muted-foreground animate-pulse">
@@ -54,10 +54,10 @@ PageLoader.displayName = "PageLoader";
 /**
  * Minimal inline spinner for buttons and small areas
  */
-export const Spinner = memo(({ 
+export const Spinner = memo(({
   size = "md",
-  className 
-}: { 
+  className
+}: {
   size?: "sm" | "md" | "lg";
   className?: string;
 }) => {
@@ -68,12 +68,12 @@ export const Spinner = memo(({
   };
 
   return (
-    <div 
+    <div
       className={cn(
         "rounded-full border-primary/30 border-t-primary animate-spin",
         sizeClasses[size],
         className
-      )} 
+      )}
     />
   );
 });
@@ -99,9 +99,9 @@ SpinnerLoader.displayName = "SpinnerLoader";
 /**
  * Skeleton shimmer effect for content placeholders
  */
-export const SkeletonShimmer = memo(({ 
+export const SkeletonShimmer = memo(({
   className,
-  ...props 
+  ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
@@ -126,15 +126,15 @@ export const ProductCardSkeleton = memo(() => (
   <div className="rounded-2xl overflow-hidden bg-card border border-border/50 shadow-sm">
     {/* Image skeleton */}
     <SkeletonShimmer className="aspect-square w-full" />
-    
+
     {/* Content skeleton */}
     <div className="p-4 space-y-3">
       {/* Title */}
       <SkeletonShimmer className="h-5 w-3/4 rounded" />
-      
+
       {/* Category */}
       <SkeletonShimmer className="h-4 w-1/2 rounded" />
-      
+
       {/* Price and button row */}
       <div className="flex items-center justify-between pt-2">
         <SkeletonShimmer className="h-6 w-20 rounded" />
@@ -152,8 +152,8 @@ ProductCardSkeleton.displayName = "ProductCardSkeleton";
 export const ProductGridSkeleton = memo(({ count = 12 }: { count?: number }) => (
   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
     {Array.from({ length: count }).map((_, i) => (
-      <div 
-        key={i} 
+      <div
+        key={i}
         className="animate-fade-in"
         style={{ animationDelay: `${i * 50}ms` }}
       >
@@ -306,10 +306,10 @@ ButtonLoader.displayName = "ButtonLoader";
 /**
  * Image loading skeleton with aspect ratio
  */
-export const ImageSkeleton = memo(({ 
+export const ImageSkeleton = memo(({
   aspectRatio = "square",
-  className 
-}: { 
+  className
+}: {
   aspectRatio?: "square" | "video" | "portrait";
   className?: string;
 }) => {
@@ -320,12 +320,12 @@ export const ImageSkeleton = memo(({
   };
 
   return (
-    <SkeletonShimmer 
+    <SkeletonShimmer
       className={cn(
         aspectClasses[aspectRatio],
         "w-full rounded-lg",
         className
-      )} 
+      )}
     />
   );
 });

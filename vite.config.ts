@@ -51,39 +51,51 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}"],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/],
+        // Never intercept Supabase API, auth, realtime, or storage API calls
+        navigateFallbackDenylist: [/^\/api /, /^\/auth\//, /^\/rest\//, /^\/realtime\//],
+        // Exclude ALL Supabase authenticated endpoints from runtime caching
+        // These include: /auth/v1/*, /rest/v1/*, /realtime/v1/*
+        // Only Supabase Storage public bucket URLs (images) may be cached
         runtimeCaching: [
           {
+            // Block caching of ALL Supabase auth, rest, and realtime API endpoints.
+            // This prevents stale JWT tokens and session data from being served.
+            urlPattern: /^https:\/\/[^/]+\.supabase\.co\/(auth|rest|realtime)\/.*/i,
+            handler: "NetworkOnly",
+          },
+          {
+            // Edge Functions: NetworkFirst with a short timeout — never serve stale auth
             urlPattern: /^https:\/\/[^/]+\.supabase\.co\/functions\/.*/i,
             handler: "NetworkFirst",
             options: {
-              cacheName: "api-cache",
-              networkTimeoutSeconds: 10,
+              cacheName: "edge-functions-cache",
+              networkTimeoutSeconds: 8,
               expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 5, // 5 minutes
+                maxEntries: 30,
+                maxAgeSeconds: 60 * 2, // 2 minutes max — keeps responses fresh
               },
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [200], // Only cache explicit 200s, not opaque responses
               },
             },
           },
           {
-            urlPattern: /^https:\/\/[^/]+\.supabase\.co\/.*/i,
-            handler: "NetworkFirst",
+            // Supabase Storage public bucket images only (not API responses)
+            urlPattern: /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/.*/i,
+            handler: "CacheFirst",
             options: {
-              cacheName: "supabase-cache",
-              networkTimeoutSeconds: 10,
+              cacheName: "supabase-storage-images",
               expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60, // 1 hour
+                maxEntries: 200,
+                maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
               },
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [200],
               },
             },
           },
           {
+            // Local and CDN images
             urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/i,
             handler: "CacheFirst",
             options: {
@@ -95,6 +107,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
+            // Google Fonts — immutable, safe to cache long-term
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
             handler: "CacheFirst",
             options: {

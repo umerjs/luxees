@@ -1,5 +1,12 @@
-// FIXED: Wrapped the app with QueryClientProvider (already done in App), added manualChunks config via Vite, removed unused imports, kept providers order unchanged.
+// main.tsx — Provider hierarchy (outermost → innermost):
+// QueryClientProvider → ErrorBoundary → ThemeProvider → AuthProvider
+//   → CartProvider → AbilityProvider → AdminAuthProvider
+//   → StoreSettingsProvider → NotificationProvider → App
+//
+// QueryClientProvider is outermost so ALL contexts can call useQueryClient().
 import { createRoot } from "react-dom/client";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { AbilityProvider } from "@/contexts/AbilityContext";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -18,40 +25,38 @@ import "@/index.css";
 // Initialize Sentry for error tracking
 initSentry();
 
-// Clear stale service workers that may cache old API endpoints
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then((registrations) => {
-    for (const registration of registrations) {
-      registration.unregister();
-    }
-  });
-  // Clear all caches to purge stale Supabase endpoints
-  if ("caches" in window) {
-    caches.keys().then((names) => {
-      for (const name of names) {
+// Flush only stale Supabase API caches (auth, rest, realtime) from previous SW builds.
+// We preserve image/font caches for performance — only purge the caches that caused auth bugs.
+if ("serviceWorker" in navigator && "caches" in window) {
+  const STALE_API_CACHES = ["api-cache", "supabase-cache"];
+  caches.keys().then((names) => {
+    for (const name of names) {
+      if (STALE_API_CACHES.includes(name)) {
         caches.delete(name);
       }
-    });
-  }
+    }
+  });
 }
 
 createRoot(document.getElementById("root")!).render(
-  <ErrorBoundary>
-    <ThemeProvider>
-      <AuthProvider>
-        <CartProvider>
-          <AbilityProvider>
-            <AdminAuthProvider>
-              <StoreSettingsProvider>
-                <NotificationProvider>
-                  <NotificationPermissionBanner />
-                  <App />
-                </NotificationProvider>
-              </StoreSettingsProvider>
-            </AdminAuthProvider>
-          </AbilityProvider>
-        </CartProvider>
-      </AuthProvider>
-    </ThemeProvider>
-  </ErrorBoundary>
+  <QueryClientProvider client={queryClient}>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <CartProvider>
+            <AbilityProvider>
+              <AdminAuthProvider>
+                <StoreSettingsProvider>
+                  <NotificationProvider>
+                    <NotificationPermissionBanner />
+                    <App />
+                  </NotificationProvider>
+                </StoreSettingsProvider>
+              </AdminAuthProvider>
+            </AbilityProvider>
+          </CartProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  </QueryClientProvider>
 );

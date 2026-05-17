@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, Rea
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
+import { invalidateAllQueries, clearQueryCache } from "@/lib/queryClient";
 
 interface AuthContextType {
   user: User | null;
@@ -38,7 +39,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     try {
       await supabase.auth.signOut();
-      // Listener should update state, but keep a local fallback to avoid UI desync.
       setSession(null);
       setUser(null);
     } catch (err) {
@@ -51,41 +51,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
-    // 1) Listen for auth changes (sync callback; no nested supabase calls)
+    // Single authoritative auth listener — all other contexts derive from this.
+    // Supabase v2 fires INITIAL_SESSION synchronously upon subscription,
+    // so we no longer need a separate getSession() call.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, currentSession) => {
       if (!isMounted) return;
 
-      // Only update state on specific events to avoid race conditions
-      if (event === "SIGNED_OUT") {
-        setSession(null);
-        setUser(null);
-      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
+      logger.info("Auth state change", { event, userId: currentSession?.user?.id });
+
+      switch (event) {
+        case "INITIAL_SESSION":
+          // Hydrate from stored session — this fires synchronously on mount.
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          setIsLoading(false);
+          break;
+
+        case "SIGNED_IN":
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          setIsLoading(false);
+          // Invalidate all cached queries so they refetch with the new auth token
+          invalidateAllQueries();
+          break;
+
+        case "TOKEN_REFRESHED":
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          break;
+
+        case "SIGNED_OUT":
+          setSession(null);
+          setUser(null);
+          // Clear the entire query cache — no stale authenticated data should remain
+          clearQueryCache();
+          break;
+
+        default:
+          // USER_UPDATED, MFA_CHALLENGE_VERIFIED, etc.
+          if (currentSession) {
+            setSession(currentSession);
+            setUser(currentSession.user);
+          }
+          break;
       }
     });
-
-    // 2) Load initial session
-    supabase.auth
-      .getSession()
-      .then(({ data, error }) => {
-        if (!isMounted) return;
-
-        if (error) {
-          logger.warn("Error getting initial session", error);
-        }
-
-        if (data.session) {
-          setSession(data.session);
-          setUser(data.session.user);
-        }
-      })
-      .finally(() => {
-        if (!isMounted) return;
-        setIsLoading(false);
-      });
 
     return () => {
       isMounted = false;

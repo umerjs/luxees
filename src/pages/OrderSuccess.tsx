@@ -128,12 +128,12 @@ const OrderSuccess = () => {
   
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-muted dark:bg-card">
         <Loader2
           className="h-10 w-10 animate-spin text-amber-600"
           aria-hidden
         />
-        <p className="text-sm font-medium text-slate-500">
+        <p className="text-sm font-medium text-muted-foreground">
           Confirming your order…
         </p>
       </div>

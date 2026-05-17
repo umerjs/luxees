@@ -147,10 +147,10 @@ const Search = () => {
       <main className="flex-grow container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-gray-800 mb-4 tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-display font-bold text-muted-foreground mb-4 tracking-tight">
               Search Products
             </h1>
-            <p className="text-gray-600 max-w-2xl mx-auto font-light">
+            <p className="text-muted-foreground max-w-2xl mx-auto font-light">
               Find exactly what you're looking for in our curated collection of
               luxury fashion.
             </p>
@@ -171,7 +171,7 @@ const Search = () => {
                     {isTyping && (
                       <div className="h-4 w-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
                     )}
-                    <SearchIcon className="h-5 w-5 text-gray-400 group-focus-within:text-amber-500 transition-colors" />
+                    <SearchIcon className="h-5 w-5 text-muted-foreground group-focus-within:text-amber-500 transition-colors" />
                   </div>
                 </div>
                 <Button
@@ -210,15 +210,15 @@ const Search = () => {
                               className="h-10 w-10 object-cover rounded-xl shadow-sm"
                             />
                           ) : (
-                            <div className="h-10 w-10 bg-gray-100 rounded-xl flex items-center justify-center">
-                              <SearchIcon className="h-5 w-5 text-gray-400" />
+                            <div className="h-10 w-10 bg-secondary rounded-xl flex items-center justify-center">
+                              <SearchIcon className="h-5 w-5 text-muted-foreground" />
                             </div>
                           )}
                           <div>
-                            <p className="font-semibold text-gray-800 group-hover:text-amber-700 transition-colors">
+                            <p className="font-semibold text-muted-foreground group-hover:text-amber-700 transition-colors">
                               {item.value}
                             </p>
-                            <p className="text-xs text-gray-400 uppercase tracking-widest font-medium">
+                            <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">
                               {item.type === "category"
                                 ? "Collection"
                                 : item.category}
@@ -236,7 +236,7 @@ const Search = () => {
           {/* Results count */}
           {searchQuery && !isSearching && (
             <div className="mb-8 px-2">
-              <p className="text-gray-500 font-medium">
+              <p className="text-muted-foreground font-medium">
                 {results.length}{" "}
                 {results.length === 1 ? "treasure" : "treasures"} found for "
                 {searchQuery}"
@@ -267,10 +267,10 @@ const Search = () => {
                   <div className="w-16 h-16 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-6">
                     <SearchIcon className="h-8 w-8 text-amber-500/70" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                  <h3 className="text-xl font-bold text-muted-foreground mb-2">
                     No results found
                   </h3>
-                  <p className="text-gray-600">
+                  <p className="text-muted-foreground">
                     We couldn't find anything matching your search. Try
                     different keywords or browse our categories.
                   </p>

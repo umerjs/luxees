@@ -551,6 +551,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Toggle Sidebar"
           onClick={() => setCollapsed(!collapsed)}
           className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-muted"
         >
@@ -566,7 +567,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <header className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-card border-b border-border flex items-center justify-between px-4">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" aria-label="Open Mobile Menu">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
@@ -584,7 +585,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           </span>
         </Link>
 
-        <Button variant="ghost" size="icon" onClick={toggleDarkMode}>
+        <Button variant="ghost" size="icon" onClick={toggleDarkMode} aria-label="Toggle Dark Mode">
           {isDark ? (
             <Sun className="h-5 w-5" />
           ) : (

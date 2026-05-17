@@ -54,11 +54,11 @@ class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
             <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               We've been notified and are working on a fix. Please try refreshing the page.
             </p>
             {import.meta.env.DEV && this.state.error && (
-              <div className="mb-4 p-4 bg-gray-100 rounded text-left text-sm">
+              <div className="mb-4 p-4 bg-secondary rounded text-left text-sm">
                 <p className="font-mono text-red-600">{this.state.error.message}</p>
               </div>
             )}
@@ -84,7 +84,7 @@ const SentryErrorBoundary = Sentry.withErrorBoundary(ErrorBoundary, {
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
         <h2 className="text-xl font-semibold mb-2">Unexpected Error</h2>
-        <p className="text-gray-600">Please refresh the page</p>
+        <p className="text-muted-foreground">Please refresh the page</p>
       </div>
     </div>
   ),

@@ -406,7 +406,7 @@ const AdminSale = () => {
                                   <div className={`w-32 h-10 rounded bg-gradient-to-r ${banner.bg_gradient} flex items-center justify-center gap-2 text-white text-xs`}>
                                     <IconComponent className="h-4 w-4" />
                                     {banner.badge && (
-                                      <span className="px-1.5 py-0.5 bg-white text-slate-900 rounded text-[10px] font-bold">
+                                      <span className="px-1.5 py-0.5 bg-white text-foreground rounded text-[10px] font-bold">
                                         {banner.badge}
                                       </span>
                                     )}
@@ -694,7 +694,7 @@ const AdminSale = () => {
                     return <IconComp className="h-5 w-5" />;
                   })()}
                   {bannerFormData.badge && (
-                    <span className="px-2 py-0.5 bg-white text-slate-900 rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-white text-foreground rounded text-xs font-bold">
                       {bannerFormData.badge}
                     </span>
                   )}

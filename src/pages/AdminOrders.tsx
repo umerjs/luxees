@@ -26,7 +26,6 @@ import {
   Filter,
   Package,
   Eye,
-  ChevronDown,
   CheckSquare,
   Square,
   ArrowUpDown,
@@ -53,6 +52,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { DeliveryAssignmentDialog } from "@/components/admin/DeliveryAssignmentDialog";
+import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
 const AdminOrders = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -243,23 +243,23 @@ const AdminOrders = () => {
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link to="/admin" className="font-bold text-slate-400 hover:text-amber-600 transition-colors">Admin Console</Link>
+                    <Link to="/admin" className="font-bold text-muted-foreground hover:text-amber-600 transition-colors">Admin Console</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="font-bold text-slate-900 dark:text-white">Order Vault</BreadcrumbPage>
+                  <BreadcrumbPage className="font-bold text-foreground">Order Vault</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
-            <h1 className="text-4xl font-display font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-4xl font-display font-black tracking-tight text-foreground">
               Revenue <span className="text-amber-600 dark:text-amber-400">Pipeline</span>
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Managing fulfillment and customer satisfaction across {ordersData.length} records</p>
+            <p className="text-muted-foreground mt-2 font-medium">Managing fulfillment and customer satisfaction across {ordersData.length} records</p>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex gap-3">
-            <Button variant="outline" className="rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm gap-2">
+            <Button variant="outline" className="rounded-2xl border-border bg-background shadow-sm gap-2">
               <Download className="h-4 w-4" />
               Export CSV
             </Button>
@@ -267,7 +267,7 @@ const AdminOrders = () => {
         </div>
 
         {/* Search and Filters */}
-        <Card className="border-none shadow-xl shadow-slate-200/40 dark:shadow-none bg-white dark:bg-slate-900 rounded-[2.5rem] overflow-hidden">
+        <Card className="border-none shadow-xl shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
           <CardContent className="p-8">
             <div className="flex flex-col lg:flex-row gap-6 items-center justify-between">
               <div className="flex flex-col md:flex-row flex-1 gap-4 w-full">
@@ -277,7 +277,7 @@ const AdminOrders = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onClear={() => setSearchQuery("")}
                   containerClassName="flex-1 md:max-w-md"
-                  className="bg-slate-50 dark:bg-slate-800 border-none h-14 rounded-2xl px-6 font-medium shadow-inner"
+                  className="bg-muted dark:bg-card border-none h-14 rounded-2xl px-6 font-medium shadow-inner"
                 />
 
                 <Popover>
@@ -285,8 +285,8 @@ const AdminOrders = () => {
                     <Button
                       variant="outline"
                       className={cn(
-                        "h-14 px-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none justify-start text-left font-bold shadow-inner",
-                        !date && "text-slate-400"
+                        "h-14 px-6 rounded-2xl bg-muted dark:bg-card border-none justify-start text-left font-bold shadow-inner",
+                        !date && "text-muted-foreground"
                       )}
                     >
                       <CalendarIcon className="mr-3 h-5 w-5 text-amber-500" />
@@ -316,21 +316,19 @@ const AdminOrders = () => {
                   </PopoverContent>
                 </Popover>
 
-                <div className="relative">
-                  <select
-                    className="h-14 pl-6 pr-12 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white appearance-none cursor-pointer focus:ring-2 ring-amber-500 shadow-inner min-w-[180px]"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                  >
-                    <option value="all">Every State</option>
-                    <option value="pending">Pending</option>
-                    <option value="processing">Processing</option>
-                    <option value="shipped">Shipped</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
-                </div>
+                <LuxurySelect
+                  value={statusFilter}
+                  onValueChange={setStatusFilter}
+                  options={[
+                    { value: "all", label: "Every State" },
+                    { value: "pending", label: "Pending" },
+                    { value: "processing", label: "Processing" },
+                    { value: "shipped", label: "Shipped" },
+                    { value: "delivered", label: "Delivered" },
+                    { value: "cancelled", label: "Cancelled" },
+                  ]}
+                  width="min-w-[180px]"
+                />
               </div>
 
               <AnimatePresence>
@@ -350,14 +348,14 @@ const AdminOrders = () => {
                           Bulk Action <ChevronDown className="ml-2 h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="rounded-xl border-slate-200 dark:border-slate-800">
+                      <DropdownMenuContent align="end" className="rounded-xl border-border">
                         <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("processing")}>Record Processing</DropdownMenuItem>
                         <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("shipped")}>Initiate Dispatch</DropdownMenuItem>
                         <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("delivered")}>Confirm Delivery</DropdownMenuItem>
                         <DropdownMenuItem className="py-2 text-rose-500" onClick={() => handleBulkStatusChange("cancelled")}>Void Orders</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button variant="ghost" size="icon" onClick={() => setSelectedOrders([])} className="h-10 w-10 text-slate-400 hover:text-rose-500">
+                    <Button variant="ghost" size="icon" onClick={() => setSelectedOrders([])} className="h-10 w-10 text-muted-foreground hover:text-rose-500">
                       <Square className="h-5 w-5" />
                     </Button>
                   </motion.div>
@@ -368,7 +366,7 @@ const AdminOrders = () => {
         </Card>
 
         {/* Orders Table */}
-        <Card className="border-none shadow-xl shadow-slate-200/40 dark:shadow-none bg-white dark:bg-slate-900 rounded-[2.5rem] overflow-hidden">
+        <Card className="border-none shadow-xl shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
           {isLoading ? (
             <div className="p-12 space-y-6">
               <Skeleton className="h-16 w-full rounded-2xl" />
@@ -376,18 +374,18 @@ const AdminOrders = () => {
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-3xl flex items-center justify-center mb-6">
-                <Package className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+              <div className="w-24 h-24 bg-muted dark:bg-card rounded-3xl flex items-center justify-center mb-6">
+                <Package className="h-12 w-12 text-muted-foreground dark:text-muted-foreground" />
               </div>
-              <h3 className="text-2xl font-display font-black text-slate-900 dark:text-white mb-2">Order Archive Empty</h3>
-              <p className="text-slate-500 max-w-sm font-medium">
+              <h3 className="text-2xl font-display font-black text-foreground mb-2">Order Archive Empty</h3>
+              <p className="text-muted-foreground max-w-sm font-medium">
                 {searchQuery || statusFilter !== "all"
                   ? "We couldn't find any segments matching your current filtering parameters."
                   : "New orders will be displayed here as customers initiate purchase cycles."}
               </p>
               <Button
                 variant="outline"
-                className="mt-8 rounded-2xl border-slate-200 dark:border-slate-800 px-8 h-12 font-bold"
+                className="mt-8 rounded-2xl border-border px-8 h-12 font-bold"
                 onClick={() => { setSearchQuery(""); setStatusFilter("all"); setDate(undefined); }}
               >
                 Reset Filter Parameters
@@ -397,23 +395,23 @@ const AdminOrders = () => {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                  <tr className="bg-muted/50 dark:bg-card/50 border-b border-border dark:border-border">
                     <th className="w-16 py-6 px-8">
                       <Checkbox
                         checked={filteredOrders.length > 0 && selectedOrders.length === filteredOrders.length}
                         onCheckedChange={(checked) => handleSelectAll(!!checked)}
                       />
                     </th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Order ID</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Merchant/Client</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400 text-center">SKU Qty</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Net Value</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Status</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Timestamp</th>
-                    <th className="text-right py-6 px-8 font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Operations</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Order ID</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Merchant/Client</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground text-center">SKU Qty</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Net Value</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Status</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Timestamp</th>
+                    <th className="text-right py-6 px-8 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Operations</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                <tbody className="divide-y divide-border dark:divide-border">
                   <AnimatePresence mode="popLayout">
                     {filteredOrders.map((order) => (
                       <motion.tr
@@ -423,7 +421,7 @@ const AdminOrders = () => {
                         exit={{ opacity: 0 }}
                         key={order.id}
                         className={cn(
-                          "group transition-all duration-300 hover:bg-slate-50/80 dark:hover:bg-slate-800/30",
+                          "group transition-all duration-300 hover:bg-muted/80 dark:hover:bg-card/30",
                           selectedOrders.includes(order.id) && "bg-amber-50/30 dark:bg-amber-500/5"
                         )}
                       >
@@ -434,7 +432,7 @@ const AdminOrders = () => {
                           />
                         </td>
                         <td className="py-6 px-4">
-                          <p className="font-display font-black text-slate-900 dark:text-white tracking-widest">{order.order_number}</p>
+                          <p className="font-display font-black text-foreground tracking-widest">{order.order_number}</p>
                         </td>
                         <td className="py-6 px-4">
                           <div className="flex items-center gap-3">
@@ -442,33 +440,33 @@ const AdminOrders = () => {
                               {order.profile?.full_name?.[0]?.toUpperCase() || "G"}
                             </div>
                             <div>
-                              <p className="font-bold text-slate-900 dark:text-white capitalize text-sm">{order.profile?.full_name || "Guest Segment"}</p>
-                              <p className="text-[11px] font-bold text-slate-400">{order.profile?.email || "No contact info"}</p>
+                              <p className="font-bold text-foreground capitalize text-sm">{order.profile?.full_name || "Guest Segment"}</p>
+                              <p className="text-[11px] font-bold text-muted-foreground">{order.profile?.email || "No contact info"}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-6 px-4 text-center">
-                          <Badge variant="outline" className="rounded-lg font-black text-[10px] px-2 py-0.5 border-slate-200 dark:border-slate-800 text-slate-500">
+                          <Badge variant="outline" className="rounded-lg font-black text-[10px] px-2 py-0.5 border-border text-muted-foreground">
                             {order.itemsCount} SKU
                           </Badge>
                         </td>
                         <td className="py-6 px-4">
-                          <p className="font-display font-black text-slate-900 dark:text-white">{formatCurrency(order.total_amount)}</p>
+                          <p className="font-display font-black text-foreground">{formatCurrency(order.total_amount)}</p>
                           <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Captured</p>
                         </td>
                         <td className="py-6 px-4">
                           <StatusBadge status={order.status} />
                         </td>
                         <td className="py-6 px-4">
-                          <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{format(new Date(order.created_at), "MMM dd, yyyy")}</p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{format(new Date(order.created_at), "HH:mm")}</p>
+                          <p className="text-sm font-bold text-foreground dark:text-muted-foreground">{format(new Date(order.created_at), "MMM dd, yyyy")}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{format(new Date(order.created_at), "HH:mm")}</p>
                         </td>
                         <td className="py-6 px-8 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-10 w-10 text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all"
+                              className="h-10 w-10 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-card rounded-xl transition-all"
                               onClick={() => {
                                 setSelectedOrderId(order.id);
                                 setOrderDialogOpen(true);
@@ -481,12 +479,12 @@ const AdminOrders = () => {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-10 w-10 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-xl transition-all cursor-pointer"
+                                  className="h-10 w-10 text-muted-foreground hover:text-foreground dark:hover:text-white rounded-xl transition-all cursor-pointer"
                                 >
                                   <MoreVertical className="h-5 w-5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="rounded-xl border-slate-200 dark:border-slate-800 min-w-[180px] z-[100]">
+                              <DropdownMenuContent align="end" className="rounded-xl border-border min-w-[180px] z-[100]">
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
                                   onClick={() => {

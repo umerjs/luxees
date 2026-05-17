@@ -183,17 +183,17 @@ export default function AdminAuth() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-muted">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
           <Loader2 className="h-10 w-10 animate-spin text-amber-500 mx-auto mb-4" />
-          <p className="text-slate-400 font-medium tracking-wide">Syncing Secure Session...</p>
+          <p className="text-muted-foreground font-medium tracking-wide">Syncing Secure Session...</p>
         </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 relative overflow-hidden px-4">
+    <div className="min-h-screen flex items-center justify-center bg-muted relative overflow-hidden px-4">
       {/* Grid Pattern Background */}
       <div className="absolute inset-0 z-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_70%,transparent_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:40px_40px]" />
@@ -201,14 +201,14 @@ export default function AdminAuth() {
 
       {/* Decorative Orbs */}
       <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[120px] animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-slate-500/10 rounded-full blur-[100px] animate-pulse delay-1000" />
+      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-muted/10 rounded-full blur-[100px] animate-pulse delay-1000" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="bg-slate-900/80 backdrop-blur-2xl rounded-[32px] p-10 border border-slate-800 shadow-2xl shadow-black/50 overflow-hidden group">
+        <div className="bg-primary text-primary-foreground/80 backdrop-blur-2xl rounded-[32px] p-10 border border-border shadow-2xl shadow-black/50 overflow-hidden group">
           {/* Top Accents */}
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50" />
 
@@ -218,23 +218,23 @@ export default function AdminAuth() {
             </div>
 
             <div className="flex items-center justify-center gap-3 mb-3">
-              <div className="h-[1px] w-8 bg-slate-700" />
+              <div className="h-[1px] w-8 bg-muted" />
               <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">Admin Command</span>
-              <div className="h-[1px] w-8 bg-slate-700" />
+              <div className="h-[1px] w-8 bg-muted" />
             </div>
 
             <h1 className="text-3xl font-display font-bold text-white mb-2">Restricted Area</h1>
-            <p className="text-slate-500 text-sm">Provide credentials for administrative sync</p>
+            <p className="text-muted-foreground text-sm">Provide credentials for administrative sync</p>
           </div>
 
           {/* Verification Shield Notice */}
-          <div className="mb-8 p-4 bg-slate-950/50 border border-slate-800 rounded-2xl flex items-start gap-4">
+          <div className="mb-8 p-4 bg-muted/50 border border-border rounded-2xl flex items-start gap-4">
             <div className="p-2 bg-amber-500/10 rounded-xl text-amber-500">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-300">Identity Guard Active</p>
-              <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">System monitoring enabled. IP & session metrics being recorded for security audit.</p>
+              <p className="text-xs font-bold text-muted-foreground">Identity Guard Active</p>
+              <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">System monitoring enabled. IP & session metrics being recorded for security audit.</p>
             </div>
           </div>
 
@@ -253,16 +253,16 @@ export default function AdminAuth() {
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 ml-1">Admin Identity</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Admin Identity</Label>
               <div className="relative group/input">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within/input:text-amber-500 transition-colors" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
                 <Input
                   ref={emailInputRef}
                   type="email"
                   placeholder="admin.key@luxee.pk"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`h-14 bg-slate-950 border-slate-800 text-white placeholder:text-slate-700 rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.email ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
+                  className={`h-14 bg-muted border-border text-white placeholder:text-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.email ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
                   disabled={loading || isBlocked}
                   required
                 />
@@ -271,19 +271,19 @@ export default function AdminAuth() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500 ml-1">Access Pass</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Access Pass</Label>
               <div className="relative group/input">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500 group-focus-within/input:text-amber-500 transition-colors" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={`h-14 bg-slate-950 border-slate-800 text-white placeholder:text-slate-700 rounded-2xl pl-12 pr-12 focus:ring-2 focus:ring-amber-500/20 ${errors.password ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
+                  className={`h-14 bg-muted border-border text-white placeholder:text-foreground rounded-2xl pl-12 pr-12 focus:ring-2 focus:ring-amber-500/20 ${errors.password ? 'border-red-900/50 ring-1 ring-red-900/20' : ''}`}
                   disabled={loading || isBlocked}
                   required
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors">
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors">
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
@@ -305,8 +305,8 @@ export default function AdminAuth() {
             </Button>
           </form>
 
-          <div className="mt-10 pt-6 border-t border-slate-800/50 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-700">Luxee Integrated Security System</p>
+          <div className="mt-10 pt-6 border-t border-border/50 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground">Luxee Integrated Security System</p>
           </div>
         </div>
       </motion.div>

@@ -52,12 +52,12 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
         : "bg-emerald-500";
 
   return (
-    <div className="space-y-3 mt-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+    <div className="space-y-3 mt-4 p-4 bg-muted/50 rounded-2xl border border-border dark:border-border">
       <div className="flex gap-1.5">
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${i <= strength ? strengthColor : "bg-slate-200 dark:bg-slate-700"}`}
+            className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${i <= strength ? strengthColor : "bg-secondary"}`}
           />
         ))}
       </div>
@@ -75,7 +75,7 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
             className="flex items-center gap-2 text-[10px] font-medium"
           >
             <div
-              className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${req.met ? "bg-emerald-500/10 text-emerald-500" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
+              className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${req.met ? "bg-emerald-500/10 text-emerald-500" : "bg-secondary text-muted-foreground"}`}
             >
               {req.met ? (
                 <Check className="h-2.5 w-2.5" />
@@ -87,7 +87,7 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
               className={
                 req.met
                   ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-slate-500"
+                  : "text-muted-foreground"
               }
             >
               {req.label}
@@ -236,14 +236,14 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-muted dark:bg-card">
       <Navigation />
 
       <main className="flex-grow flex items-center justify-center p-4 relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-[120px]" />
-          <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-slate-500/5 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-muted/5 rounded-full blur-[120px]" />
         </div>
 
         <motion.div
@@ -251,7 +251,7 @@ export default function ForgotPassword() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md relative z-10"
         >
-          <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl shadow-amber-500/5 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white/80 dark:bg-background/60 backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl shadow-amber-500/5 border border-border">
             <AnimatePresence mode="wait">
               {step === "email" && (
                 <motion.div
@@ -265,10 +265,10 @@ export default function ForgotPassword() {
                     <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-amber-500/20">
                       <KeyRound className="h-8 w-8 text-white" />
                     </div>
-                    <h1 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+                    <h1 className="text-2xl font-display font-bold text-foreground">
                       Lost Access?
                     </h1>
-                    <p className="text-sm text-slate-500 mt-2">
+                    <p className="text-sm text-muted-foreground mt-2">
                       Enter your email to receive recovery instructions
                     </p>
                   </div>
@@ -277,19 +277,19 @@ export default function ForgotPassword() {
                     <div className="space-y-2">
                       <Label
                         htmlFor="email"
-                        className="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1"
+                        className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-1"
                       >
                         Account Email
                       </Label>
                       <div className="relative group">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 transition-colors group-focus-within:text-amber-600" />
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground transition-colors group-focus-within:text-amber-600" />
                         <Input
                           id="email"
                           type="email"
                           placeholder="name@company.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="pl-12 h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-amber-500/20"
+                          className="pl-12 h-14 bg-muted dark:bg-card border-border rounded-2xl focus:ring-2 focus:ring-amber-500/20"
                           required
                         />
                       </div>
@@ -308,11 +308,11 @@ export default function ForgotPassword() {
                     </Button>
                   </form>
 
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                  <div className="pt-4 border-t border-border dark:border-border">
                     <Button
                       variant="ghost"
                       onClick={() => navigate("/auth")}
-                      className="w-full text-sm font-bold text-slate-500 hover:text-amber-600 rounded-2xl"
+                      className="w-full text-sm font-bold text-muted-foreground hover:text-amber-600 rounded-2xl"
                     >
                       <ArrowLeft className="mr-2 h-4 w-4" />
                       Back to Sign In
@@ -333,10 +333,10 @@ export default function ForgotPassword() {
                     <div className="w-16 h-16 bg-amber-50 dark:bg-amber-900/30 text-amber-600 rounded-2xl flex items-center justify-center mb-6">
                       <Mail className="h-8 w-8" />
                     </div>
-                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-2xl font-display font-bold text-foreground">
                       Verify Identity
                     </h2>
-                    <p className="text-sm text-slate-500 mt-2">
+                    <p className="text-sm text-muted-foreground mt-2">
                       Code dispatched to{" "}
                       <span className="font-bold text-amber-600">{email}</span>
                     </p>
@@ -350,7 +350,7 @@ export default function ForgotPassword() {
                             <InputOTPSlot
                               key={i}
                               index={i}
-                              className="h-14 w-12 text-2xl font-bold border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 rounded-xl focus:ring-2 focus:ring-amber-500/20"
+                              className="h-14 w-12 text-2xl font-bold border-border bg-muted dark:bg-card rounded-xl focus:ring-2 focus:ring-amber-500/20"
                             />
                           ))}
                         </InputOTPGroup>
@@ -374,7 +374,7 @@ export default function ForgotPassword() {
                         variant="outline"
                         onClick={handleResendCode}
                         disabled={countdown > 0 || resending}
-                        className="w-full h-12 rounded-2xl border-slate-200 dark:border-slate-800"
+                        className="w-full h-12 rounded-2xl border-border"
                       >
                         {resending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -387,7 +387,7 @@ export default function ForgotPassword() {
                       <Button
                         variant="ghost"
                         onClick={() => setStep("email")}
-                        className="w-full text-slate-500 text-xs font-bold uppercase tracking-widest"
+                        className="w-full text-muted-foreground text-xs font-bold uppercase tracking-widest"
                       >
                         Change Address
                       </Button>
@@ -405,13 +405,13 @@ export default function ForgotPassword() {
                   className="space-y-8"
                 >
                   <div className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-900 text-white rounded-2xl mb-6 shadow-xl">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-primary text-primary-foreground text-white rounded-2xl mb-6 shadow-xl">
                       <Lock className="h-8 w-8" />
                     </div>
-                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-2xl font-display font-bold text-foreground">
                       Secure Access
                     </h2>
-                    <p className="text-sm text-slate-500 mt-2">
+                    <p className="text-sm text-muted-foreground mt-2">
                       Create a new cryptographic password
                     </p>
                   </div>
@@ -419,7 +419,7 @@ export default function ForgotPassword() {
                   <form onSubmit={handleResetPassword} className="space-y-6">
                     <div className="space-y-4">
                       <div className="space-y-2 relative">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                           New Password
                         </Label>
                         <Input
@@ -427,13 +427,13 @@ export default function ForgotPassword() {
                           placeholder="••••••••"
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
-                          className="h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl pr-12"
+                          className="h-14 bg-muted dark:bg-card border-border rounded-2xl pr-12"
                           required
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-10 text-slate-400"
+                          className="absolute right-4 top-10 text-muted-foreground"
                         >
                           {showPassword ? (
                             <X className="h-5 w-5" />
@@ -448,7 +448,7 @@ export default function ForgotPassword() {
                       )}
 
                       <div className="space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                        <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                           Confirm Password
                         </Label>
                         <Input
@@ -456,7 +456,7 @@ export default function ForgotPassword() {
                           placeholder="••••••••"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
-                          className="h-14 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 rounded-2xl"
+                          className="h-14 bg-muted dark:bg-card border-border rounded-2xl"
                           required
                         />
                       </div>
@@ -495,10 +495,10 @@ export default function ForgotPassword() {
                   </div>
 
                   <div>
-                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-2xl font-display font-bold text-foreground">
                       Account Restored
                     </h2>
-                    <p className="text-sm text-slate-500 mt-3">
+                    <p className="text-sm text-muted-foreground mt-3">
                       Your identity has been verified and your password updated
                       successfully.
                     </p>
@@ -506,7 +506,7 @@ export default function ForgotPassword() {
 
                   <Button
                     onClick={() => navigate("/auth")}
-                    className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl transition-all"
+                    className="w-full h-14 bg-primary text-primary-foreground hover:bg-card text-white font-bold rounded-2xl transition-all"
                   >
                     Return to Login
                     <ArrowRight className="ml-2 h-5 w-5" />

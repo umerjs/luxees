@@ -142,7 +142,7 @@ export function EmailTwoFactorSetup() {
 
   if (checking) {
     return (
-      <Card className="border-slate-100 dark:border-slate-800 shadow-sm bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-2xl">
+      <Card className="border-border dark:border-border shadow-sm bg-background/50 backdrop-blur-sm rounded-2xl">
         <CardContent className="h-40 flex items-center justify-center">
           <Spinner />
         </CardContent>
@@ -159,8 +159,8 @@ export function EmailTwoFactorSetup() {
               <KeyRound className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Verify Your Email</h3>
-              <p className="text-sm text-slate-500">Security code sent to {email}</p>
+              <h3 className="text-xl font-display font-bold text-foreground">Verify Your Email</h3>
+              <p className="text-sm text-muted-foreground">Security code sent to {email}</p>
             </div>
           </div>
 
@@ -176,7 +176,7 @@ export function EmailTwoFactorSetup() {
                     <InputOTPSlot
                       key={i}
                       index={i}
-                      className="w-12 h-14 text-xl border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl"
+                      className="w-12 h-14 text-xl border-border bg-white/60 dark:bg-background/60 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl"
                     />
                   ))}
                 </InputOTPGroup>
@@ -195,7 +195,7 @@ export function EmailTwoFactorSetup() {
                 variant="outline"
                 onClick={() => setVerificationStep(false)}
                 disabled={loading}
-                className="h-12 rounded-xl border-slate-200 dark:border-slate-800 font-semibold"
+                className="h-12 rounded-xl border-border font-semibold"
               >
                 Cancel
               </Button>
@@ -218,7 +218,7 @@ export function EmailTwoFactorSetup() {
   }
 
   return (
-    <Card className={`rounded-3xl border-slate-200 dark:border-slate-800 shadow-2xl shadow-amber-500/5 overflow-hidden transition-all duration-300 ${is2FAEnabled ? "bg-emerald-50/5 dark:bg-emerald-950/5 border-emerald-100/50 dark:border-emerald-900/30" : "bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl"}`}>
+    <Card className={`rounded-3xl border-border shadow-2xl shadow-amber-500/5 overflow-hidden transition-all duration-300 ${is2FAEnabled ? "bg-emerald-50/5 dark:bg-emerald-950/5 border-emerald-100/50 dark:border-emerald-900/30" : "bg-white/80 dark:bg-background/60 backdrop-blur-2xl"}`}>
       <CardContent className="p-8">
         <div className="flex flex-col md:flex-row md:items-start gap-6">
           <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transition-colors ${is2FAEnabled ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"}`}>
@@ -232,7 +232,7 @@ export function EmailTwoFactorSetup() {
           <div className="flex-1 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                <h3 className="text-xl font-display font-bold text-foreground flex items-center gap-3">
                   Email Two-Factor Authentication
                   {is2FAEnabled && (
                     <span className="text-[10px] font-bold uppercase tracking-widest bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
@@ -240,7 +240,7 @@ export function EmailTwoFactorSetup() {
                     </span>
                   )}
                 </h3>
-                <CardDescription className="mt-2 text-slate-500 text-sm leading-relaxed">
+                <CardDescription className="mt-2 text-muted-foreground text-sm leading-relaxed">
                   {is2FAEnabled
                     ? "Your account is prioritized with an extra layer of protection using your primary email address."
                     : "Add an essential layer of security by requiring a unique verification code sent to your email whenever you sign in."
@@ -250,11 +250,11 @@ export function EmailTwoFactorSetup() {
             </div>
 
             {is2FAEnabled && (
-              <div className="p-4 bg-white/50 dark:bg-slate-950/50 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
+              <div className="p-4 bg-white/50 dark:bg-card/50 rounded-2xl border border-border dark:border-border flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600">
                   <Mail className="h-4 w-4" />
                 </div>
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{email}</span>
+                <span className="text-sm font-medium text-foreground dark:text-muted-foreground">{email}</span>
               </div>
             )}
 
