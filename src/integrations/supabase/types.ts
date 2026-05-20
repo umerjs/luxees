@@ -1935,6 +1935,14 @@ export type Database = {
         Args: { p_identifier: string; p_type?: string }
         Returns: boolean
       }
+      record_auth_login_attempt: {
+        Args: {
+          p_identifier: string
+          p_identifier_type?: string
+          p_was_successful?: boolean
+        }
+        Returns: undefined
+      }
       check_login_rate_limit: {
         Args: {
           p_identifier: string

@@ -7,7 +7,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 const logger = createLogger("verify-password-reset");
 
 const VerifyResetSchema = z.object({
-  email: z.email({ error: "Invalid email format" }).max(255),
+  email: z.string().email("Invalid email format").max(255),
   code: z
     .string()
     .length(6, { error: "Code must be 6 digits" })

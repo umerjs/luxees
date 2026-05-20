@@ -7,10 +7,10 @@ import { trackLogin, trackSignUp } from "@/lib/analytics";
 import { logger } from "@/lib/logger";
 import {
   getDeviceScopedIdentifier,
+  getFunctionAuthHeaders,
+  PENDING_OAUTH_REDIRECT_KEY,
   sanitizeRedirectPath,
 } from "@/lib/authSecurity";
-
-const PENDING_OAUTH_REDIRECT_KEY = "https://ystppjnzvfewdbydsayu.supabase.co/auth/v1/oauth/authorize";
 
 function readOAuthErrorFromHash(): string | null {
   const queryParams = new URLSearchParams(window.location.search);
@@ -83,6 +83,24 @@ export const useAuthFlow = (redirectTo?: string) => {
     setLogin2FAUserId("");
   };
 
+  const recordLoginAttempt = async (
+    identifier: string,
+    wasSuccessful: boolean,
+  ) => {
+    try {
+      const { error } = await supabase.rpc("record_auth_login_attempt", {
+        p_identifier: identifier,
+        p_identifier_type: "email",
+        p_was_successful: wasSuccessful,
+      });
+      if (error) {
+        logger.warn("Failed to record login attempt", error);
+      }
+    } catch (err) {
+      logger.warn("Login attempt recording error", err);
+    }
+  };
+
   const handleSignIn = async (emailInput: string, passwordInput: string) => {
     setErrors({});
     const validation = signInSchema.safeParse({
@@ -102,24 +120,20 @@ export const useAuthFlow = (redirectTo?: string) => {
 
     setLoading(true);
     try {
-      // Security: MED-006 fix — Check account lockout status before attempting login
+      // Check account lockout before attempting login (fail-open if RPC unavailable)
+      const normalizedEmail = validation.data.email.trim().toLowerCase();
       try {
         const { data: isLocked, error: lockError } = await supabase.rpc(
           "check_account_lockout",
           {
-            p_identifier: validation.data.email,
+            p_identifier: normalizedEmail,
             p_type: "email",
           },
         );
 
         if (lockError) {
-          logger.warn("Account lockout check failed", lockError);
-          toast.error("Security check failed. Please try again.");
-          setLoading(false);
-          return;
-        }
-
-        if (isLocked) {
+          logger.warn("Account lockout check failed — continuing sign-in", lockError);
+        } else if (isLocked) {
           toast.error(
             "Account temporarily locked due to multiple failed login attempts. Please try again later.",
           );
@@ -127,10 +141,7 @@ export const useAuthFlow = (redirectTo?: string) => {
           return;
         }
       } catch (rpcError) {
-        logger.error("RPC lockout check error", rpcError);
-        toast.error("Authentication service unavailable. Please try again.");
-        setLoading(false);
-        return;
+        logger.warn("RPC lockout check error — continuing sign-in", rpcError);
       }
 
       const { data: signInData, error } =
@@ -146,18 +157,7 @@ export const useAuthFlow = (redirectTo?: string) => {
           setShowVerification(true);
           toast.info("Please verify your email to sign in.");
         } else if (error.message.includes("Invalid login credentials")) {
-          // Security: MED-006 fix — Track failed login attempts to feed the lockout function
-          await supabase
-            .from("failed_login_attempts")
-            .insert({
-              identifier: validation.data.email,
-              identifier_type: "email",
-              ip_address: null, // Client IP isn't available to client, but DB tracks it server-side for edge fns
-              was_successful: false,
-            })
-            .select()
-            .maybeSingle();
-
+          await recordLoginAttempt(normalizedEmail, false);
           toast.error("Invalid login credentials.");
         } else {
           toast.error(error.message);
@@ -166,16 +166,7 @@ export const useAuthFlow = (redirectTo?: string) => {
         return;
       }
 
-      // Record successful login (clears lockout counter in DB)
-      await supabase
-        .from("failed_login_attempts")
-        .insert({
-          identifier: validation.data.email,
-          identifier_type: "email",
-          was_successful: true,
-        })
-        .select()
-        .maybeSingle();
+      await recordLoginAttempt(normalizedEmail, true);
 
       if (!signInData?.user) {
         toast.error("An unexpected error occurred. Please try again.");
@@ -223,11 +214,13 @@ export const useAuthFlow = (redirectTo?: string) => {
         }
       }
 
-      // Check 2FA status
+      // Check 2FA status (pass JWT explicitly — session may not be on the client yet)
       try {
+        const authHeaders = getFunctionAuthHeaders(signInData.session);
         const { data: statusData, error: statusError } =
           await supabase.functions.invoke("check-2fa-status", {
             body: { userId: signInData.user.id },
+            headers: authHeaders,
           });
 
         if (statusError) {
@@ -254,6 +247,7 @@ export const useAuthFlow = (redirectTo?: string) => {
                 email: statusData.email || signInData.user.email,
                 type: "login",
               },
+              headers: authHeaders,
             });
 
           if (sendError || !sendData?.success) {
@@ -378,9 +372,11 @@ export const useAuthFlow = (redirectTo?: string) => {
       }
 
       try {
+        const authHeaders = getFunctionAuthHeaders(session);
         const { data: statusData, error: statusError } =
           await supabase.functions.invoke("check-2fa-status", {
             body: { userId: session.user.id },
+            headers: authHeaders,
           });
 
         if (statusError || !statusData?.success) {
@@ -399,6 +395,7 @@ export const useAuthFlow = (redirectTo?: string) => {
                 email: statusData.email || session.user.email,
                 type: "login",
               },
+              headers: authHeaders,
             });
 
           if (sendError || !sendData?.success) {

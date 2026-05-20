@@ -1,3 +1,9 @@
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+
+/** localStorage key for post-OAuth redirect (must be a stable app-scoped string). */
+export const PENDING_OAUTH_REDIRECT_KEY = "luxees:pending-oauth-redirect";
+
 const INTERNAL_PATH_PATTERN = /^\/(?!\/)/;
 
 export function sanitizeRedirectPath(
@@ -33,4 +39,23 @@ export function getDeviceScopedIdentifier(prefix: string): string {
 
   localStorage.setItem(storageKey, deviceId);
   return deviceId;
+}
+
+/** Authorization header for edge functions immediately after sign-in. */
+export function getFunctionAuthHeaders(
+  session: Session | null | undefined,
+): Record<string, string> | undefined {
+  const token = session?.access_token;
+  if (!token) return undefined;
+  return { Authorization: `Bearer ${token}` };
+}
+
+/** Best-effort session read for edge function calls. */
+export async function getFunctionAuthHeadersFromClient(): Promise<
+  Record<string, string> | undefined
+> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return getFunctionAuthHeaders(session);
 }

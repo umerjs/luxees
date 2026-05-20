@@ -17,7 +17,7 @@ const CheckoutItemSchema = z.object({
 });
 
 const GuestShippingSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
   phone: z.string().optional(),
   full_name: z.string().min(1).max(255),
   address_line1: z.string().min(1).max(500),

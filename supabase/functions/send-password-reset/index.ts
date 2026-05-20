@@ -17,7 +17,7 @@ const logger = createLogger("send-password-reset");
 const PASSWORD_RESET_RATE_LIMIT = { requests: 3, windowSeconds: 300 }; // 3 requests per 5 minutes
 
 const SendResetSchema = z.object({
-  email: z.email({ error: "Invalid email format" }).max(255),
+  email: z.string().email("Invalid email format").max(255),
 });
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));

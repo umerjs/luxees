@@ -8,6 +8,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { supabase } from "@/integrations/supabase/client";
+import { getFunctionAuthHeadersFromClient } from "@/lib/authSecurity";
 import { toast } from "sonner";
 
 interface Login2FAViewProps {
@@ -40,8 +41,10 @@ export const Login2FAView = ({
 
     setResending(true);
     try {
+      const headers = await getFunctionAuthHeadersFromClient();
       const { error } = await supabase.functions.invoke("send-2fa-code", {
         body: { userId, email, type: "login" },
+        headers,
       });
 
       if (error) throw error;
@@ -64,10 +67,12 @@ export const Login2FAView = ({
 
     setVerifying(true);
     try {
+      const headers = await getFunctionAuthHeadersFromClient();
       const { data, error } = await supabase.functions.invoke(
         "verify-2fa-code",
         {
           body: { userId, code: otp },
+          headers,
         },
       );
 

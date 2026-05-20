@@ -15,7 +15,7 @@ const logger = createLogger('send-2fa-code');
 
 const SendCodeSchema = z.object({
   userId: z.uuid({ error: "Invalid user ID format" }),
-  email: z.email({ error: "Invalid email format" }).max(255),
+  email: z.string().email("Invalid email format").max(255),
   type: z.enum(['enable', 'login'])
 });
 

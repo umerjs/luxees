@@ -9,7 +9,7 @@ import { renderEmail, getSenderInfo } from '../_shared/templates.ts';
 const logger = createLogger('send-email-verification');
 
 const SendVerificationSchema = z.object({
-  email: z.email({ error: "Invalid email format" }).max(255),
+  email: z.string().email("Invalid email format").max(255),
 });
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));

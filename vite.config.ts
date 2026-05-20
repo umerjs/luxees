@@ -64,20 +64,9 @@ export default defineConfig(({ mode }) => ({
             handler: "NetworkOnly",
           },
           {
-            // Edge Functions: NetworkFirst with a short timeout — never serve stale auth
+            // Edge Functions: never cache — POST auth/OTP calls must always hit the network
             urlPattern: /^https:\/\/[^/]+\.supabase\.co\/functions\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "edge-functions-cache",
-              networkTimeoutSeconds: 8,
-              expiration: {
-                maxEntries: 30,
-                maxAgeSeconds: 60 * 2, // 2 minutes max — keeps responses fresh
-              },
-              cacheableResponse: {
-                statuses: [200], // Only cache explicit 200s, not opaque responses
-              },
-            },
+            handler: "NetworkOnly",
           },
           {
             // Supabase Storage public bucket images only (not API responses)

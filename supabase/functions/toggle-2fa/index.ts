@@ -13,7 +13,7 @@ const logger = createLogger('toggle-2fa');
 
 const Toggle2FASchema = z.object({
   userId: z.uuid({ error: "Invalid user ID format" }),
-  email: z.email({ error: "Invalid email format" }).max(255, { error: "Email too long" }),
+  email: z.string().email("Invalid email format").max(255, { message: "Email too long" }),
   enabled: z.boolean()
 });
 

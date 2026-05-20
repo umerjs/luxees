@@ -12,7 +12,7 @@ if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY not set');
 const resend = new Resend(RESEND_API_KEY);
 
 const LockoutRequestSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
   reason: z.enum(['email_blocked', 'ip_blocked', 'device_blocked']),
   blockedUntil: z.string(),
   ipAddress: z.string().optional(),
