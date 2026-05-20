@@ -7,8 +7,8 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
-  RATE_LIMITS,
 } from "../_shared/rateLimit.ts";
+import { userIdSchema } from "../_shared/schemas.ts";
 
 const logger = createLogger("verify-2fa-code");
 
@@ -17,11 +17,11 @@ const logger = createLogger("verify-2fa-code");
 const TWO_FA_VERIFY_LIMIT = { requests: 5, windowSeconds: 900 }; // 5 per 15 minutes
 
 const VerifyCodeSchema = z.object({
-  userId: z.uuid({ error: "Invalid user ID format" }),
+  userId: userIdSchema,
   code: z
     .string()
-    .length(6, { error: "Code must be 6 digits" })
-    .regex(/^\d+$/, { error: "Code must contain only digits" }),
+    .length(6, { message: "Code must be 6 digits" })
+    .regex(/^\d+$/, { message: "Code must contain only digits" }),
 });
 
 // Security: CRIT-001 fix — Redis-backed persistent lockout.

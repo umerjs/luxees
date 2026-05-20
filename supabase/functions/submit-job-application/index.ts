@@ -2,10 +2,11 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { withValidation } from '../_shared/withValidation.ts';
+import { uuidSchema } from "../_shared/schemas.ts";
 
 // Comprehensive validation schema
 const jobApplicationSchema = z.object({
-  jobPostingId: z.uuid({ error: "Invalid job posting ID" }).optional().nullable(),
+  jobPostingId: uuidSchema("Invalid job posting ID").optional().nullable(),
   jobTitle: z.string().max(255).optional(),
   fullName: z
     .string()
@@ -41,7 +42,7 @@ const jobApplicationSchema = z.object({
     ),
     data: z.string().min(1, { error: "File data is required" }),
   }),
-  applicantId: z.uuid().optional().nullable(),
+  applicantId: uuidSchema("Invalid applicant ID").optional().nullable(),
 });
 
 // Generate device fingerprint for rate limiting

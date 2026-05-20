@@ -5,6 +5,7 @@ import { z } from "zod";
 import { renderEmail } from "../_shared/templates.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateAuth, checkAdminRole } from '../_shared/authHelper.ts';
+import { uuidSchema } from "../_shared/schemas.ts";
 
 // Environment Variables
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -22,11 +23,11 @@ const getCorsHeadersForRequest = (origin: string | null) => getCorsHeaders(origi
 
 const EmailRequestSchema = z.object({
   type: z.enum(['confirmation', 'shipped', 'delivered', 'welcome', 'job_application', 'admin_order_notification', 'return_approved', 'return_rejected', 'return_completed']),
-  order_id: z.uuid().optional(),
-  user_id: z.uuid().optional(),
+  order_id: uuidSchema("Invalid order ID").optional(),
+  user_id: uuidSchema("Invalid user ID").optional(),
   tracking_number: z.string().optional(),
   tracking_url: z.union([z.url(), z.literal(''), z.undefined()]).optional(),
-  applicationId: z.uuid().optional(),
+  applicationId: uuidSchema("Invalid application ID").optional(),
   jobTitle: z.string().optional(),
   applicantName: z.string().optional(),
   applicantEmail: z.string().email().optional(),

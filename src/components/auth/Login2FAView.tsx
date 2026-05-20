@@ -8,7 +8,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { supabase } from "@/integrations/supabase/client";
-import { getFunctionAuthHeadersFromClient } from "@/lib/authSecurity";
+import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { toast } from "sonner";
 
 interface Login2FAViewProps {
@@ -41,13 +41,13 @@ export const Login2FAView = ({
 
     setResending(true);
     try {
-      const headers = await getFunctionAuthHeadersFromClient();
-      const { error } = await supabase.functions.invoke("send-2fa-code", {
+      const { data, errorMessage } = await invokeEdgeFunction("send-2fa-code", {
         body: { userId, email, type: "login" },
-        headers,
       });
 
-      if (error) throw error;
+      if (errorMessage || !data?.success) {
+        throw new Error(errorMessage || "Failed to resend code");
+      }
 
       toast.success("Verification code resent!");
       setCountdown(60);
@@ -67,17 +67,14 @@ export const Login2FAView = ({
 
     setVerifying(true);
     try {
-      const headers = await getFunctionAuthHeadersFromClient();
-      const { data, error } = await supabase.functions.invoke(
-        "verify-2fa-code",
-        {
-          body: { userId, code: otp },
-          headers,
-        },
-      );
+      const { data, errorMessage } = await invokeEdgeFunction("verify-2fa-code", {
+        body: { userId, code: otp },
+      });
 
-      if (error || !data?.valid) {
-        toast.error(data?.error || "Invalid or expired verification code");
+      if (errorMessage || !data?.valid) {
+        toast.error(
+          errorMessage || data?.error || "Invalid or expired verification code",
+        );
         return;
       }
 

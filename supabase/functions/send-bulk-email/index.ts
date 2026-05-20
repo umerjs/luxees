@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { renderSimpleEmail } from '../_shared/templates.ts';
+import { uuidSchema } from "../_shared/schemas.ts";
 
 // Environment Variables
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -20,7 +21,7 @@ const supabaseClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 const BulkEmailRequestSchema = z.object({
   subject: z.string().min(1).max(200),
   message: z.string().min(1).max(10000),
-  templateId: z.uuid().optional(),
+  templateId: uuidSchema("Invalid template ID").optional(),
 });
 
 serve(async (req: Request) => {

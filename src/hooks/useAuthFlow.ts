@@ -7,10 +7,10 @@ import { trackLogin, trackSignUp } from "@/lib/analytics";
 import { logger } from "@/lib/logger";
 import {
   getDeviceScopedIdentifier,
-  getFunctionAuthHeaders,
   PENDING_OAUTH_REDIRECT_KEY,
   sanitizeRedirectPath,
 } from "@/lib/authSecurity";
+import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 
 function readOAuthErrorFromHash(): string | null {
   const queryParams = new URLSearchParams(window.location.search);
@@ -185,7 +185,7 @@ export const useAuthFlow = (redirectTo?: string) => {
         const needsVerification =
           !lastVerified ||
           new Date().getTime() - new Date(lastVerified).getTime() >
-            30 * 24 * 60 * 60 * 1000;
+          30 * 24 * 60 * 60 * 1000;
 
         if (needsVerification) {
           const { error: verifyError } = await supabase.functions.invoke(
@@ -216,11 +216,10 @@ export const useAuthFlow = (redirectTo?: string) => {
 
       // Check 2FA status (pass JWT explicitly — session may not be on the client yet)
       try {
-        const authHeaders = getFunctionAuthHeaders(signInData.session);
-        const { data: statusData, error: statusError } =
-          await supabase.functions.invoke("check-2fa-status", {
+        const { data: statusData, errorMessage: statusError } =
+          await invokeEdgeFunction("check-2fa-status", {
             body: { userId: signInData.user.id },
-            headers: authHeaders,
+            session: signInData.session,
           });
 
         if (statusError) {
@@ -240,30 +239,32 @@ export const useAuthFlow = (redirectTo?: string) => {
         }
 
         if (statusData?.enabled) {
-          const { data: sendData, error: sendError } =
-            await supabase.functions.invoke("send-2fa-code", {
+          const twoFaEmail = String(
+            statusData.email || signInData.user.email || validation.data.email,
+          );
+          const { data: sendData, errorMessage: sendError } =
+            await invokeEdgeFunction("send-2fa-code", {
               body: {
                 userId: signInData.user.id,
-                email: statusData.email || signInData.user.email,
+                email: twoFaEmail,
                 type: "login",
               },
-              headers: authHeaders,
+              session: signInData.session,
             });
 
           if (sendError || !sendData?.success) {
-            logger.error(
-              "Failed to send 2FA code",
-              sendError || sendData?.error,
-            );
+            logger.error("Failed to send 2FA code", sendError || sendData);
             toast.error(
-              sendData?.error || "Failed to send 2FA code. Please try again.",
+              sendError ||
+                (typeof sendData?.error === "string" ? sendData.error : null) ||
+                "Failed to send 2FA code. Please try again.",
             );
             await supabase.auth.signOut();
             setLoading(false);
             return;
           }
 
-          setLogin2FAEmail(statusData.email || signInData.user.email || "");
+          setLogin2FAEmail(twoFaEmail);
           setLogin2FAUserId(signInData.user.id);
           setShowLogin2FA(true);
         } else {
@@ -372,11 +373,10 @@ export const useAuthFlow = (redirectTo?: string) => {
       }
 
       try {
-        const authHeaders = getFunctionAuthHeaders(session);
-        const { data: statusData, error: statusError } =
-          await supabase.functions.invoke("check-2fa-status", {
+        const { data: statusData, errorMessage: statusError } =
+          await invokeEdgeFunction("check-2fa-status", {
             body: { userId: session.user.id },
-            headers: authHeaders,
+            session,
           });
 
         if (statusError || !statusData?.success) {
@@ -388,30 +388,33 @@ export const useAuthFlow = (redirectTo?: string) => {
         }
 
         if (statusData.enabled) {
-          const { data: sendData, error: sendError } =
-            await supabase.functions.invoke("send-2fa-code", {
+          const twoFaEmail = String(statusData.email || session.user.email || "");
+          const { data: sendData, errorMessage: sendError } =
+            await invokeEdgeFunction("send-2fa-code", {
               body: {
                 userId: session.user.id,
-                email: statusData.email || session.user.email,
+                email: twoFaEmail,
                 type: "login",
               },
-              headers: authHeaders,
+              session,
             });
 
           if (sendError || !sendData?.success) {
             logger.error(
               "Failed to send 2FA code in OAuth flow",
-              sendError || sendData?.error,
+              sendError || sendData,
             );
             clearTransientOAuthParams();
             toast.error(
-              sendData?.error || "Failed to send 2FA code. Please try again.",
+              sendError ||
+                (typeof sendData?.error === "string" ? sendData.error : null) ||
+                "Failed to send 2FA code. Please try again.",
             );
             await supabase.auth.signOut();
             return;
           }
 
-          setLogin2FAEmail(statusData.email || session.user.email || "");
+          setLogin2FAEmail(twoFaEmail);
           setLogin2FAUserId(session.user.id);
           setShowLogin2FA(true);
           clearTransientOAuthParams();
@@ -497,7 +500,7 @@ export const useAuthFlow = (redirectTo?: string) => {
           );
           toast.error(
             verifyData?.error ||
-              "Failed to send verification code. Please try resending.",
+            "Failed to send verification code. Please try resending.",
           );
           // If it failed but user was created, they can still sign in and trigger verification later
           return;

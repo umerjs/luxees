@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Mail, Shield, CheckCircle2, AlertCircle, Loader2, ArrowRight, KeyRound, RefreshCw } from "lucide-react";
 import { Spinner } from "@/components/ui/loading";
 import { logger } from "@/lib/logger";
+import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 
 export function EmailTwoFactorSetup() {
   const [loading, setLoading] = useState(false);
@@ -37,11 +38,11 @@ export function EmailTwoFactorSetup() {
 
       setEmail(user.email || "");
 
-      const { data, error } = await supabase.functions.invoke('check-2fa-status', {
-        body: { userId: user.id }
+      const { data, errorMessage } = await invokeEdgeFunction('check-2fa-status', {
+        body: { userId: user.id },
       });
 
-      if (error) throw error;
+      if (errorMessage) throw new Error(errorMessage);
       setIs2FAEnabled(data.enabled || false);
     } catch (error: any) {
       logger.error("Error checking 2FA status", error);
@@ -58,15 +59,17 @@ export function EmailTwoFactorSetup() {
 
       if (!user) throw new Error("No authenticated user");
 
-      const { error } = await supabase.functions.invoke('send-2fa-code', {
+      const { data, errorMessage } = await invokeEdgeFunction('send-2fa-code', {
         body: {
           userId: user.id,
           email: user.email,
-          type: 'enable'
-        }
+          type: 'enable',
+        },
       });
 
-      if (error) throw error;
+      if (errorMessage || !data?.success) {
+        throw new Error(errorMessage || 'Failed to send verification code');
+      }
 
       setVerificationStep(true);
       setCountdown(60);
@@ -90,19 +93,23 @@ export function EmailTwoFactorSetup() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("No authenticated user");
 
-      const { data: verifyData, error: verifyError } = await supabase.functions.invoke('verify-2fa-code', {
-        body: { userId: user.id, code: verificationCode }
-      });
+      const { data: verifyData, errorMessage: verifyError } =
+        await invokeEdgeFunction('verify-2fa-code', {
+          body: { userId: user.id, code: verificationCode },
+        });
 
       if (verifyError || !verifyData?.valid) {
-        throw new Error("Invalid or expired verification code");
+        throw new Error(verifyError || "Invalid or expired verification code");
       }
 
-      const { error: toggleError } = await supabase.functions.invoke('toggle-2fa', {
-        body: { userId: user.id, email: user.email, enabled: true }
-      });
+      const { data: toggleData, errorMessage: toggleError } =
+        await invokeEdgeFunction('toggle-2fa', {
+          body: { userId: user.id, email: user.email, enabled: true },
+        });
 
-      if (toggleError) throw toggleError;
+      if (toggleError || !toggleData?.success) {
+        throw new Error(toggleError || "Failed to enable 2FA");
+      }
 
       setIs2FAEnabled(true);
       setVerificationStep(false);
@@ -124,11 +131,13 @@ export function EmailTwoFactorSetup() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("No authenticated user");
 
-      const { error } = await supabase.functions.invoke('toggle-2fa', {
-        body: { userId: user.id, email: user.email, enabled: false }
+      const { data, errorMessage } = await invokeEdgeFunction('toggle-2fa', {
+        body: { userId: user.id, email: user.email, enabled: false },
       });
 
-      if (error) throw error;
+      if (errorMessage || !data?.success) {
+        throw new Error(errorMessage || "Failed to disable 2FA");
+      }
 
       setIs2FAEnabled(false);
       toast.success("2FA has been disabled");

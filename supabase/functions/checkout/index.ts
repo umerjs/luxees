@@ -7,11 +7,12 @@ import {
   RATE_LIMITS,
 } from "../_shared/rateLimit.ts";
 import { withValidation } from "../_shared/withValidation.ts";
+import { uuidSchema } from "../_shared/schemas.ts";
 
 // Validation schemas
 const CheckoutItemSchema = z.object({
-  product_id: z.uuid(),
-  variant_id: z.uuid().optional().nullable(),
+  product_id: uuidSchema("Invalid product ID"),
+  variant_id: uuidSchema("Invalid variant ID").optional().nullable(),
   quantity: z.number().int().positive(),
   price: z.number().positive(),
 });
@@ -31,10 +32,10 @@ const GuestShippingSchema = z.object({
 
 const CheckoutRequestSchema = z.object({
   items: z.array(CheckoutItemSchema).min(1, { error: "Cart cannot be empty" }),
-  customer_address_id: z.uuid({ error: "Invalid address ID" }).optional(),
+  customer_address_id: uuidSchema("Invalid address ID").optional(),
   guest_shipping: GuestShippingSchema.optional(),
   discount_code: z.string().optional(),
-  shipping_method_id: z.uuid().optional(),
+  shipping_method_id: uuidSchema("Invalid shipping method ID").optional(),
   delivery_notes: z.string().max(1000).optional().nullable(),
 });
 
