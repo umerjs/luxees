@@ -13,7 +13,6 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { queryClient } from "@/lib/queryClient";
 
-
 // Lazy‑load all pages for route‑level code splitting
 const Index = lazy(() => import("@/pages/Index"));
 const Products = lazy(() => import("@/pages/Products"));
@@ -102,7 +101,6 @@ export const App = () => {
     </TooltipProvider>
   );
 };
-
 
 function AppRoutes() {
   useRoutePreload();

@@ -24,6 +24,26 @@ ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS last_email_verified_at timestamp with time zone;
 
 -- 3. Create failed_login_attempts table
+ALTER TABLE IF EXISTS public.failed_login_attempts
+  ADD COLUMN IF NOT EXISTS created_at timestamp with time zone NOT NULL DEFAULT now();
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'failed_login_attempts'
+      AND column_name = 'attempted_at'
+  ) THEN
+    UPDATE public.failed_login_attempts
+    SET created_at = attempted_at
+    WHERE created_at IS NULL
+      AND attempted_at IS NOT NULL;
+  END IF;
+END;
+$$;
+
 CREATE TABLE IF NOT EXISTS public.failed_login_attempts (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   identifier text NOT NULL,
