@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -343,11 +343,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-2xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            {product ? "Edit Product" : "Add New Product"}
-          </DialogTitle>
-        </DialogHeader>
+        <DialogTitle className="text-2xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-6">
+          {product ? "Edit Product" : "Add New Product"}
+        </DialogTitle>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="name">Product Name *</Label>
@@ -379,14 +377,12 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               <LuxurySelect
                 value={formData.category}
                 onValueChange={(value) => setField("category", value)}
-                options={[
-                  { value: "", label: "Select Category" },
-                  ...categories.map((cat) => ({
-                    value: cat.slug,
-                    label: cat.name,
-                  })),
-                ]}
+                options={categories.map((cat) => ({
+                  value: cat.slug,
+                  label: cat.name,
+                }))}
                 width="w-full"
+                placeholder="Select Category"
               />
               {fieldErrors.category && <p className="text-xs text-destructive">{fieldErrors.category}</p>}
             </div>
