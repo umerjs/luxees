@@ -98,11 +98,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
             logger.warn("send-email-verification failed during gate", sendErr);
           }
         }
-        // We failed closed for this token — clear resolution markers
-        resolvedForToken.current = null;
-        gateCache.current = null;
         lastBlockingGate.current = "email_verify";
-        await supabase.auth.signOut();
         setGateStatus("email_verify");
         return;
       }
@@ -115,7 +111,6 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       gateCache.current = null;
       emailVerifyHandled.current = true;
       lastBlockingGate.current = "email_verify";
-      await supabase.auth.signOut();
       setGateStatus("email_verify");
     } finally {
       resolveInFlight.current = false;

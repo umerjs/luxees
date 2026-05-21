@@ -24,11 +24,12 @@ const fail = (
 // Schema matching actual database structure
 const ProductSchema = z.object({
   name: z.string().min(1).max(255),
-  description: z.string().optional(),
+  description: z.string().nullable().optional(),
   price: z.number().positive(),
   category: z.string().min(1), // Text field, not FK
   stock: z.number().int().nonnegative().default(0),
   image_url: z.string().optional(),
+  sale_price: z.number().nonnegative().nullable().optional(),
   is_featured: z.boolean().optional().default(false),
   is_new_arrival: z.boolean().optional().default(false),
   stripe_enabled: z.boolean().optional().default(false),

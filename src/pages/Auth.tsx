@@ -173,26 +173,36 @@ const OTPVerificationView = ({
 
       // If we have a password (fresh signup flow), try auto sign-in.
       if (password) {
-        const { data: signInData, error: signInError } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password,
-          });
+        // Gate no longer signs the user out, so they may already be authenticated
+        const {
+          data: { session: currentSession },
+        } = await supabase.auth.getSession();
 
-        if (signInError) {
-          logger.warn("Auto sign-in failed after verification", signInError);
-          toast.info("Email verified! Please sign in to continue.");
-          onVerified();
-          navigate("/auth", { replace: true });
-          return;
+        let user = currentSession?.user;
+
+        if (!user) {
+          const { data: signInData, error: signInError } =
+            await supabase.auth.signInWithPassword({
+              email,
+              password,
+            });
+
+          if (signInError) {
+            logger.warn("Auto sign-in failed after verification", signInError);
+            toast.info("Email verified! Please sign in to continue.");
+            onVerified();
+            navigate("/auth", { replace: true });
+            return;
+          }
+          user = signInData?.user;
         }
 
         // Update last_email_verified_at after successful sign-in
-        if (signInData?.user) {
+        if (user) {
           await supabase
             .from("profiles")
             .update({ last_email_verified_at: new Date().toISOString() })
-            .eq("id", signInData.user.id);
+            .eq("id", user.id);
           await onGateRefresh();
         }
 
@@ -201,13 +211,11 @@ const OTPVerificationView = ({
         return;
       }
 
-      // No password available — wait briefly for session to establish, then check
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      // Session already exists — gate no longer signs the user out
       const {
         data: { session: existingSession },
       } = await supabase.auth.getSession();
 
-      // Update profile timestamp if we have a session
       if (existingSession?.user) {
         await supabase
           .from("profiles")
@@ -331,7 +339,7 @@ export default function Auth() {
   const isOAuthReturn = isOAuthCallbackUrl();
   const urlStep = searchParams.get("step");
   const show2FA = urlStep === "2fa" || gateStatus === "two_factor";
-  const showVerify = urlStep === "verify" || gateStatus === "email_verify";
+  const showVerify = urlStep === "verify" || (gateStatus === "email_verify" && !!session);
   const safeRedirectPath =
     sanitizeRedirectPath(searchParams.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(

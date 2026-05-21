@@ -101,6 +101,15 @@ serve(async (req: Request) => {
       );
     }
 
+    // Log when email_verify gate is about to be triggered for observability
+    if (profile.last_email_verified_at === null) {
+      logger.info("email_verify_gate_null_last_verified", {
+        userId: user.id,
+        emailConfirmedAt: user.email_confirmed_at,
+        isGoogle: isGoogleAuthUser(user),
+      });
+    }
+
     const { data: twoFaSettings } = await serviceClient
       .from("user_2fa_settings")
       .select("enabled")

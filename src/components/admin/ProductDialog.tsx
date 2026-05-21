@@ -289,7 +289,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
       if (error) throw error;
 
-      if (data?.product?.id) {
+      if (data?.data?.id) {
         await supabase
           .from('product_images')
           .delete()
