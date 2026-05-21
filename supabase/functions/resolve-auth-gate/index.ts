@@ -87,7 +87,7 @@ serve(async (req: Request) => {
     const { data: profile, error: profileErr } = await serviceClient
       .from("profiles")
       .select(
-        "auth_gate, last_email_verified_at, last_2fa_verified_at, skip_onboarding, two_factor_enrolled_at",
+        "auth_gate, last_email_verified_at, last_2fa_verified_at, skip_onboarding",
       )
       .eq("id", user.id)
       .single();
