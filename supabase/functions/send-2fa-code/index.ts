@@ -5,13 +5,8 @@ import { z } from "zod";
 import { renderEmail, getSenderInfo } from "../_shared/templates.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateAuth, authErrorResponse } from "../_shared/authHelper.ts";
 import { userIdSchema } from "../_shared/schemas.ts";
-import {
-  checkCombinedRateLimit,
-  rateLimitExceededResponse,
-  RATE_LIMITS,
-} from "../_shared/rateLimit.ts";
+import { generateNumericOtp, hashOtp } from "../_shared/otp.ts";
 
 const logger = createLogger("send-2fa-code");
 
@@ -21,10 +16,33 @@ const SendCodeSchema = z.object({
   type: z.enum(["enable", "login"]),
 });
 
-function generateOtpCode(): string {
-  const bytes = new Uint32Array(1);
-  crypto.getRandomValues(bytes);
-  return String(100000 + (bytes[0] % 900000));
+interface SupabaseEnv {
+  supabaseUrl: string;
+  anonKey: string;
+  serviceRoleKey: string;
+  resendApiKey: string;
+}
+
+function readSupabaseEnv(): SupabaseEnv | null {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const resendApiKey = Deno.env.get("RESEND_API_KEY");
+  if (!supabaseUrl || !anonKey || !serviceRoleKey || !resendApiKey) {
+    return null;
+  }
+  return { supabaseUrl, anonKey, serviceRoleKey, resendApiKey };
+}
+
+function jsonResponse(
+  status: number,
+  body: Record<string, unknown>,
+  corsHeaders: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 }
 
 serve(async (req: Request) => {
@@ -32,99 +50,75 @@ serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(origin);
 
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response("ok", { status: 200, headers: corsHeaders });
   }
 
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse(405, { error: "method_not_allowed" }, corsHeaders);
   }
 
   try {
-    const rateLimitResult = await checkCombinedRateLimit(
-      req,
-      "send-2fa-code",
-      RATE_LIMITS.AUTH_STRICT,
-    );
-    if (!rateLimitResult.allowed) {
-      logger.warn("Rate limit exceeded for send-2fa-code");
-      return rateLimitExceededResponse(rateLimitResult, corsHeaders);
+    const env = readSupabaseEnv();
+    if (!env) {
+      logger.error("Missing required environment variables");
+      return jsonResponse(500, { error: "internal" }, corsHeaders);
     }
 
-    const authResult = await validateAuth(req);
-    if (authResult.error || !authResult.user) {
-      return authErrorResponse(authResult, corsHeaders);
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return jsonResponse(401, { error: "unauthorized" }, corsHeaders);
+    }
+
+    const userClient = createClient(env.supabaseUrl, env.anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const serviceClient = createClient(
+      env.supabaseUrl,
+      env.serviceRoleKey,
+    );
+
+    const {
+      data: { user },
+      error: userErr,
+    } = await userClient.auth.getUser();
+
+    if (userErr || !user) {
+      return jsonResponse(401, { error: "unauthorized" }, corsHeaders);
     }
 
     let body: unknown;
     try {
       body = await req.json();
     } catch {
-      return new Response(
-        JSON.stringify({ error: "Invalid JSON body", code: "INVALID_BODY" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return jsonResponse(400, { error: "invalid_body" }, corsHeaders);
     }
 
     const validationResult = SendCodeSchema.safeParse(body);
     if (!validationResult.success) {
-      return new Response(
-        JSON.stringify({
-          error: "Invalid request data",
-          code: "VALIDATION_ERROR",
-          details: validationResult.error.issues,
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
-        },
+      return jsonResponse(
+        400,
+        { error: "invalid_request", details: validationResult.error.issues },
+        corsHeaders,
       );
     }
 
     const { userId: requestedUserId, email, type } = validationResult.data;
-    const authUserId = authResult.user.id;
 
-    if (authUserId !== requestedUserId) {
-      logger.warn("User ID mismatch", {
-        authUserId,
-        requestUserId: requestedUserId,
-      });
-      return new Response(
-        JSON.stringify({
-          error: "Unauthorized: Cannot send code for another user",
-          code: "USER_MISMATCH",
-        }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+    if (user.id !== requestedUserId) {
+      return jsonResponse(403, { error: "forbidden" }, corsHeaders);
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const authEmail = authResult.user.email?.trim().toLowerCase();
+    const authEmail = user.email?.trim().toLowerCase();
     if (authEmail && authEmail !== normalizedEmail) {
-      logger.warn("Email mismatch for 2FA send", { authUserId, type });
-      return new Response(
-        JSON.stringify({
-          error: "Email does not match your account",
-          code: "EMAIL_MISMATCH",
-        }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse(403, { error: "email_mismatch" }, corsHeaders);
     }
 
-    const supabaseService = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-
-    const { data: otpRateLimit, error: otpRateError } = await supabaseService.rpc(
+    const { data: otpRateLimit, error: otpRateError } = await serviceClient.rpc(
       "check_otp_rate_limit",
       {
-        p_identifier: authUserId,
+        p_identifier: user.id,
         p_otp_type: "two_factor",
         p_max_requests: 5,
         p_window_minutes: 15,
@@ -133,174 +127,89 @@ serve(async (req: Request) => {
     );
 
     if (otpRateError) {
-      logger.warn("OTP rate limit check failed — continuing", {
-        error: otpRateError.message,
-        userId: authUserId,
-      });
-    } else if (otpRateLimit?.[0]?.is_blocked) {
-      logger.warn("2FA OTP rate limit exceeded", { userId: authUserId });
-      return new Response(
-        JSON.stringify({
-          error: "Too many verification requests. Please try again later.",
-          code: "RATE_LIMITED",
-          blocked_until: otpRateLimit[0].blocked_until,
-        }),
+      logger.error("OTP rate limit check failed", otpRateError);
+      return jsonResponse(500, { error: "internal" }, corsHeaders);
+    }
+
+    if (otpRateLimit?.[0]?.is_blocked) {
+      return jsonResponse(
+        429,
         {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          error: "too_many_requests",
+          blocked_until: otpRateLimit[0].blocked_until,
         },
+        corsHeaders,
       );
     }
 
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
-    if (!resendApiKey) {
-      logger.error("RESEND_API_KEY not configured");
-      return new Response(
-        JSON.stringify({
-          error: "Email service not configured. Please contact support.",
-          code: "EMAIL_NOT_CONFIGURED",
-        }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    logger.info("Generating 2FA code", { userId: authUserId, type });
-
-    const code = generateOtpCode();
+    const code = generateNumericOtp();
+    const codeHash = await hashOtp(code);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-    await supabaseService
+    await serviceClient
       .from("user_2fa_codes")
       .delete()
-      .eq("user_id", authUserId)
+      .eq("user_id", user.id)
       .eq("verified", false);
 
-    const { error: insertError } = await supabaseService
+    const { error: insertError } = await serviceClient
       .from("user_2fa_codes")
       .insert({
-        user_id: authUserId,
-        code,
+        user_id: user.id,
+        code_hash: codeHash,
         expires_at: expiresAt,
         verified: false,
       });
 
     if (insertError) {
-      logger.error("Failed to store 2FA code", insertError, { userId: authUserId });
-      return new Response(
-        JSON.stringify({
-          error: "Failed to generate verification code",
-          code: "STORE_FAILED",
-        }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      logger.error("Failed to store 2FA code", insertError, { userId: user.id });
+      return jsonResponse(500, { error: "internal" }, corsHeaders);
     }
 
-    const resend = new Resend(resendApiKey);
+    const { subject, html } = await renderEmail(
+      serviceClient,
+      "Verification Code",
+      { code },
+    );
+    const { storeName, senderEmail } = await getSenderInfo(serviceClient);
 
-    try {
-      const { subject, html } = await renderEmail(supabaseService, "Verification Code", {
-        code,
-      });
-      const { storeName, senderEmail } = await getSenderInfo(supabaseService);
-
-      const { error: emailError } = await resend.emails.send({
-        from: `${storeName} Security <${senderEmail}>`,
-        to: [normalizedEmail],
-        subject,
-        html,
-      });
-
-      if (emailError) {
-        logger.error("Resend error", { message: emailError.message, userId: authUserId });
-
-        if (
-          emailError.message.includes("domain") ||
-          emailError.message.includes("verified")
-        ) {
-          const { error: fallbackError } = await resend.emails.send({
-            from: `${storeName} Security <onboarding@resend.dev>`,
-            to: [normalizedEmail],
-            subject: `Security Code: ${code}`,
-            html,
-          });
-
-          if (fallbackError) {
-            logger.error("Fallback email failed", {
-              message: fallbackError.message,
-              userId: authUserId,
-            });
-            await supabaseService
-              .from("user_2fa_codes")
-              .delete()
-              .eq("user_id", authUserId)
-              .eq("code", code);
-
-            return new Response(
-              JSON.stringify({
-                error: "Failed to send verification email. Please try again.",
-                code: "EMAIL_SEND_FAILED",
-              }),
-              { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-            );
-          }
-        } else {
-          await supabaseService
-            .from("user_2fa_codes")
-            .delete()
-            .eq("user_id", authUserId)
-            .eq("code", code);
-
-          return new Response(
-            JSON.stringify({
-              error: "Failed to send verification email. Please try again.",
-              code: "EMAIL_SEND_FAILED",
-            }),
-            { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-          );
-        }
-      }
-    } catch (emailErr: unknown) {
-      const message = emailErr instanceof Error ? emailErr.message : String(emailErr);
-      logger.error("Email sending error", { message, userId: authUserId });
-      await supabaseService
+    if (!senderEmail) {
+      logger.error("Sender email not configured");
+      await serviceClient
         .from("user_2fa_codes")
         .delete()
-        .eq("user_id", authUserId)
-        .eq("code", code);
-
-      return new Response(
-        JSON.stringify({
-          error: "Failed to send verification email. Please try again.",
-          code: "EMAIL_SEND_FAILED",
-        }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+        .eq("user_id", user.id)
+        .eq("verified", false);
+      return jsonResponse(500, { error: "internal" }, corsHeaders);
     }
 
-    logger.info("2FA code sent successfully", { userId: authUserId, type });
+    const resend = new Resend(env.resendApiKey);
+    const { error: emailError } = await resend.emails.send({
+      from: `${storeName} Security <${senderEmail}>`,
+      to: [normalizedEmail],
+      subject,
+      html,
+    });
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: "Verification code sent to your email",
-      }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      },
+    if (emailError) {
+      logger.error("Failed to send 2FA email", emailError, { userId: user.id });
+      await serviceClient
+        .from("user_2fa_codes")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("verified", false);
+      return jsonResponse(500, { error: "internal" }, corsHeaders);
+    }
+
+    logger.info("2FA code sent successfully", { userId: user.id, type });
+
+    return jsonResponse(
+      200,
+      { success: true, message: "Verification code sent to your email" },
+      corsHeaders,
     );
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error("Unhandled error in send-2fa-code", { message });
-    return new Response(
-      JSON.stringify({
-        error: "Failed to send verification code. Please try again.",
-        code: "INTERNAL_ERROR",
-      }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 500,
-      },
-    );
+  } catch (err) {
+    logger.error("Unhandled error in send-2fa-code", err);
+    return jsonResponse(500, { error: "internal" }, corsHeaders);
   }
 });

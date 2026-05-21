@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import { ProtectedRoleRoute } from "@/components/admin/ProtectedRoleRoute";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AuthGateRoute } from "@/components/AuthGateRoute";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { PageLoader } from "@/components/PageLoader";
@@ -115,32 +115,12 @@ function AppRoutes() {
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
-          <Route
-            path="/checkout"
-            element={
-              <ProtectedRoute>
-                <Checkout />
-              </ProtectedRoute>
-            }
-          />
           <Route path="/auth" element={<Auth />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/wishlist"
-            element={
-              <ProtectedRoute>
-                <Wishlist />
-              </ProtectedRoute>
-            }
-          />
+          <Route element={<AuthGateRoute />}>
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<FAQ />} />
@@ -152,35 +132,32 @@ function AppRoutes() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/careers" element={<Careers />} />
-          <Route
-            path="/orders"
-            element={
-              <ProtectedRoute>
-                <OrderHistory />
-              </ProtectedRoute>
-            }
-          />
+            <Route path="/orders" element={<OrderHistory />} />
           <Route path="/track-order" element={<TrackOrder />} />
           <Route path="/order-success" element={<OrderSuccess />} />
           <Route path="/new-arrivals" element={<NewArrivals />} />
           <Route path="/sale" element={<Sale />} />
           <Route path="/search" element={<Search />} />
-          <Route
-            path="/account-settings"
-            element={
-              <ProtectedRoute>
-                <AccountSettings />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/complete-profile"
-            element={
-              <ProtectedRoute>
-                <AddressOnboarding />
-              </ProtectedRoute>
-            }
-          />
+            <Route path="/account-settings" element={<AccountSettings />} />
+            <Route path="/complete-profile" element={<AddressOnboarding />} />
+            <Route path="/employee" element={<EmployeeLayout />}>
+              <Route index element={<EmployeeDashboard />} />
+              <Route path="orders" element={<EmployeeOrders />} />
+              <Route path="inventory" element={<EmployeeInventory />} />
+              <Route path="customers" element={<EmployeeCustomers />} />
+              <Route path="delivery" element={<DeliveryDashboard />} />
+              <Route path="support" element={<SupportDashboard />} />
+              <Route path="warehouse" element={<WarehouseDashboard />} />
+              <Route
+                path="product-manager"
+                element={<ProductManagerDashboard />}
+              />
+              <Route
+                path="content-creator"
+                element={<ContentCreatorDashboard />}
+              />
+            </Route>
+          </Route>
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/admin/auth" element={<AdminAuth />} />
           <Route
@@ -383,24 +360,6 @@ function AppRoutes() {
               </ProtectedAdminRoute>
             }
           />
-          {/* Employee Routes */}
-          <Route path="/employee" element={<EmployeeLayout />}>
-            <Route index element={<EmployeeDashboard />} />
-            <Route path="orders" element={<EmployeeOrders />} />
-            <Route path="inventory" element={<EmployeeInventory />} />
-            <Route path="customers" element={<EmployeeCustomers />} />
-            <Route path="delivery" element={<DeliveryDashboard />} />
-            <Route path="support" element={<SupportDashboard />} />
-            <Route path="warehouse" element={<WarehouseDashboard />} />
-            <Route
-              path="product-manager"
-              element={<ProductManagerDashboard />}
-            />
-            <Route
-              path="content-creator"
-              element={<ContentCreatorDashboard />}
-            />
-          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

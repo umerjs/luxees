@@ -55,6 +55,10 @@ export const signInSchema = z.object({
   password: loginPasswordSchema,
 });
 
+export const forgotPasswordSchema = z.object({
+  email: emailSchema.trim().toLowerCase(),
+});
+
 export const adminSignInSchema = z.object({
   email: emailSchema.trim().toLowerCase(),
   password: loginPasswordSchema,

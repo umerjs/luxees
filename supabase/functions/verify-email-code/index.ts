@@ -3,163 +3,247 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createLogger } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { verifyOtp } from "../_shared/otp.ts";
 
-const logger = createLogger('verify-email-code');
+const logger = createLogger("verify-email-code");
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const MAX_ATTEMPTS = 5;
 
 const VerifyEmailSchema = z.object({
-  email: z.string().email("Invalid email format").max(255),
-  code: z.string().length(6, { error: "Code must be 6 digits" }).regex(/^\d+$/, { error: "Code must contain only digits" })
+  email: z
+    .string()
+    .email("Invalid email format")
+    .max(255)
+    .transform((v) => v.trim().toLowerCase()),
+  code: z
+    .string()
+    .length(6, { error: "Code must be 6 digits" })
+    .regex(/^\d+$/, { error: "Code must contain only digits" }),
 });
 
+interface SupabaseEnv {
+  supabaseUrl: string;
+  anonKey: string;
+  serviceRoleKey: string;
+}
+
+function readSupabaseEnv(): SupabaseEnv | null {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return null;
+  }
+  return { supabaseUrl, anonKey, serviceRoleKey };
+}
+
+function jsonResponse(
+  status: number,
+  body: Record<string, unknown>,
+  corsHeaders: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { status: 200, headers: corsHeaders });
   }
 
   try {
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    const env = readSupabaseEnv();
+    if (!env) {
+      logger.error("Missing required environment variables");
+      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+    }
+
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader) {
+      const userClient = createClient(env.supabaseUrl, env.anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      await userClient.auth.getUser();
+    }
+
+    const serviceClient = createClient(
+      env.supabaseUrl,
+      env.serviceRoleKey,
     );
 
-    const body = await req.json();
-    const validationResult = VerifyEmailSchema.safeParse(body);
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return jsonResponse(
+        400,
+        { error: "invalid_body", valid: false },
+        corsHeaders,
+      );
+    }
 
+    const validationResult = VerifyEmailSchema.safeParse(body);
     if (!validationResult.success) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid request data', details: validationResult.error.issues, valid: false }),
+      return jsonResponse(
+        400,
         {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400
-        }
+          error: "invalid_request",
+          details: validationResult.error.issues,
+          valid: false,
+        },
+        corsHeaders,
       );
     }
 
     const { email, code } = validationResult.data;
 
-    logger.info('Verifying email code', { email });
+    const { data: profileData } = await serviceClient
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
 
-    // Find the most recent valid code for this email
-    const { data: codeData, error: fetchError } = await supabaseAdmin
-      .from('email_verification_codes')
-      .select('*')
-      .eq('email', email)
-      .eq('code', code)
-      .eq('verified', false)
-      .gt('expires_at', new Date().toISOString())
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single();
+    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
 
-    if (fetchError || !codeData) {
-      logger.warn('Invalid or expired email verification code attempt', { email, error: fetchError });
-      return new Response(
-        JSON.stringify({
-          error: 'Invalid or expired verification code',
-          valid: false
-        }),
+    const { count: attemptCount, error: attemptCountError } =
+      await serviceClient
+        .from("email_verification_attempts")
+        .select("*", { count: "exact", head: true })
+        .eq("email", email)
+        .gt("created_at", windowStart);
+
+    if (attemptCountError) {
+      logger.error("Failed to count verification attempts", attemptCountError);
+      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+    }
+
+    const priorAttempts = attemptCount ?? 0;
+
+    if (priorAttempts >= MAX_ATTEMPTS) {
+      return jsonResponse(
+        429,
         {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400
-        }
+          error: "too_many_attempts",
+          code: "too_many_attempts",
+          valid: false,
+        },
+        corsHeaders,
       );
     }
 
-    // Mark the code as verified
-    const { error: updateError } = await supabaseAdmin
-      .from('email_verification_codes')
-      .update({ verified: true })
-      .eq('id', codeData.id);
+    const { error: attemptInsertError } = await serviceClient
+      .from("email_verification_attempts")
+      .insert({
+        user_id: profileData?.id ?? null,
+        email,
+      });
 
-    if (updateError) {
-      logger.error('Failed to mark code as verified', updateError, { email });
-      throw updateError;
+    if (attemptInsertError) {
+      logger.error("Failed to record verification attempt", attemptInsertError);
+      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
     }
 
-    // Find the user by email from profiles table (more efficient than listing all users)
-    const { data: profileData, error: profileError } = await supabaseAdmin
-      .from('profiles')
-      .select('id, email')
-      .eq('email', email)
-      .single();
+    const attemptNumber = priorAttempts + 1;
+    const attemptsRemaining = Math.max(0, MAX_ATTEMPTS - attemptNumber);
 
-    if (profileError || !profileData) {
-      logger.warn('Profile not found for email', { email, error: profileError });
-      // Continue anyway - the verification code is valid, just can't update profile
-    } else {
+    const { data: codeRows, error: fetchError } = await serviceClient
+      .from("email_verification_codes")
+      .select("id, code")
+      .eq("email", email)
+      .eq("verified", false)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    const codeData = codeRows?.[0];
+
+    if (fetchError || !codeData) {
+      return jsonResponse(
+        400,
+        {
+          error: "otp_invalid",
+          valid: false,
+          attemptsRemaining,
+        },
+        corsHeaders,
+      );
+    }
+
+    const otpMatches = await verifyOtp(code, codeData.code);
+
+    if (!otpMatches) {
+      return jsonResponse(
+        400,
+        {
+          error: "otp_invalid",
+          valid: false,
+          attemptsRemaining,
+        },
+        corsHeaders,
+      );
+    }
+
+    const { error: updateError } = await serviceClient
+      .from("email_verification_codes")
+      .update({ verified: true })
+      .eq("id", codeData.id);
+
+    if (updateError) {
+      logger.error("Failed to mark code as verified", updateError);
+      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+    }
+
+    if (profileData?.id) {
       const userId = profileData.id;
 
-      // Check if user's email is confirmed in auth.users
-      const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(userId);
+      const { data: userData, error: userError } =
+        await serviceClient.auth.admin.getUserById(userId);
 
       if (!userError && userData?.user && !userData.user.email_confirmed_at) {
-        // Update user to confirm their email
-        const { error: confirmError } = await supabaseAdmin.auth.admin.updateUserById(
-          userId,
-          { email_confirm: true }
-        );
-
+        const { error: confirmError } =
+          await serviceClient.auth.admin.updateUserById(userId, {
+            email_confirm: true,
+          });
         if (confirmError) {
-          logger.error('Failed to confirm user email', confirmError, { email, userId });
-        } else {
-          logger.info('User email confirmed successfully', { email, userId });
+          logger.error("Failed to confirm user email", confirmError, { userId });
         }
       }
 
-      // Update last_email_verified_at timestamp in profiles table
-      const { error: profileUpdateError } = await supabaseAdmin
-        .from('profiles')
-        .update({ last_email_verified_at: new Date().toISOString() })
-        .eq('id', userId);
+      const { error: profileUpdateError } = await serviceClient
+        .from("profiles")
+        .update({
+          last_email_verified_at: new Date().toISOString(),
+          auth_gate: "none",
+        })
+        .eq("id", userId);
 
       if (profileUpdateError) {
-        logger.error('Failed to update last_email_verified_at', profileUpdateError, { email, userId });
-      } else {
-        logger.info('Updated last_email_verified_at timestamp', { email, userId });
+        logger.error("Failed to update profile after verify", profileUpdateError);
+        return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
       }
     }
 
-    // Delete all codes for this email
-    await supabaseAdmin
-      .from('email_verification_codes')
+    await serviceClient.from("email_verification_codes").delete().eq("email", email);
+    await serviceClient.from("email_verification_attempts").delete().eq("email", email);
+    await serviceClient
+      .from("otp_rate_limits")
       .delete()
-      .eq('email', email);
+      .eq("identifier", email)
+      .eq("otp_type", "email_verification");
 
-    // Clear rate limit for this email
-    await supabaseAdmin
-      .from('otp_rate_limits')
-      .delete()
-      .eq('identifier', email)
-      .eq('otp_type', 'email_verification');
-
-    logger.info('Email verification code verified successfully', { email });
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        valid: true,
-        message: 'Email verified successfully'
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200
-      }
+    return jsonResponse(
+      200,
+      { success: true, valid: true, message: "Email verified successfully" },
+      corsHeaders,
     );
-
-  } catch (error: any) {
-    logger.error('Unhandled error in verify-email-code', error);
-    return new Response(
-      JSON.stringify({
-        error: error.message || 'Failed to verify code',
-        valid: false
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500
-      }
-    );
+  } catch (err) {
+    logger.error("Unhandled error in verify-email-code", err);
+    return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
   }
 });

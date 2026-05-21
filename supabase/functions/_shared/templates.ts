@@ -257,7 +257,8 @@ export async function getSenderInfo(supabaseClient: SupabaseClient) {
 
   return {
     storeName: settingsMap.store_name || "Store",
-    senderEmail: settingsMap.sender_email || "onboarding@resend.dev",
+    senderEmail:
+      settingsMap.sender_email || Deno.env.get("RESEND_FALLBACK_FROM") || "",
   };
 }
 

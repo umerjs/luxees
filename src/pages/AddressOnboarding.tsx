@@ -16,6 +16,7 @@ import {
 import { Loader2, MapPin, Home, Globe, Building2, Mail, ArrowRight, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthGate } from "@/contexts/AuthGateContext";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -86,6 +87,7 @@ const countries = [
 export default function AddressOnboarding() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { refreshGate } = useAuthGate();
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hasAddress, setHasAddress] = useState<boolean | null>(null);
@@ -204,6 +206,7 @@ export default function AddressOnboarding() {
         })
         .eq("id", user.id);
 
+      await refreshGate();
       toast.success("Address saved successfully! Welcome to LUXEE!");
       navigate("/", { replace: true });
     } catch (error) {
@@ -214,9 +217,26 @@ export default function AddressOnboarding() {
     }
   };
 
-  const handleSkip = () => {
-    toast.info("You can add your address later in Account Settings");
-    navigate("/", { replace: true });
+  const handleSkip = async () => {
+    if (!user?.id) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ skip_onboarding: true })
+        .eq("id", user.id);
+
+      if (error) throw error;
+
+      await refreshGate();
+      toast.info("You can add your address later in Account Settings");
+      navigate("/", { replace: true });
+    } catch {
+      toast.error("Could not save your preference. Please try again.");
+    }
   };
 
   if (isLoading || hasAddress === null) {

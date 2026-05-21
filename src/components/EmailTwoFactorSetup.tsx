@@ -8,8 +8,10 @@ import { Mail, Shield, CheckCircle2, AlertCircle, Loader2, ArrowRight, KeyRound,
 import { Spinner } from "@/components/ui/loading";
 import { logger } from "@/lib/logger";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function EmailTwoFactorSetup() {
+  const { session } = useAuth();
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
@@ -40,6 +42,7 @@ export function EmailTwoFactorSetup() {
 
       const { data, errorMessage } = await invokeEdgeFunction('check-2fa-status', {
         body: { userId: user.id },
+        session,
       });
 
       if (errorMessage) throw new Error(errorMessage);
@@ -65,6 +68,7 @@ export function EmailTwoFactorSetup() {
           email: user.email,
           type: 'enable',
         },
+        session,
       });
 
       if (errorMessage || !data?.success) {
@@ -96,6 +100,7 @@ export function EmailTwoFactorSetup() {
       const { data: verifyData, errorMessage: verifyError } =
         await invokeEdgeFunction('verify-2fa-code', {
           body: { userId: user.id, code: verificationCode },
+          session,
         });
 
       if (verifyError || !verifyData?.valid) {
@@ -105,6 +110,7 @@ export function EmailTwoFactorSetup() {
       const { data: toggleData, errorMessage: toggleError } =
         await invokeEdgeFunction('toggle-2fa', {
           body: { userId: user.id, email: user.email, enabled: true },
+          session,
         });
 
       if (toggleError || !toggleData?.success) {
@@ -133,6 +139,7 @@ export function EmailTwoFactorSetup() {
 
       const { data, errorMessage } = await invokeEdgeFunction('toggle-2fa', {
         body: { userId: user.id, email: user.email, enabled: false },
+        session,
       });
 
       if (errorMessage || !data?.success) {

@@ -1,5 +1,5 @@
 // main.tsx — Provider hierarchy (outermost → innermost):
-// QueryClientProvider → ErrorBoundary → ThemeProvider → AuthProvider
+// QueryClientProvider → ErrorBoundary → ThemeProvider → AuthProvider → AuthGateProvider
 //   → CartProvider → AbilityProvider → AdminAuthProvider
 //   → StoreSettingsProvider → NotificationProvider → App
 //
@@ -10,6 +10,7 @@ import { queryClient } from "@/lib/queryClient";
 import { AbilityProvider } from "@/contexts/AbilityContext";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthGateProvider } from "@/contexts/AuthGateContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { StoreSettingsProvider } from "@/contexts/StoreSettingsContext";
@@ -43,18 +44,20 @@ createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
         <AuthProvider>
-          <CartProvider>
-            <AbilityProvider>
-              <AdminAuthProvider>
-                <StoreSettingsProvider>
-                  <NotificationProvider>
-                    <NotificationPermissionBanner />
-                    <App />
-                  </NotificationProvider>
-                </StoreSettingsProvider>
-              </AdminAuthProvider>
-            </AbilityProvider>
-          </CartProvider>
+          <AuthGateProvider>
+            <CartProvider>
+              <AbilityProvider>
+                <AdminAuthProvider>
+                  <StoreSettingsProvider>
+                    <NotificationProvider>
+                      <NotificationPermissionBanner />
+                      <App />
+                    </NotificationProvider>
+                  </StoreSettingsProvider>
+                </AdminAuthProvider>
+              </AbilityProvider>
+            </CartProvider>
+          </AuthGateProvider>
         </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>

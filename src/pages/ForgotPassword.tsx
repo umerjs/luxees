@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { forgotPasswordSchema } from "@/lib/validation/schemas";
 import { toast } from "sonner";
 import {
   InputOTP,
@@ -114,6 +115,7 @@ export default function ForgotPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [resending, setResending] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     document.title = "Reset Password | Luxee Store";
@@ -134,8 +136,14 @@ export default function ForgotPassword() {
 
   const handleSendCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!email) {
-      toast.error("Please enter your email address");
+    setFieldErrors({});
+    const validation = forgotPasswordSchema.safeParse({ email });
+    if (!validation.success) {
+      const errors: Record<string, string> = {};
+      validation.error.issues.forEach((issue) => {
+        errors[String(issue.path[0])] = issue.message;
+      });
+      setFieldErrors(errors);
       return;
     }
     setLoading(true);
@@ -143,15 +151,18 @@ export default function ForgotPassword() {
       const { data, error } = await supabase.functions.invoke(
         "send-password-reset",
         {
-          body: { email },
+          body: { email: validation.data.email },
         },
       );
       if (error) throw error;
+      setEmail(validation.data.email);
       toast.success("Security code dispatched to your email");
       setStep("code");
       setCountdown(60);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to send reset code");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Failed to send reset code";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -289,9 +300,15 @@ export default function ForgotPassword() {
                           placeholder="name@company.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.email)}
                           className="pl-12 h-14 bg-muted dark:bg-card border-border rounded-2xl focus:ring-2 focus:ring-amber-500/20"
                           required
                         />
+                        {fieldErrors.email && (
+                          <p className="text-xs font-medium text-destructive pl-1">
+                            {fieldErrors.email}
+                          </p>
+                        )}
                       </div>
                     </div>
 

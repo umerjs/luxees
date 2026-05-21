@@ -33,8 +33,12 @@ import {
 } from "@/components/ui/input-otp";
 import { Login2FAView } from "@/components/auth/Login2FAView";
 import { useAuthFlow } from "@/hooks/useAuthFlow";
+import { trackLogin } from "@/lib/analytics";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
-import { sanitizeRedirectPath } from "@/lib/authSecurity";
+import { isOAuthCallbackUrl, sanitizeRedirectPath } from "@/lib/authSecurity";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAuthGate } from "@/contexts/AuthGateContext";
+import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { logger } from "@/lib/logger";
 
 // Password strength indicator
@@ -66,21 +70,19 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${
-              i <= strength ? strengthColor : "bg-muted"
-            }`}
+            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-muted"
+              }`}
           />
         ))}
       </div>
       <div className="flex items-center justify-between">
         <span
-          className={`text-[10px] font-bold uppercase tracking-wider ${
-            strength <= 2
+          className={`text-[10px] font-bold uppercase tracking-wider ${strength <= 2
               ? "text-red-500"
               : strength <= 4
                 ? "text-amber-500"
                 : "text-green-500"
-          }`}
+            }`}
         >
           {strengthLabel}
         </span>
@@ -115,6 +117,7 @@ const OTPVerificationView = ({
   onBackToSignUp,
   onVerified,
   resending,
+  onGateRefresh,
 }: {
   email: string;
   password?: string;
@@ -122,6 +125,7 @@ const OTPVerificationView = ({
   onBackToSignUp: () => void;
   onVerified: () => void;
   resending: boolean;
+  onGateRefresh: () => Promise<void>;
 }) => {
   const [countdown, setCountdown] = useState(60);
   const [otp, setOtp] = useState("");
@@ -209,6 +213,9 @@ const OTPVerificationView = ({
       }
 
       onVerified();
+      sessionStorage.removeItem("luxees:pending-verify-email");
+      await onGateRefresh();
+
       if (existingSession) {
         navigate("/", { replace: true });
       } else {
@@ -315,7 +322,15 @@ const OTPVerificationView = ({
 export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { isAuthenticated, isLoading: authLoading, session } = useAuth();
+  const { gateStatus, isGateLoading, refreshGate } = useAuthGate();
   const hasHandledOAuthCallback = useRef(false);
+  const isOAuthReturn = isOAuthCallbackUrl();
+  const urlStep = searchParams.get("step");
+  const show2FA =
+    urlStep === "2fa" || gateStatus === "two_factor";
+  const showVerify =
+    urlStep === "verify" || gateStatus === "email_verify";
   const safeRedirectPath =
     sanitizeRedirectPath(searchParams.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(
@@ -330,22 +345,24 @@ export default function Auth() {
   const [phone, setPhone] = useState("");
 
   const {
+    step,
     loading,
     errors,
     handleSignIn,
     handleGoogleSignIn,
     handleOAuthCallback,
+    completePostAuthRedirect,
     handleSignUp,
     handleResendVerification,
-    // Verification state
-    showVerification,
+    hydrateVerifyStepFromStorage,
+    initTwoFactorStep,
     verificationEmail,
     verificationFullName,
     resetVerificationStates,
-    // 2FA state
-    showLogin2FA,
     login2FAEmail,
     login2FAUserId,
+    showVerify,
+    show2FA,
   } = useAuthFlow(safeRedirectPath);
 
   const { settings } = useStoreSettings();
@@ -359,18 +376,71 @@ export default function Auth() {
   }, [isSignUp, settings.store_name]);
 
   useEffect(() => {
-    const hasOAuthReturnData =
-      window.location.search.includes("code=") ||
-      window.location.search.includes("error=") ||
-      window.location.hash.includes("access_token=") ||
-      window.location.hash.includes("error_description=");
+    if (showVerify) {
+      hydrateVerifyStepFromStorage();
+    }
+    if (show2FA && session?.user) {
+      initTwoFactorStep(
+        session.user.id,
+        session.user.email ?? login2FAEmail,
+      );
+      if (urlStep !== "2fa") {
+        navigate("/auth?step=2fa", { replace: true });
+      }
+    }
+  }, [
+    showVerify,
+    show2FA,
+    urlStep,
+    session?.user?.id,
+    session?.user?.email,
+    hydrateVerifyStepFromStorage,
+    initTwoFactorStep,
+    login2FAEmail,
+    navigate,
+  ]);
 
-    if (!hasOAuthReturnData) return;
-    if (hasHandledOAuthCallback.current) return;
+  useEffect(() => {
+    if (!show2FA || !session?.user) return;
+
+    const sentKey = `luxees:2fa-sent:${session.user.id}:${session.user.last_sign_in_at ?? "unknown"}`;
+    if (sessionStorage.getItem(sentKey) === "1") return;
+
+    sessionStorage.setItem(sentKey, "1");
+    void invokeEdgeFunction("send-2fa-code", {
+      body: {
+        userId: session.user.id,
+        email: session.user.email ?? login2FAEmail,
+        type: "login",
+      },
+      session,
+    });
+  }, [show2FA, session, login2FAEmail]);
+
+  useEffect(() => {
+    if (!isOAuthReturn || hasHandledOAuthCallback.current) return;
+    if (authLoading) return;
 
     hasHandledOAuthCallback.current = true;
-    void handleOAuthCallback();
-  }, [handleOAuthCallback]);
+    void handleOAuthCallback(session ?? undefined);
+  }, [isOAuthReturn, authLoading, session, handleOAuthCallback]);
+
+  useEffect(() => {
+    if (isGateLoading || authLoading || isOAuthReturn) return;
+    if (!isAuthenticated || gateStatus !== "none") return;
+    if (showVerify || show2FA) return;
+    navigate(safeRedirectPath, { replace: true });
+  }, [
+    isGateLoading,
+    authLoading,
+    isOAuthReturn,
+    isAuthenticated,
+    gateStatus,
+    showVerify,
+    show2FA,
+    navigate,
+    safeRedirectPath,
+  ]);
 
   const onSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -382,7 +452,7 @@ export default function Auth() {
     handleSignUp({ email, password, fullName, phone });
   };
 
-  if (loading && !showVerification && !showLogin2FA) {
+  if (loading && !showVerify && !show2FA) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <motion.div
@@ -398,7 +468,7 @@ export default function Auth() {
   }
 
   // Hide navigation during verification/2FA to prevent bypass
-  const showNavigation = !showVerification && !showLogin2FA;
+  const showNavigation = !showVerify && !show2FA;
 
   return (
     <>
@@ -502,21 +572,30 @@ export default function Auth() {
                 className="w-full max-w-md mx-auto lg:mx-0"
               >
                 <div className="bg-card/90 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-border">
-                  {showLogin2FA ? (
+                  {show2FA ? (
                     <Login2FAView
                       email={login2FAEmail}
                       userId={login2FAUserId}
-                      onVerified={() =>
-                        navigate(safeRedirectPath, { replace: true })
-                      }
+                      onVerified={() => {
+                        const provider =
+                          session?.user.app_metadata?.provider ?? "email";
+                        trackLogin(
+                          provider === "google" ? "google" : "email",
+                        );
+                        completePostAuthRedirect();
+                      }}
                       onCancel={async () => {
                         await supabase.auth.signOut();
                         window.location.reload();
                       }}
                     />
-                  ) : showVerification ? (
+                  ) : showVerify ? (
                     <OTPVerificationView
-                      email={verificationEmail}
+                      email={
+                        verificationEmail ||
+                        sessionStorage.getItem("luxees:pending-verify-email") ||
+                        ""
+                      }
                       password={password}
                       onResend={handleResendVerification}
                       onBackToSignUp={resetVerificationStates}
@@ -525,6 +604,7 @@ export default function Auth() {
                         setPassword("");
                       }}
                       resending={loading}
+                      onGateRefresh={refreshGate}
                     />
                   ) : (
                     <>
@@ -547,21 +627,19 @@ export default function Auth() {
                       <div className="flex p-1 bg-muted rounded-xl mb-6 border border-border">
                         <button
                           onClick={() => setIsSignUp(false)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
-                            !isSignUp
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${!isSignUp
                               ? "bg-card text-primary shadow-sm"
                               : "text-muted-foreground hover:text-foreground"
-                          }`}
+                            }`}
                         >
                           Sign In
                         </button>
                         <button
                           onClick={() => setIsSignUp(true)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
-                            isSignUp
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${isSignUp
                               ? "bg-card text-primary shadow-sm"
                               : "text-muted-foreground hover:text-foreground"
-                          }`}
+                            }`}
                         >
                           Sign Up
                         </button>

@@ -1,14 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
-import {
-  getFunctionAuthHeaders,
-  getFunctionAuthHeadersFromClient,
-} from "@/lib/authSecurity";
+import { getFunctionAuthHeaders } from "@/lib/authSecurity";
 import type { Session } from "@supabase/supabase-js";
 
 type InvokeOptions = {
   body?: Record<string, unknown>;
-  /** Pass when calling immediately after sign-in before client session is hydrated. */
-  session?: Session | null;
+  /**
+   * Caller must pass the active session for authenticated edge functions.
+   * Avoids races where getSession() returns null right after SIGNED_IN.
+   */
+  session: Session | null;
 };
 
 export type EdgeFunctionResult<T = Record<string, unknown>> = {
@@ -23,14 +23,19 @@ export type EdgeFunctionResult<T = Record<string, unknown>> = {
  */
 export async function invokeEdgeFunction<T = Record<string, unknown>>(
   functionName: string,
-  options: InvokeOptions = {},
+  options: InvokeOptions,
 ): Promise<EdgeFunctionResult<T>> {
-  const headers = options.session
-    ? getFunctionAuthHeaders(options.session)
-    : await getFunctionAuthHeadersFromClient();
+  if (!options.session?.access_token) {
+    return {
+      data: null,
+      errorMessage: `invokeEdgeFunction(${functionName}): no session provided`,
+    };
+  }
+
+  const headers = getFunctionAuthHeaders(options.session);
 
   const { data, error } = await supabase.functions.invoke(functionName, {
-    body: options.body,
+    body: options.body ?? {},
     headers,
   });
 

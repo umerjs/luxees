@@ -8,6 +8,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAuthGate } from "@/contexts/AuthGateContext";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { toast } from "sonner";
 
@@ -24,6 +26,8 @@ export const Login2FAView = ({
   onVerified,
   onCancel,
 }: Login2FAViewProps) => {
+  const { session } = useAuth();
+  const { refreshGate } = useAuthGate();
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
@@ -43,6 +47,7 @@ export const Login2FAView = ({
     try {
       const { data, errorMessage } = await invokeEdgeFunction("send-2fa-code", {
         body: { userId, email, type: "login" },
+        session,
       });
 
       if (errorMessage || !data?.success) {
@@ -69,6 +74,7 @@ export const Login2FAView = ({
     try {
       const { data, errorMessage } = await invokeEdgeFunction("verify-2fa-code", {
         body: { userId, code: otp },
+        session,
       });
 
       if (errorMessage || !data?.valid) {
@@ -84,6 +90,9 @@ export const Login2FAView = ({
         .update({ last_email_verified_at: new Date().toISOString() })
         .eq('id', userId);
 
+      const sentKey = `luxees:2fa-sent:${userId}:${session?.user?.last_sign_in_at ?? "unknown"}`;
+      sessionStorage.removeItem(sentKey);
+      await refreshGate();
       toast.success("Identity verified successfully!");
       onVerified();
     } catch (error: any) {

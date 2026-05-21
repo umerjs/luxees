@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { logger } from "@/lib/logger";
 
 /** localStorage key for post-OAuth redirect (must be a stable app-scoped string). */
 export const PENDING_OAUTH_REDIRECT_KEY = "luxees:pending-oauth-redirect";
@@ -58,4 +59,42 @@ export async function getFunctionAuthHeadersFromClient(): Promise<
     data: { session },
   } = await supabase.auth.getSession();
   return getFunctionAuthHeaders(session);
+}
+
+/** True when the URL indicates a return from OAuth (PKCE code or legacy hash tokens). */
+export function isOAuthCallbackUrl(): boolean {
+  const search = window.location.search;
+  const hash = window.location.hash;
+  return (
+    search.includes("code=") ||
+    search.includes("error=") ||
+    search.includes("error_code=") ||
+    hash.includes("access_token=") ||
+    hash.includes("error_description=")
+  );
+}
+
+/**
+ * Waits for Supabase to finish the PKCE code exchange (detectSessionInUrl is async).
+ * Exponential backoff avoids long fixed-interval polling on slow networks.
+ */
+export async function waitForOAuthSession(
+  timeoutMs = 8000,
+): Promise<Session | null> {
+  const deadline = Date.now() + timeoutMs;
+  let delay = 100;
+
+  while (Date.now() < deadline) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      logger.warn("getSession during OAuth wait failed", error);
+    } else if (data.session?.user) {
+      return data.session;
+    }
+
+    await new Promise((r) => setTimeout(r, delay));
+    delay = Math.min(delay * 2, 1000);
+  }
+
+  return null;
 }

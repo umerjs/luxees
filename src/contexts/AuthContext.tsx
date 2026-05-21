@@ -37,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    clearQueryCache();
     try {
       await supabase.auth.signOut();
       setSession(null);
