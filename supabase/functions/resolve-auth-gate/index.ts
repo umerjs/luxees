@@ -87,7 +87,7 @@ serve(async (req: Request) => {
     const { data: profile, error: profileErr } = await serviceClient
       .from("profiles")
       .select(
-        "auth_gate, last_email_verified_at, last_2fa_verified_at, skip_onboarding",
+        "auth_gate, last_email_verified_at, last_2fa_verified_at, skip_onboarding, two_factor_enrolled_at",
       )
       .eq("id", user.id)
       .single();
@@ -127,11 +127,25 @@ serve(async (req: Request) => {
     if (twoFaSettings?.enabled) {
       const signInAt = user.last_sign_in_at
         ? new Date(user.last_sign_in_at).getTime()
-        : Date.now();
-      const twoFaAt = profile.last_2fa_verified_at
-        ? new Date(profile.last_2fa_verified_at).getTime()
-        : 0;
-      gate = twoFaAt >= signInAt ? "none" : "two_factor";
+        : user.created_at
+          ? new Date(user.created_at).getTime()
+          : 0;
+
+      // Use the DB auth_gate if it was explicitly set by verify-2fa-code
+      // and our computed gate would be less restrictive.
+      if (profile.auth_gate === "none" && profile.last_2fa_verified_at) {
+        const twoFaAt = new Date(profile.last_2fa_verified_at).getTime();
+        if (twoFaAt >= signInAt) {
+          gate = "none";
+        } else {
+          gate = "two_factor";
+        }
+      } else {
+        const twoFaAt = profile.last_2fa_verified_at
+          ? new Date(profile.last_2fa_verified_at).getTime()
+          : 0;
+        gate = twoFaAt >= signInAt ? "none" : "two_factor";
+      }
     } else if (!googleUser) {
       const lastVerified = profile.last_email_verified_at
         ? new Date(profile.last_email_verified_at).getTime()

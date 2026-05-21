@@ -28,16 +28,18 @@ export function gateRedirectPath(gate: AuthGateStatus): string | null {
   return GATE_REDIRECT[gate] ?? "/auth";
 }
 
-/** True when the user is already on the auth screen for this gate (avoid redirect loops). */
+/** True when the user is already on the gate screen (avoid redirect loops). */
 export function isOnAuthGateScreen(
   pathname: string,
   search: string,
   gate: AuthGateStatus,
 ): boolean {
+  if (gate === "complete") return pathname === "/complete-profile";
   if (pathname !== "/auth") return false;
   const step = new URLSearchParams(search).get("step");
   if (gate === "two_factor") return step === "2fa";
   if (gate === "email_verify") return step === "verify";
+  if (gate === "admin_verify") return pathname.startsWith("/admin/auth");
   return false;
 }
 

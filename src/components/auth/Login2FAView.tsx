@@ -92,12 +92,6 @@ export const Login2FAView = ({
         return;
       }
 
-      // Update last_email_verified_at to prevent periodic re-verification
-      await supabase
-        .from("profiles")
-        .update({ last_email_verified_at: new Date().toISOString() })
-        .eq("id", userId);
-
       const sentKey = `luxees:2fa-sent:${userId}:${session?.user?.last_sign_in_at ?? "unknown"}`;
       sessionStorage.removeItem(sentKey);
       await refreshGate();

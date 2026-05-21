@@ -338,8 +338,14 @@ export default function Auth() {
   const hasHandledOAuthCallback = useRef(false);
   const isOAuthReturn = isOAuthCallbackUrl();
   const urlStep = searchParams.get("step");
-  const show2FA = urlStep === "2fa" || gateStatus === "two_factor";
-  const showVerify = urlStep === "verify" || (gateStatus === "email_verify" && !!session);
+  // show2FA must ONLY be true when gate is two_factor (or loading during initial page load
+  // with ?step=2fa in URL). After refreshGate() clears the gate to "none"/"complete",
+  // the URL param alone must NOT keep the 2FA view active, or we get a flicker + re-init loop.
+  const show2FA =
+    gateStatus === "two_factor" || (urlStep === "2fa" && gateStatus === "loading");
+  const showVerify =
+    (gateStatus === "email_verify" && !!session) ||
+    (urlStep === "verify" && gateStatus === "loading");
   const safeRedirectPath =
     sanitizeRedirectPath(searchParams.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(
