@@ -16,8 +16,16 @@ WHERE p.category IS NOT NULL
   );
 
 -- Now add the FK constraint (slug already has a UNIQUE constraint)
-ALTER TABLE public.products
-  ADD CONSTRAINT products_category_fkey
-    FOREIGN KEY (category)
-    REFERENCES public.categories(slug)
-    ON DELETE RESTRICT;
+DO $$ 
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints 
+    WHERE constraint_name = 'products_category_fkey' AND table_name = 'products'
+  ) THEN
+    ALTER TABLE public.products
+      ADD CONSTRAINT products_category_fkey
+        FOREIGN KEY (category)
+        REFERENCES public.categories(slug)
+        ON DELETE RESTRICT;
+  END IF;
+END $$;
