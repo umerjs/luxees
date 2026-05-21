@@ -1,4 +1,12 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  ReactNode,
+} from "react";
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
@@ -19,6 +27,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const initialHydrationDone = useRef(false);
+  const tokenRefreshAttempted = useRef(false);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -52,46 +63,76 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
-    // Single authoritative auth listener — all other contexts derive from this.
-    // Supabase v2 fires INITIAL_SESSION synchronously upon subscription,
-    // so we no longer need a separate getSession() call.
+    // Immediately get the initial session to hydrate reliably without a 3-second delay
+    supabase.auth
+      .getSession()
+      .then(({ data: { session: currentSession }, error }) => {
+        if (!isMounted) return;
+        if (error) {
+          logger.error("Error getting session", error);
+        }
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
+        setIsLoading(false);
+        initialHydrationDone.current = true;
+        if (currentSession?.user) {
+          tokenRefreshAttempted.current = false;
+        }
+      });
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, currentSession) => {
       if (!isMounted) return;
 
-      logger.info("Auth state change", { event, userId: currentSession?.user?.id });
+      logger.info("Auth state change", {
+        event,
+        userId: currentSession?.user?.id,
+      });
 
       switch (event) {
-        case "INITIAL_SESSION":
-          // Hydrate from stored session — this fires synchronously on mount.
+        case "INITIAL_SESSION": {
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
+
+          if (!currentSession?.user) {
+            setIsLoading(false);
+            initialHydrationDone.current = true;
+          } else {
+            initialHydrationDone.current = true;
+            tokenRefreshAttempted.current = false;
+          }
+          break;
+        }
+
+        case "TOKEN_REFRESHED": {
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          tokenRefreshAttempted.current = true;
           setIsLoading(false);
           break;
+        }
 
-        case "SIGNED_IN":
+        case "SIGNED_IN": {
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
           setIsLoading(false);
-          // Invalidate all cached queries so they refetch with the new auth token
           invalidateAllQueries();
           break;
+        }
 
-        case "TOKEN_REFRESHED":
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
-          break;
-
-        case "SIGNED_OUT":
+        case "SIGNED_OUT": {
+          if (!initialHydrationDone.current || !tokenRefreshAttempted.current) {
+            tokenRefreshAttempted.current = true;
+          }
           setSession(null);
           setUser(null);
-          // Clear the entire query cache — no stale authenticated data should remain
+          setIsLoading(false);
           clearQueryCache();
           break;
+        }
 
         default:
-          // USER_UPDATED, MFA_CHALLENGE_VERIFIED, etc.
           if (currentSession) {
             setSession(currentSession);
             setUser(currentSession.user);

@@ -21,14 +21,13 @@ const fail = (
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-// Schema matching actual database structure
 const ProductSchema = z.object({
   name: z.string().min(1).max(255),
   description: z.string().nullable().optional(),
   price: z.number().positive(),
-  category: z.string().min(1), // Text field, not FK
+  category: z.string().min(1),
   stock: z.number().int().nonnegative().default(0),
-  image_url: z.string().optional(),
+  image_url: z.string().optional().nullable(),
   sale_price: z.number().nonnegative().nullable().optional(),
   is_featured: z.boolean().optional().default(false),
   is_new_arrival: z.boolean().optional().default(false),
@@ -37,6 +36,12 @@ const ProductSchema = z.object({
 
 const UpdateProductSchema = ProductSchema.partial();
 
+const ProductImageSchema = z.object({
+  image_url: z.string().min(1),
+  alt_text: z.string().optional().default(""),
+  position: z.number().int().nonnegative().optional().default(0),
+});
+
 class UnauthorizedError extends Error {}
 class ForbiddenError extends Error {}
 
@@ -44,7 +49,6 @@ async function verifyAdminAndGetServiceClient(
   req: Request,
 ): Promise<{ supabase: SupabaseClient; user: any }> {
   const authHeader = req.headers.get("Authorization");
-  console.log("Auth header present:", !!authHeader);
 
   if (!authHeader) {
     throw new UnauthorizedError("Missing authorization header");
@@ -60,8 +64,7 @@ async function verifyAdminAndGetServiceClient(
     throw new UnauthorizedError("Invalid token");
   }
 
-  // Create authenticated client with user's JWT
-  const supabase = createClient(
+  const supabaseAuth = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_ANON_KEY") ?? "",
     {
@@ -74,61 +77,37 @@ async function verifyAdminAndGetServiceClient(
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser(token);
-  console.log("User authenticated:", !!user);
+  } = await supabaseAuth.auth.getUser(token);
 
-  if (error) {
-    console.error("Authentication error:", error);
+  if (error || !user) {
     throw new UnauthorizedError("Authentication failed");
   }
 
-  if (!user) {
-    console.error("No user found");
-    throw new UnauthorizedError("No user found");
-  }
+  const supabaseService = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+  );
 
-  // Verify admin role
-  console.log("Checking admin role");
-  const { data: roleData, error: roleError } = await supabase
+  const { data: roleData, error: roleError } = await supabaseService
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id)
     .eq("role", "admin")
     .maybeSingle();
 
-  console.log("Role check completed");
-
   if (roleError) {
-    console.error("Role check error:", roleError);
     throw new Error(roleError.message);
   }
   if (!roleData) {
-    console.error("User is not admin");
     throw new ForbiddenError("Forbidden: Admin access required");
   }
 
-  // Return authenticated client - RLS policies will enforce admin access
-  console.log("Admin verified");
-  return { supabase, user };
-}
-
-async function handleListProducts(supabase: SupabaseClient, corsHeaders: any) {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    const errorId = crypto.randomUUID();
-    console.error(`[${errorId}] Admin products error:`, error);
-    throw error;
-  }
-  return success({ products: data || [] }, corsHeaders);
+  return { supabase: supabaseService, user };
 }
 
 async function handleCreateProduct(
   supabase: SupabaseClient,
-  body: unknown,
+  body: any,
   corsHeaders: any,
 ) {
   const data = ProductSchema.parse(body);
@@ -140,31 +119,91 @@ async function handleCreateProduct(
     .single();
 
   if (error) {
-    console.error("Create product error:", error);
     throw error;
   }
+
+  if (!product?.id) {
+    throw new Error("Product created but no ID returned");
+  }
+
+  const images: Array<{ image_url: string; alt_text: string; position: number }> = [];
+  if (body.images && Array.isArray(body.images)) {
+    for (const img of body.images) {
+      const parsed = ProductImageSchema.parse(img);
+      images.push(parsed);
+    }
+  }
+
+  if (images.length > 0) {
+    const { error: imgError } = await supabase
+      .from("product_images")
+      .insert(
+        images.map((img) => ({
+          product_id: product.id,
+          ...img,
+        })),
+      );
+
+    if (imgError) {
+      await supabase.from("products").delete().eq("id", product.id);
+      throw new Error(`Failed to save images: ${imgError.message}`);
+    }
+  }
+
   return success(product, corsHeaders, 201);
 }
 
 async function handleUpdateProduct(
   supabase: SupabaseClient,
   productId: string,
-  body: unknown,
+  body: any,
   corsHeaders: any,
 ) {
-  const data = UpdateProductSchema.parse(body);
+  const updateData = UpdateProductSchema.parse(body);
 
   const { data: product, error } = await supabase
     .from("products")
-    .update(data)
+    .update(updateData)
     .eq("id", productId)
     .select()
     .single();
 
   if (error) {
-    console.error("Update product error:", error);
     throw error;
   }
+
+  const images: Array<{ image_url: string; alt_text: string; position: number }> = [];
+  if (body.images && Array.isArray(body.images)) {
+    for (const img of body.images) {
+      const parsed = ProductImageSchema.parse(img);
+      images.push(parsed);
+    }
+  }
+
+  const { error: deleteError } = await supabase
+    .from("product_images")
+    .delete()
+    .eq("product_id", productId);
+
+  if (deleteError) {
+    throw new Error(`Failed to clear old images: ${deleteError.message}`);
+  }
+
+  if (images.length > 0) {
+    const { error: imgError } = await supabase
+      .from("product_images")
+      .insert(
+        images.map((img) => ({
+          product_id: productId,
+          ...img,
+        })),
+      );
+
+    if (imgError) {
+      throw new Error(`Failed to save images: ${imgError.message}`);
+    }
+  }
+
   return success(product, corsHeaders);
 }
 
@@ -173,15 +212,24 @@ async function handleDeleteProduct(
   productId: string,
   corsHeaders: any,
 ) {
+  const { error: imgError } = await supabase
+    .from("product_images")
+    .delete()
+    .eq("product_id", productId);
+
+  if (imgError) {
+    throw new Error(`Failed to delete product images: ${imgError.message}`);
+  }
+
   const { error } = await supabase
     .from("products")
     .delete()
     .eq("id", productId);
 
   if (error) {
-    console.error("Delete product error:", error);
     throw error;
   }
+
   return success({ deleted: true }, corsHeaders);
 }
 
@@ -190,23 +238,18 @@ const handler = async (
   _validatedData: any,
   corsHeaders: Headers,
 ) => {
+  const requestId = crypto.randomUUID().slice(0, 8);
+
   try {
     const { supabase, user } = await verifyAdminAndGetServiceClient(req);
-    console.log("Admin user verified");
 
-    // Get action and data from request body
     const body = await req.json();
     const action = body.action || "list";
     const productId = body.id;
 
-    console.log("Action:", action, "Product ID:", productId);
-
     const corsObj = Object.fromEntries(corsHeaders);
 
     switch (action) {
-      case "list":
-        return await handleListProducts(supabase, corsObj);
-
       case "create":
         return await handleCreateProduct(supabase, body, corsObj);
 
@@ -218,23 +261,34 @@ const handler = async (
         if (!productId) return fail("Product ID required", corsObj, 400);
         return await handleDeleteProduct(supabase, productId, corsObj);
 
+      case "list":
+        const { data: products, error: listError } = await supabase
+          .from("products")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (listError) throw listError;
+        return success({ products: products || [] }, corsObj);
+
       default:
         return fail("Invalid action", corsObj, 400);
     }
   } catch (error: any) {
-    const errorId = crypto.randomUUID();
-    console.error(`[${errorId}] Admin Products Error:`, error);
-
     const corsObj = Object.fromEntries(corsHeaders);
 
     if (error instanceof z.ZodError) {
-      return fail("Invalid product data", corsObj, 400);
+      return fail(
+        "Invalid product data",
+        corsObj,
+        400,
+        error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+      );
     }
     if (error instanceof UnauthorizedError) {
-      return fail("Authentication required", corsObj, 401);
+      return fail(error.message, corsObj, 401);
     }
     if (error instanceof ForbiddenError) {
-      return fail("Access denied", corsObj, 403);
+      return fail(error.message, corsObj, 403);
     }
 
     return fail("Unable to process request", corsObj, 500);

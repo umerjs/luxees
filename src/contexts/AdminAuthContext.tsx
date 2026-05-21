@@ -32,43 +32,35 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [adminChecked, setAdminChecked] = useState(false);
   const lastVerifiedUserId = useRef<string | null>(null);
   const verificationInProgress = useRef(false);
-
-  // Security: MED-002 fix — Removed insecure browser caching of admin privileges.
-  // Cache tampering is now impossible because every navigation correctly checks the database.
-  // We'll clean up any left-over legacy caches if we hit a non-admin path.
-  const cleanUpLegacyCache = useCallback(() => {
-    try {
-      sessionStorage.removeItem("admin_status_cache_v2");
-    } catch (e) {
-      // Ignored
-    }
-  }, []);
+  const verificationRequestId = useRef(0);
 
   const verifyAdminStatus = useCallback(
     async (forceRefresh = false) => {
-      // Prevent concurrent verification
       if (verificationInProgress.current) return;
 
-      // If not authenticated via main auth, clear admin state
       if (!authAuthenticated || !user) {
         setIsAdmin(false);
+        setAdminChecked(true);
         setIsLoading(false);
         lastVerifiedUserId.current = null;
-        cleanUpLegacyCache();
         return;
       }
 
-      // Skip if already verified for this user (unless forced)
       if (!forceRefresh && lastVerifiedUserId.current === user.id) {
+        setAdminChecked(true);
+        setIsLoading(false);
         return;
       }
 
       verificationInProgress.current = true;
+      const reqId = ++verificationRequestId.current;
 
       try {
         setIsLoading(true);
+        setAdminChecked(false);
 
         const { data: userRoles, error: roleError } = await supabase
           .from("user_roles")
@@ -77,78 +69,53 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
           .eq("role", "admin")
           .maybeSingle();
 
+        if (reqId !== verificationRequestId.current) return;
+
         if (roleError) {
           logger.error("Error checking admin role", roleError);
           setIsAdmin(false);
-          cleanUpLegacyCache();
+          setAdminChecked(true);
         } else {
           const adminStatus = !!userRoles;
           setIsAdmin(adminStatus);
           lastVerifiedUserId.current = user.id;
-
-          if (!adminStatus) {
-            cleanUpLegacyCache();
-          }
-
-          logger.info("Admin status verified", {
-            userId: user.id,
-            isAdmin: adminStatus,
-          });
+          setAdminChecked(true);
         }
       } catch (error) {
+        if (reqId !== verificationRequestId.current) return;
         logger.error("Admin verification error", error);
         setIsAdmin(false);
-        cleanUpLegacyCache();
+        setAdminChecked(true);
       } finally {
-        setIsLoading(false);
-        verificationInProgress.current = false;
+        if (reqId === verificationRequestId.current) {
+          setIsLoading(false);
+          verificationInProgress.current = false;
+        }
       }
     },
-    [
-      user,
-      authAuthenticated,
-      cleanUpLegacyCache,
-    ],
+    [user, authAuthenticated],
   );
 
-  // React to auth state changes from parent AuthContext
   useEffect(() => {
     if (authLoading) {
-      // Still loading auth, keep admin loading too
       setIsLoading(true);
       return;
     }
 
     if (!authAuthenticated || !user) {
-      // Not authenticated, clear admin state
       setIsAdmin(false);
+      setAdminChecked(true);
       setIsLoading(false);
       lastVerifiedUserId.current = null;
-      cleanUpLegacyCache();
       return;
     }
 
-    // User is authenticated, verify admin status
     verifyAdminStatus();
-  }, [
-    authLoading,
-    authAuthenticated,
-    user,
-    verifyAdminStatus,
-    cleanUpLegacyCache,
-  ]);
-
-  // Listen for auth state changes specifically for token refresh and sign out
-  // NOTE: Removed — the above useEffect already reacts to useAuth() state changes.
-  // The AuthContext is the SINGLE authoritative auth listener. When TOKEN_REFRESHED
-  // fires, AuthContext updates its session/user state, which triggers the useEffect
-  // above via the authAuthenticated/user dependencies. Adding a second listener here
-  // was causing race conditions where AdminAuthContext could reset state independently
-  // of AuthContext, leading to flickering admin status.
+  }, [authLoading, authAuthenticated, user, verifyAdminStatus]);
 
   const contextValue: AdminAuthContextType = {
     isAdmin,
-    isLoading: isLoading || authLoading,
+    isLoading: authLoading || (authAuthenticated && !adminChecked),
     isAuthenticated: authAuthenticated,
     userId: user?.id ?? null,
     revalidate: () => verifyAdminStatus(true),

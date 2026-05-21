@@ -1,5 +1,5 @@
 import { useEffect, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
@@ -10,27 +10,27 @@ type ProtectedAdminRouteProps = {
 
 export function ProtectedAdminRoute({ children }: ProtectedAdminRouteProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const { isAdmin, isLoading, isAuthenticated } = useAdminAuth();
 
   useEffect(() => {
-    // Only redirect after loading is complete
-    if (!isLoading) {
-      if (!isAuthenticated) {
-        toast({
-          title: "Authentication Required",
-          description: "Please sign in to access the admin panel",
-          variant: "destructive",
-        });
-        navigate('/admin/auth');
-      } else if (!isAdmin) {
-        toast({
-          title: "Access Denied",
-          description: "You do not have administrator privileges",
-          variant: "destructive",
-        });
-        navigate('/');
-      }
+    if (isLoading) return;
+
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to access the admin panel",
+        variant: "destructive",
+      });
+      navigate('/admin/auth', { replace: true });
+    } else if (!isAdmin) {
+      toast({
+        title: "Access Denied",
+        description: "You do not have administrator privileges",
+        variant: "destructive",
+      });
+      navigate('/', { replace: true });
     }
   }, [isAdmin, isLoading, isAuthenticated, navigate, toast]);
 

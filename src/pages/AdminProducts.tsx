@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Plus, Edit, Trash2, X, ChevronDown, Loader2, Upload, Download, Eye, EyeOff, Package2, Star, Sparkles } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { cn, formatCurrency, getErrorMessage } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/layouts/AdminLayout";
@@ -62,7 +62,7 @@ type Product = {
   created_at: string;
 };
 
-type Category = { id: string; name: string };
+type Category = { id: string; name: string; slug: string };
 
 type Filters = {
   search: string;
@@ -100,7 +100,7 @@ const AdminProducts = () => {
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data } = await supabase.from("categories").select("id, name").order("name");
+      const { data } = await supabase.from("categories").select("id, name, slug").order("name");
       return data || [];
     },
   });
@@ -115,16 +115,14 @@ const AdminProducts = () => {
     queryFn: async (): Promise<{ products: Product[]; total: number }> => {
       let q = supabase
         .from("products")
-        .select("*, categories(name)", { count: "exact" });
+        .select("*", { count: "exact" });
 
-      // Search
       if (filters.search) {
         q = q.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
       }
 
-      // Category
       if (filters.category !== "all") {
-        q = q.eq("categories.name", filters.category);
+        q = q.eq("category", filters.category);
       }
 
       // Price range
@@ -163,7 +161,6 @@ const AdminProducts = () => {
         price: number | string;
         sale_price: number | string | null;
         category: string | null;
-        categories?: { name?: string | null } | null;
         stock: number;
         image_url: string | null;
         is_featured?: boolean | null;
@@ -177,7 +174,7 @@ const AdminProducts = () => {
         description: item.description,
         price: Number(item.price),
         sale_price: item.sale_price == null ? null : Number(item.sale_price),
-        category: item.categories?.name ?? item.category ?? "",
+        category: item.category ?? "",
         stock: item.stock,
         image_url: item.image_url,
         is_featured: item.is_featured ?? false,
@@ -199,17 +196,36 @@ const AdminProducts = () => {
   // Enable realtime sync
   useRealtimeInventory();
 
-  // Mutations
+  // Optimistic update helper — patches products in the query cache
+  const updateCachedProducts = (updater: (products: Product[]) => Product[]) => {
+    queryClient.setQueryData(
+      ["products", currentPage, filters],
+      (old: { products: Product[]; total: number } | undefined) => {
+        if (!old) return old;
+        return { ...old, products: updater(old.products) };
+      },
+    );
+  };
+
+  const productsQueryKey = ["products", currentPage, filters];
+
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("products").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast({ title: "Product deleted" });
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      const previous = queryClient.getQueryData(productsQueryKey);
+      updateCachedProducts((products) => products.filter((p) => p.id !== id));
+      return { previous };
     },
-    onError: () => toast({ title: "Failed to delete", variant: "destructive" }),
+    onSuccess: () => toast({ title: "Product deleted" }),
+    onError: (_err, _id, context) => {
+      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
+      toast({ title: "Failed to delete", variant: "destructive" });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["products"] }),
   });
 
   const bulkDeleteMutation = useMutation({
@@ -217,10 +233,21 @@ const AdminProducts = () => {
       const { error } = await supabase.from("products").delete().in("id", ids);
       if (error) throw error;
     },
-    onSuccess: (_, ids) => {
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      const previous = queryClient.getQueryData(productsQueryKey);
+      const idSet = new Set(ids);
+      updateCachedProducts((products) => products.filter((p) => !idSet.has(p.id)));
+      return { previous };
+    },
+    onSuccess: (_data, ids) => toast({ title: `${ids.length} products deleted` }),
+    onError: (_err, _ids, context) => {
+      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
+      toast({ title: "Failed to delete", variant: "destructive" });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
-      toast({ title: `${ids.length} products deleted` });
     },
   });
 
@@ -229,10 +256,23 @@ const AdminProducts = () => {
       const { error } = await supabase.from("products").update({ is_featured: value }).in("id", ids);
       if (error) throw error;
     },
-    onSuccess: (_, { ids, value }) => {
+    onMutate: async ({ ids, value }) => {
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      const previous = queryClient.getQueryData(productsQueryKey);
+      const idSet = new Set(ids);
+      updateCachedProducts((products) =>
+        products.map((p) => (idSet.has(p.id) ? { ...p, is_featured: value } : p)),
+      );
+      return { previous };
+    },
+    onSuccess: (_data, { ids, value }) => toast({ title: `${ids.length} products ${value ? "featured" : "unfeatured"}` }),
+    onError: (_err, _params, context) => {
+      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
+      toast({ title: "Failed to update", variant: "destructive" });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
-      toast({ title: `${ids.length} products ${value ? "featured" : "unfeatured"}` });
     },
   });
 
@@ -241,10 +281,23 @@ const AdminProducts = () => {
       const { error } = await supabase.from("products").update({ is_new_arrival: value }).in("id", ids);
       if (error) throw error;
     },
-    onSuccess: (_, { ids, value }) => {
+    onMutate: async ({ ids, value }) => {
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      const previous = queryClient.getQueryData(productsQueryKey);
+      const idSet = new Set(ids);
+      updateCachedProducts((products) =>
+        products.map((p) => (idSet.has(p.id) ? { ...p, is_new_arrival: value } : p)),
+      );
+      return { previous };
+    },
+    onSuccess: (_data, { ids, value }) => toast({ title: `${ids.length} products marked as ${value ? "new arrivals" : "regular"}` }),
+    onError: (_err, _params, context) => {
+      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
+      toast({ title: "Failed to update", variant: "destructive" });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
-      toast({ title: `${ids.length} products marked as ${value ? "new arrivals" : "regular"}` });
     },
   });
 
@@ -253,12 +306,25 @@ const AdminProducts = () => {
       const { error } = await supabase.from("products").update({ stock }).in("id", ids);
       if (error) throw error;
     },
-    onSuccess: (_, { ids }) => {
+    onMutate: async ({ ids, stock }) => {
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      const previous = queryClient.getQueryData(productsQueryKey);
+      const idSet = new Set(ids);
+      updateCachedProducts((products) =>
+        products.map((p) => (idSet.has(p.id) ? { ...p, stock } : p)),
+      );
+      return { previous };
+    },
+    onSuccess: (_data, { ids }) => toast({ title: `Stock updated for ${ids.length} products` }),
+    onError: (_err, _params, context) => {
+      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
+      toast({ title: "Failed to update stock", variant: "destructive" });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
       setBulkStockDialogOpen(false);
       setBulkStockValue("");
-      toast({ title: `Stock updated for ${ids.length} products` });
     },
   });
 
@@ -500,7 +566,7 @@ const AdminProducts = () => {
               onValueChange={(value) => setFilters({ ...filters, category: value })}
               options={[
                 { value: "all", label: "All Categories" },
-                ...categories.map((c) => ({ value: c.name, label: c.name })),
+                ...categories.map((c) => ({ value: c.slug, label: c.name })),
               ]}
               width="w-full"
             />
