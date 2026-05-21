@@ -39,6 +39,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   const resolvingToken = useRef<string | null>(null);
   const emailVerifyHandled = useRef(false);
   const resolveInFlight = useRef(false);
+  const resolveRequestId = useRef(0);
 
   const applyCachedGate = useCallback((token: string) => {
     if (gateCache.current?.token === token) {
@@ -50,10 +51,11 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ─── Pure resolver — NO side effects (no signOut, no email send) ───────────
-  const resolveGate = useCallback(async (currentSession: Session) => {
-    if (resolveInFlight.current) return;
+  const resolveGate = useCallback(async (currentSession: Session, force = false) => {
+    if (resolveInFlight.current && !force) return;
     resolveInFlight.current = true;
 
+    const reqId = ++resolveRequestId.current;
     const token = currentSession.access_token;
     resolvingToken.current = token;
     setIsGateLoading(true);
@@ -69,6 +71,8 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       });
 
       if (errorMessage) throw new Error(errorMessage);
+
+      if (reqId !== resolveRequestId.current) return;
 
       const gate = parseGateStatus(data?.gate);
 
@@ -87,6 +91,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       resolvedForToken.current = token;
       setGateStatus(gate);
     } catch (err) {
+      if (reqId !== resolveRequestId.current) return;
       logger.warn("resolve-auth-gate failed — failing closed", err);
       gateCache.current = null;
       lastBlockingGate.current = "email_verify";
@@ -94,9 +99,11 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       // Do NOT call signOut here — the side-effect useEffect below handles it.
       setGateStatus("email_verify");
     } finally {
-      resolveInFlight.current = false;
-      resolvingToken.current = null;
-      setIsGateLoading(false);
+      if (reqId === resolveRequestId.current) {
+        resolveInFlight.current = false;
+        resolvingToken.current = null;
+        setIsGateLoading(false);
+      }
     }
   }, []);
 
@@ -105,7 +112,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     resolvedForToken.current = null;
     gateCache.current = null;
     emailVerifyHandled.current = false;
-    await resolveGate(session);
+    await resolveGate(session, true);
   }, [session, resolveGate]);
 
   // ─── Side-effect: signOut + send email when gate = email_verify ────────────
@@ -138,7 +145,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       .catch((err) =>
         logger.warn("signOut failed during email_verify gate", err),
       );
-  }, [gateStatus, session?.access_token]);
+  }, [gateStatus, session, session?.access_token]);
 
   // ─── Auth state change subscription ───────────────────────────────────────
   const runResolveIfNeeded = useCallback(
@@ -151,8 +158,8 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       }
 
       if (resolvedForToken.current === token) {
-        applyCachedGate(token);
-        return;
+        const applied = applyCachedGate(token);
+        if (applied) return;
       }
 
       if (resolvingToken.current === token || resolveInFlight.current) {
@@ -219,7 +226,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     } else {
       setGateStatus("loading");
     }
-  }, [authLoading, session?.access_token, runResolveIfNeeded]);
+  }, [authLoading, session, session?.access_token, runResolveIfNeeded]);
 
   return (
     <AuthGateContext.Provider value={{ gateStatus, isGateLoading, refreshGate }}>
