@@ -85,7 +85,7 @@ async function verifyAdminAndGetServiceClient(
 
   const supabaseService = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
   const { data: roleData, error: roleError } = await supabaseService
@@ -126,7 +126,11 @@ async function handleCreateProduct(
     throw new Error("Product created but no ID returned");
   }
 
-  const images: Array<{ image_url: string; alt_text: string; position: number }> = [];
+  const images: Array<{
+    image_url: string;
+    alt_text: string;
+    position: number;
+  }> = [];
   if (body.images && Array.isArray(body.images)) {
     for (const img of body.images) {
       const parsed = ProductImageSchema.parse(img);
@@ -135,14 +139,12 @@ async function handleCreateProduct(
   }
 
   if (images.length > 0) {
-    const { error: imgError } = await supabase
-      .from("product_images")
-      .insert(
-        images.map((img) => ({
-          product_id: product.id,
-          ...img,
-        })),
-      );
+    const { error: imgError } = await supabase.from("product_images").insert(
+      images.map((img) => ({
+        product_id: product.id,
+        ...img,
+      })),
+    );
 
     if (imgError) {
       await supabase.from("products").delete().eq("id", product.id);
@@ -172,7 +174,11 @@ async function handleUpdateProduct(
     throw error;
   }
 
-  const images: Array<{ image_url: string; alt_text: string; position: number }> = [];
+  const images: Array<{
+    image_url: string;
+    alt_text: string;
+    position: number;
+  }> = [];
   if (body.images && Array.isArray(body.images)) {
     for (const img of body.images) {
       const parsed = ProductImageSchema.parse(img);
@@ -190,14 +196,12 @@ async function handleUpdateProduct(
   }
 
   if (images.length > 0) {
-    const { error: imgError } = await supabase
-      .from("product_images")
-      .insert(
-        images.map((img) => ({
-          product_id: productId,
-          ...img,
-        })),
-      );
+    const { error: imgError } = await supabase.from("product_images").insert(
+      images.map((img) => ({
+        product_id: productId,
+        ...img,
+      })),
+    );
 
     if (imgError) {
       throw new Error(`Failed to save images: ${imgError.message}`);
@@ -261,7 +265,7 @@ const handler = async (
         if (!productId) return fail("Product ID required", corsObj, 400);
         return await handleDeleteProduct(supabase, productId, corsObj);
 
-      case "list":
+      case "list": {
         const { data: products, error: listError } = await supabase
           .from("products")
           .select("*")
@@ -269,6 +273,7 @@ const handler = async (
 
         if (listError) throw listError;
         return success({ products: products || [] }, corsObj);
+      }
 
       default:
         return fail("Invalid action", corsObj, 400);
@@ -281,7 +286,10 @@ const handler = async (
         "Invalid product data",
         corsObj,
         400,
-        error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+        error.issues.map((i) => ({
+          path: i.path.join("."),
+          message: i.message,
+        })),
       );
     }
     if (error instanceof UnauthorizedError) {

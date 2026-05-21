@@ -93,27 +93,6 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     loadCategories();
   }, []);
 
-  useEffect(() => {
-    if (product?.id) {
-      setFormData(product);
-      fetchProductImages(product.id);
-    } else {
-      resetForm();
-    }
-  }, [product]);
-
-  const fetchProductImages = async (productId: string) => {
-    const { data, error } = await supabase
-      .from('product_images')
-      .select('*')
-      .eq('product_id', productId)
-      .order('position', { ascending: true });
-
-    if (!error && data) {
-      setProductImages(data);
-    }
-  };
-
   const resetForm = useCallback(() => {
     setFormData({
       name: "",
@@ -134,6 +113,27 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       fileInputRef.current.value = "";
     }
   }, []);
+
+  const fetchProductImages = async (productId: string) => {
+    const { data, error } = await supabase
+      .from('product_images')
+      .select('*')
+      .eq('product_id', productId)
+      .order('position', { ascending: true });
+
+    if (!error && data) {
+      setProductImages(data);
+    }
+  };
+
+  useEffect(() => {
+    if (product?.id) {
+      setFormData(product);
+      fetchProductImages(product.id);
+    } else {
+      resetForm();
+    }
+  }, [product, resetForm]);
 
   useEffect(() => {
     if (!open) {
