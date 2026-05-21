@@ -31,7 +31,8 @@ import {
   ArrowUpDown,
   Download,
   MoreVertical,
-  Truck
+  Truck,
+  ChevronDown,
 } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
@@ -63,12 +64,18 @@ const AdminOrders = () => {
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignOrderId, setAssignOrderId] = useState<string | null>(null);
-  const [assignOrderNumber, setAssignOrderNumber] = useState<string | null>(null);
+  const [assignOrderNumber, setAssignOrderNumber] = useState<string | null>(
+    null,
+  );
   const { isAdmin } = useAdminAuth();
 
   const { recentOrders } = useAdminOrderTracking(isAdmin);
 
-  const { data: ordersData = [], isLoading, refetch } = useQuery({
+  const {
+    data: ordersData = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: async () => {
       const { data: ordersData, error: ordersError } = await supabase
@@ -78,7 +85,7 @@ const AdminOrders = () => {
 
       if (ordersError) throw ordersError;
 
-      const userIds = [...new Set(ordersData.map(o => o.user_id))];
+      const userIds = [...new Set(ordersData.map((o) => o.user_id))];
       const { data: profilesData, error: profilesError } = await supabase
         .from("profiles")
         .select("id, email, full_name")
@@ -86,7 +93,7 @@ const AdminOrders = () => {
 
       if (profilesError) throw profilesError;
 
-      const orderIds = ordersData.map(o => o.id);
+      const orderIds = ordersData.map((o) => o.id);
       const { data: itemsData, error: itemsError } = await supabase
         .from("order_items")
         .select("order_id")
@@ -94,14 +101,17 @@ const AdminOrders = () => {
 
       if (itemsError) throw itemsError;
 
-      const itemsCounts = itemsData.reduce((acc, item) => {
-        acc[item.order_id] = (acc[item.order_id] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
+      const itemsCounts = itemsData.reduce(
+        (acc, item) => {
+          acc[item.order_id] = (acc[item.order_id] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      );
 
-      return ordersData.map(order => ({
+      return ordersData.map((order) => ({
         ...order,
-        profile: profilesData.find(p => p.id === order.user_id),
+        profile: profilesData.find((p) => p.id === order.user_id),
         itemsCount: itemsCounts[order.id] || 0,
       }));
     },
@@ -111,17 +121,17 @@ const AdminOrders = () => {
     if (!isAdmin) return;
 
     const channel = supabase
-      .channel('admin-order-refetch')
+      .channel("admin-order-refetch")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'orders'
+          event: "*",
+          schema: "public",
+          table: "orders",
         },
         () => {
           refetch();
-        }
+        },
       )
       .subscribe();
 
@@ -134,15 +144,19 @@ const AdminOrders = () => {
     const matchesSearch =
       order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.profile?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.profile?.full_name?.toLowerCase().includes(searchQuery.toLowerCase());
+      order.profile?.full_name
+        ?.toLowerCase()
+        .includes(searchQuery.toLowerCase());
 
-    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+    const matchesStatus =
+      statusFilter === "all" || order.status === statusFilter;
 
     let matchesDate = true;
     if (date?.from) {
       const orderDate = new Date(order.created_at);
       if (date.to) {
-        matchesDate = orderDate >= date.from && orderDate <= addDays(date.to, 1);
+        matchesDate =
+          orderDate >= date.from && orderDate <= addDays(date.to, 1);
       } else {
         matchesDate = isSameDay(orderDate, date.from);
       }
@@ -153,7 +167,7 @@ const AdminOrders = () => {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedOrders(filteredOrders.map(o => o.id));
+      setSelectedOrders(filteredOrders.map((o) => o.id));
     } else {
       setSelectedOrders([]);
     }
@@ -161,18 +175,18 @@ const AdminOrders = () => {
 
   const handleSelectOrder = (orderId: string, checked: boolean) => {
     if (checked) {
-      setSelectedOrders(prev => [...prev, orderId]);
+      setSelectedOrders((prev) => [...prev, orderId]);
     } else {
-      setSelectedOrders(prev => prev.filter(id => id !== orderId));
+      setSelectedOrders((prev) => prev.filter((id) => id !== orderId));
     }
   };
 
   const handleBulkStatusChange = async (newStatus: string) => {
     try {
       const { error } = await supabase
-        .from('orders')
+        .from("orders")
         .update({ status: newStatus })
-        .in('id', selectedOrders);
+        .in("id", selectedOrders);
 
       if (error) throw error;
 
@@ -180,7 +194,7 @@ const AdminOrders = () => {
       setSelectedOrders([]);
       refetch();
     } catch (error) {
-      console.error('Error updating orders:', error);
+      console.error("Error updating orders:", error);
       toast.error("Failed to update orders");
     }
   };
@@ -192,9 +206,9 @@ const AdminOrders = () => {
   ) => {
     try {
       const { error } = await supabase
-        .from('orders')
+        .from("orders")
         .update({ status: newStatus })
-        .eq('id', orderId);
+        .eq("id", orderId);
 
       if (error) throw error;
 
@@ -206,13 +220,16 @@ const AdminOrders = () => {
         order_id: orderId,
       };
 
-      if (newStatus === 'shipped' && trackingNumber) {
+      if (newStatus === "shipped" && trackingNumber) {
         body.tracking_number = trackingNumber;
       }
 
-      const { error: emailError } = await supabase.functions.invoke("send-order-confirmation", {
-        body,
-      });
+      const { error: emailError } = await supabase.functions.invoke(
+        "send-order-confirmation",
+        {
+          body,
+        },
+      );
 
       if (emailError) {
         console.error("Email send error:", emailError);
@@ -223,7 +240,7 @@ const AdminOrders = () => {
 
       refetch();
     } catch (error) {
-      console.error('Error updating order:', error);
+      console.error("Error updating order:", error);
       toast.error("Failed to update order");
     }
   };
@@ -238,28 +255,51 @@ const AdminOrders = () => {
     <AdminLayout>
       <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
             <Breadcrumb className="mb-4">
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link to="/admin" className="font-bold text-muted-foreground hover:text-amber-600 transition-colors">Admin Console</Link>
+                    <Link
+                      to="/admin"
+                      className="font-bold text-muted-foreground hover:text-amber-600 transition-colors"
+                    >
+                      Admin Console
+                    </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="font-bold text-foreground">Order Vault</BreadcrumbPage>
+                  <BreadcrumbPage className="font-bold text-foreground">
+                    Order Vault
+                  </BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
             <h1 className="text-4xl font-display font-black tracking-tight text-foreground">
-              Revenue <span className="text-amber-600 dark:text-amber-400">Pipeline</span>
+              Revenue{" "}
+              <span className="text-amber-600 dark:text-amber-400">
+                Pipeline
+              </span>
             </h1>
-            <p className="text-muted-foreground mt-2 font-medium">Managing fulfillment and customer satisfaction across {ordersData.length} records</p>
+            <p className="text-muted-foreground mt-2 font-medium">
+              Managing fulfillment and customer satisfaction across{" "}
+              {ordersData.length} records
+            </p>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex gap-3">
-            <Button variant="outline" className="rounded-2xl border-border bg-background shadow-sm gap-2">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex gap-3"
+          >
+            <Button
+              variant="outline"
+              className="rounded-2xl border-border bg-background shadow-sm gap-2"
+            >
               <Download className="h-4 w-4" />
               Export CSV
             </Button>
@@ -286,14 +326,15 @@ const AdminOrders = () => {
                       variant="outline"
                       className={cn(
                         "h-14 px-6 rounded-2xl bg-muted dark:bg-card border-none justify-start text-left font-bold shadow-inner",
-                        !date && "text-muted-foreground"
+                        !date && "text-muted-foreground",
                       )}
                     >
                       <CalendarIcon className="mr-3 h-5 w-5 text-amber-500" />
                       {date?.from ? (
                         date.to ? (
                           <>
-                            {format(date.from, "LLL dd, y")} - {format(date.to, "LLL dd, y")}
+                            {format(date.from, "LLL dd, y")} -{" "}
+                            {format(date.to, "LLL dd, y")}
                           </>
                         ) : (
                           format(date.from, "LLL dd, y")
@@ -303,7 +344,10 @@ const AdminOrders = () => {
                       )}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 border-none shadow-2xl rounded-3xl overflow-hidden" align="start">
+                  <PopoverContent
+                    className="w-auto p-0 border-none shadow-2xl rounded-3xl overflow-hidden"
+                    align="start"
+                  >
                     <Calendar
                       initialFocus
                       mode="range"
@@ -348,14 +392,42 @@ const AdminOrders = () => {
                           Bulk Action <ChevronDown className="ml-2 h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="rounded-xl border-border">
-                        <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("processing")}>Record Processing</DropdownMenuItem>
-                        <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("shipped")}>Initiate Dispatch</DropdownMenuItem>
-                        <DropdownMenuItem className="py-2" onClick={() => handleBulkStatusChange("delivered")}>Confirm Delivery</DropdownMenuItem>
-                        <DropdownMenuItem className="py-2 text-rose-500" onClick={() => handleBulkStatusChange("cancelled")}>Void Orders</DropdownMenuItem>
+                      <DropdownMenuContent
+                        align="end"
+                        className="rounded-xl border-border"
+                      >
+                        <DropdownMenuItem
+                          className="py-2"
+                          onClick={() => handleBulkStatusChange("processing")}
+                        >
+                          Record Processing
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="py-2"
+                          onClick={() => handleBulkStatusChange("shipped")}
+                        >
+                          Initiate Dispatch
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="py-2"
+                          onClick={() => handleBulkStatusChange("delivered")}
+                        >
+                          Confirm Delivery
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="py-2 text-rose-500"
+                          onClick={() => handleBulkStatusChange("cancelled")}
+                        >
+                          Void Orders
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button variant="ghost" size="icon" onClick={() => setSelectedOrders([])} className="h-10 w-10 text-muted-foreground hover:text-rose-500">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setSelectedOrders([])}
+                      className="h-10 w-10 text-muted-foreground hover:text-rose-500"
+                    >
                       <Square className="h-5 w-5" />
                     </Button>
                   </motion.div>
@@ -370,14 +442,18 @@ const AdminOrders = () => {
           {isLoading ? (
             <div className="p-12 space-y-6">
               <Skeleton className="h-16 w-full rounded-2xl" />
-              {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Skeleton key={i} className="h-20 w-full rounded-2xl" />
+              ))}
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <div className="w-24 h-24 bg-muted dark:bg-card rounded-3xl flex items-center justify-center mb-6">
                 <Package className="h-12 w-12 text-muted-foreground dark:text-muted-foreground" />
               </div>
-              <h3 className="text-2xl font-display font-black text-foreground mb-2">Order Archive Empty</h3>
+              <h3 className="text-2xl font-display font-black text-foreground mb-2">
+                Order Archive Empty
+              </h3>
               <p className="text-muted-foreground max-w-sm font-medium">
                 {searchQuery || statusFilter !== "all"
                   ? "We couldn't find any segments matching your current filtering parameters."
@@ -386,7 +462,11 @@ const AdminOrders = () => {
               <Button
                 variant="outline"
                 className="mt-8 rounded-2xl border-border px-8 h-12 font-bold"
-                onClick={() => { setSearchQuery(""); setStatusFilter("all"); setDate(undefined); }}
+                onClick={() => {
+                  setSearchQuery("");
+                  setStatusFilter("all");
+                  setDate(undefined);
+                }}
               >
                 Reset Filter Parameters
               </Button>
@@ -398,17 +478,36 @@ const AdminOrders = () => {
                   <tr className="bg-muted/50 dark:bg-card/50 border-b border-border dark:border-border">
                     <th className="w-16 py-6 px-8">
                       <Checkbox
-                        checked={filteredOrders.length > 0 && selectedOrders.length === filteredOrders.length}
-                        onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                        checked={
+                          filteredOrders.length > 0 &&
+                          selectedOrders.length === filteredOrders.length
+                        }
+                        onCheckedChange={(checked) =>
+                          handleSelectAll(!!checked)
+                        }
                       />
                     </th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Order ID</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Merchant/Client</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground text-center">SKU Qty</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Net Value</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Status</th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Timestamp</th>
-                    <th className="text-right py-6 px-8 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Operations</th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      Order ID
+                    </th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      Merchant/Client
+                    </th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground text-center">
+                      SKU Qty
+                    </th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      Net Value
+                    </th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      Status
+                    </th>
+                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      Timestamp
+                    </th>
+                    <th className="text-right py-6 px-8 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      Operations
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border dark:divide-border">
@@ -422,44 +521,65 @@ const AdminOrders = () => {
                         key={order.id}
                         className={cn(
                           "group transition-all duration-300 hover:bg-muted/80 dark:hover:bg-card/30",
-                          selectedOrders.includes(order.id) && "bg-amber-50/30 dark:bg-amber-500/5"
+                          selectedOrders.includes(order.id) &&
+                            "bg-amber-50/30 dark:bg-amber-500/5",
                         )}
                       >
                         <td className="py-6 px-8">
                           <Checkbox
                             checked={selectedOrders.includes(order.id)}
-                            onCheckedChange={(checked) => handleSelectOrder(order.id, !!checked)}
+                            onCheckedChange={(checked) =>
+                              handleSelectOrder(order.id, !!checked)
+                            }
                           />
                         </td>
                         <td className="py-6 px-4">
-                          <p className="font-display font-black text-foreground tracking-widest">{order.order_number}</p>
+                          <p className="font-display font-black text-foreground tracking-widest">
+                            {order.order_number}
+                          </p>
                         </td>
                         <td className="py-6 px-4">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center font-black text-amber-600">
-                              {order.profile?.full_name?.[0]?.toUpperCase() || "G"}
+                              {order.profile?.full_name?.[0]?.toUpperCase() ||
+                                "G"}
                             </div>
                             <div>
-                              <p className="font-bold text-foreground capitalize text-sm">{order.profile?.full_name || "Guest Segment"}</p>
-                              <p className="text-[11px] font-bold text-muted-foreground">{order.profile?.email || "No contact info"}</p>
+                              <p className="font-bold text-foreground capitalize text-sm">
+                                {order.profile?.full_name || "Guest Segment"}
+                              </p>
+                              <p className="text-[11px] font-bold text-muted-foreground">
+                                {order.profile?.email || "No contact info"}
+                              </p>
                             </div>
                           </div>
                         </td>
                         <td className="py-6 px-4 text-center">
-                          <Badge variant="outline" className="rounded-lg font-black text-[10px] px-2 py-0.5 border-border text-muted-foreground">
+                          <Badge
+                            variant="outline"
+                            className="rounded-lg font-black text-[10px] px-2 py-0.5 border-border text-muted-foreground"
+                          >
                             {order.itemsCount} SKU
                           </Badge>
                         </td>
                         <td className="py-6 px-4">
-                          <p className="font-display font-black text-foreground">{formatCurrency(order.total_amount)}</p>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Captured</p>
+                          <p className="font-display font-black text-foreground">
+                            {formatCurrency(order.total_amount)}
+                          </p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                            Captured
+                          </p>
                         </td>
                         <td className="py-6 px-4">
                           <StatusBadge status={order.status} />
                         </td>
                         <td className="py-6 px-4">
-                          <p className="text-sm font-bold text-foreground dark:text-muted-foreground">{format(new Date(order.created_at), "MMM dd, yyyy")}</p>
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{format(new Date(order.created_at), "HH:mm")}</p>
+                          <p className="text-sm font-bold text-foreground dark:text-muted-foreground">
+                            {format(new Date(order.created_at), "MMM dd, yyyy")}
+                          </p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
+                            {format(new Date(order.created_at), "HH:mm")}
+                          </p>
                         </td>
                         <td className="py-6 px-8 text-right">
                           <div className="flex items-center justify-end gap-2">
@@ -484,7 +604,10 @@ const AdminOrders = () => {
                                   <MoreVertical className="h-5 w-5" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="rounded-xl border-border min-w-[180px] z-[100]">
+                              <DropdownMenuContent
+                                align="end"
+                                className="rounded-xl border-border min-w-[180px] z-[100]"
+                              >
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
                                   onClick={() => {
@@ -497,15 +620,29 @@ const AdminOrders = () => {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
-                                  onClick={() => handleBulkStatusChange("processing").then(() => setSelectedOrders([]))}
-                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "processing"); }}
+                                  onClick={() =>
+                                    handleBulkStatusChange("processing").then(
+                                      () => setSelectedOrders([]),
+                                    )
+                                  }
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    handleQuickStatus(order.id, "processing");
+                                  }}
                                 >
                                   <Package className="mr-2 h-4 w-4" />
                                   Mark Processing
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
-                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "shipped", order.tracking_number || undefined); }}
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    handleQuickStatus(
+                                      order.id,
+                                      "shipped",
+                                      order.tracking_number || undefined,
+                                    );
+                                  }}
                                 >
                                   <ArrowUpDown className="mr-2 h-4 w-4" />
                                   Mark Shipped
@@ -524,14 +661,20 @@ const AdminOrders = () => {
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"
-                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "delivered"); }}
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    handleQuickStatus(order.id, "delivered");
+                                  }}
                                 >
                                   <CheckSquare className="mr-2 h-4 w-4" />
                                   Mark Delivered
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer text-rose-500 focus:text-rose-500"
-                                  onSelect={(e) => { e.preventDefault(); handleQuickStatus(order.id, "cancelled"); }}
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    handleQuickStatus(order.id, "cancelled");
+                                  }}
                                 >
                                   <Square className="mr-2 h-4 w-4" />
                                   Cancel Order

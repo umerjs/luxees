@@ -72,23 +72,31 @@ export const Login2FAView = ({
 
     setVerifying(true);
     try {
-      const { data, errorMessage } = await invokeEdgeFunction("verify-2fa-code", {
-        body: { userId, code: otp },
-        session,
-      });
+      const { data, errorMessage } = await invokeEdgeFunction(
+        "verify-2fa-code",
+        {
+          body: { userId, code: otp },
+          session,
+        },
+      );
 
       if (errorMessage || !data?.valid) {
-        toast.error(
-          errorMessage || data?.error || "Invalid or expired verification code",
-        );
+        const message =
+          typeof errorMessage === "string"
+            ? errorMessage
+            : typeof data?.error === "string"
+              ? data.error
+              : "Invalid or expired verification code";
+
+        toast.error(message);
         return;
       }
 
       // Update last_email_verified_at to prevent periodic re-verification
       await supabase
-        .from('profiles')
+        .from("profiles")
         .update({ last_email_verified_at: new Date().toISOString() })
-        .eq('id', userId);
+        .eq("id", userId);
 
       const sentKey = `luxees:2fa-sent:${userId}:${session?.user?.last_sign_in_at ?? "unknown"}`;
       sessionStorage.removeItem(sentKey);

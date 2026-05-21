@@ -38,6 +38,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   const gateCache = useRef<{ token: string; gate: AuthGateStatus } | null>(
     null,
   );
+  const resolvingToken = useRef<string | null>(null);
   const emailVerifyHandled = useRef(false);
   const resolveInFlight = useRef(false);
 
@@ -53,6 +54,9 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   const resolveGate = useCallback(async (currentSession: Session) => {
     if (resolveInFlight.current) return;
     resolveInFlight.current = true;
+    // mark which token we're resolving so concurrent callers can be ignored
+    const token = currentSession.access_token;
+    resolvingToken.current = token;
     setIsGateLoading(true);
     setGateStatus("loading");
 
@@ -70,9 +74,9 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       }
 
       const gate = parseGateStatus(data?.gate);
-      const token = currentSession.access_token;
+      const tokenFromResp = currentSession.access_token;
 
-      gateCache.current = { token, gate };
+      gateCache.current = { token: tokenFromResp, gate };
 
       if (gateBlocks(gate)) {
         lastBlockingGate.current = gate;
@@ -94,6 +98,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
             logger.warn("send-email-verification failed during gate", sendErr);
           }
         }
+        // We failed closed for this token — clear resolution markers
         resolvedForToken.current = null;
         gateCache.current = null;
         lastBlockingGate.current = "email_verify";
@@ -102,10 +107,11 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // Successful resolution for this token — record it so we don't re-resolve.
       setGateStatus(gate);
+      resolvedForToken.current = tokenFromResp;
     } catch (err) {
       logger.warn("resolve-auth-gate failed — failing closed", err);
-      resolvedForToken.current = null;
       gateCache.current = null;
       emailVerifyHandled.current = true;
       lastBlockingGate.current = "email_verify";
@@ -113,6 +119,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       setGateStatus("email_verify");
     } finally {
       resolveInFlight.current = false;
+      resolvingToken.current = null;
       setIsGateLoading(false);
     }
   }, []);
@@ -129,12 +136,24 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     (currentSession: Session) => {
       const token = currentSession.access_token;
 
+      // If we already have a cached gate for this token, apply it.
+      if (gateCache.current?.token === token) {
+        applyCachedGate(token);
+        return;
+      }
+
+      // If we've already fully resolved this token, apply cached gate if present
       if (resolvedForToken.current === token) {
         applyCachedGate(token);
         return;
       }
 
-      resolvedForToken.current = token;
+      // If a resolution for the same token is already in flight, do nothing.
+      if (resolvingToken.current === token || resolveInFlight.current) {
+        return;
+      }
+
+      // Start a new resolution for this token.
       void resolveGate(currentSession);
     },
     [applyCachedGate, resolveGate],

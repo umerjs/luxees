@@ -5,6 +5,7 @@
  * with the luxury dark design system.
  */
 
+import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -91,11 +92,17 @@ export const EmptyCartExample = () => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const FilterBarExample = () => {
+  const [sortBy, setSortBy] = useState("featured");
+  const [category, setCategory] = useState("all");
+  const [priceRange, setPriceRange] = useState("all");
+
   return (
     <div className="section-container py-8">
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Sort Dropdown */}
         <LuxurySelect
+          value={sortBy}
+          onValueChange={setSortBy}
           placeholder="Sort by"
           options={[
             { value: "featured", label: "Featured" },
@@ -109,19 +116,17 @@ export const FilterBarExample = () => {
 
         {/* Category Filter with Groups */}
         <LuxurySelect
+          value={category}
+          onValueChange={setCategory}
           placeholder="Category"
           options={[
             { value: "all", label: "All Categories" },
-            { value: "mens-clothing", label: "Clothing", group: "Men's" },
-            { value: "mens-shoes", label: "Shoes", group: "Men's" },
-            { value: "mens-accessories", label: "Accessories", group: "Men's" },
-            { value: "womens-clothing", label: "Clothing", group: "Women's" },
-            { value: "womens-shoes", label: "Shoes", group: "Women's" },
-            {
-              value: "womens-accessories",
-              label: "Accessories",
-              group: "Women's",
-            },
+            { value: "mens-clothing", label: "Men's Clothing" },
+            { value: "mens-shoes", label: "Men's Shoes" },
+            { value: "mens-accessories", label: "Men's Accessories" },
+            { value: "womens-clothing", label: "Women's Clothing" },
+            { value: "womens-shoes", label: "Women's Shoes" },
+            { value: "womens-accessories", label: "Women's Accessories" },
           ]}
           aria-label="Filter by category"
           className="w-full sm:w-[200px]"
@@ -129,6 +134,8 @@ export const FilterBarExample = () => {
 
         {/* Price Range */}
         <LuxurySelect
+          value={priceRange}
+          onValueChange={setPriceRange}
           placeholder="Price Range"
           options={[
             { value: "all", label: "All Prices" },

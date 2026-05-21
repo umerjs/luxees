@@ -1,10 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription } from "@/components/ui/card";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { toast } from "sonner";
-import { Mail, Shield, CheckCircle2, AlertCircle, Loader2, ArrowRight, KeyRound, RefreshCw } from "lucide-react";
+import {
+  Mail,
+  Shield,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  ArrowRight,
+  KeyRound,
+  RefreshCw,
+} from "lucide-react";
 import { Spinner } from "@/components/ui/loading";
 import { logger } from "@/lib/logger";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
@@ -20,9 +33,38 @@ export function EmailTwoFactorSetup() {
   const [email, setEmail] = useState("");
   const [countdown, setCountdown] = useState(0);
 
+  const check2FAStatus = useCallback(async () => {
+    try {
+      setChecking(true);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) throw new Error("No authenticated user");
+
+      setEmail(user.email || "");
+
+      const { data, errorMessage } = await invokeEdgeFunction(
+        "check-2fa-status",
+        {
+          body: { userId: user.id },
+          session,
+        },
+      );
+
+      if (errorMessage) throw new Error(errorMessage);
+      setIs2FAEnabled(!!data?.enabled);
+    } catch (error: any) {
+      logger.error("Error checking 2FA status", error);
+      toast.error("Failed to check security status");
+    } finally {
+      setChecking(false);
+    }
+  }, [session]);
+
   useEffect(() => {
     check2FAStatus();
-  }, []);
+  }, [check2FAStatus]);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -31,48 +73,26 @@ export function EmailTwoFactorSetup() {
     }
   }, [countdown]);
 
-  const check2FAStatus = async () => {
-    try {
-      setChecking(true);
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) throw new Error("No authenticated user");
-
-      setEmail(user.email || "");
-
-      const { data, errorMessage } = await invokeEdgeFunction('check-2fa-status', {
-        body: { userId: user.id },
-        session,
-      });
-
-      if (errorMessage) throw new Error(errorMessage);
-      setIs2FAEnabled(data.enabled || false);
-    } catch (error: any) {
-      logger.error("Error checking 2FA status", error);
-      toast.error("Failed to check security status");
-    } finally {
-      setChecking(false);
-    }
-  };
-
   const handleEnable2FA = async () => {
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
       if (!user) throw new Error("No authenticated user");
 
-      const { data, errorMessage } = await invokeEdgeFunction('send-2fa-code', {
+      const { data, errorMessage } = await invokeEdgeFunction("send-2fa-code", {
         body: {
           userId: user.id,
           email: user.email,
-          type: 'enable',
+          type: "enable",
         },
         session,
       });
 
       if (errorMessage || !data?.success) {
-        throw new Error(errorMessage || 'Failed to send verification code');
+        throw new Error(errorMessage || "Failed to send verification code");
       }
 
       setVerificationStep(true);
@@ -94,11 +114,13 @@ export function EmailTwoFactorSetup() {
 
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("No authenticated user");
 
       const { data: verifyData, errorMessage: verifyError } =
-        await invokeEdgeFunction('verify-2fa-code', {
+        await invokeEdgeFunction("verify-2fa-code", {
           body: { userId: user.id, code: verificationCode },
           session,
         });
@@ -108,7 +130,7 @@ export function EmailTwoFactorSetup() {
       }
 
       const { data: toggleData, errorMessage: toggleError } =
-        await invokeEdgeFunction('toggle-2fa', {
+        await invokeEdgeFunction("toggle-2fa", {
           body: { userId: user.id, email: user.email, enabled: true },
           session,
         });
@@ -130,14 +152,21 @@ export function EmailTwoFactorSetup() {
   };
 
   const handleDisable2FA = async () => {
-    if (!confirm("Are you sure you want to disable 2FA? This will make your account less secure.")) return;
+    if (
+      !confirm(
+        "Are you sure you want to disable 2FA? This will make your account less secure.",
+      )
+    )
+      return;
 
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("No authenticated user");
 
-      const { data, errorMessage } = await invokeEdgeFunction('toggle-2fa', {
+      const { data, errorMessage } = await invokeEdgeFunction("toggle-2fa", {
         body: { userId: user.id, email: user.email, enabled: false },
         session,
       });
@@ -175,8 +204,12 @@ export function EmailTwoFactorSetup() {
               <KeyRound className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h3 className="text-xl font-display font-bold text-foreground">Verify Your Email</h3>
-              <p className="text-sm text-muted-foreground">Security code sent to {email}</p>
+              <h3 className="text-xl font-display font-bold text-foreground">
+                Verify Your Email
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Security code sent to {email}
+              </p>
             </div>
           </div>
 
@@ -205,7 +238,11 @@ export function EmailTwoFactorSetup() {
                 disabled={loading || verificationCode.length !== 6}
                 className="flex-1 h-12 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-all shadow-lg shadow-amber-500/20"
               >
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Verify & Enable"}
+                {loading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  "Verify & Enable"
+                )}
               </Button>
               <Button
                 variant="outline"
@@ -224,7 +261,9 @@ export function EmailTwoFactorSetup() {
                 disabled={countdown > 0 || loading}
                 className="text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/10"
               >
-                {countdown > 0 ? `Resend code in ${countdown}s` : "Resend Verification Code"}
+                {countdown > 0
+                  ? `Resend code in ${countdown}s`
+                  : "Resend Verification Code"}
               </Button>
             </div>
           </div>
@@ -234,10 +273,14 @@ export function EmailTwoFactorSetup() {
   }
 
   return (
-    <Card className={`rounded-3xl border-border shadow-2xl shadow-amber-500/5 overflow-hidden transition-all duration-300 ${is2FAEnabled ? "bg-emerald-50/5 dark:bg-emerald-950/5 border-emerald-100/50 dark:border-emerald-900/30" : "bg-white/80 dark:bg-background/60 backdrop-blur-2xl"}`}>
+    <Card
+      className={`rounded-3xl border-border shadow-2xl shadow-amber-500/5 overflow-hidden transition-all duration-300 ${is2FAEnabled ? "bg-emerald-50/5 dark:bg-emerald-950/5 border-emerald-100/50 dark:border-emerald-900/30" : "bg-white/80 dark:bg-background/60 backdrop-blur-2xl"}`}
+    >
       <CardContent className="p-8">
         <div className="flex flex-col md:flex-row md:items-start gap-6">
-          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transition-colors ${is2FAEnabled ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"}`}>
+          <div
+            className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transition-colors ${is2FAEnabled ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400" : "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"}`}
+          >
             {is2FAEnabled ? (
               <CheckCircle2 className="h-7 w-7" />
             ) : (
@@ -259,8 +302,7 @@ export function EmailTwoFactorSetup() {
                 <CardDescription className="mt-2 text-muted-foreground text-sm leading-relaxed">
                   {is2FAEnabled
                     ? "Your account is prioritized with an extra layer of protection using your primary email address."
-                    : "Add an essential layer of security by requiring a unique verification code sent to your email whenever you sign in."
-                  }
+                    : "Add an essential layer of security by requiring a unique verification code sent to your email whenever you sign in."}
                 </CardDescription>
               </div>
             </div>
@@ -270,7 +312,9 @@ export function EmailTwoFactorSetup() {
                 <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600">
                   <Mail className="h-4 w-4" />
                 </div>
-                <span className="text-sm font-medium text-foreground dark:text-muted-foreground">{email}</span>
+                <span className="text-sm font-medium text-foreground dark:text-muted-foreground">
+                  {email}
+                </span>
               </div>
             )}
 
@@ -282,7 +326,9 @@ export function EmailTwoFactorSetup() {
                   disabled={loading}
                   className="h-11 px-6 rounded-xl border-red-200 dark:border-red-900/50 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 font-semibold transition-all"
                 >
-                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {loading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : null}
                   Disable 2FA Protection
                 </Button>
               ) : (
@@ -307,9 +353,12 @@ export function EmailTwoFactorSetup() {
           <div className="mt-8 flex items-start gap-4 p-4 bg-amber-50/50 dark:bg-amber-950/20 rounded-2xl border border-amber-100 dark:border-amber-900/30">
             <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-sm font-bold text-amber-900 dark:text-amber-100">Recommended Security Upgrade</p>
+              <p className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                Recommended Security Upgrade
+              </p>
               <p className="text-sm text-amber-700/80 dark:text-amber-300/80">
-                Accounts with two-factor authentication enabled are 99.9% more secure against automated attacks.
+                Accounts with two-factor authentication enabled are 99.9% more
+                secure against automated attacks.
               </p>
             </div>
           </div>

@@ -70,19 +70,21 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className={`h-1 flex-1 rounded-full transition-colors ${i <= strength ? strengthColor : "bg-muted"
-              }`}
+            className={`h-1 flex-1 rounded-full transition-colors ${
+              i <= strength ? strengthColor : "bg-muted"
+            }`}
           />
         ))}
       </div>
       <div className="flex items-center justify-between">
         <span
-          className={`text-[10px] font-bold uppercase tracking-wider ${strength <= 2
+          className={`text-[10px] font-bold uppercase tracking-wider ${
+            strength <= 2
               ? "text-red-500"
               : strength <= 4
                 ? "text-amber-500"
                 : "text-green-500"
-            }`}
+          }`}
         >
           {strengthLabel}
         </span>
@@ -191,6 +193,7 @@ const OTPVerificationView = ({
             .from("profiles")
             .update({ last_email_verified_at: new Date().toISOString() })
             .eq("id", signInData.user.id);
+          await onGateRefresh();
         }
 
         onVerified();
@@ -327,10 +330,8 @@ export default function Auth() {
   const hasHandledOAuthCallback = useRef(false);
   const isOAuthReturn = isOAuthCallbackUrl();
   const urlStep = searchParams.get("step");
-  const show2FA =
-    urlStep === "2fa" || gateStatus === "two_factor";
-  const showVerify =
-    urlStep === "verify" || gateStatus === "email_verify";
+  const show2FA = urlStep === "2fa" || gateStatus === "two_factor";
+  const showVerify = urlStep === "verify" || gateStatus === "email_verify";
   const safeRedirectPath =
     sanitizeRedirectPath(searchParams.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(
@@ -361,8 +362,6 @@ export default function Auth() {
     resetVerificationStates,
     login2FAEmail,
     login2FAUserId,
-    showVerify,
-    show2FA,
   } = useAuthFlow(safeRedirectPath);
 
   const { settings } = useStoreSettings();
@@ -380,10 +379,7 @@ export default function Auth() {
       hydrateVerifyStepFromStorage();
     }
     if (show2FA && session?.user) {
-      initTwoFactorStep(
-        session.user.id,
-        session.user.email ?? login2FAEmail,
-      );
+      initTwoFactorStep(session.user.id, session.user.email ?? login2FAEmail);
       if (urlStep !== "2fa") {
         navigate("/auth?step=2fa", { replace: true });
       }
@@ -392,8 +388,7 @@ export default function Auth() {
     showVerify,
     show2FA,
     urlStep,
-    session?.user?.id,
-    session?.user?.email,
+    session,
     hydrateVerifyStepFromStorage,
     initTwoFactorStep,
     login2FAEmail,
@@ -579,9 +574,7 @@ export default function Auth() {
                       onVerified={() => {
                         const provider =
                           session?.user.app_metadata?.provider ?? "email";
-                        trackLogin(
-                          provider === "google" ? "google" : "email",
-                        );
+                        trackLogin(provider === "google" ? "google" : "email");
                         completePostAuthRedirect();
                       }}
                       onCancel={async () => {
@@ -627,19 +620,21 @@ export default function Auth() {
                       <div className="flex p-1 bg-muted rounded-xl mb-6 border border-border">
                         <button
                           onClick={() => setIsSignUp(false)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${!isSignUp
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
+                            !isSignUp
                               ? "bg-card text-primary shadow-sm"
                               : "text-muted-foreground hover:text-foreground"
-                            }`}
+                          }`}
                         >
                           Sign In
                         </button>
                         <button
                           onClick={() => setIsSignUp(true)}
-                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${isSignUp
+                          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all ${
+                            isSignUp
                               ? "bg-card text-primary shadow-sm"
                               : "text-muted-foreground hover:text-foreground"
-                            }`}
+                          }`}
                         >
                           Sign Up
                         </button>
