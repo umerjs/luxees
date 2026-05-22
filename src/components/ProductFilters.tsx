@@ -12,7 +12,7 @@ import {
   Ruler,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PRODUCT_SIZES } from "@/hooks/useProductFilters";
+import { PRODUCT_SIZES, type AvailabilityOption } from "@/hooks/useProductFilters";
 
 interface ProductFiltersProps {
   categories: string[];
@@ -20,8 +20,8 @@ interface ProductFiltersProps {
   toggleCategory: (category: string) => void;
   priceRange: [number, number];
   setPriceRange: (value: [number, number]) => void;
-  availabilityFilter: string;
-  setAvailabilityFilter: (value: string) => void;
+  availabilityFilter: AvailabilityOption;
+  setAvailabilityFilter: (value: AvailabilityOption) => void;
   selectedRatings: number[];
   toggleRating: (rating: number) => void;
   selectedSizes: string[];
@@ -176,7 +176,7 @@ export const ProductFilters = ({
             return (
               <button
                 key={option.id}
-                onClick={() => setAvailabilityFilter(option.id)}
+                onClick={() => setAvailabilityFilter(option.id as AvailabilityOption)}
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 border active:scale-[0.98]",
                   isSelected

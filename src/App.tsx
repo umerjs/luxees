@@ -14,82 +14,253 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { queryClient } from "@/lib/queryClient";
 
 // Lazy‑load all pages for route‑level code splitting
-const Index = lazy(() => import("@/pages/Index"));
-const Products = lazy(() => import("@/pages/Products"));
-const ProductDetail = lazy(() => import("@/pages/ProductDetail"));
-const Cart = lazy(() => import("@/pages/Cart"));
-const Checkout = lazy(() => import("@/pages/Checkout"));
-const Auth = lazy(() => import("@/pages/Auth"));
-const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
-const AdminAuth = lazy(() => import("@/pages/AdminAuth"));
-const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
-const AdminProducts = lazy(() => import("@/pages/AdminProducts"));
-const AdminInventory = lazy(() => import("@/pages/AdminInventory"));
-const AdminCategories = lazy(() => import("@/pages/AdminCategories"));
-const AdminOrders = lazy(() => import("@/pages/AdminOrders"));
-const AdminDiscountCodes = lazy(() => import("@/pages/AdminDiscountCodes"));
-const AdminAccountSettings = lazy(() => import("@/pages/AdminAccountSettings"));
-const AdminEmployees = lazy(() => import("@/pages/AdminEmployees"));
-const AdminEmails = lazy(() => import("@/pages/AdminEmails"));
-const AdminEmailTemplates = lazy(() => import("@/pages/AdminEmailTemplates"));
-const AdminReviews = lazy(() => import("@/pages/AdminReviews"));
-const AdminJobPostings = lazy(() => import("@/pages/AdminJobPostings"));
-const AdminJobApplications = lazy(() => import("@/pages/AdminJobApplications"));
-const AdminReturns = lazy(() => import("@/pages/AdminReturns"));
-const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
-const AdminAbandonedCarts = lazy(() => import("@/pages/AdminAbandonedCarts"));
-const AdminSale = lazy(() => import("@/pages/AdminSale"));
-const AdminAdvertisements = lazy(() => import("@/pages/AdminAdvertisements"));
-const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
-const AdminBlog = lazy(() => import("@/pages/AdminBlog"));
-const AdminFAQ = lazy(() => import("@/pages/AdminFAQ"));
-const AdminMessages = lazy(() => import("@/pages/AdminMessages"));
-const NewArrivals = lazy(() => import("@/pages/NewArrivals"));
-const AboutUs = lazy(() => import("@/pages/AboutUs"));
-const FAQ = lazy(() => import("@/pages/FAQ"));
-const Careers = lazy(() => import("@/pages/Careers"));
-const Returns = lazy(() => import("@/pages/Returns"));
-const ShippingInfo = lazy(() => import("@/pages/ShippingInfo"));
-const Contact = lazy(() => import("@/pages/Contact"));
-const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
-const NotFound = lazy(() => import("@/pages/NotFound"));
-const Wishlist = lazy(() => import("@/pages/Wishlist"));
-const Profile = lazy(() => import("@/pages/Profile"));
-const OrderHistory = lazy(() => import("@/pages/OrderHistory"));
-const Search = lazy(() => import("@/pages/Search"));
-const OrderSuccess = lazy(() => import("@/pages/OrderSuccess"));
-const Terms = lazy(() => import("@/pages/Terms"));
-const TrackOrder = lazy(() => import("@/pages/TrackOrder"));
-const AccountSettings = lazy(() => import("@/pages/AccountSettings"));
-const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"));
-const SizeGuide = lazy(() => import("@/pages/SizeGuide"));
-const Blog = lazy(() => import("@/pages/Blog"));
-const BlogPost = lazy(() => import("@/pages/BlogPost"));
-const Sale = lazy(() => import("@/pages/Sale"));
-const AddressOnboarding = lazy(() => import("@/pages/AddressOnboarding"));
-const EmployeeLayout = lazy(() => import("@/layouts/EmployeeLayout"));
-const EmployeeDashboard = lazy(() => import("@/pages/employee/Dashboard"));
-const EmployeeOrders = lazy(() => import("@/pages/employee/EmployeeOrders"));
+const Index = lazy(
+  () => import(/* webpackChunkName: "index" */ "@/pages/Index"),
+);
+const Products = lazy(
+  () => import(/* webpackChunkName: "products" */ "@/pages/Products"),
+);
+const ProductDetail = lazy(
+  () =>
+    import(/* webpackChunkName: "product-detail" */ "@/pages/ProductDetail"),
+);
+const Cart = lazy(() => import(/* webpackChunkName: "cart" */ "@/pages/Cart"));
+const Checkout = lazy(
+  () => import(/* webpackChunkName: "checkout" */ "@/pages/Checkout"),
+);
+const Auth = lazy(() => import(/* webpackChunkName: "auth" */ "@/pages/Auth"));
+const ForgotPassword = lazy(
+  () =>
+    import(/* webpackChunkName: "forgot-password" */ "@/pages/ForgotPassword"),
+);
+const AdminAuth = lazy(
+  () => import(/* webpackChunkName: "admin-auth" */ "@/pages/AdminAuth"),
+);
+const AdminDashboard = lazy(
+  () =>
+    import(/* webpackChunkName: "admin-dashboard" */ "@/pages/AdminDashboard"),
+);
+const AdminProducts = lazy(
+  () =>
+    import(/* webpackChunkName: "admin-products" */ "@/pages/AdminProducts"),
+);
+const AdminInventory = lazy(
+  () =>
+    import(/* webpackChunkName: "admin-inventory" */ "@/pages/AdminInventory"),
+);
+const AdminCategories = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-categories" */ "@/pages/AdminCategories"
+    ),
+);
+const AdminOrders = lazy(
+  () => import(/* webpackChunkName: "admin-orders" */ "@/pages/AdminOrders"),
+);
+const AdminDiscountCodes = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-discount-codes" */ "@/pages/AdminDiscountCodes"
+    ),
+);
+const AdminAccountSettings = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-account-settings" */ "@/pages/AdminAccountSettings"
+    ),
+);
+const AdminEmployees = lazy(
+  () =>
+    import(/* webpackChunkName: "admin-employees" */ "@/pages/AdminEmployees"),
+);
+const AdminEmails = lazy(
+  () => import(/* webpackChunkName: "admin-emails" */ "@/pages/AdminEmails"),
+);
+const AdminEmailTemplates = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-email-templates" */ "@/pages/AdminEmailTemplates"
+    ),
+);
+const AdminReviews = lazy(
+  () => import(/* webpackChunkName: "admin-reviews" */ "@/pages/AdminReviews"),
+);
+const AdminJobPostings = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-job-postings" */ "@/pages/AdminJobPostings"
+    ),
+);
+const AdminJobApplications = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-job-applications" */ "@/pages/AdminJobApplications"
+    ),
+);
+const AdminReturns = lazy(
+  () => import(/* webpackChunkName: "admin-returns" */ "@/pages/AdminReturns"),
+);
+const AdminAnalytics = lazy(
+  () =>
+    import(/* webpackChunkName: "admin-analytics" */ "@/pages/AdminAnalytics"),
+);
+const AdminAbandonedCarts = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-abandoned-carts" */ "@/pages/AdminAbandonedCarts"
+    ),
+);
+const AdminSale = lazy(
+  () => import(/* webpackChunkName: "admin-sale" */ "@/pages/AdminSale"),
+);
+const AdminAdvertisements = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "admin-advertisements" */ "@/pages/AdminAdvertisements"
+    ),
+);
+const AdminUsers = lazy(
+  () => import(/* webpackChunkName: "admin-users" */ "@/pages/AdminUsers"),
+);
+const AdminBlog = lazy(
+  () => import(/* webpackChunkName: "admin-blog" */ "@/pages/AdminBlog"),
+);
+const AdminFAQ = lazy(
+  () => import(/* webpackChunkName: "admin-faq" */ "@/pages/AdminFAQ"),
+);
+const AdminMessages = lazy(
+  () =>
+    import(/* webpackChunkName: "admin-messages" */ "@/pages/AdminMessages"),
+);
+const NewArrivals = lazy(
+  () => import(/* webpackChunkName: "new-arrivals" */ "@/pages/NewArrivals"),
+);
+const AboutUs = lazy(
+  () => import(/* webpackChunkName: "about" */ "@/pages/AboutUs"),
+);
+const FAQ = lazy(() => import(/* webpackChunkName: "faq" */ "@/pages/FAQ"));
+const Careers = lazy(
+  () => import(/* webpackChunkName: "careers" */ "@/pages/Careers"),
+);
+const Returns = lazy(
+  () => import(/* webpackChunkName: "returns" */ "@/pages/Returns"),
+);
+const ShippingInfo = lazy(
+  () => import(/* webpackChunkName: "shipping-info" */ "@/pages/ShippingInfo"),
+);
+const Contact = lazy(
+  () => import(/* webpackChunkName: "contact" */ "@/pages/Contact"),
+);
+const PrivacyPolicy = lazy(
+  () =>
+    import(/* webpackChunkName: "privacy-policy" */ "@/pages/PrivacyPolicy"),
+);
+const NotFound = lazy(
+  () => import(/* webpackChunkName: "not-found" */ "@/pages/NotFound"),
+);
+const Wishlist = lazy(
+  () => import(/* webpackChunkName: "wishlist" */ "@/pages/Wishlist"),
+);
+const Profile = lazy(
+  () => import(/* webpackChunkName: "profile" */ "@/pages/Profile"),
+);
+const OrderHistory = lazy(
+  () => import(/* webpackChunkName: "order-history" */ "@/pages/OrderHistory"),
+);
+const Search = lazy(
+  () => import(/* webpackChunkName: "search" */ "@/pages/Search"),
+);
+const OrderSuccess = lazy(
+  () => import(/* webpackChunkName: "order-success" */ "@/pages/OrderSuccess"),
+);
+const Terms = lazy(
+  () => import(/* webpackChunkName: "terms" */ "@/pages/Terms"),
+);
+const TrackOrder = lazy(
+  () => import(/* webpackChunkName: "track-order" */ "@/pages/TrackOrder"),
+);
+const AccountSettings = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "account-settings" */ "@/pages/AccountSettings"
+    ),
+);
+const Unsubscribe = lazy(
+  () => import(/* webpackChunkName: "unsubscribe" */ "@/pages/Unsubscribe"),
+);
+const SizeGuide = lazy(
+  () => import(/* webpackChunkName: "size-guide" */ "@/pages/SizeGuide"),
+);
+const Blog = lazy(() => import(/* webpackChunkName: "blog" */ "@/pages/Blog"));
+const BlogPost = lazy(
+  () => import(/* webpackChunkName: "blog-post" */ "@/pages/BlogPost"),
+);
+const Sale = lazy(() => import(/* webpackChunkName: "sale" */ "@/pages/Sale"));
+const AddressOnboarding = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "address-onboarding" */ "@/pages/AddressOnboarding"
+    ),
+);
+const EmployeeLayout = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "employee-layout" */ "@/layouts/EmployeeLayout"
+    ),
+);
+const EmployeeDashboard = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "employee-dashboard" */ "@/pages/employee/Dashboard"
+    ),
+);
+const EmployeeOrders = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "employee-orders" */ "@/pages/employee/EmployeeOrders"
+    ),
+);
 const EmployeeInventory = lazy(
-  () => import("@/pages/employee/EmployeeInventory"),
+  () =>
+    import(
+      /* webpackChunkName: "employee-inventory" */ "@/pages/employee/EmployeeInventory"
+    ),
 );
 const EmployeeCustomers = lazy(
-  () => import("@/pages/employee/EmployeeCustomers"),
+  () =>
+    import(
+      /* webpackChunkName: "employee-customers" */ "@/pages/employee/EmployeeCustomers"
+    ),
 );
 const DeliveryDashboard = lazy(
-  () => import("@/pages/employee/DeliveryDashboard"),
+  () =>
+    import(
+      /* webpackChunkName: "delivery-dashboard" */ "@/pages/employee/DeliveryDashboard"
+    ),
 );
 const SupportDashboard = lazy(
-  () => import("@/pages/employee/SupportDashboard"),
+  () =>
+    import(
+      /* webpackChunkName: "support-dashboard" */ "@/pages/employee/SupportDashboard"
+    ),
 );
 const WarehouseDashboard = lazy(
-  () => import("@/pages/employee/WarehouseDashboard"),
+  () =>
+    import(
+      /* webpackChunkName: "warehouse-dashboard" */ "@/pages/employee/WarehouseDashboard"
+    ),
 );
 const ProductManagerDashboard = lazy(
-  () => import("@/pages/employee/ProductManagerDashboard"),
+  () =>
+    import(
+      /* webpackChunkName: "product-manager-dashboard" */ "@/pages/employee/ProductManagerDashboard"
+    ),
 );
 const ContentCreatorDashboard = lazy(
-  () => import("@/pages/employee/ContentCreatorDashboard"),
+  () =>
+    import(
+      /* webpackChunkName: "content-creator-dashboard" */ "@/pages/employee/ContentCreatorDashboard"
+    ),
 );
 
 export const App = () => {
@@ -121,23 +292,7 @@ function AppRoutes() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/shipping" element={<ShippingInfo />} />
-          <Route path="/returns" element={<Returns />} />
-          <Route path="/size-guide" element={<SizeGuide />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="/careers" element={<Careers />} />
             <Route path="/orders" element={<OrderHistory />} />
-          <Route path="/track-order" element={<TrackOrder />} />
-          <Route path="/order-success" element={<OrderSuccess />} />
-          <Route path="/new-arrivals" element={<NewArrivals />} />
-          <Route path="/sale" element={<Sale />} />
-          <Route path="/search" element={<Search />} />
             <Route path="/account-settings" element={<AccountSettings />} />
             <Route path="/complete-profile" element={<AddressOnboarding />} />
             <Route path="/employee" element={<EmployeeLayout />}>
@@ -158,6 +313,22 @@ function AppRoutes() {
               />
             </Route>
           </Route>
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/shipping" element={<ShippingInfo />} />
+          <Route path="/returns" element={<Returns />} />
+          <Route path="/size-guide" element={<SizeGuide />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/careers" element={<Careers />} />
+          <Route path="/track-order" element={<TrackOrder />} />
+          <Route path="/order-success" element={<OrderSuccess />} />
+          <Route path="/new-arrivals" element={<NewArrivals />} />
+          <Route path="/sale" element={<Sale />} />
+          <Route path="/search" element={<Search />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/admin/auth" element={<AdminAuth />} />
           <Route

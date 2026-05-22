@@ -66,7 +66,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     hasInitialized.current = true;
 
     // Single source of truth: use onAuthStateChange which fires INITIAL_SESSION
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, currentSession) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, currentSession) => {
       logger.info(`Auth state change: ${event}`);
 
       switch (event) {
@@ -116,6 +118,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authListenerRef.current = null;
     };
   }, []);
+
+  // Refresh session when app regains focus, preventing stale sessions silently failing
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void refreshSession();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [refreshSession]);
 
   const value: AuthContextType = {
     user,

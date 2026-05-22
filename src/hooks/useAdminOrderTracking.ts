@@ -11,6 +11,14 @@ interface AdminOrderUpdate {
   type: 'INSERT' | 'UPDATE';
 }
 
+interface AdminOrderRow {
+  id: string;
+  order_number: string;
+  status: string;
+  user_id: string;
+  total_amount: number;
+}
+
 export const useAdminOrderTracking = (isAdmin: boolean) => {
   const [recentOrders, setRecentOrders] = useState<AdminOrderUpdate[]>([]);
   const { toast } = useToast();
@@ -29,7 +37,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
           table: 'orders'
         },
         (payload) => {
-          const newOrder = payload.new as any;
+          const newOrder = payload.new as AdminOrderRow;
 
           const update: AdminOrderUpdate = {
             id: newOrder.id,
@@ -56,8 +64,8 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
           table: 'orders'
         },
         (payload) => {
-          const updatedOrder = payload.new as any;
-          const oldOrder = payload.old as any;
+          const updatedOrder = payload.new as AdminOrderRow;
+          const oldOrder = payload.old as AdminOrderRow;
 
           // Only track status changes
           if (updatedOrder.status !== oldOrder.status) {

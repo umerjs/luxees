@@ -10,7 +10,7 @@ function handleQueryError(error: unknown) {
     error instanceof Error
       ? error.message
       : typeof error === "object" && error !== null && "message" in error
-        ? (error as any).message
+        ? String((error as Record<string, unknown>).message)
         : "An error occurred";
 
   // Don't show toast for abort errors (user navigation)
@@ -40,7 +40,7 @@ export const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 10, // 10 minutes - longer cache for better performance
+      staleTime: 60_000, // 1 minute - avoids refetch on every mount while staying fresh
       gcTime: 1000 * 60 * 60, // 1 hour - keep data in cache longer
       retry: (failureCount, error) => {
         // Don't retry on 4xx errors or abort errors

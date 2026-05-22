@@ -235,7 +235,7 @@ const OTPVerificationView = ({
       }
     } catch (error: unknown) {
       logger.warn("Verification error", error);
-      toast.error("Failed to verify code");
+      toast.error(error instanceof Error ? error.message : "Failed to verify code");
     } finally {
       setVerifying(false);
     }

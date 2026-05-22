@@ -9,6 +9,12 @@ interface OrderUpdate {
   old_status?: string;
 }
 
+interface OrderRow {
+  id: string;
+  order_number: string;
+  status: string;
+}
+
 export const useOrderTracking = (userId: string | undefined) => {
   const [orderUpdates, setOrderUpdates] = useState<OrderUpdate[]>([]);
   const { toast } = useToast();
@@ -28,8 +34,8 @@ export const useOrderTracking = (userId: string | undefined) => {
           filter: `user_id=eq.${userId}`
         },
         (payload) => {
-          const newOrder = payload.new as any;
-          const oldOrder = payload.old as any;
+          const newOrder = payload.new as OrderRow;
+          const oldOrder = payload.old as OrderRow;
 
           // Only notify if status changed
           if (newOrder.status !== oldOrder.status) {

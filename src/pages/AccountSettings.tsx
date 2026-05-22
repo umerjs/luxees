@@ -131,7 +131,7 @@ const AccountSettings = () => {
 
       await supabase.functions.invoke('check-otp-rate-limit', {
         body: { identifier: newEmail, otp_type: 'email_change', action: 'record' }
-      });
+      }).catch((err) => console.warn("Rate limit record failed", err));
 
       setPendingEmail(newEmail);
       setNeedsEmailVerification(true);
@@ -157,8 +157,8 @@ const AccountSettings = () => {
       if (error) throw error;
 
       await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: pendingEmail, otp_type: 'email_change', action: 'reset' }
-      });
+        body: { identifier: newEmail, otp_type: 'email_change', action: 'reset' }
+      }).catch((err) => console.warn("Rate limit reset failed", err));
 
       toast.success("Identity verified: Your email has been updated");
       setNeedsEmailVerification(false);
@@ -189,7 +189,7 @@ const AccountSettings = () => {
 
       await supabase.functions.invoke('check-otp-rate-limit', {
         body: { identifier: newPhone, otp_type: 'phone_change', action: 'record' }
-      });
+      }).catch((err) => console.warn("Rate limit record failed", err));
 
       setPendingPhone(newPhone);
       setNeedsPhoneVerification(true);

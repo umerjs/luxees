@@ -7,6 +7,8 @@ export const PENDING_OAUTH_REDIRECT_KEY = "luxees:pending-oauth-redirect";
 
 const INTERNAL_PATH_PATTERN = /^\/(?!\/)/;
 
+const AUTH_PATHS = ["/auth", "/admin/auth"];
+
 export function sanitizeRedirectPath(
   redirectPath: string | undefined | null,
 ): string | undefined {
@@ -22,7 +24,11 @@ export function sanitizeRedirectPath(
     if (parsed.origin !== window.location.origin) {
       return undefined;
     }
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    if (AUTH_PATHS.some((p) => path.startsWith(p))) {
+      return undefined;
+    }
+    return path;
   } catch {
     return undefined;
   }

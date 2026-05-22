@@ -240,7 +240,7 @@ const Products = () => {
                   priceRange={priceRange}
                   setPriceRange={setPriceRange}
                   availabilityFilter={availabilityFilter}
-                  setAvailabilityFilter={(value) => setAvailabilityFilter(value as any)}
+                  setAvailabilityFilter={setAvailabilityFilter}
                   selectedRatings={selectedRatings}
                   toggleRating={toggleRating}
                   selectedSizes={selectedSizes}

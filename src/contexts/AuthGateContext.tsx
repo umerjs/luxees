@@ -19,6 +19,8 @@ import {
 } from "@/lib/authGate";
 import { logger } from "@/lib/logger";
 
+const AUTH_GATE_PASSED_KEY = "auth_gate_passed";
+
 interface AuthGateContextValue {
   gateStatus: AuthGateStatus;
   isGateLoading: boolean;
@@ -35,7 +37,9 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   const [isGateLoading, setIsGateLoading] = useState(true);
   const lastBlockingGate = useRef<AuthGateStatus | null>(null);
   const resolvedForToken = useRef<string | null>(null);
-  const gateCache = useRef<{ token: string; gate: AuthGateStatus } | null>(null);
+  const gateCache = useRef<{ token: string; gate: AuthGateStatus } | null>(
+    null,
+  );
   const resolvingToken = useRef<string | null>(null);
   const emailVerifyHandled = useRef(false);
   const resolveInFlight = useRef(false);
@@ -51,61 +55,64 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ─── Pure resolver — NO side effects (no signOut, no email send) ───────────
-  const resolveGate = useCallback(async (currentSession: Session, force = false) => {
-    if (resolveInFlight.current && !force) return;
-    resolveInFlight.current = true;
+  const resolveGate = useCallback(
+    async (currentSession: Session, force = false) => {
+      if (resolveInFlight.current && !force) return;
+      resolveInFlight.current = true;
 
-    const reqId = ++resolveRequestId.current;
-    const token = currentSession.access_token;
-    resolvingToken.current = token;
-    setIsGateLoading(true);
-    setGateStatus("loading");
+      const reqId = ++resolveRequestId.current;
+      const token = currentSession.access_token;
+      resolvingToken.current = token;
+      setIsGateLoading(true);
+      setGateStatus("loading");
 
-    try {
-      const { data, errorMessage } = await invokeEdgeFunction<{
-        gate?: string;
-        success?: boolean;
-      }>("resolve-auth-gate", {
-        body: {},
-        session: currentSession,
-      });
+      try {
+        const { data, errorMessage } = await invokeEdgeFunction<{
+          gate?: string;
+          success?: boolean;
+        }>("resolve-auth-gate", {
+          body: {},
+          session: currentSession,
+        });
 
-      if (errorMessage) throw new Error(errorMessage);
+        if (errorMessage) throw new Error(errorMessage);
 
-      if (reqId !== resolveRequestId.current) return;
+        if (reqId !== resolveRequestId.current) return;
 
-      const gate = parseGateStatus(data?.gate);
+        const gate = parseGateStatus(data?.gate);
 
-      gateCache.current = { token, gate };
+        gateCache.current = { token, gate };
 
-      if (gateBlocks(gate)) {
-        lastBlockingGate.current = gate;
-      } else {
-        lastBlockingGate.current = null;
-        // Gate cleared — safe to reset so the side-effect fires again if
-        // the user ever hits email_verify in a future session.
-        emailVerifyHandled.current = false;
+        if (gateBlocks(gate)) {
+          lastBlockingGate.current = gate;
+        } else {
+          lastBlockingGate.current = null;
+          // Gate cleared — safe to reset so the side-effect fires again if
+          // the user ever hits email_verify in a future session.
+          emailVerifyHandled.current = false;
+        }
+
+        // Always mark resolved — prevents re-resolution on the same token.
+        resolvedForToken.current = token;
+        setGateStatus(gate);
+      } catch (err) {
+        if (reqId !== resolveRequestId.current) return;
+        logger.warn("resolve-auth-gate failed — failing closed", err);
+        gateCache.current = null;
+        lastBlockingGate.current = "email_verify";
+        // Do NOT set resolvedForToken — allows retry on next auth event.
+        // Do NOT call signOut here — the side-effect useEffect below handles it.
+        setGateStatus("email_verify");
+      } finally {
+        if (reqId === resolveRequestId.current) {
+          resolveInFlight.current = false;
+          resolvingToken.current = null;
+          setIsGateLoading(false);
+        }
       }
-
-      // Always mark resolved — prevents re-resolution on the same token.
-      resolvedForToken.current = token;
-      setGateStatus(gate);
-    } catch (err) {
-      if (reqId !== resolveRequestId.current) return;
-      logger.warn("resolve-auth-gate failed — failing closed", err);
-      gateCache.current = null;
-      lastBlockingGate.current = "email_verify";
-      // Do NOT set resolvedForToken — allows retry on next auth event.
-      // Do NOT call signOut here — the side-effect useEffect below handles it.
-      setGateStatus("email_verify");
-    } finally {
-      if (reqId === resolveRequestId.current) {
-        resolveInFlight.current = false;
-        resolvingToken.current = null;
-        setIsGateLoading(false);
-      }
-    }
-  }, []);
+    },
+    [],
+  );
 
   const refreshGate = useCallback(async () => {
     if (!session?.access_token) return;
@@ -147,6 +154,13 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
       );
   }, [gateStatus, session, session?.access_token]);
 
+  // ─── Persist gate-passed state across navigations ─────────────────────────
+  useEffect(() => {
+    if (gateStatus === "none") {
+      sessionStorage.setItem(AUTH_GATE_PASSED_KEY, "true");
+    }
+  }, [gateStatus]);
+
   // ─── Auth state change subscription ───────────────────────────────────────
   const runResolveIfNeeded = useCallback(
     (currentSession: Session) => {
@@ -181,6 +195,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
         resolvedForToken.current = null;
         gateCache.current = null;
         resolveInFlight.current = false;
+        sessionStorage.removeItem(AUTH_GATE_PASSED_KEY);
         // ✅ FIX: Do NOT reset emailVerifyHandled here.
         // The old code had: emailVerifyHandled.current = false
         // That reset caused the loop: every re-login re-triggered signOut.
@@ -229,7 +244,9 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   }, [authLoading, session, session?.access_token, runResolveIfNeeded]);
 
   return (
-    <AuthGateContext.Provider value={{ gateStatus, isGateLoading, refreshGate }}>
+    <AuthGateContext.Provider
+      value={{ gateStatus, isGateLoading, refreshGate }}
+    >
       {children}
     </AuthGateContext.Provider>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { localStorage, STORAGE_KEYS } from "@/lib/storage";
@@ -50,6 +50,18 @@ export const useCart = () => {
   const [loading, setLoading] = useState(true);
   const { user, isAuthenticated, isLoading } = useAuth();
   const userId = isAuthenticated && user ? user.id : null;
+  const lastCartOp = useRef<Promise<void>>(Promise.resolve());
+
+  const serializedCartOp = useCallback(async <T>(fn: () => Promise<T>): Promise<T> => {
+    const prev = lastCartOp.current;
+    let resolve: (value: T) => void;
+    let reject: (reason: unknown) => void;
+    const result = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+    lastCartOp.current = prev
+      .then(() => fn().then(resolve!, reject!), () => fn().then(resolve!, reject!))
+      .then(() => {}, () => {});
+    return result;
+  }, []);
 
   const fetchCartItems = useCallback(async (uid: string) => {
     try {
@@ -341,14 +353,14 @@ export const useCart = () => {
     variantId: string | null = null,
     quantity: number = 1
   ): Promise<boolean> => {
-    // Validate input
-    const validation = validateInput(cartItemSchema, { productId, variantId, quantity });
-    if (!validation.success) {
-      toast.error(validation.errors?.[0] || "Invalid input");
-      return false;
-    }
+    return serializedCartOp(async () => {
+      // Validate input
+      const validation = validateInput(cartItemSchema, { productId, variantId, quantity });
+      if (!validation.success) {
+        toast.error(validation.errors?.[0] || "Invalid input");
+        return false;
+      }
 
-    try {
       // Verify product exists and check stock
       const { data: product, error: productError } = await supabase
         .from("products")
@@ -448,12 +460,12 @@ export const useCart = () => {
       await fetchCartItems(userId);
       toast.success("Added to cart!");
       return true;
-    } catch (error) {
+    }).catch((error) => {
       logger.error("Error adding to cart", error);
       toast.error("Failed to add item to cart");
       return false;
-    }
-  }, [userId, fetchCartItems, loadGuestCart]);
+    });
+  }, [userId, fetchCartItems, loadGuestCart, serializedCartOp]);
 
   const updateQuantity = useCallback(async (cartItemId: string, quantity: number) => {
     if (quantity < 1 || quantity > 99) {
@@ -461,7 +473,7 @@ export const useCart = () => {
       return;
     }
 
-    try {
+    return serializedCartOp(async () => {
       // Guest user
       if (!userId && cartItemId.startsWith("guest_")) {
         const guestCart = getGuestCart();
@@ -521,14 +533,14 @@ export const useCart = () => {
 
       if (userId) await fetchCartItems(userId);
       toast.success("Quantity updated");
-    } catch (error) {
+    }).catch((error) => {
       logger.error("Error updating quantity", error);
       toast.error("Failed to update quantity");
-    }
-  }, [userId, fetchCartItems, loadGuestCart]);
+    });
+  }, [userId, fetchCartItems, loadGuestCart, serializedCartOp]);
 
   const removeFromCart = useCallback(async (cartItemId: string) => {
-    try {
+    return serializedCartOp(async () => {
       if (!userId && cartItemId.startsWith("guest_")) {
         const guestCart = getGuestCart();
         const index = parseInt(cartItemId.replace("guest_", ""), 10);
@@ -551,14 +563,14 @@ export const useCart = () => {
 
       if (userId) await fetchCartItems(userId);
       toast.success("Item removed");
-    } catch (error) {
+    }).catch((error) => {
       logger.error("Error removing from cart", error);
       toast.error("Failed to remove item");
-    }
-  }, [userId, fetchCartItems, loadGuestCart]);
+    });
+  }, [userId, fetchCartItems, loadGuestCart, serializedCartOp]);
 
   const clearCart = useCallback(async () => {
-    try {
+    return serializedCartOp(async () => {
       if (!userId) {
         clearGuestCart();
         setCartItems([]);
@@ -575,11 +587,11 @@ export const useCart = () => {
 
       setCartItems([]);
       toast.success("Cart cleared");
-    } catch (error) {
+    }).catch((error) => {
       logger.error("Error clearing cart", error);
       toast.error("Failed to clear cart");
-    }
-  }, [userId]);
+    });
+  }, [userId, serializedCartOp]);
 
   // Memoized computed values for better performance
   const cartCount = useMemo(() =>

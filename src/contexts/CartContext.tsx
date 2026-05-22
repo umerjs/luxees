@@ -606,7 +606,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         // stale closure value of cartItems.
         setCartItems(snapshotBeforeAdd);
 
-        toast.error("Failed to add item to cart");
+        toast.error(err instanceof Error ? err.message : "Failed to add item to cart");
         return false;
       } finally {
         // FIX 1: operationId is the same value declared above — cleanup always works.

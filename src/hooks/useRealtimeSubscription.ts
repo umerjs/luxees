@@ -55,7 +55,7 @@ export function useRealtimeSubscription({
     const channel = supabase.channel(`${channelName}:${instanceId.current}`);
     channelRef.current = channel;
 
-    channel.on("postgres_changes", filter as any, (payload) => {
+    channel.on("postgres_changes", filter, (payload) => {
       callbackRef.current(payload);
     });
 

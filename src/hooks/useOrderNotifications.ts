@@ -100,14 +100,20 @@ const showToastNotification = (status: string, orderNumber: string) => {
   }
 };
 
+interface NotificationOrderRow {
+  id: string;
+  order_number: string;
+  status: string;
+}
+
 export function useOrderNotifications() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const authReady = isAuthenticated && !!user && !isLoading;
 
   const handleOrderUpdateRef = useRef(
-    (payload: any) => {
-      const newOrder = payload.new as any;
-      const oldOrder = payload.old as any;
+    (payload: { new: NotificationOrderRow; old: NotificationOrderRow }) => {
+      const newOrder = payload.new;
+      const oldOrder = payload.old;
 
       if (newOrder.status !== oldOrder?.status) {
         showToastNotification(newOrder.status, newOrder.order_number);

@@ -11,6 +11,48 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { useAuth } from "@/contexts/AuthContext";
 
+const ADMIN_CACHE_KEY = "luxees:admin-verified";
+const ADMIN_CACHE_TTL = 5 * 60 * 1000;
+
+interface AdminCacheEntry {
+  userId: string;
+  isAdmin: boolean;
+  expiresAt: number;
+}
+
+function readAdminCache(): AdminCacheEntry | null {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_CACHE_KEY);
+    if (!raw) return null;
+    const entry = JSON.parse(raw) as AdminCacheEntry;
+    if (Date.now() > entry.expiresAt) {
+      sessionStorage.removeItem(ADMIN_CACHE_KEY);
+      return null;
+    }
+    return entry;
+  } catch {
+    sessionStorage.removeItem(ADMIN_CACHE_KEY);
+    return null;
+  }
+}
+
+function writeAdminCache(userId: string, isAdmin: boolean): void {
+  const entry: AdminCacheEntry = {
+    userId,
+    isAdmin,
+    expiresAt: Date.now() + ADMIN_CACHE_TTL,
+  };
+  try {
+    sessionStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(entry));
+  } catch {
+    // sessionStorage may be full or unavailable — cache is best-effort
+  }
+}
+
+function clearAdminCache(): void {
+  sessionStorage.removeItem(ADMIN_CACHE_KEY);
+}
+
 interface AdminAuthContextType {
   isAdmin: boolean;
   isLoading: boolean;
@@ -20,7 +62,7 @@ interface AdminAuthContextType {
 }
 
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(
-  undefined
+  undefined,
 );
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
@@ -32,7 +74,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const lastVerifiedUserId = useRef<string | null>(null);
   const verificationInProgress = useRef(false);
   const verificationRequestId = useRef(0);
 
@@ -43,13 +84,17 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       if (!authAuthenticated || !user) {
         setIsAdmin(false);
         setIsLoading(false);
-        lastVerifiedUserId.current = null;
+        clearAdminCache();
         return;
       }
 
-      if (!forceRefresh && lastVerifiedUserId.current === user.id) {
-        setIsLoading(false);
-        return;
+      if (!forceRefresh) {
+        const cached = readAdminCache();
+        if (cached && cached.userId === user.id) {
+          setIsAdmin(cached.isAdmin);
+          setIsLoading(false);
+          return;
+        }
       }
 
       verificationInProgress.current = true;
@@ -67,13 +112,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
         if (reqId !== verificationRequestId.current) return;
 
-        if (roleError) {
-          logger.error("Error checking admin role");
-          setIsAdmin(false);
-        } else {
-          setIsAdmin(!!userRoles);
-          lastVerifiedUserId.current = user.id;
-        }
+        const admin = !!userRoles && !roleError;
+        setIsAdmin(admin);
+        writeAdminCache(user.id, admin);
       } catch (error) {
         if (reqId !== verificationRequestId.current) return;
         logger.error("Admin verification error");
@@ -85,7 +126,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [user, authAuthenticated]
+    [user, authAuthenticated],
   );
 
   useEffect(() => {
@@ -97,7 +138,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     if (!authAuthenticated || !user) {
       setIsAdmin(false);
       setIsLoading(false);
-      lastVerifiedUserId.current = null;
+      clearAdminCache();
       return;
     }
 

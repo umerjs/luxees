@@ -8,6 +8,12 @@ import {
 } from "@/lib/authGate";
 import { PageLoader } from "@/components/PageLoader";
 
+const AUTH_GATE_PASSED_KEY = "auth_gate_passed";
+
+function isAuthPath(path: string): boolean {
+  return path.startsWith("/auth") || path.startsWith("/admin/auth");
+}
+
 export function AuthGateRoute() {
   const { session, isLoading: authLoading } = useAuth();
   const { gateStatus, isGateLoading } = useAuthGate();
@@ -18,12 +24,13 @@ export function AuthGateRoute() {
   }
 
   if (!session) {
-    return (
-      <Navigate
-        to={`/auth?redirect=${encodeURIComponent(location.pathname)}`}
-        replace
-      />
-    );
+    const target = `/auth?redirect=${encodeURIComponent(location.pathname)}`;
+    return <Navigate to={target} replace />;
+  }
+
+  const gatePassed = sessionStorage.getItem(AUTH_GATE_PASSED_KEY) === "true";
+  if (gatePassed) {
+    return <Outlet />;
   }
 
   if (gateBlocks(gateStatus)) {
@@ -32,7 +39,11 @@ export function AuthGateRoute() {
       redirect &&
       !isOnAuthGateScreen(location.pathname, location.search, gateStatus)
     ) {
-      return <Navigate to={redirect} replace />;
+      const currentPath = location.pathname + location.search;
+      const finalRedirect = isAuthPath(currentPath)
+        ? redirect
+        : `${redirect}&redirect=${encodeURIComponent(location.pathname)}`;
+      return <Navigate to={finalRedirect} replace />;
     }
   }
 
