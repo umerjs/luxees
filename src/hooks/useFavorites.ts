@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { RealtimeChannel } from "@supabase/supabase-js";
 import { useAuth } from "@/contexts/AuthContext";
+import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { logger } from "@/lib/logger";
 import { uuidSchema } from "@/lib/validation/schemas";
 import { trackAddToWishlist, formatProduct } from "@/lib/analytics";
@@ -17,16 +17,13 @@ interface Favorite {
 export const useFavorites = () => {
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isOptimistic, setIsOptimistic] = useState(false);
   const { user, isAuthenticated, isLoading } = useAuth();
-  const channelRef = useCallback((node: RealtimeChannel | null) => {
-    if (node) {
-      // Keep reference if needed
-    }
-  }, []);
+
+  const authReady = isAuthenticated && !!user && !isLoading;
 
   const fetchFavorites = useCallback(async (uid: string) => {
     try {
-      // Don't set loading true here to avoid flickering on re-fetch
       const { data, error } = await supabase
         .from("favorites")
         .select("*")
@@ -47,180 +44,152 @@ export const useFavorites = () => {
   }, []);
 
   useEffect(() => {
-    let channel: RealtimeChannel | null = null;
-    let mounted = true;
+    if (isLoading) return;
 
-    const initializeFavorites = async () => {
-      if (isLoading) return;
-
-      if (isAuthenticated && user) {
-        // Initial fetch
-        if (mounted) {
-          await fetchFavorites(user.id);
-        }
-
-        // Realtime subscription — use unique channel name to avoid "already subscribed" errors
-        // when the effect re-runs before the previous channel is fully cleaned up
-        const channelName = `favorites-changes-${user.id}-${Date.now()}`;
-        channel = supabase
-          .channel(channelName)
-          .on(
-            'postgres_changes',
-            {
-              event: '*',
-              schema: 'public',
-              table: 'favorites',
-              filter: `user_id=eq.${user.id}`
-            },
-            (payload) => {
-              if (!mounted) return;
-
-              if (payload.eventType === 'INSERT') {
-                const newFav = payload.new as Favorite;
-                setFavorites(prev => {
-                  if (prev.some(f => f.product_id === newFav.product_id)) return prev;
-                  return [newFav, ...prev];
-                });
-              } else if (payload.eventType === 'DELETE' && payload.old?.id) {
-                setFavorites(prev => prev.filter(fav => fav.id !== payload.old.id));
-              }
-            }
-          )
-          .subscribe();
-      } else {
-        if (mounted) {
-          setFavorites([]);
-          setLoading(false);
-        }
-      }
-    };
-
-    initializeFavorites();
-
-    return () => {
-      mounted = false;
-      if (channel) {
-        supabase.removeChannel(channel);
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, user?.id, isLoading, fetchFavorites]);
-
-  const isFavorite = useCallback((productId: string): boolean => {
-    return favorites.some(fav => fav.product_id === productId);
-  }, [favorites]);
-
-  const addFavorite = useCallback(async (productId: string): Promise<boolean> => {
-    if (!isAuthenticated || !user) {
-      toast.error("Please login to add favorites");
-      return false;
+    if (authReady && user) {
+      fetchFavorites(user.id);
+    } else {
+      setFavorites([]);
+      setLoading(false);
     }
+  }, [authReady, isLoading, user, fetchFavorites]);
 
-    // Validation
-    const validation = uuidSchema.safeParse(productId);
-    if (!validation.success) {
-      toast.error("Invalid product ID");
-      return false;
-    }
+  useRealtimeSubscription({
+    channelName: `favorites:${user?.id ?? "none"}`,
+    enabled: authReady,
+    filter: {
+      event: "*",
+      schema: "public",
+      table: "favorites",
+      filter: `user_id=eq.${user!.id}`,
+    },
+    callback: (payload) => {
+      if (payload.eventType === "INSERT") {
+        const newFav = payload.new as Favorite;
+        setFavorites((prev) => {
+          if (prev.some((f) => f.product_id === newFav.product_id)) return prev;
+          return [newFav, ...prev];
+        });
+      } else if (payload.eventType === "DELETE" && payload.old?.id) {
+        setFavorites((prev) => prev.filter((fav) => fav.id !== payload.old.id));
+      }
+    },
+  });
 
-    // Optimistic Update
-    const tempId = crypto.randomUUID();
-    const optimisticFavorite: Favorite = {
-      id: tempId,
-      user_id: user.id,
-      product_id: productId,
-      created_at: new Date().toISOString()
-    };
+  const isFavorite = useCallback(
+    (productId: string): boolean => {
+      return favorites.some((fav) => fav.product_id === productId);
+    },
+    [favorites]
+  );
 
-    setIsOptimistic(true);
-    setFavorites(prev => [optimisticFavorite, ...prev]);
-    toast.success("Added to wishlist");
-
-    try {
-      const { error } = await supabase
-        .from("favorites")
-        .insert({ user_id: user.id, product_id: productId });
-
-      if (error) {
-        // Revert optimistic update
-        setFavorites(prev => prev.filter(f => f.id !== tempId));
-
-        if (error.code === '23505') {
-          // It was actually already there, so we might want to fetch to sync
-          await fetchFavorites(user.id);
-          return true;
-        }
-        throw error;
+  const addFavorite = useCallback(
+    async (productId: string): Promise<boolean> => {
+      if (!isAuthenticated || !user) {
+        toast.error("Please login to add favorites");
+        return false;
       }
 
-      // Track add to wishlist event
+      const validation = uuidSchema.safeParse(productId);
+      if (!validation.success) {
+        toast.error("Invalid product ID");
+        return false;
+      }
+
+      const tempId = crypto.randomUUID();
+      const optimisticFavorite: Favorite = {
+        id: tempId,
+        user_id: user.id,
+        product_id: productId,
+        created_at: new Date().toISOString(),
+      };
+
+      setIsOptimistic(true);
+      setFavorites((prev) => [optimisticFavorite, ...prev]);
+      toast.success("Added to wishlist");
+
       try {
-        const { data: productData } = await supabase
-          .from('products')
-          .select('id, name, price, category')
-          .eq('id', productId)
-          .single();
+        const { error } = await supabase
+          .from("favorites")
+          .insert({ user_id: user.id, product_id: productId });
 
-        if (productData) {
-          const product = formatProduct(productData, 1);
-          trackAddToWishlist(product, productData.price);
+        if (error) {
+          setFavorites((prev) => prev.filter((f) => f.id !== tempId));
+
+          if (error.code === "23505") {
+            await fetchFavorites(user.id);
+            return true;
+          }
+          throw error;
         }
-      } catch (err) {
-        // Don't fail the whole operation if analytics fails
-        logger.error('Failed to track wishlist addition', err);
+
+        try {
+          const { data: productData } = await supabase
+            .from("products")
+            .select("id, name, price, category")
+            .eq("id", productId)
+            .single();
+
+          if (productData) {
+            const product = formatProduct(productData, 1);
+            trackAddToWishlist(product, productData.price);
+          }
+        } catch (err) {
+          logger.error("Failed to track wishlist addition", err);
+        }
+
+        return true;
+      } catch (error) {
+        setFavorites((prev) => prev.filter((f) => f.id !== tempId));
+        logger.error("Error adding favorite", error);
+        toast.error("Failed to add to wishlist");
+        return false;
+      } finally {
+        setIsOptimistic(false);
+      }
+    },
+    [isAuthenticated, user, fetchFavorites]
+  );
+
+  const removeFavorite = useCallback(
+    async (productId: string): Promise<boolean> => {
+      if (!isAuthenticated || !user) {
+        toast.error("Please login");
+        return false;
       }
 
-      return true;
-    } catch (error) {
-      // Revert optimistic update
-      setFavorites(prev => prev.filter(f => f.id !== tempId));
-      logger.error("Error adding favorite", error);
-      toast.error("Failed to add to wishlist");
-      return false;
-    } finally {
-      setIsOptimistic(false);
-    }
-  }, [isAuthenticated, user, fetchFavorites]);
+      const previousFavorites = [...favorites];
 
-  const removeFavorite = useCallback(async (productId: string): Promise<boolean> => {
-    if (!isAuthenticated || !user) {
-      toast.error("Please login");
-      return false;
-    }
+      setFavorites((prev) => prev.filter((fav) => fav.product_id !== productId));
+      toast.success("Removed from wishlist");
 
-    // Snapshot for rollback
-    const previousFavorites = [...favorites];
+      try {
+        const { error } = await supabase
+          .from("favorites")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("product_id", productId);
 
-    // Optimistic Update
-    setFavorites(prev => prev.filter(fav => fav.product_id !== productId));
-    toast.success("Removed from wishlist");
+        if (error) throw error;
+        return true;
+      } catch (error) {
+        setFavorites(previousFavorites);
+        logger.error("Error removing favorite", error);
+        toast.error("Failed to remove from wishlist");
+        return false;
+      }
+    },
+    [isAuthenticated, user, favorites]
+  );
 
-    try {
-      const { error } = await supabase
-        .from("favorites")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("product_id", productId);
-
-      if (error) throw error;
-      return true;
-    } catch (error) {
-      // Revert optimistic update
-      setFavorites(previousFavorites);
-      logger.error("Error removing favorite", error);
-      toast.error("Failed to remove from wishlist");
-      return false;
-    }
-  }, [isAuthenticated, user, favorites]);
-
-  const toggleFavorite = useCallback(async (productId: string): Promise<boolean> => {
-    return isFavorite(productId)
-      ? removeFavorite(productId)
-      : addFavorite(productId);
-  }, [isFavorite, removeFavorite, addFavorite]);
-
-  // State to track if an optimistic update is happening (optional, but good for debugging)
-  const [isOptimistic, setIsOptimistic] = useState(false);
+  const toggleFavorite = useCallback(
+    async (productId: string): Promise<boolean> => {
+      return isFavorite(productId)
+        ? removeFavorite(productId)
+        : addFavorite(productId);
+    },
+    [isFavorite, removeFavorite, addFavorite]
+  );
 
   return {
     favorites,
@@ -230,6 +199,6 @@ export const useFavorites = () => {
     removeFavorite,
     toggleFavorite,
     favoriteCount: favorites.length,
-    refetch: user ? () => fetchFavorites(user.id) : () => { },
+    refetch: user ? () => fetchFavorites(user.id) : () => {},
   };
 };

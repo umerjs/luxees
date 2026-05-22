@@ -1,8 +1,8 @@
-import { useEffect, useCallback, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { toast } from "sonner";
-import { RealtimeChannel, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 const STATUS_MESSAGES: Record<
   string,
@@ -101,108 +101,86 @@ const showToastNotification = (status: string, orderNumber: string) => {
 };
 
 export function useOrderNotifications() {
-  const { user, isAuthenticated } = useAuth();
-  const channelsRef = useRef<RealtimeChannel[]>([]);
-  const handleOrderUpdateRef = useRef<((payload: RealtimePostgresChangesPayload<any>) => void) | null>(null);
-  const handleNotificationRef = useRef<((payload: RealtimePostgresChangesPayload<any>) => void) | null>(null);
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const authReady = isAuthenticated && !!user && !isLoading;
 
-  const handleOrderUpdate = useCallback((payload: RealtimePostgresChangesPayload<any>) => {
-    const newOrder = payload.new as any;
-    const oldOrder = payload.old as any;
+  const handleOrderUpdateRef = useRef(
+    (payload: any) => {
+      const newOrder = payload.new as any;
+      const oldOrder = payload.old as any;
 
-    if (newOrder.status !== oldOrder?.status) {
-      showToastNotification(newOrder.status, newOrder.order_number);
-      const config = STATUS_MESSAGES[newOrder.status];
-      if (config) {
-        showBrowserNotification(config.title, config.message(newOrder.order_number));
+      if (newOrder.status !== oldOrder?.status) {
+        showToastNotification(newOrder.status, newOrder.order_number);
+        const config = STATUS_MESSAGES[newOrder.status];
+        if (config) {
+          showBrowserNotification(
+            config.title,
+            config.message(newOrder.order_number)
+          );
+        }
       }
     }
-  }, []);
+  );
 
-  const handleNotification = useCallback((payload: RealtimePostgresChangesPayload<any>) => {
-    const notification = payload.new as { title: string; message: string; type: string };
+  const handleNotificationRef = useRef(
+    (payload: any) => {
+      const notification = payload.new as {
+        title: string;
+        message: string;
+        type: string;
+      };
 
-    switch (notification.type) {
-      case "payment_failed":
-        toast.error(notification.message, {
-          description: notification.title,
-          duration: 8000,
-        });
-        break;
-      case "dispute_created":
-        toast.warning(notification.message, {
-          description: notification.title,
-          duration: 8000,
-        });
-        break;
-      default:
-        toast.info(notification.message, {
-          description: notification.title,
-          duration: 5000,
-        });
+      switch (notification.type) {
+        case "payment_failed":
+          toast.error(notification.message, {
+            description: notification.title,
+            duration: 8000,
+          });
+          break;
+        case "dispute_created":
+          toast.warning(notification.message, {
+            description: notification.title,
+            duration: 8000,
+          });
+          break;
+        default:
+          toast.info(notification.message, {
+            description: notification.title,
+            duration: 5000,
+          });
+      }
+
+      showBrowserNotification(notification.title, notification.message);
     }
+  );
 
-    showBrowserNotification(notification.title, notification.message);
-  }, []);
+  useRealtimeSubscription({
+    channelName: `orders:${user?.id ?? "none"}`,
+    enabled: authReady,
+    filter: {
+      event: "UPDATE",
+      schema: "public",
+      table: "orders",
+      filter: `user_id=eq.${user!.id}`,
+    },
+    callback: (payload) => {
+      handleOrderUpdateRef.current(payload);
+    },
+  });
 
-  useEffect(() => {
-    handleOrderUpdateRef.current = handleOrderUpdate;
-  }, [handleOrderUpdate]);
-
-  useEffect(() => {
-    handleNotificationRef.current = handleNotification;
-  }, [handleNotification]);
-
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id) {
-      return;
-    }
-
-    const orderChannel = supabase
-      .channel(`orders:${user.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          handleOrderUpdateRef.current?.(payload);
-        }
-      )
-      .subscribe((status) => {
-        console.log("Orders subscription status:", status);
-      });
-
-    const notificationChannel = supabase
-      .channel(`notifications:${user.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          handleNotificationRef.current?.(payload);
-        }
-      )
-      .subscribe((status) => {
-        console.log("Notifications subscription status:", status);
-      });
-
-    channelsRef.current = [orderChannel, notificationChannel];
-
-    return () => {
-      channelsRef.current.forEach((channel) => {
-        supabase.removeChannel(channel);
-      });
-      channelsRef.current = [];
-    };
-  }, [isAuthenticated, user?.id]);
+  useRealtimeSubscription({
+    channelName: `notifications:${user?.id ?? "none"}`,
+    enabled: authReady,
+    filter: {
+      event: "INSERT",
+      schema: "public",
+      table: "notifications",
+      filter: `user_id=eq.${user!.id}`,
+    },
+    callback: (payload) => {
+      handleNotificationRef.current(payload);
+    },
+  });
 
   return {
     requestPermission: requestNotificationPermission,

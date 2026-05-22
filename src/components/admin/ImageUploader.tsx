@@ -1,6 +1,13 @@
 import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Upload, X, Star, GripVertical, AlertCircle, Loader2 } from "lucide-react";
+import {
+  Upload,
+  X,
+  Star,
+  GripVertical,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { IMAGE_UPLOAD } from "@/lib/constants";
@@ -27,15 +34,11 @@ const STORAGE_BUCKET = "product-images";
 const STORAGE_PATH = "products";
 
 function sanitizeFileName(name: string): string {
-  return name
-    .replace(/[^a-zA-Z0-9._-]/g, "_")
-    .substring(0, 100);
+  return name.replace(/[^a-zA-Z0-9._-]/g, "_").substring(0, 100);
 }
 
 function extractPublicUrl(filePath: string): string {
-  const { data } = supabase.storage
-    .from(STORAGE_BUCKET)
-    .getPublicUrl(filePath);
+  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
   return data.publicUrl;
 }
 
@@ -44,17 +47,17 @@ function getFilePathFromUrl(url: string): string | null {
     const urlObj = new URL(url);
     const pathParts = urlObj.pathname.split("/");
     const bucketIndex = pathParts.findIndex(
-      (p) => p === STORAGE_BUCKET || p === "object"
+      (p) => p === STORAGE_BUCKET || p === "object",
     );
     if (bucketIndex === -1) return null;
     const objectIndex = pathParts.findIndex(
-      (p, i) => i > bucketIndex && p === STORAGE_BUCKET
+      (p, i) => i > bucketIndex && p === STORAGE_BUCKET,
     );
     if (objectIndex !== -1) {
       return pathParts.slice(objectIndex + 1).join("/");
     }
     const publicIndex = pathParts.findIndex(
-      (p, i) => i > bucketIndex && p === "public"
+      (p, i) => i > bucketIndex && p === "public",
     );
     if (publicIndex !== -1) {
       return pathParts.slice(publicIndex + 2).join("/");
@@ -105,7 +108,9 @@ export function ImageUploader({
       for (let i = 0; i < totalFiles; i++) {
         const file = filesToUpload[i];
 
-        if (!IMAGE_UPLOAD.ALLOWED_TYPES.includes(file.type)) {
+        if (
+          !(IMAGE_UPLOAD.ALLOWED_TYPES as readonly string[]).includes(file.type)
+        ) {
           newImages.push({
             image_url: URL.createObjectURL(file),
             alt_text: file.name.replace(/\.[^/.]+$/, ""),
@@ -203,7 +208,7 @@ export function ImageUploader({
         fileInputRef.current.value = "";
       }
     },
-    [images, maxFiles, disabled, onChange]
+    [images, maxFiles, disabled, onChange],
   );
 
   const removeImage = useCallback(
@@ -231,7 +236,7 @@ export function ImageUploader({
       }
       onChange(newImages);
     },
-    [images, onChange]
+    [images, onChange],
   );
 
   const setMainImage = useCallback(
@@ -242,7 +247,7 @@ export function ImageUploader({
       }));
       onChange(newImages);
     },
-    [images, onChange]
+    [images, onChange],
   );
 
   const retryUpload = useCallback(
@@ -256,7 +261,11 @@ export function ImageUploader({
       const filePath = `${STORAGE_PATH}/${fileName}`;
 
       const newImages = [...images];
-      newImages[index] = { ...newImages[index], uploadError: undefined, uploadProgress: 0 };
+      newImages[index] = {
+        ...newImages[index],
+        uploadError: undefined,
+        uploadProgress: 0,
+      };
       onChange(newImages);
 
       try {
@@ -267,7 +276,10 @@ export function ImageUploader({
           });
 
         if (uploadError) {
-          newImages[index] = { ...newImages[index], uploadError: uploadError.message };
+          newImages[index] = {
+            ...newImages[index],
+            uploadError: uploadError.message,
+          };
           onChange([...newImages]);
           return;
         }
@@ -295,20 +307,19 @@ export function ImageUploader({
         onChange([...newImages]);
       }
     },
-    [images, onChange]
+    [images, onChange],
   );
 
-  const handleDragStart = useCallback(
-    (e: React.DragEvent, index: number) => {
-      if (!isFiniteNumber(index)) return;
-      setDraggedIndex(index);
-      e.dataTransfer.effectAllowed = "move";
-      try {
-        e.dataTransfer.setData("text/plain", String(index));
-      } catch {}
-    },
-    []
-  );
+  const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
+    if (!isFiniteNumber(index)) return;
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+    try {
+      e.dataTransfer.setData("text/plain", String(index));
+    } catch {
+      // Some browsers may not support setData during drag
+    }
+  }, []);
 
   const handleDragOver = useCallback(
     (e: React.DragEvent, index: number) => {
@@ -318,7 +329,7 @@ export function ImageUploader({
       if (draggedIndex === null || !isFiniteNumber(draggedIndex)) return;
       setDragOverIndex(index);
     },
-    [draggedIndex]
+    [draggedIndex],
   );
 
   const handleDrop = useCallback(
@@ -326,7 +337,11 @@ export function ImageUploader({
       e.preventDefault();
       e.stopPropagation();
 
-      if (draggedIndex === null || !isFiniteNumber(draggedIndex) || !isFiniteNumber(index)) {
+      if (
+        draggedIndex === null ||
+        !isFiniteNumber(draggedIndex) ||
+        !isFiniteNumber(index)
+      ) {
         setDraggedIndex(null);
         setDragOverIndex(null);
         return;
@@ -350,7 +365,7 @@ export function ImageUploader({
       setDragOverIndex(null);
       onChange(reordered);
     },
-    [draggedIndex, images, onChange]
+    [draggedIndex, images, onChange],
   );
 
   const handleDragEnd = useCallback(() => {
@@ -379,7 +394,7 @@ export function ImageUploader({
         handleUploadFiles(e.dataTransfer.files);
       }
     },
-    [handleUploadFiles]
+    [handleUploadFiles],
   );
 
   return (
@@ -409,9 +424,9 @@ export function ImageUploader({
                 draggedIndex === index
                   ? "border-primary shadow-lg scale-105 opacity-50"
                   : dragOverIndex === index
-                  ? "border-primary/70 shadow-md"
-                  : "border-border/50 hover:border-primary/50",
-                image.uploadError && "border-destructive/50"
+                    ? "border-primary/70 shadow-md"
+                    : "border-border/50 hover:border-primary/50",
+                image.uploadError && "border-destructive/50",
               )}
             >
               <div className="flex-shrink-0 text-muted-foreground">
@@ -505,7 +520,7 @@ export function ImageUploader({
           isDragOverZone
             ? "border-primary bg-primary/5 scale-[1.02]"
             : "border-border hover:border-primary/50 hover:bg-muted/30",
-          disabled && "opacity-50 pointer-events-none"
+          disabled && "opacity-50 pointer-events-none",
         )}
       >
         <input
@@ -516,16 +531,18 @@ export function ImageUploader({
           onChange={(e) => handleUploadFiles(e.target.files)}
           className="hidden"
         />
-        <Upload className={cn(
-          "h-12 w-12 mx-auto mb-3 transition-colors",
-          isDragOverZone ? "text-primary" : "text-muted-foreground"
-        )} />
+        <Upload
+          className={cn(
+            "h-12 w-12 mx-auto mb-3 transition-colors",
+            isDragOverZone ? "text-primary" : "text-muted-foreground",
+          )}
+        />
         <p className="text-sm text-muted-foreground mb-2">
           {isDragOverZone
             ? "Drop files here"
             : images.length === 0
-            ? "No images uploaded yet"
-            : "Add more images"}
+              ? "No images uploaded yet"
+              : "Add more images"}
         </p>
         <p className="text-xs text-muted-foreground mb-4">
           Drag & drop or click to browse
@@ -550,7 +567,9 @@ export function ImageUploader({
           ) : (
             <>
               <Upload className="h-4 w-4" />
-              {images.length >= maxFiles ? "Max files reached" : "Upload Images"}
+              {images.length >= maxFiles
+                ? "Max files reached"
+                : "Upload Images"}
             </>
           )}
         </Button>
