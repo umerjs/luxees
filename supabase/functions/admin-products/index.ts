@@ -40,7 +40,9 @@ const UpdateProductSchema = ProductSchema.partial();
 
 const ProductImageSchema = z.object({
   image_url: z.string().min(1),
+  storage_path: z.string().optional().default(""),
   alt_text: z.string().optional().default(""),
+  sort_order: z.number().int().nonnegative().optional().default(0),
   position: z.number().int().nonnegative().optional().default(0),
   is_main: z.boolean().optional().default(false),
 });

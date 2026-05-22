@@ -8,22 +8,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { LuxurySelect } from "@/components/ui/LuxurySelect";
-import { ImageUploader, UploadedImage } from "@/components/admin/ImageUploader";
+import { ImageUploadManager, type UploadedImage } from "@/components/admin/ImageUploadManager";
+import { useCreateProduct, useUpdateProduct } from "@/hooks/useAdminProducts";
+import type { Product } from "@/types/product";
 import { z } from "zod";
-
-type Product = {
-  id?: string;
-  name: string;
-  description: string | null;
-  price: number;
-  sale_price?: number | null;
-  category: string;
-  stock: number;
-  image_url?: string | null;
-  is_featured?: boolean;
-  is_new_arrival?: boolean;
-  stripe_enabled?: boolean;
-};
 
 type ProductDialogProps = {
   open: boolean;
@@ -36,6 +24,7 @@ const productFormSchema = z.object({
   name: z.string().min(1, "Product name is required").max(255),
   description: z.string().max(5000).nullable().optional(),
   price: z.number().positive("Price must be greater than 0"),
+  slug: z.string().min(1, "Slug is required").max(255),
   category: z.string().min(1, "Category is required"),
   stock: z.number().int().nonnegative("Stock cannot be negative"),
   sale_price: z.number().nonnegative().nullable().optional(),
@@ -44,17 +33,28 @@ const productFormSchema = z.object({
   stripe_enabled: z.boolean().optional(),
 });
 
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .substring(0, 255);
+}
+
 export function ProductDialog({ open, onOpenChange, product, onSuccess }: ProductDialogProps) {
   const { toast } = useToast();
+  const createMutation = useCreateProduct();
+  const updateMutation = useUpdateProduct();
+
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState<Product>({
+  const [formData, setFormData] = useState({
     name: "",
-    description: null,
+    slug: "",
+    description: null as string | null,
     price: 0,
-    sale_price: null,
+    sale_price: null as number | null,
     category: "",
     stock: 0,
-    image_url: null,
     is_featured: false,
     is_new_arrival: false,
     stripe_enabled: false,
@@ -66,17 +66,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
   useEffect(() => {
     const loadCategories = async () => {
-      try {
-        const { data, error } = await supabase
-          .from("categories")
-          .select("id, name, slug")
-          .eq("active", true)
-          .order("name", { ascending: true });
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, name, slug")
+        .eq("active", true)
+        .order("name", { ascending: true });
 
-        if (error) throw error;
-        setCategories(data || []);
-      } catch (error) {
-        console.error("Failed to load categories:", error);
+      if (!error && data) {
+        setCategories(data);
       }
     };
 
@@ -86,12 +83,12 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
   const resetForm = useCallback(() => {
     setFormData({
       name: "",
+      slug: "",
       description: null,
       price: 0,
       sale_price: null,
       category: "",
       stock: 0,
-      image_url: null,
       is_featured: false,
       is_new_arrival: false,
       stripe_enabled: false,
@@ -106,24 +103,37 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       .from("product_images")
       .select("*")
       .eq("product_id", productId)
-      .order("position", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
 
     if (!error && data) {
       setProductImages(
-        data.map((img: any) => ({
+        data.map((img) => ({
           id: img.id,
           image_url: img.image_url,
+          storage_path: img.storage_path ?? "",
           alt_text: img.alt_text,
-          position: img.position,
+          sort_order: img.sort_order,
           is_main: img.is_main ?? false,
-        }))
+        })),
       );
     }
   };
 
   useEffect(() => {
     if (product?.id) {
-      setFormData(product);
+      setFormData({
+        name: product.name,
+        slug: product.slug,
+        description: product.description,
+        price: Number(product.price),
+        sale_price: product.sale_price ? Number(product.sale_price) : null,
+        category: product.category,
+        stock: product.stock,
+        is_featured: product.is_featured ?? false,
+        is_new_arrival: product.is_new_arrival ?? false,
+        stripe_enabled: product.stripe_enabled ?? false,
+      });
       fetchProductImages(product.id);
     } else {
       resetForm();
@@ -136,6 +146,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     }
   }, [open, resetForm]);
 
+  const handleNameChange = (name: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      name,
+      slug: product?.id ? prev.slug : slugify(name),
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -147,7 +165,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     const validationResult = productFormSchema.safeParse(formData);
     if (!validationResult.success) {
       const errors: Record<string, string> = {};
-      validationResult.error.issues.forEach(issue => {
+      validationResult.error.issues.forEach((issue) => {
         const path = issue.path.join(".");
         if (!errors[path]) errors[path] = issue.message;
       });
@@ -188,38 +206,75 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
     try {
       const mainImage = productImages.find((img) => img.is_main);
-      const mainImageUrl = mainImage?.image_url || productImages[0]?.image_url || "";
+      const mainImageUrl = mainImage?.image_url || productImages[0]?.image_url || null;
+
       const imagesPayload = productImages.map((img) => ({
         image_url: img.image_url,
+        storage_path: img.storage_path ?? "",
         alt_text: img.alt_text || "",
-        position: img.position ?? 0,
+        sort_order: img.sort_order ?? 0,
         is_main: img.is_main ?? false,
       }));
 
-      const { data, error } = await supabase.functions.invoke("admin-products", {
-        body: product?.id
-          ? { action: "update", id: product.id, ...formData, image_url: mainImageUrl, images: imagesPayload }
-          : { action: "create", ...formData, image_url: mainImageUrl, images: imagesPayload },
-      });
+      if (product?.id) {
+        await updateMutation.mutateAsync({
+          id: product.id,
+          ...formData,
+          main_image: mainImageUrl,
+        });
 
-      if (error) throw error;
+        const { error: delError } = await supabase
+          .from("product_images")
+          .delete()
+          .eq("product_id", product.id);
 
-      if (!data?.success) {
-        throw new Error(data?.error || "Failed to save product");
+        if (delError) throw delError;
+
+        if (imagesPayload.length > 0) {
+          const { error: imgError } = await supabase.from("product_images").insert(
+            imagesPayload.map((img) => ({
+              product_id: product.id,
+              ...img,
+            })),
+          );
+
+          if (imgError) throw imgError;
+        }
+
+        toast({
+          title: "Success",
+          description: "Product updated successfully",
+        });
+      } else {
+        const newProduct = await createMutation.mutateAsync({
+          ...formData,
+          main_image: mainImageUrl,
+        });
+
+        if (imagesPayload.length > 0 && newProduct?.id) {
+          const { error: imgError } = await supabase.from("product_images").insert(
+            imagesPayload.map((img) => ({
+              product_id: newProduct.id,
+              ...img,
+            })),
+          );
+
+          if (imgError) throw imgError;
+        }
+
+        toast({
+          title: "Success",
+          description: "Product created successfully",
+        });
       }
-
-      toast({
-        title: "Success",
-        description: `Product ${product?.id ? "updated" : "created"} successfully`,
-      });
 
       onSuccess();
       onOpenChange(false);
-    } catch (error: any) {
-      console.error("Error saving product:", error);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to save product";
       toast({
         title: "Error",
-        description: error.message || "Failed to save product",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -228,12 +283,12 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     }
   };
 
-  const setField = useCallback(<K extends keyof Product>(key: K, value: Product[K]) => {
+  const setField = useCallback(<K extends keyof typeof formData>(key: K, value: (typeof formData)[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if (fieldErrors[key as string]) {
+    if (fieldErrors[key]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
-        delete next[key as string];
+        delete next[key];
         return next;
       });
     }
@@ -254,11 +309,23 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
             <Input
               id="name"
               value={formData.name}
-              onChange={(e) => setField("name", e.target.value)}
+              onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Enter product name"
               required
             />
             {fieldErrors.name && <p className="text-xs text-destructive">{fieldErrors.name}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="slug">Slug *</Label>
+            <Input
+              id="slug"
+              value={formData.slug}
+              onChange={(e) => setField("slug", e.target.value)}
+              placeholder="product-url-slug"
+              required
+            />
+            {fieldErrors.slug && <p className="text-xs text-destructive">{fieldErrors.slug}</p>}
           </div>
 
           <div className="space-y-2">
@@ -344,12 +411,13 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
           <div className="space-y-4 mt-6">
             <div className="flex items-center justify-between">
               <Label className="text-lg font-semibold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                Product Images {productImages.length === 0 && "*"}
+                Product Images
               </Label>
             </div>
-            <ImageUploader
+            <ImageUploadManager
               images={productImages}
               onChange={setProductImages}
+              productId={product?.id || null}
               maxFiles={20}
             />
           </div>

@@ -1,4 +1,3 @@
-// src/pages/AdminProducts.tsx
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -34,7 +33,25 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Plus, Edit, Trash2, X, ChevronDown, Loader2, Upload, Download, Eye, EyeOff, Package2, Star, Sparkles } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  X,
+  ChevronDown,
+  Loader2,
+  Upload,
+  Download,
+  Eye,
+  EyeOff,
+  Package2,
+  Star,
+  Sparkles,
+  RefreshCw,
+  AlertCircle,
+  ImageIcon,
+} from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -42,25 +59,12 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/layouts/AdminLayout";
 import { TableSkeleton } from "@/components/admin/TableSkeleton";
 import { ProductDialog } from "@/components/admin/ProductDialog";
-import { useRealtimeInventory } from "@/hooks/useRealtimeInventory";
+import { useProductRealtime } from "@/hooks/useProductRealtime";
+import { useAdminProducts, useDeleteProduct } from "@/hooks/useAdminProducts";
+import { useSetMainImage } from "@/hooks/useAdminProducts";
 import { parseCSV, importProducts } from "@/lib/csvImport";
 import { LuxurySelect } from "@/components/ui/LuxurySelect";
-
-type Product = {
-  id: string;
-  name: string;
-  description: string | null;
-  price: number;
-  sale_price: number | null;
-  category: string;
-  stock: number;
-  image_url: string | null;
-  // Derived flags from is_featured / is_new_arrival in DB
-  is_featured: boolean;
-  is_new_arrival: boolean;
-  stripe_enabled: boolean;
-  created_at: string;
-};
+import type { Product } from "@/types/product";
 
 type Category = { id: string; name: string; slug: string };
 
@@ -76,7 +80,6 @@ const AdminProducts = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // UI state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -87,7 +90,6 @@ const AdminProducts = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // Filter state
   const [filters, setFilters] = useState<Filters>({
     search: "",
     category: "all",
@@ -96,137 +98,42 @@ const AdminProducts = () => {
     sortBy: "newest",
   });
 
-  // Fetch categories (static, small)
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
       const { data } = await supabase.from("categories").select("id, name, slug").order("name");
       return data || [];
     },
+    staleTime: 10 * 60 * 1000,
   });
 
-  // Main products query (server-side)
   const {
     data: queryData,
     isLoading,
     error,
-  } = useQuery({
-    queryKey: ["products", currentPage, filters],
-    queryFn: async (): Promise<{ products: Product[]; total: number }> => {
-      let q = supabase
-        .from("products")
-        .select("*", { count: "exact" });
-
-      if (filters.search) {
-        q = q.or(`name.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
-      }
-
-      if (filters.category !== "all") {
-        q = q.eq("category", filters.category);
-      }
-
-      // Price range
-      if (filters.priceRange !== "all") {
-        const [min, max] = filters.priceRange.split("-").map(Number);
-        if (max) q = q.gte("price", min).lt("price", max);
-        else q = q.gte("price", min);
-      }
-
-      // Stock
-      if (filters.stockLevel === "in-stock") q = q.gt("stock", 0);
-      if (filters.stockLevel === "low-stock") q = q.gt("stock", 0).lte("stock", 50);
-      if (filters.stockLevel === "out-of-stock") q = q.eq("stock", 0);
-
-      // Sort
-      const [field, direction] = filters.sortBy.includes("price")
-        ? ["price", filters.sortBy === "price-high" ? false : true]
-        : filters.sortBy.includes("stock")
-          ? ["stock", filters.sortBy === "stock-high" ? false : true]
-          : ["created_at", filters.sortBy === "newest" ? false : true];
-
-      q = q.order(field, { ascending: direction });
-
-      // Pagination
-      const from = (currentPage - 1) * itemsPerPage;
-      const to = from + itemsPerPage - 1;
-      q = q.range(from, to);
-
-      const { data, error, count } = await q;
-      if (error) throw error;
-
-      type ProductRow = {
-        id: string;
-        name: string;
-        description: string | null;
-        price: number | string;
-        sale_price: number | string | null;
-        category: string | null;
-        stock: number;
-        image_url: string | null;
-        is_featured?: boolean | null;
-        is_new_arrival?: boolean | null;
-        stripe_enabled?: boolean | null;
-        created_at: string;
-      };
-      const products: Product[] = ((data || []) as ProductRow[]).map((item) => ({
-        id: item.id,
-        name: item.name,
-        description: item.description,
-        price: Number(item.price),
-        sale_price: item.sale_price == null ? null : Number(item.sale_price),
-        category: item.category ?? "",
-        stock: item.stock,
-        image_url: item.image_url,
-        is_featured: item.is_featured ?? false,
-        is_new_arrival: item.is_new_arrival ?? false,
-        stripe_enabled: item.stripe_enabled ?? false,
-        created_at: item.created_at,
-      }));
-
-      return {
-        products,
-        total: count || 0,
-      };
-    },
+    refetch,
+  } = useAdminProducts(currentPage, itemsPerPage, {
+    search: filters.search || undefined,
+    category: filters.category !== "all" ? filters.category : undefined,
   });
 
   const products = queryData?.products || [];
   const totalPages = Math.ceil((queryData?.total || 0) / itemsPerPage);
 
-  // Enable realtime sync
-  useRealtimeInventory();
+  useProductRealtime();
 
-  // Optimistic update helper — patches products in the query cache
-  const updateCachedProducts = (updater: (products: Product[]) => Product[]) => {
-    queryClient.setQueryData(
-      ["products", currentPage, filters],
-      (old: { products: Product[]; total: number } | undefined) => {
-        if (!old) return old;
-        return { ...old, products: updater(old.products) };
-      },
-    );
+  const setMainImageMutation = useSetMainImage();
+
+  const deleteMutation = useDeleteProduct();
+
+  const handleSetMainImage = (productId: string, imageId: string) => {
+    setMainImageMutation.mutate({ productId, imageId });
   };
 
-  const productsQueryKey = ["products", currentPage, filters];
-
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("products").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: productsQueryKey });
-      const previous = queryClient.getQueryData(productsQueryKey);
-      updateCachedProducts((products) => products.filter((p) => p.id !== id));
-      return { previous };
-    },
-    onSuccess: () => toast({ title: "Product deleted" }),
-    onError: (_err, _id, context) => {
-      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
-      toast({ title: "Failed to delete", variant: "destructive" });
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["products"] }),
-  });
+  const productsQueryKey = ["admin-products", currentPage, itemsPerPage, {
+    search: filters.search || undefined,
+    category: filters.category !== "all" ? filters.category : undefined,
+  }];
 
   const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
@@ -234,10 +141,20 @@ const AdminProducts = () => {
       if (error) throw error;
     },
     onMutate: async (ids) => {
-      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      await queryClient.cancelQueries({ queryKey: ["admin-products"] });
       const previous = queryClient.getQueryData(productsQueryKey);
       const idSet = new Set(ids);
-      updateCachedProducts((products) => products.filter((p) => !idSet.has(p.id)));
+      queryClient.setQueryData(
+        productsQueryKey,
+        (old: { products: Product[]; total: number } | undefined) => {
+          if (!old) return old;
+          return {
+            ...old,
+            products: old.products.filter((p) => !idSet.has(p.id)),
+            total: old.total - ids.length,
+          };
+        },
+      );
       return { previous };
     },
     onSuccess: (_data, ids) => toast({ title: `${ids.length} products deleted` }),
@@ -246,7 +163,7 @@ const AdminProducts = () => {
       toast({ title: "Failed to delete", variant: "destructive" });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setSelectedIds([]);
     },
   });
@@ -257,21 +174,31 @@ const AdminProducts = () => {
       if (error) throw error;
     },
     onMutate: async ({ ids, value }) => {
-      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      await queryClient.cancelQueries({ queryKey: ["admin-products"] });
       const previous = queryClient.getQueryData(productsQueryKey);
       const idSet = new Set(ids);
-      updateCachedProducts((products) =>
-        products.map((p) => (idSet.has(p.id) ? { ...p, is_featured: value } : p)),
+      queryClient.setQueryData(
+        productsQueryKey,
+        (old: { products: Product[]; total: number } | undefined) => {
+          if (!old) return old;
+          return {
+            ...old,
+            products: old.products.map((p) =>
+              idSet.has(p.id) ? { ...p, is_featured: value } : p,
+            ),
+          };
+        },
       );
       return { previous };
     },
-    onSuccess: (_data, { ids, value }) => toast({ title: `${ids.length} products ${value ? "featured" : "unfeatured"}` }),
+    onSuccess: (_data, { ids, value }) =>
+      toast({ title: `${ids.length} products ${value ? "featured" : "unfeatured"}` }),
     onError: (_err, _params, context) => {
       if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
       toast({ title: "Failed to update", variant: "destructive" });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setSelectedIds([]);
     },
   });
@@ -282,21 +209,31 @@ const AdminProducts = () => {
       if (error) throw error;
     },
     onMutate: async ({ ids, value }) => {
-      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      await queryClient.cancelQueries({ queryKey: ["admin-products"] });
       const previous = queryClient.getQueryData(productsQueryKey);
       const idSet = new Set(ids);
-      updateCachedProducts((products) =>
-        products.map((p) => (idSet.has(p.id) ? { ...p, is_new_arrival: value } : p)),
+      queryClient.setQueryData(
+        productsQueryKey,
+        (old: { products: Product[]; total: number } | undefined) => {
+          if (!old) return old;
+          return {
+            ...old,
+            products: old.products.map((p) =>
+              idSet.has(p.id) ? { ...p, is_new_arrival: value } : p,
+            ),
+          };
+        },
       );
       return { previous };
     },
-    onSuccess: (_data, { ids, value }) => toast({ title: `${ids.length} products marked as ${value ? "new arrivals" : "regular"}` }),
+    onSuccess: (_data, { ids, value }) =>
+      toast({ title: `${ids.length} products marked as ${value ? "new arrivals" : "regular"}` }),
     onError: (_err, _params, context) => {
       if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
       toast({ title: "Failed to update", variant: "destructive" });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setSelectedIds([]);
     },
   });
@@ -307,11 +244,20 @@ const AdminProducts = () => {
       if (error) throw error;
     },
     onMutate: async ({ ids, stock }) => {
-      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+      await queryClient.cancelQueries({ queryKey: ["admin-products"] });
       const previous = queryClient.getQueryData(productsQueryKey);
       const idSet = new Set(ids);
-      updateCachedProducts((products) =>
-        products.map((p) => (idSet.has(p.id) ? { ...p, stock } : p)),
+      queryClient.setQueryData(
+        productsQueryKey,
+        (old: { products: Product[]; total: number } | undefined) => {
+          if (!old) return old;
+          return {
+            ...old,
+            products: old.products.map((p) =>
+              idSet.has(p.id) ? { ...p, stock } : p,
+            ),
+          };
+        },
       );
       return { previous };
     },
@@ -321,7 +267,7 @@ const AdminProducts = () => {
       toast({ title: "Failed to update stock", variant: "destructive" });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       setSelectedIds([]);
       setBulkStockDialogOpen(false);
       setBulkStockValue("");
@@ -409,19 +355,15 @@ const AdminProducts = () => {
   const handleImportCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    
+
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
         const text = event.target?.result as string;
-        const products = parseCSV(text);
-        
-        toast({ title: "Importing...", description: `Processing ${products.length} products` });
-        
-        const { success, failed } = await importProducts(products);
-        
-        queryClient.invalidateQueries({ queryKey: ["products"] });
-        
+        const parsed = parseCSV(text);
+        toast({ title: "Importing...", description: `Processing ${parsed.length} products` });
+        const { success, failed } = await importProducts(parsed);
+        queryClient.invalidateQueries({ queryKey: ["admin-products"] });
         if (failed > 0) {
           toast({
             title: "Import completed with errors",
@@ -443,11 +385,8 @@ const AdminProducts = () => {
     e.target.value = "";
   };
 
-  // Reset page when filters change
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setCurrentPage(1);
-    }, 0);
+    const timer = setTimeout(() => setCurrentPage(1), 0);
     return () => clearTimeout(timer);
   }, [filters]);
 
@@ -470,6 +409,10 @@ const AdminProducts = () => {
             </p>
           </div>
           <div className="flex gap-2">
+            <Button variant="outline" onClick={() => refetch()} disabled={isLoading}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
@@ -495,7 +438,6 @@ const AdminProducts = () => {
           </div>
         </div>
 
-        {/* Bulk Actions */}
         <AnimatePresence>
           {selectedIds.length > 0 && (
             <motion.div
@@ -548,7 +490,6 @@ const AdminProducts = () => {
           )}
         </AnimatePresence>
 
-        {/* Filters */}
         <Card className="p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="md:col-span-2">
@@ -566,7 +507,7 @@ const AdminProducts = () => {
               onValueChange={(value) => setFilters({ ...filters, category: value })}
               options={[
                 { value: "all", label: "All Categories" },
-                ...categories.map((c) => ({ value: c.slug, label: c.name })),
+                ...categories.map((c: Category) => ({ value: c.slug, label: c.name })),
               ]}
               width="w-full"
             />
@@ -613,16 +554,52 @@ const AdminProducts = () => {
           </div>
         </Card>
 
-        {/* Table */}
         {isLoading ? (
           <TableSkeleton rows={10} />
+        ) : error ? (
+          <Card className="p-12 text-center">
+            <div className="flex flex-col items-center gap-4">
+              <AlertCircle className="h-12 w-12 text-destructive" />
+              <h3 className="text-lg font-semibold">Failed to load products</h3>
+              <p className="text-muted-foreground">{getErrorMessage(error)}</p>
+              <Button onClick={() => refetch()} variant="outline" className="gap-2">
+                <RefreshCw className="h-4 w-4" /> Retry
+              </Button>
+            </div>
+          </Card>
+        ) : products.length === 0 ? (
+          <Card className="p-12 text-center">
+            <div className="flex flex-col items-center gap-4">
+              <ImageIcon className="h-16 w-16 text-muted-foreground/40" />
+              <h3 className="text-lg font-semibold">No products found</h3>
+              <p className="text-muted-foreground">
+                {filters.search || filters.category !== "all"
+                  ? "Try adjusting your search or filter criteria"
+                  : "Get started by adding your first product"}
+              </p>
+              {!filters.search && filters.category === "all" && (
+                <Button onClick={handleAdd} className="gap-2">
+                  <Plus className="h-4 w-4" /> Add Product
+                </Button>
+              )}
+            </div>
+          </Card>
         ) : (
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="w-12 p-4"><Checkbox checked={selectedIds.length === products.length && products.length > 0} onCheckedChange={() => setSelectedIds(selectedIds.length === products.length ? [] : products.map(p => p.id))} /></th>
+                    <th className="w-12 p-4">
+                      <Checkbox
+                        checked={selectedIds.length === products.length && products.length > 0}
+                        onCheckedChange={() =>
+                          setSelectedIds(
+                            selectedIds.length === products.length ? [] : products.map((p) => p.id),
+                          )
+                        }
+                      />
+                    </th>
                     <th className="text-left p-4 font-medium">Product</th>
                     <th className="text-left p-4 font-medium">Category</th>
                     <th className="text-left p-4 font-medium">Price</th>
@@ -631,81 +608,122 @@ const AdminProducts = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.length === 0 ? (
-                    <tr><td colSpan={6} className="text-center py-12 text-muted-foreground">No products found</td></tr>
-                  ) : (
-                    products.map((product) => (
-                      <tr key={product.id} className="border-t hover:bg-muted/50">
-                        <td className="p-4"><Checkbox checked={selectedIds.includes(product.id)} onCheckedChange={() => setSelectedIds(prev => prev.includes(product.id) ? prev.filter(i => i !== product.id) : [...prev, product.id])} /></td>
-                        <td className="p-4">
-                          <div className="flex items-center gap-4">
-                            <img src={product.image_url || "/placeholder.svg"} alt={product.name} className="w-12 h-12 rounded-lg object-cover border" />
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <p className="font-medium">{product.name}</p>
-                                {product.is_featured && (
-                                  <Badge variant="default" className="bg-amber-500 text-white">
-                                    <Star className="h-3 w-3 mr-1" /> Featured
-                                  </Badge>
-                                )}
-                                {product.is_new_arrival && (
-                                  <Badge variant="default" className="bg-emerald-500 text-white">
-                                    <Sparkles className="h-3 w-3 mr-1" /> New
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-xs text-muted-foreground">{product.id}</p>
+                  {products.map((product) => (
+                    <tr key={product.id} className="border-t hover:bg-muted/50">
+                      <td className="p-4">
+                        <Checkbox
+                          checked={selectedIds.includes(product.id)}
+                          onCheckedChange={() =>
+                            setSelectedIds((prev) =>
+                              prev.includes(product.id)
+                                ? prev.filter((i) => i !== product.id)
+                                : [...prev, product.id],
+                            )
+                          }
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={product.main_image || product.image_url || "/placeholder.svg"}
+                            alt={product.name}
+                            className="w-12 h-12 rounded-lg object-cover border"
+                            loading="lazy"
+                          />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium">{product.name}</p>
+                              {product.is_featured && (
+                                <Badge variant="default" className="bg-amber-500 text-white">
+                                  <Star className="h-3 w-3 mr-1" /> Featured
+                                </Badge>
+                              )}
+                              {product.is_new_arrival && (
+                                <Badge variant="default" className="bg-emerald-500 text-white">
+                                  <Sparkles className="h-3 w-3 mr-1" /> New
+                                </Badge>
+                              )}
                             </div>
+                            <p className="text-xs text-muted-foreground">ID: {product.id.slice(0, 8)}...</p>
                           </div>
-                        </td>
-                        <td className="p-4"><Badge variant="secondary">{product.category}</Badge></td>
-                        <td className="p-4">
-                          {product.sale_price ? (
-                            <div>
-                              <span className="line-through text-muted-foreground">{formatCurrency(product.price)}</span>
-                              <span className="font-semibold ml-2 text-emerald-600">{formatCurrency(product.sale_price)}</span>
-                            </div>
-                          ) : (
-                            <span className="font-semibold">{formatCurrency(product.price)}</span>
-                          )}
-                        </td>
-                        <td className="p-4">
-                          <Badge variant={product.stock > 20 ? "default" : product.stock > 0 ? "secondary" : "destructive"}>
-                            {product.stock} in stock
-                          </Badge>
-                        </td>
-                        <td className="p-4 text-right pr-8">
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(product)}><Edit className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDeleteClick(product.id)}><Trash2 className="h-4 w-4" /></Button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <Badge variant="secondary">{product.category}</Badge>
+                      </td>
+                      <td className="p-4">
+                        {product.sale_price ? (
+                          <div>
+                            <span className="line-through text-muted-foreground">
+                              {formatCurrency(product.price)}
+                            </span>
+                            <span className="font-semibold ml-2 text-emerald-600">
+                              {formatCurrency(product.sale_price)}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="font-semibold">{formatCurrency(product.price)}</span>
+                        )}
+                      </td>
+                      <td className="p-4">
+                        <Badge
+                          variant={
+                            product.stock > 20 ? "default" : product.stock > 0 ? "secondary" : "destructive"
+                          }
+                        >
+                          {product.stock} in stock
+                        </Badge>
+                      </td>
+                      <td className="p-4 text-right pr-8">
+                        <Button variant="ghost" size="icon" onClick={() => handleEdit(product)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive"
+                          onClick={() => handleDeleteClick(product.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
           </Card>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between mt-8">
             <p className="text-sm text-muted-foreground">
               Page {currentPage} of {totalPages}
             </p>
             <div className="flex gap-2">
-              <Button variant="outline" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>Previous</Button>
-              <Button variant="outline" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>Next</Button>
+              <Button
+                variant="outline"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => p - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => p + 1)}
+              >
+                Next
+              </Button>
             </div>
           </div>
         )}
 
-        {/* Dialogs */}
         <ProductDialog
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           product={selectedProduct}
-          onSuccess={() => queryClient.invalidateQueries({ queryKey: ["products"] })}
+          onSuccess={() => queryClient.invalidateQueries({ queryKey: ["admin-products"] })}
         />
 
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
@@ -734,7 +752,8 @@ const AdminProducts = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>Set Stock Level</AlertDialogTitle>
               <AlertDialogDescription>
-                Set the same stock level for {selectedIds.length} selected product{selectedIds.length > 1 ? "s" : ""}.
+                Set the same stock level for {selectedIds.length} selected product
+                {selectedIds.length > 1 ? "s" : ""}.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="py-4">

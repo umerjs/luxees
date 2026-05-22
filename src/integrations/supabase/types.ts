@@ -1297,24 +1297,33 @@ export type Database = {
           created_at: string | null;
           id: string;
           image_url: string;
+          is_main: boolean;
           position: number | null;
           product_id: string;
+          sort_order: number | null;
+          storage_path: string;
         };
         Insert: {
           alt_text?: string | null;
           created_at?: string | null;
           id?: string;
           image_url: string;
+          is_main?: boolean;
           position?: number | null;
           product_id: string;
+          sort_order?: number | null;
+          storage_path?: string;
         };
         Update: {
           alt_text?: string | null;
           created_at?: string | null;
           id?: string;
           image_url?: string;
+          is_main?: boolean;
           position?: number | null;
           product_id?: string;
+          sort_order?: number | null;
+          storage_path?: string;
         };
         Relationships: [
           {
@@ -1408,10 +1417,12 @@ export type Database = {
           image_url: string | null;
           is_featured: boolean | null;
           is_new_arrival: boolean | null;
+          main_image: string | null;
           name: string;
           price: number;
           sale_ends_at: string | null;
           sale_price: number | null;
+          slug: string;
           stock: number;
           stripe_enabled: boolean | null;
           updated_at: string;
@@ -1424,10 +1435,12 @@ export type Database = {
           image_url?: string | null;
           is_featured?: boolean | null;
           is_new_arrival?: boolean | null;
+          main_image?: string | null;
           name: string;
           price: number;
           sale_ends_at?: string | null;
           sale_price?: number | null;
+          slug: string;
           stock?: number;
           stripe_enabled?: boolean | null;
           updated_at?: string;
@@ -1440,10 +1453,12 @@ export type Database = {
           image_url?: string | null;
           is_featured?: boolean | null;
           is_new_arrival?: boolean | null;
+          main_image?: string | null;
           name?: string;
           price?: number;
           sale_ends_at?: string | null;
           sale_price?: number | null;
+          slug?: string;
           stock?: number;
           stripe_enabled?: boolean | null;
           updated_at?: string;

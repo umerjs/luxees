@@ -23,7 +23,7 @@ export const useProductDetails = (id: string | undefined) => {
                 .from("product_images")
                 .select("image_url")
                 .eq("product_id", id)
-                .order("position", { ascending: true });
+                .order("sort_order", { ascending: true });
 
             // Fetch Variants
             const { data: variants } = await supabase

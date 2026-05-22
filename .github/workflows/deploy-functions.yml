@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'supabase/functions/**'
+      - "supabase/functions/**"
 
 jobs:
   deploy:
@@ -27,7 +27,7 @@ jobs:
           [ -z "${{ secrets.RESEND_API_KEY }}" ] && MISSING_SECRETS+=("RESEND_API_KEY")
           [ -z "${{ secrets.INTERNAL_FUNCTION_SECRET }}" ] && MISSING_SECRETS+=("INTERNAL_FUNCTION_SECRET")
           [ -z "${{ secrets.SENTRY_DSN }}" ] && MISSING_SECRETS+=("SENTRY_DSN")
-          
+
           if [ ${#MISSING_SECRETS[@]} -ne 0 ]; then
             echo "::error::Missing required secrets: ${MISSING_SECRETS[*]}"
             exit 1
@@ -50,4 +50,3 @@ jobs:
         run: supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
