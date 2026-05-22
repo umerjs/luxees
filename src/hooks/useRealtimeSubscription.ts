@@ -6,6 +6,8 @@ import type {
 } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
 
+let instanceCounter = 0;
+
 type PostgresChangesFilter = {
   event: "*" | "INSERT" | "UPDATE" | "DELETE";
   schema: string;
@@ -31,6 +33,7 @@ export function useRealtimeSubscription({
   const callbackRef = useRef(callback);
   const onStatusRef = useRef(onStatus);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const instanceId = useRef(++instanceCounter);
 
   callbackRef.current = callback;
   onStatusRef.current = onStatus;
@@ -49,7 +52,7 @@ export function useRealtimeSubscription({
       channelRef.current = null;
     }
 
-    const channel = supabase.channel(channelName);
+    const channel = supabase.channel(`${channelName}:${instanceId.current}`);
     channelRef.current = channel;
 
     channel.on("postgres_changes", filter as any, (payload) => {

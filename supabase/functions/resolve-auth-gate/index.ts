@@ -125,22 +125,21 @@ serve(async (req: Request) => {
     let gate: AuthGateValue = "none";
 
     if (twoFaSettings?.enabled) {
-      const signInAt = user.last_sign_in_at
-        ? new Date(user.last_sign_in_at).getTime()
-        : user.created_at
-          ? new Date(user.created_at).getTime()
-          : 0;
-
-      // Use the DB auth_gate if it was explicitly set by verify-2fa-code
-      // and our computed gate would be less restrictive.
+      // ── Trust the DB ────────────────────────────────────────────────────────
+      // verify-2fa-code is the authoritative writer: it sets auth_gate="none"
+      // AND last_2fa_verified_at. Once both are present, the gate IS cleared
+      // unconditionally — no timestamp comparison can override it. This prevents
+      // loops caused by GoTrue updating user.last_sign_in_at on token refresh
+      // (which would make signInAt > twoFaAt and re-trigger "two_factor").
       if (profile.auth_gate === "none" && profile.last_2fa_verified_at) {
-        const twoFaAt = new Date(profile.last_2fa_verified_at).getTime();
-        if (twoFaAt >= signInAt) {
-          gate = "none";
-        } else {
-          gate = "two_factor";
-        }
+        gate = "none";
       } else {
+        // First-time or incomplete verification: compare timestamps.
+        const signInAt = user.last_sign_in_at
+          ? new Date(user.last_sign_in_at).getTime()
+          : user.created_at
+            ? new Date(user.created_at).getTime()
+            : 0;
         const twoFaAt = profile.last_2fa_verified_at
           ? new Date(profile.last_2fa_verified_at).getTime()
           : 0;

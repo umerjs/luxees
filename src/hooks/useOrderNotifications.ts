@@ -161,7 +161,7 @@ export function useOrderNotifications() {
       event: "UPDATE",
       schema: "public",
       table: "orders",
-      filter: `user_id=eq.${user!.id}`,
+      filter: `user_id=eq.${user?.id ?? "no-user"}`,
     },
     callback: (payload) => {
       handleOrderUpdateRef.current(payload);
@@ -175,7 +175,7 @@ export function useOrderNotifications() {
       event: "INSERT",
       schema: "public",
       table: "notifications",
-      filter: `user_id=eq.${user!.id}`,
+      filter: `user_id=eq.${user?.id ?? "no-user"}`,
     },
     callback: (payload) => {
       handleNotificationRef.current(payload);

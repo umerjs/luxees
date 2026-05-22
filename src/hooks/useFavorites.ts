@@ -61,7 +61,7 @@ export const useFavorites = () => {
       event: "*",
       schema: "public",
       table: "favorites",
-      filter: `user_id=eq.${user!.id}`,
+      filter: `user_id=eq.${user?.id ?? "no-user"}`,
     },
     callback: (payload) => {
       if (payload.eventType === "INSERT") {
