@@ -157,29 +157,28 @@ Current codebase:
 
 # File Tree: luxees
 
-**Generated:** 5/17/2026, 6:50:50 PM
+**Generated:** May 22, 2026
 **Root Path:** `c:\Users\User\Documents\Github\luxees`
 
 ```
-├── .github
-│   └── workflows
-│       ├── ci.yml
-│       └── deploy-functions.yml
-├── api
-│   └── og
+├── .env.local
+├── .github/
+│   └── workflows/
+├── .gitignore
+├── .npmrc
+├── .replit
+├── .vercel/
+├── .vscode/
+│   └── settings.json
+├── api/
+│   └── og/
 │       └── product.ts
-├── docs
-│   ├── ARCHITECTURE.md
-│   ├── AUTH_QUICKSTART.md
-│   ├── CSV_IMPORT_GUIDE.md
-│   ├── DEVELOPMENTxDEPLOMENT.md
-│   ├── LICENCE
-│   ├── LUXURY_UI_QUICK_REFERENCE.md
-│   ├── README.md
-│   ├── REVIEW_MODERATION_GUIDE.md
-│   ├── SECURITY
-│   └── google-auth-setup.md
-├── public
+├── components.json
+├── eslint.config.js
+├── index.html
+├── package.json
+├── postcss.config.js
+├── public/
 │   ├── android-chrome-192x192.png
 │   ├── android-chrome-512x512.png
 │   ├── apple-touch-icon.png
@@ -193,15 +192,15 @@ Current codebase:
 │   ├── robots.txt
 │   ├── site.webmanifest
 │   └── sitemap.xml
-├── src
-│   ├── assets
+├── src/
+│   ├── App.css
+│   ├── App.tsx
+│   ├── assets/
 │   │   ├── hero-banner.jpg
-│   │   ├── product-1.jpg
-│   │   ├── product-2.jpg
-│   │   └── product-3.jpg
-│   ├── components
-│   │   ├── admin
-│   │   │   ├── settings
+│   │   └── product-1.jpg, product-2.jpg, product-3.jpg
+│   ├── components/
+│   │   ├── admin/
+│   │   │   ├── settings/
 │   │   │   │   ├── PaymentSettings.tsx
 │   │   │   │   ├── ShippingSettings.tsx
 │   │   │   │   └── StoreSettings.tsx
@@ -209,26 +208,28 @@ Current codebase:
 │   │   │   ├── BulkEmailTool.tsx
 │   │   │   ├── DeliveryAssignmentDialog.tsx
 │   │   │   ├── DiscountCodeDialog.tsx
+│   │   │   ├── ImageUploader.tsx
+│   │   │   ├── ImageUploadManager.tsx
 │   │   │   ├── OrderDetailsDialog.tsx
 │   │   │   ├── PermissionGuard.tsx
 │   │   │   ├── ProductDialog.tsx
 │   │   │   ├── ProtectedAdminRoute.tsx
 │   │   │   ├── ProtectedRoleRoute.tsx
 │   │   │   └── TableSkeleton.tsx
-│   │   ├── auth
+│   │   ├── auth/
 │   │   │   └── Login2FAView.tsx
-│   │   ├── chat
+│   │   ├── chat/
 │   │   │   └── OrderChat.tsx
-│   │   ├── checkout
+│   │   ├── checkout/
 │   │   │   ├── ContactInformation.tsx
 │   │   │   ├── DeliveryMethod.tsx
 │   │   │   ├── OrderSummary.tsx
 │   │   │   ├── PaymentMethod.tsx
 │   │   │   ├── SavedAddressSelector.tsx
 │   │   │   └── ShippingAddress.tsx
-│   │   ├── employee
+│   │   ├── employee/
 │   │   │   └── EmployeeNavigation.tsx
-│   │   ├── ui
+│   │   ├── ui/                          # 40+ shadcn/ui primitives
 │   │   │   ├── LuxurySelect.tsx
 │   │   │   ├── SearchInput.tsx
 │   │   │   ├── StatusBadge.tsx
@@ -284,6 +285,7 @@ Current codebase:
 │   │   │   └── use-toast.ts
 │   │   ├── AccessibilityNav.tsx
 │   │   ├── AdvertisementPopup.tsx
+│   │   ├── AuthGateRoute.tsx
 │   │   ├── BestDeals.tsx
 │   │   ├── BlogPostSchema.tsx
 │   │   ├── Breadcrumbs.tsx
@@ -343,21 +345,24 @@ Current codebase:
 │   │   ├── ViewingIndicator.tsx
 │   │   ├── VirtualizedProductGrid.tsx
 │   │   └── luxury.ts
-│   ├── contexts
+│   ├── contexts/
 │   │   ├── AbilityContext.tsx
 │   │   ├── AdminAuthContext.tsx
 │   │   ├── AuthContext.tsx
+│   │   ├── AuthGateContext.tsx
 │   │   ├── CartContext.tsx
 │   │   ├── StoreSettingsContext.tsx
 │   │   └── ThemeContext.tsx
-│   ├── examples
+│   ├── examples/
 │   │   └── LuxuryUIExamples.tsx
-│   ├── hooks
+│   ├── hooks/
 │   │   ├── use-mobile.tsx
 │   │   ├── use-toast.ts
 │   │   ├── useAbility.ts
 │   │   ├── useAdminDashboardStats.ts
 │   │   ├── useAdminOrderTracking.ts
+│   │   ├── useAdminProducts.ts
+│   │   ├── useAuth.ts
 │   │   ├── useAuthFlow.ts
 │   │   ├── useCart.ts
 │   │   ├── useCheckout.ts
@@ -373,36 +378,44 @@ Current codebase:
 │   │   ├── usePagination.ts
 │   │   ├── useProductDetails.ts
 │   │   ├── useProductFilters.ts
+│   │   ├── useProductImages.ts
+│   │   ├── useProductRealtime.ts
 │   │   ├── useProductView.ts
 │   │   ├── useProducts.ts
 │   │   ├── useRealtimeInventory.ts
+│   │   ├── useRealtimeSubscription.ts
 │   │   ├── useReturns.ts
 │   │   ├── useRoutePreload.ts
 │   │   └── useVirtualization.ts
-│   ├── integrations
-│   │   └── supabase
+│   ├── index.css
+│   ├── integrations/
+│   │   └── supabase/
 │   │       ├── client.ts
-│   │       ├── types.ts
-│   │       └── types.ts.temp
-│   ├── layouts
+│   │       └── types.ts
+│   ├── layouts/
 │   │   ├── AdminLayout.tsx
 │   │   └── EmployeeLayout.tsx
-│   ├── lib
-│   │   ├── api
+│   ├── lib/
+│   │   ├── api/
 │   │   │   ├── apiClient.ts
 │   │   │   └── index.ts
-│   │   ├── validation
+│   │   ├── validation/
 │   │   │   ├── checkout.ts
 │   │   │   ├── index.ts
 │   │   │   └── schemas.ts
 │   │   ├── abilities.ts
 │   │   ├── analytics.ts
+│   │   ├── authGate.ts
+│   │   ├── authProviders.ts
 │   │   ├── authSecurity.ts
 │   │   ├── constants.ts
 │   │   ├── csrf.ts
 │   │   ├── csvImport.ts
+│   │   ├── domUtils.ts
+│   │   ├── invokeEdgeFunction.ts
 │   │   ├── logger.ts
 │   │   ├── productCache.ts
+│   │   ├── productStorage.ts
 │   │   ├── queryClient.ts
 │   │   ├── recommendationEngine.ts
 │   │   ├── securityHeaders.ts
@@ -410,10 +423,12 @@ Current codebase:
 │   │   ├── storage.ts
 │   │   ├── structuredData.ts
 │   │   ├── structuredDataProduct.ts
+│   │   ├── supabase.ts
 │   │   ├── typography.ts
 │   │   └── utils.ts
-│   ├── pages
-│   │   ├── employee
+│   ├── main.tsx
+│   ├── pages/
+│   │   ├── employee/
 │   │   │   ├── ContentCreatorDashboard.tsx
 │   │   │   ├── Dashboard.tsx
 │   │   │   ├── DeliveryDashboard.tsx
@@ -476,176 +491,78 @@ Current codebase:
 │   │   ├── TrackOrder.tsx
 │   │   ├── Unsubscribe.tsx
 │   │   └── Wishlist.tsx
-│   ├── types
+│   ├── types/
 │   │   ├── admin.ts
 │   │   ├── api.ts
 │   │   ├── blog.ts
 │   │   ├── cart.ts
+│   │   ├── database.ts
 │   │   ├── form.ts
 │   │   ├── index.ts
 │   │   ├── order.ts
 │   │   ├── product.ts
 │   │   └── user.ts
-│   ├── App.css
-│   ├── App.tsx
-│   ├── index.css
-│   ├── main.tsx
 │   └── vite-env.d.ts
-├── supabase
-│   ├── .temp
-│   │   ├── cli-latest
-│   │   ├── gotrue-version
-│   │   ├── linked-project.json
-│   │   ├── pooler-url
-│   │   ├── postgres-version
-│   │   ├── project-ref
-│   │   ├── rest-version
-│   │   ├── storage-migration
-│   │   └── storage-version
-│   ├── functions
-│   │   ├── _shared
+├── supabase/
+│   ├── .gitignore
+│   ├── .temp/
+│   ├── config.toml
+│   ├── functions/
+│   │   ├── _shared/
 │   │   │   ├── authHelper.ts
+│   │   │   ├── authProviders.ts
 │   │   │   ├── cors.ts
 │   │   │   ├── errorHandler.ts
 │   │   │   ├── logger.ts
+│   │   │   ├── otp.ts
 │   │   │   ├── rateLimit.ts
 │   │   │   ├── redis.ts
+│   │   │   ├── schemas.ts
 │   │   │   ├── sentry.ts
 │   │   │   ├── templates.ts
 │   │   │   └── withValidation.ts
-│   │   ├── abandoned-cart-reminder
-│   │   │   └── index.ts
-│   │   ├── admin-inventory
-│   │   │   └── index.ts
-│   │   ├── admin-products
-│   │   │   └── index.ts
-│   │   ├── check-2fa-status
-│   │   │   └── index.ts
-│   │   ├── check-otp-rate-limit
-│   │   │   └── index.ts
-│   │   ├── check-rate-limit
-│   │   │   └── index.ts
-│   │   ├── checkout
-│   │   │   └── index.ts
-│   │   ├── get-admin-users
-│   │   │   └── index.ts
-│   │   ├── get-dashboard-stats
-│   │   │   └── index.ts
-│   │   ├── get-products-cached
-│   │   │   └── index.ts
-│   │   ├── get-recommendations
-│   │   │   └── index.ts
-│   │   ├── hire-applicant
-│   │   │   └── index.ts
-│   │   ├── manage-employee-role
-│   │   │   └── index.ts
-│   │   ├── newsletter-subscribe
-│   │   │   └── index.ts
-│   │   ├── newsletter-unsubscribe
-│   │   │   └── index.ts
-│   │   ├── remove-admin-role
-│   │   │   └── index.ts
-│   │   ├── send-2fa-code
-│   │   │   └── index.ts
-│   │   ├── send-bulk-email
-│   │   │   └── index.ts
-│   │   ├── send-contact-email
-│   │   │   └── index.ts
-│   │   ├── send-email-verification
-│   │   │   └── index.ts
-│   │   ├── send-lockout-notification
-│   │   │   └── index.ts
-│   │   ├── send-order-confirmation
-│   │   │   ├── _templates
-│   │   │   │   ├── order-confirmation.tsx
-│   │   │   │   ├── order-delivered.tsx
-│   │   │   │   ├── order-shipped.tsx
-│   │   │   │   └── welcome.tsx
-│   │   │   └── index.ts
-│   │   ├── send-password-reset
-│   │   │   └── index.ts
-│   │   ├── send-review-notification
-│   │   │   └── index.ts
-│   │   ├── send-welcome-email
-│   │   │   └── index.ts
-│   │   ├── stripe-checkout
-│   │   │   └── index.ts
-│   │   ├── stripe-webhook
-│   │   │   └── index.ts
-│   │   ├── submit-job-application
-│   │   │   └── index.ts
-│   │   ├── toggle-2fa
-│   │   │   └── index.ts
-│   │   ├── verify-2fa-code
-│   │   │   └── index.ts
-│   │   ├── verify-admin
-│   │   │   └── index.ts
-│   │   ├── verify-email-code
-│   │   │   └── index.ts
-│   │   ├── verify-password-reset
-│   │   │   └── index.ts
-│   │   ├── verify-stripe-payment
-│   │   │   └── index.ts
+│   │   ├── abandoned-cart-reminder/
+│   │   ├── admin-inventory/
+│   │   ├── admin-products/
+│   │   ├── check-2fa-status/
+│   │   ├── check-otp-rate-limit/
+│   │   ├── check-rate-limit/
+│   │   ├── checkout/
+│   │   ├── get-admin-users/
+│   │   ├── get-dashboard-stats/
+│   │   ├── get-products-cached/
+│   │   ├── get-recommendations/
+│   │   ├── hire-applicant/
+│   │   ├── manage-employee-role/
+│   │   ├── newsletter-subscribe/
+│   │   ├── newsletter-unsubscribe/
+│   │   ├── remove-admin-role/
+│   │   ├── resolve-auth-gate/
+│   │   ├── send-2fa-code/
+│   │   ├── send-bulk-email/
+│   │   ├── send-contact-email/
+│   │   ├── send-email-verification/
+│   │   ├── send-lockout-notification/
+│   │   ├── send-order-confirmation/
+│   │   │   └── _templates/
+│   │   ├── send-password-reset/
+│   │   ├── send-review-notification/
+│   │   ├── send-welcome-email/
+│   │   ├── stripe-checkout/
+│   │   ├── stripe-webhook/
+│   │   ├── submit-job-application/
+│   │   ├── toggle-2fa/
+│   │   ├── verify-2fa-code/
+│   │   ├── verify-admin/
+│   │   ├── verify-email-code/
+│   │   ├── verify-password-reset/
+│   │   ├── verify-stripe-payment/
 │   │   ├── ambient.d.ts
 │   │   ├── deno.json
 │   │   ├── deno.lock
 │   │   ├── import_map.json
 │   │   └── tsconfig.json
-│   ├── migrations
-│   │   ├── 20260101124543_remix_migration_from_pg_dump.sql
-│   │   ├── 20260101160956_f890b3b5-19e0-43d9-86c9-c485ee0f33e0.sql
-│   │   ├── 20260101162629_ac40821b-a5ef-483a-ad9e-76ba1c7aff2c.sql
-│   │   ├── 20260103101934_745ced30-1aca-498f-ae8a-406d0bbf9a04.sql
-│   │   ├── 20260111073810_f56ebf4a-c534-43af-8dc3-4ade0b069e5d.sql
-│   │   ├── 20260111073838_ddaff41a-5575-45b5-97b7-a044d7b51f4a.sql
-│   │   ├── 20260120210000_email_template_premium.sql
-│   │   ├── 20260123154107_f31439fc-4037-454f-ab16-ecc4e890b9b8.sql
-│   │   ├── 20260123154515_57d79dd3-9dd5-4d52-90ef-e2befebf4de0.sql
-│   │   ├── 20260123155138_3722f1b1-f4e4-49d0-992c-d4d9aef1da32.sql
-│   │   ├── 20260123161330_6351579e-2c14-4f1a-8f3e-9c66ef699c7e.sql
-│   │   ├── 20260124195338_0f002c8f-529b-43d3-9e96-d603ef10c189.sql
-│   │   ├── 20260126094723_fb3f9e8f-1d44-4653-907f-328ae119da90.sql
-│   │   ├── 20260126150000_add_restock_function.sql
-│   │   ├── 20260126160000_harden_rls_policies.sql
-│   │   ├── 20260203000000_add_last_email_verified_at.sql
-│   │   ├── 20260203000001_add_employee_roles.sql
-│   │   ├── 20260203000002_create_order_assignments.sql
-│   │   ├── 20260203000003_employee_rls_policies.sql
-│   │   ├── 20260203000004_support_tickets_and_seeding.sql
-│   │   ├── 20260204112133_9eaacd41-487f-4308-ab3a-be12937a4250.sql
-│   │   ├── 20260204183000_settings_tables.sql
-│   │   ├── 20260204190000_sale_tables.sql
-│   │   ├── 20260206094141_bcac459c-04d1-4b3e-bdb5-e71662273f50.sql
-│   │   ├── 20260207090218_3b623717-3820-427e-aaeb-d766c1a7dedf.sql
-│   │   ├── 20260207090230_ca7f893e-31ef-4b22-8304-2d42fe19e08a.sql
-│   │   ├── 20260207100000_ensure_rls_enabled.sql
-│   │   ├── 20260212123349_atomic_inventory_updates.sql
-│   │   ├── 20260213140500_fix_product_category_relation.sql
-│   │   ├── 20260213153000_fix_reviews_relationships.sql
-│   │   ├── 20260224000000_security_hardening.sql
-│   │   ├── 20260225000000_audit_fixes.sql
-│   │   ├── 20260301083158_a738c35e-6e25-4407-8803-7f8809f37cc9.sql
-│   │   ├── 20260301083209_3a13d141-5448-4612-b150-2a851c685164.sql
-│   │   ├── 20260306131649_ce6e6487-865d-4410-9155-ad5c0405a674.sql
-│   │   ├── 20260308090932_bf5796e0-a80a-48bb-b5f2-874928cc5a5a.sql
-│   │   ├── 20260308092638_ea803e66-082e-4bdf-9f64-fb0a57574d69.sql
-│   │   ├── 20260308103435_b57dcf75-c4b5-49ba-8c36-2a5b8aa39426.sql
-│   │   ├── 20260310000000_atomic_stock_update_function.sql
-│   │   ├── 20260310100000_review_moderation_system.sql
-│   │   └── 20260331000000_fix_security_advisor.sql
-│   ├── .gitignore
-│   └── config.toml
-├── .gitignore
-├── .npmrc
-├── .replit
-├── bun.lock
-├── components.json
-├── deno.lock
-├── eslint.config.js
-├── index.html
-├── package-lock.json
-├── package.json
-├── postcss.config.js
+│   └── migrations/                 # 40+ SQL migration files
 ├── tailwind.config.ts
 ├── tsconfig.app.json
 ├── tsconfig.json

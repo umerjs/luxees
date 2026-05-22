@@ -1,6 +1,6 @@
 # Master Feature Inventory - LUXEES E-Commerce Platform
 
-**Generated:** May 19, 2026  
+**Generated:** May 22, 2026  
 **Project:** LUXEES Premium Fashion E-Commerce Platform  
 **Repository:** https://github.com/username/luxees  
 **Live:** https://luxee-store.vercel.app
@@ -291,9 +291,14 @@
 | Feature Name        | Category | Description                                 | Location                                                                                         | Status |
 | ------------------- | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ |
 | Employee Dashboard  | Employee | Overview of employee responsibilities       | [src/pages/employee/Dashboard.tsx](src/pages/employee/Dashboard.tsx)                             | Active |
+| Employee Orders     | Employee | Order visibility for support & warehouse    | [src/pages/employee/EmployeeOrders.tsx](src/pages/employee/EmployeeOrders.tsx)                   | Active |
+| Employee Inventory  | Employee | Inventory access for warehouse staff        | [src/pages/employee/EmployeeInventory.tsx](src/pages/employee/EmployeeInventory.tsx)             | Active |
+| Employee Customers  | Employee | Customer list for support team              | [src/pages/employee/EmployeeCustomers.tsx](src/pages/employee/EmployeeCustomers.tsx)             | Active |
 | Delivery Dashboard  | Employee | Delivery staff order assignments and status | [src/pages/employee/DeliveryDashboard.tsx](src/pages/employee/DeliveryDashboard.tsx)             | Active |
 | Warehouse Dashboard | Employee | Warehouse staff inventory and picking tasks | [src/pages/employee/WarehouseDashboard.tsx](src/pages/employee/WarehouseDashboard.tsx)           | Active |
 | Support Dashboard   | Employee | Support team customer service queue         | [src/pages/employee/SupportDashboard.tsx](src/pages/employee/SupportDashboard.tsx)               | Active |
+| Product Manager Dashboard | Employee | Product manager dashboard              | [src/pages/employee/ProductManagerDashboard.tsx](src/pages/employee/ProductManagerDashboard.tsx) | Active |
+| Content Creator Dashboard | Employee | Content creator dashboard              | [src/pages/employee/ContentCreatorDashboard.tsx](src/pages/employee/ContentCreatorDashboard.tsx) | Active |
 | Employee Navigation | Employee | Role-specific navigation for employees      | [src/components/employee/EmployeeNavigation.tsx](src/components/employee/EmployeeNavigation.tsx) | Active |
 
 ### Employee Visibility & Permissions
@@ -405,6 +410,7 @@
 | TanStack Query (React Query) | State    | Server state management with caching              | [src/lib/queryClient.ts](src/lib/queryClient.ts) | Active |
 | React Context                | State    | Client state (auth, theme, ability)               | [src/contexts/](src/contexts/)                   | Active |
 | Custom Hooks                 | State    | Business logic hooks (useCart, useProducts, etc.) | [src/hooks/](src/hooks/)                         | Active |
+| Auth Context Hook            | State    | Access auth context from any component            | [src/hooks/useAuth.ts](src/hooks/useAuth.ts)     | Active |
 | localStorage Persistence     | State    | Guest cart and user preferences persistence       | [src/lib/storage.ts](src/lib/storage.ts)         | Active |
 
 ### Performance Optimization

@@ -1,6 +1,6 @@
 # Documentation Audit - Summary of Changes
 
-**Audit Date:** May 19, 2026  
+**Audit Date:** May 22, 2026  
 **Status:** ✅ COMPLETE
 
 ---
@@ -272,18 +272,18 @@ Several features were inferred from code analysis and added to inventory:
 
 | Metric                       | Count |
 | ---------------------------- | ----- |
-| **Total Features**           | 237   |
+| **Total Features**           | 240+  |
 | **Customer-Facing Features** | 68    |
 | **Admin Features**           | 52    |
-| **Employee Features**        | 5     |
+| **Employee Features**        | 10    |
 | **Content Features**         | 11    |
 | **Integration Features**     | 28    |
 | **Technical Features**       | 42    |
 | **Backend Services**         | 22    |
 |                              |       |
-| **React Components**         | 100+  |
-| **Custom Hooks**             | 27    |
-| **Pages**                    | 50+   |
+| **React Components**         | 110+  |
+| **Custom Hooks**             | 30    |
+| **Pages**                    | 55+   |
 | **Edge Functions**           | 35+   |
 | **Database Tables**          | 30+   |
 | **User Roles**               | 8     |
@@ -436,7 +436,7 @@ Several features were inferred from code analysis and added to inventory:
 - [docs/README.md](docs/README.md) – Operational index (still valid)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – System design (still valid)
 - [docs/AUTH_QUICKSTART.md](docs/AUTH_QUICKSTART.md) – Auth guide (still valid)
-- [docs/google-auth-setup.md](docs/google-auth-setup.md) – OAuth setup (still valid)
+- [docs/Google_Auth_Setup.md](docs/Google_Auth_Setup.md) – OAuth setup (still valid)
 - [docs/CSV_IMPORT_GUIDE.md](docs/CSV_IMPORT_GUIDE.md) – CSV format (still valid)
 - [docs/REVIEW_MODERATION_GUIDE.md](docs/REVIEW_MODERATION_GUIDE.md) – Review workflow (still valid)
 - [docs/LUXURY_UI_QUICK_REFERENCE.md](docs/LUXURY_UI_QUICK_REFERENCE.md) – Design tokens (still valid)

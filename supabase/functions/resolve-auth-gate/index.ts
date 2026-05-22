@@ -163,10 +163,10 @@ serve(async (req: Request) => {
     }
 
     if (profile.auth_gate !== gate) {
-      const { error: writeErr } = await serviceClient
-        .from("profiles")
-        .update({ auth_gate: gate })
-        .eq("id", user.id);
+      const { error: writeErr } = await serviceClient.rpc("set_auth_gate", {
+        p_user_id: user.id,
+        p_auth_gate: gate,
+      });
 
       if (writeErr) {
         logger.error("gate_write_failed", writeErr, { userId: user.id, gate });

@@ -222,13 +222,11 @@ serve(async (req: Request) => {
       .neq("id", codeData.id);
 
     const verifiedAt = new Date().toISOString();
-    const { error: gateError } = await serviceClient
-      .from("profiles")
-      .update({
-        auth_gate: "none",
-        last_2fa_verified_at: verifiedAt,
-      })
-      .eq("id", userId);
+    const { error: gateError } = await serviceClient.rpc("set_auth_gate", {
+      p_user_id: userId,
+      p_auth_gate: "none",
+      p_last_2fa_verified_at: verifiedAt,
+    });
 
     if (gateError) {
       logger.error("Failed to clear auth_gate after 2FA", gateError);

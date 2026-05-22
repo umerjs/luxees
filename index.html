@@ -1,116 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Flash prevention: Apply theme class before render -->
+    <script>
+      (function () {
+        var stored = localStorage.getItem("luxee-theme");
+        var prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        if (stored === "light" || (!stored && !prefersDark)) {
+          document.documentElement.classList.add("light");
+        }
+      })();
+    </script>
 
-  <!-- Flash prevention: Apply theme class before render -->
-  <script>
-    (function () {
-      var stored = localStorage.getItem('luxee-theme');
-      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (stored === 'light' || (!stored && !prefersDark)) {
-        document.documentElement.classList.add('light');
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-8ET9035WN0"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
       }
-    })();
-  </script>
+      gtag("js", new Date());
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8ET9035WN0"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-    gtag("js", new Date());
+      gtag("config", "G-8ET9035WN0");
+    </script>
 
-    gtag("config", "G-8ET9035WN0");
-  </script>
+    <title>
+      Luxee Store - Premium Fashion | Shop Luxury Clothing & Accessories
+    </title>
+    <meta
+      name="description"
+      content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at Luxee Store. Free shipping on orders over PKR 5000."
+    />
+    <meta
+      name="keywords"
+      content="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, kids fashion, shoes, new arrivals, sale, online fashion store Pakistan"
+    />
+    <meta name="author" content="Luxee Store Premium Fashion" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="googlebot" content="index, follow" />
+    <link rel="canonical" href="https://luxee-store.vercel.app/" />
 
-  <title>
-    Luxee Store - Premium Fashion | Shop Luxury Clothing & Accessories
-  </title>
-  <meta name="description"
-    content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing, designer accessories, and new arrivals at Luxee Store. Free shipping on orders over PKR 5000." />
-  <meta name="keywords"
-    content="luxury fashion, premium clothing, designer accessories, men's fashion, women's fashion, kids fashion, shoes, new arrivals, sale, online fashion store Pakistan" />
-  <meta name="author" content="Luxee Store Premium Fashion" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <meta name="googlebot" content="index, follow" />
-  <link rel="canonical" href="https://luxee-store.vercel.app/" />
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Google Site Verification -->
+    <meta name="google-site-verification" content="google770ad9101bf070b7" />
 
-  <!-- Google Site Verification -->
-  <meta name="google-site-verification" content="google770ad9101bf070b7" />
+    <!-- Security Headers -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta
+      http-equiv="Referrer-Policy"
+      content="strict-origin-when-cross-origin"
+    />
 
-  <!-- Security Headers -->
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+    <!-- Preload critical assets for LCP optimization -->
 
-  <!-- Preload critical assets for LCP optimization -->
+    <!-- DNS Prefetch for external resources -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="https://ystppjnzvfewdbydsayu.supabase.co" />
 
-  <!-- DNS Prefetch for external resources -->
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-  <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-  <link rel="dns-prefetch" href="https://ystppjnzvfewdbydsayu.supabase.co" />
+    <!-- Preconnect to critical origins -->
+    <link rel="preconnect" href="https://ystppjnzvfewdbydsayu.supabase.co" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <!-- Preconnect to critical origins -->
-  <link rel="preconnect" href="https://ystppjnzvfewdbydsayu.supabase.co" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Google Fonts: Preconnect only, let stylesheet handle the font loading -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet"
+        crossorigin="anonymous"
+      />
+    </noscript>
 
-  <!-- Google Fonts: Preconnect only, let stylesheet handle the font loading -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"
-    crossorigin="anonymous" />
-  <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-      rel="stylesheet" crossorigin="anonymous" />
-  </noscript>
+    <!-- Sitemap -->
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-  <!-- Sitemap -->
-  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Luxee Store" />
+    <meta name="theme-color" content="#f59e0b" />
 
-  <!-- PWA Manifest -->
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Luxee Store" />
-  <meta name="theme-color" content="#f59e0b" />
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Luxee Store Premium Fashion" />
+    <meta
+      property="og:title"
+      content="Luxee Store - Premium Fashion Store | Shop Luxury Clothing"
+    />
+    <meta
+      property="og:description"
+      content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at Luxee Store. Free shipping on orders over PKR 5000."
+    />
+    <meta property="og:url" content="https://luxee-store.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://luxee-store.vercel.app/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Luxee Store Premium Fashion Store" />
+    <meta property="og:locale" content="en_US" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Luxee Store Premium Fashion" />
-  <meta property="og:title" content="Luxee Store - Premium Fashion Store | Shop Luxury Clothing" />
-  <meta property="og:description"
-    content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at Luxee Store. Free shipping on orders over PKR 5000." />
-  <meta property="og:url" content="https://luxee-store.vercel.app/" />
-  <meta property="og:image" content="https://luxee-store.vercel.app/og-image.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Luxee Store Premium Fashion Store" />
-  <meta property="og:locale" content="en_US" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@luxeesfashion" />
+    <meta name="twitter:creator" content="@luxeesfashion" />
+    <meta name="twitter:title" content="Luxee Store - Premium Fashion Store" />
+    <meta
+      name="twitter:description"
+      content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at Luxee Store."
+    />
+    <meta property="twitter:url" content="https://luxee-store.vercel.app/" />
+    <meta
+      name="twitter:image"
+      content="https://luxee-store.vercel.app/og-image.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Luxee Store Premium Fashion Store"
+    />
 
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@luxeesfashion" />
-  <meta name="twitter:creator" content="@luxeesfashion" />
-  <meta name="twitter:title" content="Luxee Store - Premium Fashion Store" />
-  <meta name="twitter:description"
-    content="Discover timeless pieces that define modern elegance. Shop premium fashion clothing and accessories at Luxee Store." />
-  <meta property="twitter:url" content="https://luxee-store.vercel.app/" />
-  <meta name="twitter:image" content="https://luxee-store.vercel.app/og-image.jpg" />
-  <meta name="twitter:image:alt" content="Luxee Store Premium Fashion Store" />
-
-  <!-- Structured Data - ClothingStore -->
-  <script type="application/ld+json">
+    <!-- Structured Data - ClothingStore -->
+    <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "ClothingStore",
@@ -222,8 +258,8 @@
       }
     </script>
 
-  <!-- Structured Data - WebSite with SearchAction -->
-  <script type="application/ld+json">
+    <!-- Structured Data - WebSite with SearchAction -->
+    <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
@@ -246,8 +282,8 @@
       }
     </script>
 
-  <!-- Structured Data - BreadcrumbList -->
-  <script type="application/ld+json">
+    <!-- Structured Data - BreadcrumbList -->
+    <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -279,11 +315,10 @@
         ]
       }
     </script>
-</head>
+  </head>
 
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

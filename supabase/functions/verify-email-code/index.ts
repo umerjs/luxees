@@ -15,7 +15,7 @@ const VerifyEmailSchema = z.object({
     .string()
     .email("Invalid email format")
     .max(255)
-    .transform((v) => v.trim().toLowerCase()),
+    .transform((v: string) => v.trim().toLowerCase()),
   code: z
     .string()
     .length(6, { error: "Code must be 6 digits" })
@@ -61,7 +61,11 @@ serve(async (req: Request) => {
     const env = readSupabaseEnv();
     if (!env) {
       logger.error("Missing required environment variables");
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(
+        500,
+        { error: "internal", valid: false },
+        corsHeaders,
+      );
     }
 
     const authHeader = req.headers.get("Authorization");
@@ -72,10 +76,7 @@ serve(async (req: Request) => {
       await userClient.auth.getUser();
     }
 
-    const serviceClient = createClient(
-      env.supabaseUrl,
-      env.serviceRoleKey,
-    );
+    const serviceClient = createClient(env.supabaseUrl, env.serviceRoleKey);
 
     let body: unknown;
     try {
@@ -109,7 +110,9 @@ serve(async (req: Request) => {
       .eq("email", email)
       .maybeSingle();
 
-    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+    const windowStart = new Date(
+      Date.now() - RATE_LIMIT_WINDOW_MS,
+    ).toISOString();
 
     const { count: attemptCount, error: attemptCountError } =
       await serviceClient
@@ -120,7 +123,11 @@ serve(async (req: Request) => {
 
     if (attemptCountError) {
       logger.error("Failed to count verification attempts", attemptCountError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(
+        500,
+        { error: "internal", valid: false },
+        corsHeaders,
+      );
     }
 
     const priorAttempts = attemptCount ?? 0;
@@ -146,7 +153,11 @@ serve(async (req: Request) => {
 
     if (attemptInsertError) {
       logger.error("Failed to record verification attempt", attemptInsertError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(
+        500,
+        { error: "internal", valid: false },
+        corsHeaders,
+      );
     }
 
     const attemptNumber = priorAttempts + 1;
@@ -196,7 +207,11 @@ serve(async (req: Request) => {
 
     if (updateError) {
       logger.error("Failed to mark code as verified", updateError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(
+        500,
+        { error: "internal", valid: false },
+        corsHeaders,
+      );
     }
 
     if (profileData?.id) {
@@ -211,26 +226,55 @@ serve(async (req: Request) => {
             email_confirm: true,
           });
         if (confirmError) {
-          logger.error("Failed to confirm user email", confirmError, { userId });
+          logger.error("Failed to confirm user email", confirmError, {
+            userId,
+          });
         }
       }
 
-      const { error: profileUpdateError } = await serviceClient
-        .from("profiles")
-        .update({
-          last_email_verified_at: new Date().toISOString(),
-          auth_gate: "none",
-        })
-        .eq("id", userId);
+      const { error: profileUpdateError } = await serviceClient.rpc(
+        "set_auth_gate",
+        {
+          p_user_id: userId,
+          p_auth_gate: "none",
+        },
+      );
+
+      // Also update last_email_verified_at (not covered by set_auth_gate)
+      if (!profileUpdateError) {
+        const { error: emailVerifiedError } = await serviceClient
+          .from("profiles")
+          .update({ last_email_verified_at: new Date().toISOString() })
+          .eq("id", userId);
+        if (emailVerifiedError) {
+          logger.warn(
+            "Failed to update last_email_verified_at",
+            emailVerifiedError,
+          );
+        }
+      }
 
       if (profileUpdateError) {
-        logger.error("Failed to update profile after verify", profileUpdateError);
-        return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+        logger.error(
+          "Failed to update profile after verify",
+          profileUpdateError,
+        );
+        return jsonResponse(
+          500,
+          { error: "internal", valid: false },
+          corsHeaders,
+        );
       }
     }
 
-    await serviceClient.from("email_verification_codes").delete().eq("email", email);
-    await serviceClient.from("email_verification_attempts").delete().eq("email", email);
+    await serviceClient
+      .from("email_verification_codes")
+      .delete()
+      .eq("email", email);
+    await serviceClient
+      .from("email_verification_attempts")
+      .delete()
+      .eq("email", email);
     await serviceClient
       .from("otp_rate_limits")
       .delete()

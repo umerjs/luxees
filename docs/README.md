@@ -14,9 +14,9 @@ A modern, full-stack **premium fashion e-commerce platform** built with React 19
 
 ## ✨ Key Highlights
 
-- **100+ React Components** – Fully typed, reusable, optimized
-- **50+ Pages** – Customer storefront, admin portal, employee dashboards
-- **237 Total Features** – See [MASTER_FEATURE_INVENTORY.md](MASTER_FEATURE_INVENTORY.md) for complete list
+- **110+ React Components** – Fully typed, reusable, optimized
+- **55+ Pages** – Customer storefront, admin portal, employee dashboards
+- **240+ Total Features** – See [MASTER_FEATURE_INVENTORY.md](MASTER_FEATURE_INVENTORY.md) for complete list
 - **8 User Roles** – Granular permission hierarchy (admin, 5 employee types, customer, public)
 - **Real-time Updates** – Live order tracking, inventory, and activity indicators
 - **Security-First** – Row-Level Security (RLS), CASL authorization, 2FA (OTP + TOTP)
@@ -112,7 +112,7 @@ npm run dev
 **Google OAuth Setup:**
 
 - [ ] Follow [docs/AUTH_QUICKSTART.md](docs/AUTH_QUICKSTART.md) for quick setup
-- [ ] Or [docs/google-auth-setup.md](docs/google-auth-setup.md) for production config
+- [ ] Or [docs/Google_Auth_Setup.md](docs/Google_Auth_Setup.md) for production config
 
 **Supabase Edge Functions:**
 
@@ -148,34 +148,51 @@ npm run vercel:link      # Link to Vercel project
 ```
 luxees/
 ├── src/
-│   ├── components/           # React components (100+)
-│   │   ├── admin/           # Admin-specific components
-│   │   ├── checkout/        # Checkout flow components
-│   │   ├── employee/        # Employee role components
-│   │   ├── chat/            # Real-time chat
-│   │   └── ui/              # Shadcn/UI components
-│   ├── pages/               # Page components (50+)
-│   ├── hooks/               # Custom hooks (27)
-│   ├── contexts/            # Context providers (auth, ability, theme, etc.)
-│   ├── lib/                 # Utilities and services
-│   │   ├── abilities.ts     # CASL permission definitions
-│   │   ├── validation/      # Zod schemas
-│   │   ├── storage.ts       # localStorage utilities
-│   │   ├── analytics.ts     # Google Analytics integration
-│   │   └── sentry.ts        # Error tracking
-│   ├── integrations/        # External API integrations
-│   ├── types/               # TypeScript interfaces
-│   ├── App.tsx              # Main router
-│   └── main.tsx             # Entry point
+│   ├── components/             # React components (110+)
+│   │   ├── admin/             # Admin-specific components
+│   │   │   └── settings/      # Store, payment, shipping settings
+│   │   ├── auth/              # 2FA login view
+│   │   ├── checkout/          # Checkout flow (6 components)
+│   │   ├── chat/              # Real-time order chat
+│   │   ├── employee/          # Employee navigation
+│   │   └── ui/                # Shadcn/ui primitives (40+)
+│   ├── pages/                 # Page components (55+)
+│   │   ├── employee/          # Employee dashboards (8 pages)
+│   │   ├── *.tsx              # Customer pages (28 pages)
+│   │   └── Admin*.tsx         # Admin pages (22 pages)
+│   ├── hooks/                 # Custom hooks (30)
+│   ├── contexts/              # Context providers (7)
+│   ├── lib/                   # Utilities and services
+│   │   ├── api/               # API client
+│   │   ├── validation/        # Zod schemas
+│   │   ├── abilities.ts       # CASL permission definitions
+│   │   ├── storage.ts         # localStorage utilities
+│   │   ├── analytics.ts       # Google Analytics integration
+│   │   └── sentry.ts          # Error tracking
+│   ├── integrations/          # Supabase client & types
+│   ├── types/                 # TypeScript interfaces (8 files)
+│   ├── layouts/               # Admin & employee layouts
+│   ├── examples/              # UI component examples
+│   ├── App.tsx                # Main router (lazy-loaded)
+│   └── main.tsx               # Entry point
 ├── supabase/
-│   ├── migrations/          # Database schema (40+ files)
-│   └── functions/           # Edge functions (35+)
-├── docs/                    # Operational documentation
-├── public/                  # Static assets (manifest, robots, sitemap)
-├── vite.config.ts           # Vite configuration
-├── tailwind.config.ts       # Tailwind theme
-├── tsconfig.json            # TypeScript config
-└── vercel.json              # Vercel deployment config
+│   ├── migrations/            # Database schema (40+ files)
+│   ├── functions/             # Edge functions (35+, Deno)
+│   │   ├── _shared/           # Shared helpers (cors, auth, redis, etc.)
+│   │   ├── stripe-*/          # Payment functions
+│   │   ├── send-*/            # Email functions
+│   │   ├── verify-*/          # Verification functions
+│   │   └── ...                # Admin, product, automation functions
+│   └── config.toml            # Supabase project config
+├── docs/                      # Operational documentation (14 files)
+├── public/                    # Static assets (manifest, robots, sitemap)
+├── api/                       # OG image generation for social sharing
+├── .github/workflows/         # CI/CD workflows
+├── .vscode/                   # Editor settings
+├── vite.config.ts             # Vite configuration (PWA, code splitting)
+├── tailwind.config.ts         # Tailwind theme (amber/stone)
+├── tsconfig.json              # TypeScript config (@/* alias)
+└── vercel.json                # Vercel deployment config (SPA rewrites, security headers)
 ```
 
 ### Environment Variables
@@ -595,7 +612,7 @@ VITE_SENTRY_DSN=https://key@sentry.io/prod
 ### Operational Guides
 
 - **[docs/AUTH_QUICKSTART.md](docs/AUTH_QUICKSTART.md)** – Quick Google OAuth setup
-- **[docs/google-auth-setup.md](docs/google-auth-setup.md)** – Complete OAuth configuration
+- **[docs/Google_Auth_Setup.md](docs/Google_Auth_Setup.md)** – Complete OAuth configuration
 - **[docs/CSV_IMPORT_GUIDE.md](docs/CSV_IMPORT_GUIDE.md)** – Product CSV import format
 - **[docs/REVIEW_MODERATION_GUIDE.md](docs/REVIEW_MODERATION_GUIDE.md)** – Review workflow
 - **[docs/LUXURY_UI_QUICK_REFERENCE.md](docs/LUXURY_UI_QUICK_REFERENCE.md)** – Design tokens and patterns
@@ -755,7 +772,7 @@ supabase secrets set ALLOWED_ORIGINS="https://luxee-store.vercel.app,http://loca
 ## 📄 License
 
 **Copyright © 2026 LUXEES**  
-All rights reserved. This project is proprietary and confidential.
+This project is licensed under the MIT License. See [docs/LICENSE](docs/LICENSE) for full terms.
 
 See [docs/LICENSE](docs/LICENSE) for full legal terms.
 
@@ -783,5 +800,5 @@ Built with:
 
 ---
 
-**Last Updated:** May 19, 2026  
-**Version:** 1.0.0
+**Last Updated:** May 22, 2026  
+**Version:** 1.1.0

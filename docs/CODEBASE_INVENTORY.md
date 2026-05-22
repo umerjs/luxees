@@ -1,6 +1,6 @@
 # LUXES Codebase Detailed Inventory
 
-**Generated:** May 19, 2026  
+**Generated:** May 22, 2026  
 **Project URL:** https://luxee-store.vercel.app  
 **Repository:** GitHub > luxees
 
@@ -10,7 +10,7 @@
 
 ### Overview
 
-**LUXES** is a full-featured **Premium Fashion E-commerce Platform** built with React 19, TypeScript, and Supabase. It's a modern, luxury fashion retail store with advanced admin/employee management, real-time inventory tracking, 2FA authentication, and comprehensive customer experience features.
+**LUXEES** is a full-featured **Premium Fashion E-commerce Platform** built with React 19, TypeScript, and Supabase. It's a modern, luxury fashion retail store with advanced admin/employee management, real-time inventory tracking, 2FA authentication, and comprehensive customer experience features.
 
 ### Project Type
 
@@ -39,13 +39,17 @@
 - [docs/README.md](docs/README.md) — Index to all operational docs
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Full system design, technology stack, directory structure
 - [docs/AUTH_QUICKSTART.md](docs/AUTH_QUICKSTART.md) — Quick Google OAuth setup
-- [docs/google-auth-setup.md](docs/google-auth-setup.md) — Complete OAuth configuration and troubleshooting
+- [docs/Google_Auth_Setup.md](docs/Google_Auth_Setup.md) — Complete OAuth configuration and troubleshooting
 - [docs/DEVELOPMENTxDEPLOMENT.md](docs/DEVELOPMENT.md) — Local setup, build, deployment process
 - [docs/CSV_IMPORT_GUIDE.md](docs/CSV_IMPORT_GUIDE.md) — Product CSV import/export instructions
 - [docs/REVIEW_MODERATION_GUIDE.md](docs/REVIEW_MODERATION_GUIDE.md) — Review moderation workflow
 - [docs/LUXURY_UI_QUICK_REFERENCE.md](docs/LUXURY_UI_QUICK_REFERENCE.md) — Design tokens and UI patterns
 - [docs/Implementation_Plan.md](docs/Implementation_Plan.md) — Project roadmap
-- [docs/LICENSE](docs/LICENSE) — Project license
+- [docs/FEATURES.md](docs/FEATURES.md) — Deep-dive technical documentation
+- [docs/MASTER_FEATURE_INVENTORY.md](docs/MASTER_FEATURE_INVENTORY.md) — Complete feature catalog
+- [docs/CODEBASE_INVENTORY.md](docs/CODEBASE_INVENTORY.md) — Codebase analysis (this file)
+- [docs/DOCUMENTATION_AUDIT_SUMMARY.md](docs/DOCUMENTATION_AUDIT_SUMMARY.md) — Audit summary
+- [docs/SUPABASE_STORAGE_SETUP.md](docs/SUPABASE_STORAGE_SETUP.md) — Storage setup guide
 
 ---
 
@@ -119,9 +123,14 @@
 **Employee Routes:**
 
 - [src/pages/employee/Dashboard.tsx](src/pages/employee/Dashboard.tsx) — Employee dashboard overview
+- [src/pages/employee/EmployeeOrders.tsx](src/pages/employee/EmployeeOrders.tsx) — Employee order visibility
+- [src/pages/employee/EmployeeInventory.tsx](src/pages/employee/EmployeeInventory.tsx) — Employee inventory access
+- [src/pages/employee/EmployeeCustomers.tsx](src/pages/employee/EmployeeCustomers.tsx) — Customer list for support
 - [src/pages/employee/DeliveryDashboard.tsx](src/pages/employee/DeliveryDashboard.tsx) — Delivery staff dashboard
 - [src/pages/employee/WarehouseDashboard.tsx](src/pages/employee/WarehouseDashboard.tsx) — Warehouse staff dashboard
 - [src/pages/employee/SupportDashboard.tsx](src/pages/employee/SupportDashboard.tsx) — Support team dashboard
+- [src/pages/employee/ProductManagerDashboard.tsx](src/pages/employee/ProductManagerDashboard.tsx) — Product manager dashboard
+- [src/pages/employee/ContentCreatorDashboard.tsx](src/pages/employee/ContentCreatorDashboard.tsx) — Content creator dashboard
 
 ### Supabase Edge Functions (Backend API)
 
@@ -963,18 +972,22 @@ Rewrites:
 
 ### Operational Documentation (in `/docs`)
 
-| File                                                                   | Purpose                                                  | Read Time |
-| ---------------------------------------------------------------------- | -------------------------------------------------------- | --------- |
-| [docs/README.md](docs/README.md)                                       | Index and navigation guide to all docs                   | 2-5 min   |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                           | Full system design, tech stack, component/hook reference | 20-40 min |
-| [docs/AUTH_QUICKSTART.md](docs/AUTH_QUICKSTART.md)                     | Quick Google OAuth setup checklist                       | 2-5 min   |
-| [docs/google-auth-setup.md](docs/google-auth-setup.md)                 | Complete OAuth configuration and troubleshooting         | 10-20 min |
-| [docs/DEVELOPMENTxDEPLOMENT.md](docs/DEVELOPMENT.md)                   | Local setup, build, deployment procedures                | 10-15 min |
-| [docs/CSV_IMPORT_GUIDE.md](docs/CSV_IMPORT_GUIDE.md)                   | Product CSV import/export format and rules               | 5-10 min  |
-| [docs/REVIEW_MODERATION_GUIDE.md](docs/REVIEW_MODERATION_GUIDE.md)     | Review moderation workflow and best practices            | 5-10 min  |
-| [docs/LUXURY_UI_QUICK_REFERENCE.md](docs/LUXURY_UI_QUICK_REFERENCE.md) | Design tokens, component classes, UI patterns            | 5-10 min  |
-| [docs/Implementation_Plan.md](docs/Implementation_Plan.md)             | Project roadmap and feature plan                         | —         |
-| [docs/LICENSE](docs/LICENSE)                                           | Project license                                          | —         |
+| File                                                                       | Purpose                                                  | Read Time |
+| -------------------------------------------------------------------------- | -------------------------------------------------------- | --------- |
+| [docs/README.md](docs/README.md)                                           | Index and navigation guide to all docs                   | 2-5 min   |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                               | Full system design, tech stack, component/hook reference | 20-40 min |
+| [docs/AUTH_QUICKSTART.md](docs/AUTH_QUICKSTART.md)                         | Quick Google OAuth setup checklist                       | 2-5 min   |
+| [docs/Google_Auth_Setup.md](docs/Google_Auth_Setup.md)                     | Complete OAuth configuration and troubleshooting         | 10-20 min |
+| [docs/DEVELOPMENTxDEPLOMENT.md](docs/DEVELOPMENTxDEPLOMENT.md)             | Local setup, build, deployment procedures                | 10-15 min |
+| [docs/CSV_IMPORT_GUIDE.md](docs/CSV_IMPORT_GUIDE.md)                       | Product CSV import/export format and rules               | 5-10 min  |
+| [docs/REVIEW_MODERATION_GUIDE.md](docs/REVIEW_MODERATION_GUIDE.md)         | Review moderation workflow and best practices            | 5-10 min  |
+| [docs/LUXURY_UI_QUICK_REFERENCE.md](docs/LUXURY_UI_QUICK_REFERENCE.md)     | Design tokens, component classes, UI patterns            | 5-10 min  |
+| [docs/Implementation_Plan.md](docs/Implementation_Plan.md)                 | Project roadmap and refactoring plan                     | —         |
+| [docs/FEATURES.md](docs/FEATURES.md)                                       | Deep-dive technical documentation of 10 major features   | 30-60 min |
+| [docs/MASTER_FEATURE_INVENTORY.md](docs/MASTER_FEATURE_INVENTORY.md)       | Complete catalog of 237+ features                        | —         |
+| [docs/CODEBASE_INVENTORY.md](docs/CODEBASE_INVENTORY.md)                   | Detailed codebase analysis (this file)                   | —         |
+| [docs/DOCUMENTATION_AUDIT_SUMMARY.md](docs/DOCUMENTATION_AUDIT_SUMMARY.md) | Audit findings and gap analysis                          | —         |
+| [docs/SUPABASE_STORAGE_SETUP.md](docs/SUPABASE_STORAGE_SETUP.md)           | Supabase Storage setup for product images                | 10-15 min |
 
 ### Code Documentation
 
@@ -1023,9 +1036,9 @@ Rewrites:
 
 ### Key Statistics
 
-- **Pages:** 50+ (customer-facing + admin + employee dashboards)
-- **Components:** 100+ (UI, layouts, admin, employee-specific)
-- **Hooks:** 27 custom hooks (state, business logic, utilities)
+- **Pages:** 55+ (customer-facing + admin + employee dashboards)
+- **Components:** 110+ (UI, layouts, admin, employee-specific)
+- **Hooks:** 30 custom hooks (state, business logic, utilities)
 - **Edge Functions:** 35+ Deno-based serverless functions
 - **Database Tables:** 30+ with RLS policies
 - **Roles:** 8 (public, customer, delivery, warehouse, support, product manager, content creator, admin)

@@ -1,6 +1,6 @@
 # Development & Deployment Guide — LUXE
 
-> **Last Updated:** April 30, 2026
+> **Last Updated:** May 22, 2026
 > **When to read:** when setting up locally, building, or deploying
 > **Read time:** 10-15 minutes
 
@@ -189,15 +189,38 @@ supabase functions serve  # Serve functions locally
 | ------------------------- | ------------------------- |
 | `stripe-checkout`         | POST from checkout page   |
 | `stripe-webhook`          | Stripe webhook events     |
+| `verify-stripe-payment`  | Verify payment            |
 | `send-2fa-code`           | 2FA email OTP request     |
 | `verify-2fa-code`         | 2FA code verification     |
+| `check-2fa-status`        | Check 2FA enrollment      |
+| `toggle-2fa`              | Enable/disable 2FA        |
 | `send-order-confirmation` | New order placed          |
+| `send-welcome-email`      | New user signup           |
+| `send-password-reset`     | Password reset request    |
+| `send-email-verification` | Email verification        |
+| `verify-email-code`       | Verify email code         |
+| `send-contact-email`      | Contact form submission   |
+| `send-review-notification`| New review submitted      |
+| `send-lockout-notification`| Account lockout alert    |
 | `newsletter-subscribe`    | Newsletter form submit    |
+| `newsletter-unsubscribe`  | Unsubscribe from list     |
 | `get-recommendations`     | Product detail page       |
+| `get-products-cached`     | Cached product listing    |
 | `get-dashboard-stats`     | Admin dashboard load      |
+| `get-admin-users`         | Admin user list           |
 | `send-bulk-email`         | Admin email campaign      |
 | `manage-employee-role`    | Admin employee management |
-| `abandoned-cart-reminder` | Scheduled job             |
+| `remove-admin-role`       | Revoke admin access       |
+| `verify-admin`            | Verify admin privileges   |
+| `hire-applicant`          | Process job hire          |
+| `submit-job-application`  | Job application form      |
+| `admin-products`          | Admin product operations  |
+| `admin-inventory`         | Inventory management      |
+| `checkout`                | Process order checkout    |
+| `resolve-auth-gate`       | Resolve auth gate checks  |
+| `check-rate-limit`        | General rate limiter      |
+| `check-otp-rate-limit`    | OTP rate limiting         |
+| `abandoned-cart-reminder` | Scheduled email job       |
 
 ---
 
@@ -366,8 +389,8 @@ Fix all errors before committing. The most common issues are:
 
 When you make a significant change, update:
 
-1. `replit.md` — always (this is the agent memory file)
-2. `README.md` — if features are added or removed
-3. `ARCHITECTURE.md` — if the tech stack or structure changes
-4. `AGENTS.md` — if new rules or conventions are established
-5. This file — if the dev/deploy process changes
+1. `docs/README.md` — if features are added or removed
+2. `docs/ARCHITECTURE.md` — if the tech stack or structure changes
+3. `docs/DEVELOPMENTxDEPLOMENT.md` — if the dev/deploy process changes
+4. `docs/MASTER_FEATURE_INVENTORY.md` — if features are added/removed
+5. `docs/FEATURES.md` — if complex features are added or modified

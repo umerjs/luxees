@@ -39,10 +39,10 @@ export default tseslint.config(
       "src/components/PageLoader.tsx",
       "src/components/ProductBadge.tsx",
       "src/components/RecentlyViewed.tsx",
-      "src/components/SEOHead.tsx"
+      "src/components/SEOHead.tsx",
     ],
     rules: {
       "react-refresh/only-export-components": "off",
     },
-  }
+  },
 );

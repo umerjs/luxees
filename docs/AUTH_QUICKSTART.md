@@ -2,7 +2,7 @@
 
 Use this when you want **Continue with Google** working quickly.
 
-For full details, read `google-auth-setup.md`.
+For full details, read `Google_Auth_Setup.md`.
 
 ## 1) Google Cloud
 

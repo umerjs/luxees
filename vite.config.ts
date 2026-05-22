@@ -52,7 +52,12 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}"],
         navigateFallback: "/index.html",
         // Never intercept Supabase API, auth, realtime, or storage API calls
-        navigateFallbackDenylist: [/^\/api /, /^\/auth\//, /^\/rest\//, /^\/realtime\//],
+        navigateFallbackDenylist: [
+          /^\/api /,
+          /^\/auth\//,
+          /^\/rest\//,
+          /^\/realtime\//,
+        ],
         // Exclude ALL Supabase authenticated endpoints from runtime caching
         // These include: /auth/v1/*, /rest/v1/*, /realtime/v1/*
         // Only Supabase Storage public bucket URLs (images) may be cached
@@ -60,7 +65,8 @@ export default defineConfig(({ mode }) => ({
           {
             // Block caching of ALL Supabase auth, rest, and realtime API endpoints.
             // This prevents stale JWT tokens and session data from being served.
-            urlPattern: /^https:\/\/[^/]+\.supabase\.co\/(auth|rest|realtime)\/.*/i,
+            urlPattern:
+              /^https:\/\/[^/]+\.supabase\.co\/(auth|rest|realtime)\/.*/i,
             handler: "NetworkOnly",
           },
           {
@@ -70,7 +76,8 @@ export default defineConfig(({ mode }) => ({
           },
           {
             // Supabase Storage public bucket images only (not API responses)
-            urlPattern: /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/.*/i,
+            urlPattern:
+              /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/.*/i,
             handler: "CacheFirst",
             options: {
               cacheName: "supabase-storage-images",
