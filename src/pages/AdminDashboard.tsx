@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminLayout from "@/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +39,8 @@ const COLORS = ["#F59E0B", "#F97316", "#FB923C", "#FCD34D", "#10B981"];
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { data, isLoading, error } = useAdminDashboardStats();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const container = {
     hidden: { opacity: 0 },
@@ -159,10 +162,10 @@ const AdminDashboard = () => {
                 </div>
               </CardHeader>
               <CardContent className="p-8">
-                <div className="h-[400px] w-full mt-4">
+                <div className="h-[400px] w-full mt-4 min-w-[300px]">
                   {isLoading ? (
                     <Skeleton className="h-full w-full rounded-2xl" />
-                  ) : (
+                  ) : mounted ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={data?.revenueData}>
                         <defs>
@@ -199,6 +202,8 @@ const AdminDashboard = () => {
                         />
                       </AreaChart>
                     </ResponsiveContainer>
+                  ) : (
+                    <Skeleton className="h-full w-full rounded-2xl opacity-0" />
                   )}
                 </div>
               </CardContent>
@@ -220,10 +225,10 @@ const AdminDashboard = () => {
                 </div>
               </CardHeader>
               <CardContent className="p-8 flex flex-col items-center justify-center">
-                <div className="h-[300px] w-full">
+                <div className="h-[300px] w-full min-w-[200px]">
                   {isLoading ? (
                     <Skeleton className="h-full w-full rounded-full" />
-                  ) : (
+                  ) : mounted ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -240,7 +245,7 @@ const AdminDashboard = () => {
                         <Tooltip />
                       </PieChart>
                     </ResponsiveContainer>
-                  )}
+                  ) : <div className="h-full w-full" />}
                 </div>
                 <div className="grid grid-cols-2 gap-4 w-full mt-6">
                   {data?.categoryData.map((cat, i) => (

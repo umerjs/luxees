@@ -1,92 +1,71 @@
-import { useEffect, useState, useRef } from 'react';
-import { useOrderNotifications, requestNotificationPermission } from '@/hooks/useOrderNotifications';
-import { useAuth } from '@/contexts/AuthContext';
-import { Bell, BellOff, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef } from "react";
+import { useOrderNotifications, requestNotificationPermission } from "@/hooks/useOrderNotifications";
+import { useAuth } from "@/contexts/AuthContext";
+import { Bell, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  // Initialize the order notifications hook
   useOrderNotifications();
 
   return <>{children}</>;
 }
 
+function isNotificationPermission(value: unknown): value is NotificationPermission {
+  return value === "granted" || value === "denied" || value === "default";
+}
+
 export function NotificationPermissionBanner() {
   const { isAuthenticated } = useAuth();
-  const [showBanner, setShowBanner] = useState(false);
-  const [permissionState, setPermissionState] = useState<NotificationPermission | null>(null);
-
-  const isFirstRender = useRef(true);
+  const showBannerRef = useRef(false);
+  const permissionStateRef = useRef<NotificationPermission | null>(null);
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (!isAuthenticated) {
+      showBannerRef.current = false;
       return;
     }
 
-    if (!isAuthenticated) {
-      // Small delay to avoid synchronous state setting in effect rule
+    if (!("Notification" in window)) return;
+
+    const currentPermission = Notification.permission;
+    if (currentPermission === permissionStateRef.current) return;
+    permissionStateRef.current = currentPermission;
+
+    const dismissed = localStorage.getItem("notification-banner-dismissed");
+    const previouslyGranted = localStorage.getItem("notification-permission-granted");
+    const shownThisSession = sessionStorage.getItem("notification-banner-shown");
+
+    if (currentPermission === "default" && !dismissed && !previouslyGranted && !shownThisSession) {
       const timer = setTimeout(() => {
-        if (showBanner) setShowBanner(false);
-      }, 0);
+        showBannerRef.current = true;
+      }, 3000);
       return () => clearTimeout(timer);
     }
-
-    // Check if we should show the banner
-    if ('Notification' in window) {
-      const currentPermission = Notification.permission;
-      if (permissionState !== currentPermission) {
-        const timer = setTimeout(() => {
-          setPermissionState(currentPermission);
-        }, 0);
-        return () => clearTimeout(timer);
-      }
-
-      // Show banner if permission is default (not yet asked) and user hasn't dismissed OR already granted in our app
-      const dismissed = localStorage.getItem('notification-banner-dismissed');
-      const previouslyGranted = localStorage.getItem('notification-permission-granted');
-      const shownThisSession = sessionStorage.getItem('notification-banner-shown');
-
-      if (currentPermission === 'default' && !dismissed && !previouslyGranted && !shownThisSession) {
-        // Delay showing the banner
-        const timer = setTimeout(() => {
-          setShowBanner(true);
-          sessionStorage.setItem('notification-banner-shown', 'true');
-          // Automatically mark it as dismissed so it doesn't bother the user on future visits
-          localStorage.setItem('notification-banner-dismissed', 'true');
-        }, 3000);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [isAuthenticated, permissionState, showBanner]);
+  }, [isAuthenticated]);
 
   const handleEnable = async () => {
     const granted = await requestNotificationPermission();
     if (granted) {
-      setShowBanner(false);
-      setPermissionState('granted');
-      localStorage.setItem('notification-permission-granted', 'true');
+      showBannerRef.current = false;
+      permissionStateRef.current = "granted";
+      localStorage.setItem("notification-permission-granted", "true");
     } else {
-      setPermissionState('denied');
-      // If denied, we should also probably stop asking
-      localStorage.setItem('notification-banner-dismissed', 'true');
+      permissionStateRef.current = "denied";
+      localStorage.setItem("notification-banner-dismissed", "true");
     }
   };
 
   const handleDismiss = () => {
-    setShowBanner(false);
-    localStorage.setItem('notification-banner-dismissed', 'true');
+    showBannerRef.current = false;
+    localStorage.setItem("notification-banner-dismissed", "true");
   };
-
-  if (!showBanner || permissionState === 'granted') {
-    return null;
-  }
 
   return (
     <AnimatePresence>
-      {showBanner && (
+      {showBannerRef.current && (
         <motion.div
+          key="notification-banner"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}

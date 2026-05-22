@@ -1,4 +1,4 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Heart, X } from "lucide-react";
 import { useState } from "react";
@@ -25,6 +25,8 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl p-0">
+        <DialogTitle className="sr-only">{product.name}</DialogTitle>
+        <DialogDescription className="sr-only">{product.description || "Quick view of product"}</DialogDescription>
         <Button
           variant="ghost"
           size="icon"

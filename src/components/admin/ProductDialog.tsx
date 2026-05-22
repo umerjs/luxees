@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Dialog, DialogContent, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, GripVertical, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LuxurySelect } from "@/components/ui/LuxurySelect";
+import { ImageUploader, UploadedImage } from "@/components/admin/ImageUploader";
 import { z } from "zod";
 
 type Product = {
@@ -23,13 +23,6 @@ type Product = {
   is_featured?: boolean;
   is_new_arrival?: boolean;
   stripe_enabled?: boolean;
-};
-
-type ProductImage = {
-  id?: string;
-  image_url: string;
-  alt_text?: string | null;
-  position?: number | null;
 };
 
 type ProductDialogProps = {
@@ -66,12 +59,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     is_new_arrival: false,
     stripe_enabled: false,
   });
-  const [productImages, setProductImages] = useState<ProductImage[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [productImages, setProductImages] = useState<UploadedImage[]>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; slug: string }>>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
 
   useEffect(() => {
@@ -109,20 +99,25 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     setProductImages([]);
     setFieldErrors({});
     submittingRef.current = false;
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
   }, []);
 
   const fetchProductImages = async (productId: string) => {
     const { data, error } = await supabase
-      .from('product_images')
-      .select('*')
-      .eq('product_id', productId)
-      .order('position', { ascending: true });
+      .from("product_images")
+      .select("*")
+      .eq("product_id", productId)
+      .order("position", { ascending: true });
 
     if (!error && data) {
-      setProductImages(data);
+      setProductImages(
+        data.map((img: any) => ({
+          id: img.id,
+          image_url: img.image_url,
+          alt_text: img.alt_text,
+          position: img.position,
+          is_main: img.is_main ?? false,
+        }))
+      );
     }
   };
 
@@ -141,126 +136,6 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     }
   }, [open, resetForm]);
 
-  const handleFileUpload = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    const uploadedImages: ProductImage[] = [];
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-
-        if (!file.type.startsWith('image/')) {
-          toast({
-            title: "Invalid file",
-            description: `${file.name} is not an image`,
-            variant: "destructive",
-          });
-          continue;
-        }
-
-        if (file.size > 10485760) {
-          toast({
-            title: "File too large",
-            description: `${file.name} exceeds 10MB limit`,
-            variant: "destructive",
-          });
-          continue;
-        }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const filePath = `products/${fileName}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from('product-images')
-          .upload(filePath, file);
-
-        if (uploadError) {
-          toast({
-            title: "Upload failed",
-            description: uploadError.message,
-            variant: "destructive",
-          });
-          continue;
-        }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('product-images')
-          .getPublicUrl(filePath);
-
-        uploadedImages.push({
-          image_url: publicUrl,
-          alt_text: file.name.replace(/\.[^/.]+$/, ""),
-          position: productImages.length + uploadedImages.length,
-        });
-      }
-
-      if (uploadedImages.length > 0) {
-        setProductImages(prev => [...prev, ...uploadedImages]);
-        toast({
-          title: "Success",
-          description: `${uploadedImages.length} image(s) uploaded`,
-        });
-      }
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast({
-        title: "Error",
-        description: "Failed to upload images",
-        variant: "destructive",
-      });
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    }
-  };
-
-  const removeImage = async (index: number) => {
-    const image = productImages[index];
-
-    if (!image.id) {
-      try {
-        const urlParts = image.image_url.split('/');
-        const filePath = `products/${urlParts[urlParts.length - 1]}`;
-
-        await supabase.storage
-          .from('product-images')
-          .remove([filePath]);
-      } catch (error) {
-        console.error('Error deleting image:', error);
-      }
-    }
-
-    setProductImages(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const handleDragStart = (index: number) => {
-    setDraggedIndex(index);
-  };
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-
-    if (draggedIndex === null || draggedIndex === index) return;
-
-    setProductImages(prev => {
-      const newImages = [...prev];
-      const draggedItem = newImages[draggedIndex];
-      newImages.splice(draggedIndex, 1);
-      newImages.splice(index, 0, draggedItem);
-      return newImages.map((img, i) => ({ ...img, position: i }));
-    });
-    setDraggedIndex(index);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -273,7 +148,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     if (!validationResult.success) {
       const errors: Record<string, string> = {};
       validationResult.error.issues.forEach(issue => {
-        const path = issue.path.join('.');
+        const path = issue.path.join(".");
         if (!errors[path]) errors[path] = issue.message;
       });
       setFieldErrors(errors);
@@ -287,20 +162,44 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       return;
     }
 
+    const hasUploadingFiles = productImages.some((img) => img.file);
+    if (hasUploadingFiles) {
+      toast({
+        title: "Upload in Progress",
+        description: "Please wait for all images to finish uploading",
+        variant: "destructive",
+      });
+      submittingRef.current = false;
+      return;
+    }
+
+    const failedUploads = productImages.filter((img) => img.uploadError);
+    if (failedUploads.length > 0) {
+      toast({
+        title: "Upload Errors",
+        description: `${failedUploads.length} image(s) failed. Retry or remove them first.`,
+        variant: "destructive",
+      });
+      submittingRef.current = false;
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const mainImageUrl = productImages[0]?.image_url || '';
+      const mainImage = productImages.find((img) => img.is_main);
+      const mainImageUrl = mainImage?.image_url || productImages[0]?.image_url || "";
       const imagesPayload = productImages.map((img) => ({
         image_url: img.image_url,
-        alt_text: img.alt_text || '',
+        alt_text: img.alt_text || "",
         position: img.position ?? 0,
+        is_main: img.is_main ?? false,
       }));
 
-      const { data, error } = await supabase.functions.invoke('admin-products', {
+      const { data, error } = await supabase.functions.invoke("admin-products", {
         body: product?.id
-          ? { action: 'update', id: product.id, ...formData, image_url: mainImageUrl, images: imagesPayload }
-          : { action: 'create', ...formData, image_url: mainImageUrl, images: imagesPayload },
+          ? { action: "update", id: product.id, ...formData, image_url: mainImageUrl, images: imagesPayload }
+          : { action: "create", ...formData, image_url: mainImageUrl, images: imagesPayload },
       });
 
       if (error) throw error;
@@ -311,13 +210,13 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
       toast({
         title: "Success",
-        description: `Product ${product?.id ? 'updated' : 'created'} successfully`,
+        description: `Product ${product?.id ? "updated" : "created"} successfully`,
       });
 
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
-      console.error('Error saving product:', error);
+      console.error("Error saving product:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to save product",
@@ -330,9 +229,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
   };
 
   const setField = useCallback(<K extends keyof Product>(key: K, value: Product[K]) => {
-    setFormData(prev => ({ ...prev, [key]: value }));
+    setFormData((prev) => ({ ...prev, [key]: value }));
     if (fieldErrors[key as string]) {
-      setFieldErrors(prev => {
+      setFieldErrors((prev) => {
         const next = { ...prev };
         delete next[key as string];
         return next;
@@ -346,6 +245,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         <DialogTitle className="text-2xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-6">
           {product ? "Edit Product" : "Add New Product"}
         </DialogTitle>
+        <DialogDescription className="sr-only">
+          {product ? "Edit the selected product details" : "Fill in the details to add a new product"}
+        </DialogDescription>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="name">Product Name *</Label>
@@ -393,7 +295,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 type="number"
                 step="0.01"
                 min="0.01"
-                value={formData.price || ''}
+                value={formData.price || ""}
                 onChange={(e) => {
                   const val = parseFloat(e.target.value);
                   setField("price", isNaN(val) ? 0 : val);
@@ -413,7 +315,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 type="number"
                 step="0.01"
                 min="0"
-                value={formData.sale_price ?? ''}
+                value={formData.sale_price ?? ""}
                 onChange={(e) => {
                   const val = e.target.value;
                   setField("sale_price", val ? (isNaN(parseFloat(val)) ? null : parseFloat(val)) : null);
@@ -428,7 +330,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 id="stock"
                 type="number"
                 min="0"
-                value={formData.stock || ''}
+                value={formData.stock || ""}
                 onChange={(e) => {
                   const val = parseInt(e.target.value);
                   setField("stock", isNaN(val) ? 0 : val);
@@ -444,88 +346,12 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               <Label className="text-lg font-semibold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                 Product Images {productImages.length === 0 && "*"}
               </Label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={(e) => handleFileUpload(e.target.files)}
-                className="hidden"
-              />
-              <Button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                variant="outline"
-                size="sm"
-                className="gap-2"
-              >
-                <Upload className="h-4 w-4" />
-                {uploading ? "Uploading..." : "Upload Images"}
-              </Button>
             </div>
-
-            {productImages.length > 0 ? (
-              <div className="grid gap-3">
-                {productImages.map((image, index) => (
-                  <div
-                    key={image.id || `new-${index}`}
-                    draggable
-                    onDragStart={() => handleDragStart(index)}
-                    onDragOver={(e) => handleDragOver(e, index)}
-                    onDragEnd={handleDragEnd}
-                    className={`group flex items-center gap-3 p-3 bg-gradient-to-r from-card to-muted/50 rounded-xl border-2 transition-all duration-300 cursor-move hover:shadow-md ${draggedIndex === index
-                      ? 'border-primary shadow-lg scale-105 opacity-50'
-                      : 'border-border/50 hover:border-primary/50'
-                      }`}
-                  >
-                    <GripVertical className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-
-                    <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                      <img
-                        src={image.image_url}
-                        alt={image.alt_text || 'Product image'}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">
-                        Image {index + 1}
-                      </p>
-                      {image.alt_text && (
-                        <p className="text-xs text-muted-foreground truncate mt-1">
-                          {image.alt_text}
-                        </p>
-                      )}
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Position: {index + 1}
-                      </p>
-                    </div>
-
-                    <Button
-                      type="button"
-                      onClick={() => removeImage(index)}
-                      variant="ghost"
-                      size="sm"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-border rounded-xl p-8 text-center">
-                <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground mb-2">
-                  No images uploaded yet
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Click "Upload Images" to add product photos
-                </p>
-              </div>
-            )}
+            <ImageUploader
+              images={productImages}
+              onChange={setProductImages}
+              maxFiles={20}
+            />
           </div>
 
           <div className="space-y-4">

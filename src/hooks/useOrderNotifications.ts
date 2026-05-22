@@ -4,56 +4,41 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { RealtimeChannel, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
-interface OrderUpdate {
-  id: string;
-  order_number: string;
-  status: string;
-  tracking_number?: string;
-}
-
 const STATUS_MESSAGES: Record<
   string,
-  { title: string; message: (orderNumber: string) => string; icon: string }
+  { title: string; message: (orderNumber: string) => string }
 > = {
   paid: {
-    title: "💳 Payment Confirmed",
+    title: "Payment Confirmed",
     message: (orderNumber) =>
       `Order ${orderNumber} has been paid successfully!`,
-    icon: "✅",
   },
   processing: {
-    title: "📦 Order Processing",
+    title: "Order Processing",
     message: (orderNumber) =>
       `Order ${orderNumber} is being prepared for shipment.`,
-    icon: "🔄",
   },
   shipped: {
-    title: "🚚 Order Shipped",
+    title: "Order Shipped",
     message: (orderNumber) => `Order ${orderNumber} is on its way to you!`,
-    icon: "📬",
   },
   delivered: {
-    title: "🎉 Order Delivered",
+    title: "Order Delivered",
     message: (orderNumber) => `Order ${orderNumber} has been delivered. Enjoy!`,
-    icon: "🎁",
   },
   cancelled: {
-    title: "❌ Order Cancelled",
+    title: "Order Cancelled",
     message: (orderNumber) => `Order ${orderNumber} has been cancelled.`,
-    icon: "🚫",
   },
   refunded: {
-    title: "💰 Refund Processed",
+    title: "Refund Processed",
     message: (orderNumber) =>
       `Refund for order ${orderNumber} has been processed.`,
-    icon: "💵",
   },
 };
 
-// Request browser notification permission
 export const requestNotificationPermission = async (): Promise<boolean> => {
   if (!("Notification" in window)) {
-    console.log("Browser does not support notifications");
     return false;
   }
 
@@ -69,12 +54,7 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
   return false;
 };
 
-// Show browser notification
-const showBrowserNotification = (
-  title: string,
-  body: string,
-  icon?: string,
-) => {
+const showBrowserNotification = (title: string, body: string) => {
   if (Notification.permission === "granted") {
     const notification = new Notification(title, {
       body,
@@ -89,12 +69,10 @@ const showBrowserNotification = (
       notification.close();
     };
 
-    // Auto close after 5 seconds
     setTimeout(() => notification.close(), 5000);
   }
 };
 
-// Show toast notification
 const showToastNotification = (status: string, orderNumber: string) => {
   const config = STATUS_MESSAGES[status];
   if (!config) {
@@ -102,29 +80,21 @@ const showToastNotification = (status: string, orderNumber: string) => {
     return;
   }
 
-  const toastConfig = {
-    duration: 5000,
-    position: "top-right" as const,
-  };
-
   switch (status) {
     case "paid":
     case "delivered":
       toast.success(config.message(orderNumber), {
-        ...toastConfig,
         description: config.title,
       });
       break;
     case "cancelled":
     case "refunded":
       toast.warning(config.message(orderNumber), {
-        ...toastConfig,
         description: config.title,
       });
       break;
     default:
       toast.info(config.message(orderNumber), {
-        ...toastConfig,
         description: config.title,
       });
   }
@@ -132,47 +102,26 @@ const showToastNotification = (status: string, orderNumber: string) => {
 
 export function useOrderNotifications() {
   const { user, isAuthenticated } = useAuth();
-  const channelRef = useRef<RealtimeChannel | null>(null);
-  const notificationsChannelRef = useRef<RealtimeChannel | null>(null);
-  const permissionRequestedRef = useRef(
-    sessionStorage.getItem("notification-permission-requested") === "true",
-  );
+  const channelsRef = useRef<RealtimeChannel[]>([]);
+  const handleOrderUpdateRef = useRef<((payload: RealtimePostgresChangesPayload<any>) => void) | null>(null);
+  const handleNotificationRef = useRef<((payload: RealtimePostgresChangesPayload<any>) => void) | null>(null);
 
-  const handleOrderUpdate = useCallback((payload: RealtimePostgresChangesPayload<OrderUpdate>) => {
-    const newOrder = payload.new as OrderUpdate;
-    const oldOrder = payload.old as Partial<OrderUpdate> | undefined;
+  const handleOrderUpdate = useCallback((payload: RealtimePostgresChangesPayload<any>) => {
+    const newOrder = payload.new as any;
+    const oldOrder = payload.old as any;
 
-    // Only notify if status changed
     if (newOrder.status !== oldOrder?.status) {
-      const config = STATUS_MESSAGES[newOrder.status];
-
-      // Show toast notification
       showToastNotification(newOrder.status, newOrder.order_number);
-
-      // Show browser notification if permitted
+      const config = STATUS_MESSAGES[newOrder.status];
       if (config) {
-        showBrowserNotification(
-          config.title,
-          config.message(newOrder.order_number),
-        );
+        showBrowserNotification(config.title, config.message(newOrder.order_number));
       }
-
-      console.log("Order status updated:", {
-        orderNumber: newOrder.order_number,
-        oldStatus: oldOrder?.status,
-        newStatus: newOrder.status,
-      });
     }
   }, []);
 
-  const handleNotification = useCallback((payload: RealtimePostgresChangesPayload<{
-      title: string;
-      message: string;
-      type: string;
-    }>) => {
+  const handleNotification = useCallback((payload: RealtimePostgresChangesPayload<any>) => {
     const notification = payload.new as { title: string; message: string; type: string };
 
-    // Show toast for new notifications
     switch (notification.type) {
       case "payment_failed":
         toast.error(notification.message, {
@@ -193,27 +142,23 @@ export function useOrderNotifications() {
         });
     }
 
-    // Show browser notification
     showBrowserNotification(notification.title, notification.message);
   }, []);
 
-  // Request notification permission only once per session
-  // DISABLED: Users should opt-in through notification preferences instead
-  // useEffect(() => {
-  //   if (!permissionRequestedRef.current && isAuthenticated) {
-  //     permissionRequestedRef.current = true;
-  //     sessionStorage.setItem("notification-permission-requested", "true");
-  //     requestNotificationPermission();
-  //   }
-  // }, [isAuthenticated]);
+  useEffect(() => {
+    handleOrderUpdateRef.current = handleOrderUpdate;
+  }, [handleOrderUpdate]);
+
+  useEffect(() => {
+    handleNotificationRef.current = handleNotification;
+  }, [handleNotification]);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
       return;
     }
 
-    // Subscribe to order updates for this user
-    channelRef.current = supabase
+    const orderChannel = supabase
       .channel(`orders:${user.id}`)
       .on(
         "postgres_changes",
@@ -223,14 +168,15 @@ export function useOrderNotifications() {
           table: "orders",
           filter: `user_id=eq.${user.id}`,
         },
-        handleOrderUpdate,
+        (payload) => {
+          handleOrderUpdateRef.current?.(payload);
+        }
       )
       .subscribe((status) => {
         console.log("Orders subscription status:", status);
       });
 
-    // Subscribe to notifications for this user
-    notificationsChannelRef.current = supabase
+    const notificationChannel = supabase
       .channel(`notifications:${user.id}`)
       .on(
         "postgres_changes",
@@ -240,21 +186,23 @@ export function useOrderNotifications() {
           table: "notifications",
           filter: `user_id=eq.${user.id}`,
         },
-        handleNotification,
+        (payload) => {
+          handleNotificationRef.current?.(payload);
+        }
       )
       .subscribe((status) => {
         console.log("Notifications subscription status:", status);
       });
 
+    channelsRef.current = [orderChannel, notificationChannel];
+
     return () => {
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-      }
-      if (notificationsChannelRef.current) {
-        supabase.removeChannel(notificationsChannelRef.current);
-      }
+      channelsRef.current.forEach((channel) => {
+        supabase.removeChannel(channel);
+      });
+      channelsRef.current = [];
     };
-  }, [isAuthenticated, user?.id, handleOrderUpdate, handleNotification]);
+  }, [isAuthenticated, user?.id]);
 
   return {
     requestPermission: requestNotificationPermission,

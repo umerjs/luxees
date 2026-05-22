@@ -29,13 +29,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const initialHydrationDone = useRef(false);
-  const tokenRefreshAttempted = useRef(false);
+  const hasInitialized = useRef(false);
+  const authListenerRef = useRef<{ unsubscribe: () => void } | null>(null);
 
   const refreshSession = useCallback(async () => {
     try {
       const { data, error } = await supabase.auth.refreshSession();
       if (error) {
-        logger.warn("Session refresh failed", error);
+        logger.warn("Session refresh failed", error.message);
         return;
       }
       if (data.session) {
@@ -43,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(data.session.user);
       }
     } catch (err) {
-      logger.warn("Session refresh exception", err);
+      logger.warn("Session refresh exception");
     }
   }, []);
 
@@ -54,61 +55,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(null);
       setUser(null);
     } catch (err) {
-      logger.error("Error signing out", err);
+      logger.error("Error signing out");
       setSession(null);
       setUser(null);
     }
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
 
-    // Immediately get the initial session to hydrate reliably without a 3-second delay
-    supabase.auth
-      .getSession()
-      .then(({ data: { session: currentSession }, error }) => {
-        if (!isMounted) return;
-        if (error) {
-          logger.error("Error getting session", error);
-        }
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
-        setIsLoading(false);
-        initialHydrationDone.current = true;
-        if (currentSession?.user) {
-          tokenRefreshAttempted.current = false;
-        }
-      });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, currentSession) => {
-      if (!isMounted) return;
-
-      logger.info("Auth state change", {
-        event,
-        userId: currentSession?.user?.id,
-      });
+    // Single source of truth: use onAuthStateChange which fires INITIAL_SESSION
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, currentSession) => {
+      logger.info(`Auth state change: ${event}`);
 
       switch (event) {
         case "INITIAL_SESSION": {
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
-
-          if (!currentSession?.user) {
-            setIsLoading(false);
-            initialHydrationDone.current = true;
-          } else {
-            initialHydrationDone.current = true;
-            tokenRefreshAttempted.current = false;
-          }
+          setIsLoading(false);
+          initialHydrationDone.current = true;
           break;
         }
 
         case "TOKEN_REFRESHED": {
           setSession(currentSession);
           setUser(currentSession?.user ?? null);
-          tokenRefreshAttempted.current = true;
           setIsLoading(false);
           break;
         }
@@ -122,9 +94,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         case "SIGNED_OUT": {
-          if (!initialHydrationDone.current || !tokenRefreshAttempted.current) {
-            tokenRefreshAttempted.current = true;
-          }
           setSession(null);
           setUser(null);
           setIsLoading(false);
@@ -132,18 +101,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           break;
         }
 
-        default:
-          if (currentSession) {
-            setSession(currentSession);
-            setUser(currentSession.user);
-          }
+        case "USER_UPDATED": {
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
           break;
+        }
       }
     });
 
+    authListenerRef.current = subscription;
+
     return () => {
-      isMounted = false;
       subscription.unsubscribe();
+      authListenerRef.current = null;
     };
   }, []);
 

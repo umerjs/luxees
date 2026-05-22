@@ -140,7 +140,7 @@ export default function AdminFAQ() {
     defaultValues: {
       question: "",
       answer: "",
-      category_id: "",
+      category_id: "__none__",
       sort_order: 0,
       active: true,
     },
@@ -219,7 +219,7 @@ export default function AdminFAQ() {
       const payload = {
         question: values.question,
         answer: values.answer,
-        category_id: values.category_id || null,
+        category_id: values.category_id === "__none__" ? null : values.category_id,
         sort_order: values.sort_order,
         active: values.active,
       };
@@ -340,7 +340,7 @@ export default function AdminFAQ() {
         id: item.id,
         question: item.question,
         answer: item.answer,
-        category_id: item.category_id || "",
+        category_id: item.category_id || "__none__",
         sort_order: item.sort_order,
         active: item.active,
       });
@@ -348,7 +348,7 @@ export default function AdminFAQ() {
       itemForm.reset({
         question: "",
         answer: "",
-        category_id: "",
+        category_id: "__none__",
         sort_order: faqItems.length,
         active: true,
       });
@@ -363,7 +363,7 @@ export default function AdminFAQ() {
   );
 
   const getCategoryName = (categoryId: string | null) => {
-    if (!categoryId) return "Uncategorized";
+    if (!categoryId || categoryId === "__none__") return "Uncategorized";
     return categories.find((c) => c.id === categoryId)?.name || "Unknown";
   };
 
@@ -773,7 +773,7 @@ export default function AdminFAQ() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">Uncategorized</SelectItem>
+                          <SelectItem value="__none__">Uncategorized</SelectItem>
                           {categories.map((cat) => (
                             <SelectItem key={cat.id} value={cat.id}>
                               {cat.name}

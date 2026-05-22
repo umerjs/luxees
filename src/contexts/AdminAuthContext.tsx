@@ -20,7 +20,7 @@ interface AdminAuthContextType {
 }
 
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(
-  undefined,
+  undefined
 );
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
@@ -32,7 +32,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [adminChecked, setAdminChecked] = useState(false);
   const lastVerifiedUserId = useRef<string | null>(null);
   const verificationInProgress = useRef(false);
   const verificationRequestId = useRef(0);
@@ -43,14 +42,12 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
       if (!authAuthenticated || !user) {
         setIsAdmin(false);
-        setAdminChecked(true);
         setIsLoading(false);
         lastVerifiedUserId.current = null;
         return;
       }
 
       if (!forceRefresh && lastVerifiedUserId.current === user.id) {
-        setAdminChecked(true);
         setIsLoading(false);
         return;
       }
@@ -60,7 +57,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
       try {
         setIsLoading(true);
-        setAdminChecked(false);
 
         const { data: userRoles, error: roleError } = await supabase
           .from("user_roles")
@@ -72,20 +68,16 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         if (reqId !== verificationRequestId.current) return;
 
         if (roleError) {
-          logger.error("Error checking admin role", roleError);
+          logger.error("Error checking admin role");
           setIsAdmin(false);
-          setAdminChecked(true);
         } else {
-          const adminStatus = !!userRoles;
-          setIsAdmin(adminStatus);
+          setIsAdmin(!!userRoles);
           lastVerifiedUserId.current = user.id;
-          setAdminChecked(true);
         }
       } catch (error) {
         if (reqId !== verificationRequestId.current) return;
-        logger.error("Admin verification error", error);
+        logger.error("Admin verification error");
         setIsAdmin(false);
-        setAdminChecked(true);
       } finally {
         if (reqId === verificationRequestId.current) {
           setIsLoading(false);
@@ -93,7 +85,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [user, authAuthenticated],
+    [user, authAuthenticated]
   );
 
   useEffect(() => {
@@ -104,7 +96,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
     if (!authAuthenticated || !user) {
       setIsAdmin(false);
-      setAdminChecked(true);
       setIsLoading(false);
       lastVerifiedUserId.current = null;
       return;
@@ -115,7 +106,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const contextValue: AdminAuthContextType = {
     isAdmin,
-    isLoading: authLoading || (authAuthenticated && !adminChecked),
+    isLoading: authLoading || (authAuthenticated && isLoading),
     isAuthenticated: authAuthenticated,
     userId: user?.id ?? null,
     revalidate: () => verifyAdminStatus(true),

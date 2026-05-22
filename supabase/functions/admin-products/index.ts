@@ -4,6 +4,8 @@ import { z } from "zod";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withValidation } from "../_shared/withValidation.ts";
 
+const PRODUCT_IMAGES_BUCKET = "product-images";
+
 const success = (data: unknown, corsHeaders: any, status = 200) =>
   new Response(JSON.stringify({ success: true, data }), {
     status,
@@ -40,6 +42,7 @@ const ProductImageSchema = z.object({
   image_url: z.string().min(1),
   alt_text: z.string().optional().default(""),
   position: z.number().int().nonnegative().optional().default(0),
+  is_main: z.boolean().optional().default(false),
 });
 
 class UnauthorizedError extends Error {}
@@ -105,6 +108,39 @@ async function verifyAdminAndGetServiceClient(
   return { supabase: supabaseService, user };
 }
 
+function extractStoragePathsFromImages(images: Array<{ image_url: string }>): string[] {
+  const paths: string[] = [];
+  for (const img of images) {
+    try {
+      const url = new URL(img.image_url);
+      const pathParts = url.pathname.split("/");
+      const bucketIndex = pathParts.indexOf(PRODUCT_IMAGES_BUCKET);
+      if (bucketIndex !== -1) {
+        paths.push(pathParts.slice(bucketIndex + 1).join("/"));
+      }
+    } catch {
+      if (img.image_url.includes(PRODUCT_IMAGES_BUCKET)) {
+        const parts = img.image_url.split(PRODUCT_IMAGES_BUCKET);
+        if (parts[1]) {
+          const cleanPath = parts[1].replace(/^\/?(public\/)?/, "");
+          if (cleanPath) paths.push(cleanPath);
+        }
+      }
+    }
+  }
+  return paths;
+}
+
+async function deleteStorageFiles(supabase: SupabaseClient, paths: string[]) {
+  if (paths.length === 0) return;
+  const { error } = await supabase.storage
+    .from(PRODUCT_IMAGES_BUCKET)
+    .remove(paths);
+  if (error) {
+    console.error("Failed to delete storage files:", error.message);
+  }
+}
+
 async function handleCreateProduct(
   supabase: SupabaseClient,
   body: any,
@@ -130,6 +166,7 @@ async function handleCreateProduct(
     image_url: string;
     alt_text: string;
     position: number;
+    is_main: boolean;
   }> = [];
   if (body.images && Array.isArray(body.images)) {
     for (const img of body.images) {
@@ -178,11 +215,29 @@ async function handleUpdateProduct(
     image_url: string;
     alt_text: string;
     position: number;
+    is_main: boolean;
   }> = [];
   if (body.images && Array.isArray(body.images)) {
     for (const img of body.images) {
       const parsed = ProductImageSchema.parse(img);
       images.push(parsed);
+    }
+  }
+
+  const { data: oldImages, error: fetchError } = await supabase
+    .from("product_images")
+    .select("image_url")
+    .eq("product_id", productId);
+
+  if (!fetchError && oldImages) {
+    const oldUrls = new Set(oldImages.map((img: any) => img.image_url));
+    const newUrls = new Set(images.map((img) => img.image_url));
+    const removedUrls = [...oldUrls].filter((url) => !newUrls.has(url));
+    const pathsToDelete = extractStoragePathsFromImages(
+      removedUrls.map((url) => ({ image_url: url }))
+    );
+    if (pathsToDelete.length > 0) {
+      await deleteStorageFiles(supabase, pathsToDelete);
     }
   }
 
@@ -216,6 +271,15 @@ async function handleDeleteProduct(
   productId: string,
   corsHeaders: any,
 ) {
+  const { data: productImages, error: fetchError } = await supabase
+    .from("product_images")
+    .select("image_url")
+    .eq("product_id", productId);
+
+  if (fetchError) {
+    throw new Error(`Failed to fetch product images: ${fetchError.message}`);
+  }
+
   const { error: imgError } = await supabase
     .from("product_images")
     .delete()
@@ -223,6 +287,11 @@ async function handleDeleteProduct(
 
   if (imgError) {
     throw new Error(`Failed to delete product images: ${imgError.message}`);
+  }
+
+  if (productImages && productImages.length > 0) {
+    const pathsToDelete = extractStoragePathsFromImages(productImages);
+    await deleteStorageFiles(supabase, pathsToDelete);
   }
 
   const { error } = await supabase
@@ -242,8 +311,6 @@ const handler = async (
   _validatedData: any,
   corsHeaders: Headers,
 ) => {
-  const requestId = crypto.randomUUID().slice(0, 8);
-
   try {
     const { supabase, user } = await verifyAdminAndGetServiceClient(req);
 

@@ -313,9 +313,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         )
         .subscribe((status) => {
           if (status === "SUBSCRIBED") {
-            logger.info("Subscribed to cart items realtime updates");
-          } else if (status === "CLOSED") {
-            logger.warn("Unsubscribed from cart items realtime updates");
+            logger.info(`Cart realtime subscribed: ${currentUserId}`);
+          } else if (status === "CLOSED" || status === "CHANNEL_ERROR") {
+            logger.warn(`Cart realtime status: ${status}`);
           }
         });
 

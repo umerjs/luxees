@@ -1,4 +1,4 @@
-import { useEffect, ReactNode } from "react";
+import { useEffect, useState, ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -13,9 +13,10 @@ export function ProtectedAdminRoute({ children }: ProtectedAdminRouteProps) {
   const location = useLocation();
   const { toast } = useToast();
   const { isAdmin, isLoading, isAuthenticated } = useAdminAuth();
+  const [initialCheckDone, setInitialCheckDone] = useState(false);
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || initialCheckDone) return;
 
     if (!isAuthenticated) {
       toast({
@@ -23,16 +24,18 @@ export function ProtectedAdminRoute({ children }: ProtectedAdminRouteProps) {
         description: "Please sign in to access the admin panel",
         variant: "destructive",
       });
-      navigate('/admin/auth', { replace: true });
+      navigate("/admin/auth", { replace: true });
     } else if (!isAdmin) {
       toast({
         title: "Access Denied",
         description: "You do not have administrator privileges",
         variant: "destructive",
       });
-      navigate('/', { replace: true });
+      navigate("/", { replace: true });
     }
-  }, [isAdmin, isLoading, isAuthenticated, navigate, toast]);
+
+    setInitialCheckDone(true);
+  }, [isAdmin, isLoading, isAuthenticated, initialCheckDone, navigate, toast]);
 
   if (isLoading) {
     return (
