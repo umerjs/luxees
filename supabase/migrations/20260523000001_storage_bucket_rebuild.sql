@@ -17,8 +17,7 @@ SET public = true,
     file_size_limit = 5242880,
     allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
--- 2. Ensure RLS is enabled on storage.objects
-ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+-- 2. RLS on storage.objects is already enabled by default in Supabase projects.
 
 -- 3. Drop stale policies to start clean
 DROP POLICY IF EXISTS "Public Access" ON storage.objects;

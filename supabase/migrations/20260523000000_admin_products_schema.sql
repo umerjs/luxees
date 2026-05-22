@@ -70,7 +70,29 @@ CREATE INDEX IF NOT EXISTS idx_product_images_product_id ON public.product_image
 CREATE INDEX IF NOT EXISTS idx_product_images_sort_order ON public.product_images (product_id, sort_order);
 
 
--- 3. TRIGGER: keep products.main_image in sync when product_images.is_main changes
+-- 3. HELPER FUNCTION: promote the next image to main when the current main is deleted
+CREATE OR REPLACE FUNCTION public.promote_next_product_image(
+  p_product_id uuid,
+  p_exclude_id uuid
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  UPDATE public.product_images
+  SET is_main = true
+  WHERE id = (
+    SELECT id FROM public.product_images
+    WHERE product_id = p_product_id AND id <> p_exclude_id
+    ORDER BY sort_order ASC, created_at ASC
+    LIMIT 1
+  );
+END;
+$$;
+
+-- 4. TRIGGER: keep products.main_image in sync when product_images.is_main changes
 CREATE OR REPLACE FUNCTION public.sync_product_main_image()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -97,15 +119,12 @@ BEGIN
   ELSIF TG_OP = 'DELETE' THEN
     IF OLD.is_main THEN
       -- Promote the next image (lowest sort_order) to main
-      UPDATE public.product_images
-      SET is_main = true
-      WHERE product_id = OLD.product_id
-        AND id <> OLD.id
-      ORDER BY sort_order ASC, created_at ASC
-      LIMIT 1;
+      PERFORM public.promote_next_product_image(OLD.product_id, OLD.id);
 
       -- If no other images exist, clear main_image
-      IF NOT FOUND THEN
+      IF NOT EXISTS (
+        SELECT 1 FROM public.product_images WHERE product_id = OLD.product_id
+      ) THEN
         UPDATE public.products
         SET main_image = NULL,
             updated_at = now()
@@ -136,7 +155,7 @@ CREATE TRIGGER trg_sync_product_main_image
   EXECUTE FUNCTION public.sync_product_main_image();
 
 
--- 4. RLS POLICIES for products table
+-- 5. RLS POLICIES for products table
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public can view products" ON public.products;
@@ -184,7 +203,7 @@ CREATE POLICY "Admins can delete products"
   );
 
 
--- 5. RLS POLICIES for product_images table
+-- 6. RLS POLICIES for product_images table
 ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public can view product_images" ON public.product_images;
@@ -226,7 +245,7 @@ CREATE POLICY "Admins can delete product_images"
   );
 
 
--- 6. Enable realtime for products table (if not already)
+-- 7. Enable realtime for products table (if not already)
 DO $$
 BEGIN
   IF NOT EXISTS (

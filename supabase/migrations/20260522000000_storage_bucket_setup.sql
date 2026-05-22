@@ -40,6 +40,4 @@ CREATE POLICY "Users can delete own files"
 ON storage.objects FOR DELETE
 TO authenticated
 USING (bucket_id = 'product-images' AND auth.role() = 'authenticated');
-
--- Ensure RLS is enabled on storage.objects (should be by default)
-ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+-- Note: RLS on storage.objects is already enabled by default in Supabase projects.
