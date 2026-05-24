@@ -37,7 +37,6 @@ import { trackLogin } from "@/lib/analytics";
 import { useStoreSettings } from "@/contexts/StoreSettingsContext";
 import { isOAuthCallbackUrl, sanitizeRedirectPath } from "@/lib/authSecurity";
 import { useAuth } from "@/contexts/AuthContext";
-import { useAuthGate } from "@/contexts/AuthGateContext";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { logger } from "@/lib/logger";
 
@@ -235,7 +234,9 @@ const OTPVerificationView = ({
       }
     } catch (error: unknown) {
       logger.warn("Verification error", error);
-      toast.error(error instanceof Error ? error.message : "Failed to verify code");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to verify code",
+      );
     } finally {
       setVerifying(false);
     }
@@ -334,7 +335,7 @@ export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { isAuthenticated, isLoading: authLoading, session } = useAuth();
-  const { gateStatus, isGateLoading, refreshGate } = useAuthGate();
+  const { gateStatus, isGateLoading, refreshGate } = useAuth();
   const hasHandledOAuthCallback = useRef(false);
   const isOAuthReturn = isOAuthCallbackUrl();
   const urlStep = searchParams.get("step");
@@ -342,7 +343,8 @@ export default function Auth() {
   // with ?step=2fa in URL). After refreshGate() clears the gate to "none"/"complete",
   // the URL param alone must NOT keep the 2FA view active, or we get a flicker + re-init loop.
   const show2FA =
-    gateStatus === "two_factor" || (urlStep === "2fa" && gateStatus === "loading");
+    gateStatus === "two_factor" ||
+    (urlStep === "2fa" && gateStatus === "loading");
   const showVerify =
     (gateStatus === "email_verify" && !!session) ||
     (urlStep === "verify" && gateStatus === "loading");

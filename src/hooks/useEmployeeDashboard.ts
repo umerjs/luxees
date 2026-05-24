@@ -1,6 +1,5 @@
-import { useState, useCallback, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 
 interface RecentOrder {
   id: string;
@@ -18,7 +17,7 @@ interface LowStockProduct {
   category: string;
 }
 
-interface DashboardStats {
+interface DashboardData {
   todayOrdersCount: number;
   pendingOrdersCount: number;
   lowStockProducts: LowStockProduct[];
@@ -28,30 +27,14 @@ interface DashboardStats {
   avgOrderValue: number;
 }
 
-const INITIAL_STATS: DashboardStats = {
-  todayOrdersCount: 0,
-  pendingOrdersCount: 0,
-  lowStockProducts: [],
-  recentOrders: [],
-  totalRevenue: 0,
-  totalOrders: 0,
-  avgOrderValue: 0,
-};
-
 export const useEmployeeDashboard = () => {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-  const [stats, setStats] = useState<DashboardStats>(INITIAL_STATS);
-
-  const fetchDashboardData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  const query = useQuery({
+    queryKey: ["employee", "dashboard"],
+    queryFn: async (): Promise<DashboardData> => {
       const { data, error: fnError } = await supabase.functions.invoke("get-dashboard-stats");
 
       if (fnError) throw fnError;
 
-      // Map edge function response shape to hook interface
       const serverStats = data?.stats ?? {};
       const topProducts: LowStockProduct[] = (data?.topProducts ?? [])
         .filter((p: any) => p.stock <= 10)
@@ -62,7 +45,7 @@ export const useEmployeeDashboard = () => {
           category: p.category ?? "Uncategorized",
         }));
 
-      setStats({
+      return {
         todayOrdersCount: serverStats.todayOrders ?? 0,
         pendingOrdersCount: serverStats.pendingOrders ?? 0,
         lowStockProducts: topProducts,
@@ -70,19 +53,10 @@ export const useEmployeeDashboard = () => {
         totalRevenue: serverStats.revenue ?? 0,
         totalOrders: serverStats.totalOrders ?? 0,
         avgOrderValue: serverStats.avgOrderValue ?? 0,
-      });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      setError(err instanceof Error ? err : new Error(message));
-      toast.error("Failed to load dashboard: " + message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+      };
+    },
+    staleTime: 30_000,
+  });
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -92,10 +66,16 @@ export const useEmployeeDashboard = () => {
   };
 
   return {
-    ...stats,
-    loading,
-    error,
-    refresh: fetchDashboardData,
+    todayOrdersCount: query.data?.todayOrdersCount ?? 0,
+    pendingOrdersCount: query.data?.pendingOrdersCount ?? 0,
+    lowStockProducts: query.data?.lowStockProducts ?? [],
+    recentOrders: query.data?.recentOrders ?? [],
+    totalRevenue: query.data?.totalRevenue ?? 0,
+    totalOrders: query.data?.totalOrders ?? 0,
+    avgOrderValue: query.data?.avgOrderValue ?? 0,
+    loading: query.isLoading,
+    error: query.error,
+    refresh: () => query.refetch(),
     getGreeting,
   };
 };

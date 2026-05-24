@@ -17,11 +17,8 @@ import { AccessibilityNav } from "@/components/AccessibilityNav";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { ProductRecommendations } from "@/components/ProductRecommendations";
-import { TrendingProducts } from "@/components/TrendingProducts";
-import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 import { BestDeals } from "@/components/BestDeals";
 import { ProductGridSkeleton } from "@/components/ProductSkeleton";
-import { NewArrivals } from "@/components/NewArrivals";
 import { ViewportLazy, SectionLoader } from "@/components/LazyLoad";
 import { useQuery } from "@tanstack/react-query";
 import { PromoBannerSlider } from "@/components/PromoBannerSlider";
@@ -300,19 +297,19 @@ const Index = () => {
 
         {/* Discovery loop — deferred until near viewport */}
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
-          <TrendingProducts limit={6} />
+          <ProductRecommendations type="trending" limit={6} />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
-          <NewArrivals limit={6} />
+          <ProductRecommendations type="new-arrivals" limit={6} />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
           <BestDeals limit={6} />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
-          <ProductRecommendations title="Recommended for You" limit={6} />
+          <ProductRecommendations type="trending" title="Recommended for You" limit={6} />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="200px">
-          <RecentlyViewedProducts />
+          <ProductRecommendations type="recently-viewed" />
         </ViewportLazy>
 
         {/* NEWSLETTER */}

@@ -18,7 +18,7 @@ import { format } from "date-fns";
 import { useState, useEffect } from "react";
 import { OrderDetailsDialog } from "@/components/admin/OrderDetailsDialog";
 import { useAdminOrderTracking } from "@/hooks/useAdminOrderTracking";
-import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
 import {
@@ -67,7 +67,7 @@ const AdminOrders = () => {
   const [assignOrderNumber, setAssignOrderNumber] = useState<string | null>(
     null,
   );
-  const { isAdmin } = useAdminAuth();
+  const { isAdmin } = useAuth();
 
   const { recentOrders } = useAdminOrderTracking(isAdmin);
 

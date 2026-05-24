@@ -1,14 +1,12 @@
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { SmartRelatedProducts } from "@/components/SmartRelatedProducts";
-import { FrequentlyBoughtTogether } from "@/components/FrequentlyBoughtTogether";
+import { ProductRecommendations } from "@/components/ProductRecommendations";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ReviewsList } from "@/components/ReviewsList";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SocialShare } from "@/components/SocialShare";
 import { StockIndicator } from "@/components/StockIndicator";
 import { StickyAddToCart } from "@/components/StickyAddToCart";
-import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
 import { ViewingIndicator } from "@/components/ViewingIndicator";
 import { SaleCountdown } from "@/components/SaleCountdown";
 import { TrustBadges } from "@/components/TrustBadges";
@@ -579,17 +577,22 @@ const ProductDetail = () => {
           </div>
         </section>
 
-        <FrequentlyBoughtTogether
+        <ProductRecommendations
+          type="frequently-bought-together"
           currentProductId={product.id}
           category={product.category}
           price={Number(product.price)}
         />
-        <SmartRelatedProducts
+        <ProductRecommendations
+          type="smart-related"
           currentProductId={product.id}
           category={product.category}
           price={Number(product.price)}
         />
-        <RecentlyViewedProducts excludeProductId={product.id} />
+        <ProductRecommendations
+          type="recently-viewed"
+          excludeProductId={product.id}
+        />
       </main>
 
       <StickyAddToCart

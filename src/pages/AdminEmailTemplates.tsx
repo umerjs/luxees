@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import AdminLayout from "@/layouts/AdminLayout";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { RouteGuard } from "@/components/RouteGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -199,7 +199,7 @@ export default function AdminEmailTemplates() {
   };
 
   return (
-    <ProtectedAdminRoute>
+    <RouteGuard requiredRole="admin">
       <AdminLayout>
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Breadcrumb className="mb-6">
@@ -422,6 +422,6 @@ export default function AdminEmailTemplates() {
           )}
         </main>
       </AdminLayout>
-    </ProtectedAdminRoute>
+    </RouteGuard>
   );
 }

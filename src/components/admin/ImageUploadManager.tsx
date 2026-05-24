@@ -12,7 +12,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { IMAGE_UPLOAD } from "@/lib/constants";
-import { uploadImage, deleteImage, getPublicUrl } from "@/lib/productStorage";
+import { getProductImageUrl, getProductThumbnailUrl, uploadFile, deleteFile } from "@/lib/storage";
 
 export type UploadedImage = {
   id?: string;
@@ -141,12 +141,14 @@ export function ImageUploadManager({
         onChange([...allImages]);
 
         try {
-          const result = await uploadImage(productId, file);
+          const fileExt = file.name.split('.').pop() || 'jpg';
+          const filePath = `${productId}/${crypto.randomUUID()}.${fileExt}`;
+          const result = await uploadFile('products', filePath, file);
 
           allImages[imgIndex] = {
             ...allImages[imgIndex],
-            image_url: result.publicUrl,
-            storage_path: result.storagePath,
+            image_url: result.url!,
+            storage_path: result.path!,
             file: undefined,
             uploadProgress: 100,
             uploadError: undefined,
@@ -180,7 +182,7 @@ export function ImageUploadManager({
       }
 
       if (image.storage_path) {
-        await deleteImage(image.storage_path).catch(() => {});
+        await deleteFile('products', [image.storage_path]).catch(() => {});
       } else if (!image.id && !image.file && image.image_url.startsWith("http")) {
         try {
           const url = new URL(image.image_url);
@@ -188,7 +190,7 @@ export function ImageUploadManager({
           const bucketIdx = pathParts.indexOf("product-images");
           if (bucketIdx !== -1) {
             const extractedPath = pathParts.slice(bucketIdx + 1).join("/");
-            await deleteImage(extractedPath).catch(() => {});
+            await deleteFile('products', [extractedPath]).catch(() => {});
           }
         } catch {
           // ignore
@@ -230,12 +232,14 @@ export function ImageUploadManager({
       onChange(newImages);
 
       try {
-        const result = await uploadImage(productId, image.file);
+        const fileExt = image.file.name.split('.').pop() || 'jpg';
+        const filePath = `${productId}/${crypto.randomUUID()}.${fileExt}`;
+        const result = await uploadFile('products', filePath, image.file);
 
         newImages[index] = {
           ...newImages[index],
-          image_url: result.publicUrl,
-          storage_path: result.storagePath,
+          image_url: result.url!,
+          storage_path: result.path!,
           file: undefined,
           uploadProgress: 100,
           uploadError: undefined,

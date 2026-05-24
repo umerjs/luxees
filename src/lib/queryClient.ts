@@ -1,63 +1,31 @@
-import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
-
-/**
- * Global error handler for React Query
- */
-function handleQueryError(error: unknown) {
-  const message =
-    error instanceof Error
-      ? error.message
-      : typeof error === "object" && error !== null && "message" in error
-        ? String((error as Record<string, unknown>).message)
-        : "An error occurred";
-
-  // Don't show toast for abort errors (user navigation)
-  if (error instanceof Error && error.name === "AbortError") {
-    return;
-  }
-
-  logger.error("Query error", error);
-  toast.error(message);
-}
-
-/**
- * Global error handler for mutations
- */
-function handleMutationError(error: unknown) {
-  const message = error instanceof Error ? error.message : "Operation failed";
-  logger.error("Mutation error", error);
-  toast.error(message);
-}
+import { getErrorMessage } from "@/lib/errors";
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({
-    onError: handleQueryError,
-  }),
-  mutationCache: new MutationCache({
-    onError: handleMutationError,
-  }),
   defaultOptions: {
     queries: {
-      staleTime: 60_000, // 1 minute - avoids refetch on every mount while staying fresh
-      gcTime: 1000 * 60 * 60, // 1 hour - keep data in cache longer
+      staleTime: 60_000,
+      gcTime: 1000 * 60 * 60,
       retry: (failureCount, error) => {
-        // Don't retry on 4xx errors or abort errors
-        if (error instanceof Error) {
-          if (error.name === "AbortError") return false;
-          if (error.message.includes("4")) return false;
-        }
-        return failureCount < 1; // Faster failure, only 1 retry
+        const msg = error instanceof Error ? error.message : ''
+        if (error instanceof Error && error.name === "AbortError") return false
+        if (msg.includes('JWT') || msg.includes('401') || msg.includes('403')) return false
+        return failureCount < 2
       },
       refetchOnWindowFocus: false,
       refetchOnMount: "always",
       refetchOnReconnect: "always",
-      networkMode: "offlineFirst", // Use cached data first
+      networkMode: "offlineFirst",
     },
     mutations: {
       retry: false,
       networkMode: "online",
+      onError: (error) => {
+        logger.error("Mutation error", error)
+        toast.error(getErrorMessage(error))
+      },
     },
   },
 });

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { ProductCard } from "@/components/ProductCard";
+import { DbProductCard } from "@/components/DbProductCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/useCart";
@@ -278,11 +278,11 @@ export default function Wishlist() {
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <div className="flex-1">
-                    <ProductCard
+                    <DbProductCard
                       id={fav.product.id}
                       name={fav.product.name}
                       price={fav.product.price}
-                      image={fav.product.image_url || ""}
+                      imageUrl={fav.product.image_url}
                       category={fav.product.category}
                       stock={fav.product.stock}
                     />

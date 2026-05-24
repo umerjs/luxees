@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import type { Database } from "@/integrations/supabase/types";
 
 interface Order {
     id: string;
@@ -25,17 +25,16 @@ interface OrderItem {
 }
 
 export const useEmployeeOrders = () => {
-    const [orders, setOrders] = useState<Order[]>([]);
-    const [loading, setLoading] = useState(true);
+    const queryClient = useQueryClient();
     const [search, setSearch] = useState("");
     const [activeTab, setActiveTab] = useState("all");
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
     const [loadingItems, setLoadingItems] = useState(false);
 
-    const fetchOrders = useCallback(async () => {
-        try {
-            setLoading(true);
+    const ordersQuery = useQuery({
+        queryKey: ["employee", "orders"],
+        queryFn: async () => {
             const { data, error } = await supabase
                 .from("orders")
                 .select("id, order_number, status, total_amount, created_at, shipping_city, shipping_state, tracking_number, notes")
@@ -43,17 +42,10 @@ export const useEmployeeOrders = () => {
                 .limit(200);
 
             if (error) throw error;
-            setOrders(data || []);
-        } catch (error: any) {
-            toast.error("Failed to load orders: " + error.message);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        fetchOrders();
-    }, [fetchOrders]);
+            return (data || []) as Order[];
+        },
+        staleTime: 10_000,
+    });
 
     const viewOrder = async (order: Order) => {
         setSelectedOrder(order);
@@ -73,27 +65,33 @@ export const useEmployeeOrders = () => {
         }
     };
 
-    const updateOrderStatus = async (orderId: string, newStatus: string) => {
-        try {
-            const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
+    const updateOrderStatus = useMutation({
+        mutationFn: async ({ orderId, newStatus }: { orderId: string; newStatus: string }) => {
+            const updateData: Record<string, string> = { status: newStatus };
             if (newStatus === "shipped") updateData.shipped_at = new Date().toISOString();
             if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
 
             const { error } = await supabase
                 .from("orders")
-                .update(updateData)
+                .update(updateData as any)
                 .eq("id", orderId);
 
             if (error) throw error;
+            return { orderId, newStatus };
+        },
+        onSuccess: ({ orderId, newStatus }) => {
             toast.success(`Order updated to ${newStatus}`);
-            fetchOrders();
+            queryClient.invalidateQueries({ queryKey: ["employee", "orders"] });
             if (selectedOrder?.id === orderId) {
                 setSelectedOrder({ ...selectedOrder, status: newStatus });
             }
-        } catch (error: any) {
+        },
+        onError: (error: any) => {
             toast.error("Failed to update: " + error.message);
-        }
-    };
+        },
+    });
+
+    const orders = ordersQuery.data ?? [];
 
     const filteredOrders = useMemo(() => {
         return orders.filter((order) => {
@@ -109,7 +107,7 @@ export const useEmployeeOrders = () => {
     return {
         orders,
         filteredOrders,
-        loading,
+        loading: ordersQuery.isLoading,
         search,
         setSearch,
         activeTab,
@@ -119,7 +117,7 @@ export const useEmployeeOrders = () => {
         orderItems,
         loadingItems,
         viewOrder,
-        updateOrderStatus,
-        refresh: fetchOrders,
+        updateOrderStatus: updateOrderStatus.mutate,
+        refresh: () => ordersQuery.refetch(),
     };
 };

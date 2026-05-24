@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useEffect, useCallback, useMemo, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { localStorage, STORAGE_KEYS } from "@/lib/storage";
@@ -46,9 +47,8 @@ const clearGuestCart = (): void => {
 };
 
 export const useCart = () => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const queryClient = useQueryClient();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const userId = isAuthenticated && user ? user.id : null;
   const lastCartOp = useRef<Promise<void>>(Promise.resolve());
 
@@ -63,117 +63,115 @@ export const useCart = () => {
     return result;
   }, []);
 
-  const fetchCartItems = useCallback(async (uid: string) => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from("cart_items")
-        .select(`
+  const cartQueryKey = userId ? ["cart", userId] : ["cart", "guest"];
+
+  // Auth user cart fetch
+  const fetchCartItems = useCallback(async (uid: string): Promise<CartItem[]> => {
+    const { data, error } = await supabase
+      .from("cart_items")
+      .select(`
+        id,
+        product_id,
+        variant_id,
+        quantity,
+        product:products!cart_items_product_id_fkey (
           id,
-          product_id,
-          variant_id,
-          quantity,
-          product:products!cart_items_product_id_fkey (
-            id,
-            name,
-            price,
-            image_url,
-            category
-          ),
-          variant:product_variants!cart_items_variant_id_fkey (
-            id,
-            size,
-            color,
-            price_adjustment
-          )
-        `)
-        .eq("user_id", uid);
+          name,
+          price,
+          image_url,
+          category
+        ),
+        variant:product_variants!cart_items_variant_id_fkey (
+          id,
+          size,
+          color,
+          price_adjustment
+        )
+      `)
+      .eq("user_id", uid);
 
-      if (error) {
-        logger.error("Error fetching cart", error);
-        toast.error("Failed to load cart items");
-        return;
-      }
-
-      setCartItems(data || []);
-    } catch (error) {
-      logger.error("Error fetching cart", error);
-      toast.error("Failed to load cart items");
-    } finally {
-      setLoading(false);
-    }
+    if (error) throw error;
+    return (data || []) as CartItem[];
   }, []);
 
-  const loadGuestCart = useCallback(async () => {
-    try {
-      setLoading(true);
-      const guestItems = getGuestCart();
+  // Guest cart fetch
+  const loadGuestCart = useCallback(async (): Promise<CartItem[]> => {
+    const guestItems = getGuestCart();
+    if (guestItems.length === 0) return [];
 
-      if (guestItems.length === 0) {
-        setCartItems([]);
-        return;
-      }
+    const productIds = [...new Set(guestItems.map(item => item.product_id))];
+    const variantIds = guestItems
+      .map(item => item.variant_id)
+      .filter((id): id is string => id !== null);
 
-      // Batch fetch products and variants
-      const productIds = [...new Set(guestItems.map(item => item.product_id))];
-      const variantIds = guestItems
-        .map(item => item.variant_id)
-        .filter((id): id is string => id !== null);
+    const [productsResult, variantsResult] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id, name, price, image_url, category")
+        .in("id", productIds) as any,
+      variantIds.length > 0
+        ? supabase
+          .from("product_variants")
+          .select("id, size, color, price_adjustment")
+          .in("id", variantIds)
+        : Promise.resolve({ data: [] } as any)
+    ]);
 
-      const [productsResult, variantsResult] = await Promise.all([
-        supabase
-          .from("products")
-          .select("id, name, price, image_url, category")
-          .in("id", productIds),
-        variantIds.length > 0
-          ? supabase
-            .from("product_variants")
-            .select("id, size, color, price_adjustment")
-            .in("id", variantIds)
-          : Promise.resolve({ data: [] })
-      ]);
+    const products = productsResult.data || [];
+    const variants = variantsResult.data || [];
 
-      const products = productsResult.data || [];
-      const variants = variantsResult.data || [];
-
-      const enrichedItems: CartItem[] = guestItems.map((item, index) => ({
-        id: `guest_${index}`,
-        product_id: item.product_id,
-        variant_id: item.variant_id,
-        quantity: item.quantity,
-        product: products.find(p => p.id === item.product_id),
-        variant: variants.find(v => v.id === item.variant_id),
-      }));
-
-      setCartItems(enrichedItems);
-    } catch (error) {
-      logger.error("Error loading guest cart", error);
-      // Fallback: keep any guest items as basic entries so the cart isn't lost
-      // on a Supabase connectivity failure
-      const rawItems = getGuestCart();
-      if (rawItems.length > 0) {
-        const basicItems: CartItem[] = rawItems.map((item, index) => ({
-          id: `guest_${index}`,
-          product_id: item.product_id,
-          variant_id: item.variant_id,
-          quantity: item.quantity,
-        }));
-        setCartItems(basicItems);
-      } else {
-        setCartItems([]);
-      }
-    } finally {
-      setLoading(false);
-    }
+    return guestItems.map((item, index) => ({
+      id: `guest_${index}`,
+      product_id: item.product_id,
+      variant_id: item.variant_id,
+      quantity: item.quantity,
+      product: products.find((p: any) => p.id === item.product_id),
+      variant: variants.find((v: any) => v.id === item.variant_id),
+    })) as CartItem[];
   }, []);
+
+  const cartQuery = useQuery({
+    queryKey: cartQueryKey,
+    queryFn: async () => {
+      if (userId) {
+        return fetchCartItems(userId);
+      }
+      return loadGuestCart();
+    },
+    enabled: !authLoading,
+    staleTime: 0,
+  });
+
+  // Realtime subscription for auth user cart
+  useEffect(() => {
+    if (!userId) return;
+    const channelName = `cart-changes-${userId}-${Date.now()}`;
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'cart_items',
+          filter: `user_id=eq.${userId}`
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["cart", userId] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [userId, queryClient]);
 
   const syncGuestCartToDatabase = useCallback(async (uid: string) => {
     const guestItems = getGuestCart();
     if (guestItems.length === 0) return;
 
     try {
-      // Security: MED-005 fix — Fetch valid stock to validate guest items before inserting
-      // Prevents users from syncing out-of-stock or discontinued items
       const productIds = guestItems.filter(i => !i.variant_id).map(i => i.product_id);
       const variantIds = guestItems.filter(i => i.variant_id).map(i => i.variant_id).filter((id): id is string => id != null);
 
@@ -185,17 +183,16 @@ export const useCart = () => {
           .from("products")
           .select("id, stock")
           .in("id", productIds);
-        data?.forEach((p) => productsMap.set(p.id, p));
+        data?.forEach((p: any) => productsMap.set(p.id, p));
       }
       if (variantIds.length > 0) {
         const { data } = await supabase
           .from("product_variants")
           .select("id, stock")
           .in("id", variantIds);
-        data?.forEach(v => variantsMap.set(v.id, v));
+        data?.forEach((v: any) => variantsMap.set(v.id, v));
       }
 
-      // 1. Fetch all existing cart items for this user once
       const { data: existingItems, error: fetchError } = await supabase
         .from("cart_items")
         .select("id, product_id, variant_id, quantity")
@@ -203,41 +200,26 @@ export const useCart = () => {
 
       if (fetchError) throw fetchError;
 
-      // Create a lookup map for O(1) access
-      type ExistingCartItem = { id: string; quantity: number; product_id: string; variant_id: string | null };
-      type CartUpdate = {
-        id: string;
-        quantity: number;
-        updated_at: string;
-      };
-      type CartInsert = {
-        user_id: string;
-        product_id: string;
-        variant_id: string | null;
-        quantity: number;
-      };
-      const existingMap = new Map<string, ExistingCartItem>();
-      existingItems?.forEach(item => {
+      const existingMap = new Map<string, { id: string; quantity: number }>();
+      existingItems?.forEach((item: any) => {
         const key = `${item.product_id}:${item.variant_id || ""}`;
-        existingMap.set(key, item as ExistingCartItem);
+        existingMap.set(key, item);
       });
 
-      const updates: CartUpdate[] = [];
-      const inserts: CartInsert[] = [];
+      const updates: any[] = [];
+      const inserts: any[] = [];
       let hadInvalidItems = false;
 
       for (const guestItem of guestItems) {
-        // Security MED-005: Validate stock and availability
         const isVariant = !!guestItem.variant_id;
         const availableStock = isVariant
           ? variantsMap.get(guestItem.variant_id)?.stock
           : productsMap.get(guestItem.product_id)?.stock;
 
-        // Note: productsMap status isn't uniformly strictly typed across projects, relying on stock > 0
         if (availableStock === undefined || availableStock <= 0) {
           logger.warn("Discarding guest cart item due to lack of stock or availability", { guestItem });
           hadInvalidItems = true;
-          continue; // Item discontinued or out of stock
+          continue;
         }
 
         const validQuantity = Math.min(guestItem.quantity, availableStock);
@@ -245,7 +227,6 @@ export const useCart = () => {
         const existing = existingMap.get(key);
 
         if (existing) {
-          // Cap new quantity at exactly available stock
           const newQty = Math.min(existing.quantity + validQuantity, availableStock);
           updates.push({
             id: existing.id,
@@ -262,7 +243,6 @@ export const useCart = () => {
         }
       }
 
-      // If no valid items remained, just clear the cart and return
       if (updates.length === 0 && inserts.length === 0) {
         clearGuestCart();
         if (hadInvalidItems) {
@@ -271,15 +251,9 @@ export const useCart = () => {
         return;
       }
 
-      // 2. Perform batched operations
       const promises = [];
       if (updates.length > 0) {
-        // Supabase doesn't support bulk update with different values easily in one call 
-        // without a custom RPC, but we can parallelize or use a single upsert if we 
-        // provide the primary keys.
-        // Cast: upsert by primary key — runtime only needs id+changed fields,
-        // but generated insert type requires full row. Safe because rows already exist.
-        promises.push(supabase.from("cart_items").upsert(updates as unknown as CartInsert[]));
+        promises.push(supabase.from("cart_items").upsert(updates));
       }
       if (inserts.length > 0) {
         promises.push(supabase.from("cart_items").insert(inserts));
@@ -297,56 +271,26 @@ export const useCart = () => {
       } else {
         toast.success("Cart synced successfully!");
       }
+
+      queryClient.invalidateQueries({ queryKey: ["cart", uid] });
     } catch (error) {
       logger.error("Error syncing guest cart", error);
       toast.error("Failed to sync cart");
     }
-  }, []);
+  }, [queryClient]);
 
-  // Initialize cart on auth state change
+  // Sync guest cart + init when auth state changes
   useEffect(() => {
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    if (authLoading) return;
+    if (!userId) return;
+    if (getGuestCart().length === 0) return;
 
-    const initializeCart = async () => {
-      if (isLoading) return;
+    syncGuestCartToDatabase(userId);
+  }, [userId, authLoading, syncGuestCartToDatabase]);
 
-      if (userId) {
-        // Sync guest cart if exists
-        if (getGuestCart().length > 0) {
-          await syncGuestCartToDatabase(userId);
-        }
-
-        await fetchCartItems(userId);
-
-        // Realtime subscription — use unique channel name to avoid "already subscribed" errors
-        // when the effect re-runs before the previous channel is fully cleaned up
-        const channelName = `cart-changes-${userId}-${Date.now()}`;
-        channel = supabase
-          .channel(channelName)
-          .on(
-            'postgres_changes',
-            {
-              event: '*',
-              schema: 'public',
-              table: 'cart_items',
-              filter: `user_id=eq.${userId}`
-            },
-            () => fetchCartItems(userId)
-          )
-          .subscribe();
-      } else {
-        await loadGuestCart();
-      }
-    };
-
-    initializeCart();
-
-    return () => {
-      if (channel) {
-        supabase.removeChannel(channel);
-      }
-    };
-  }, [userId, isLoading, fetchCartItems, loadGuestCart, syncGuestCartToDatabase]);
+  const invalidateCart = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: cartQueryKey });
+  }, [queryClient, cartQueryKey]);
 
   const addToCart = useCallback(async (
     productId: string,
@@ -354,14 +298,12 @@ export const useCart = () => {
     quantity: number = 1
   ): Promise<boolean> => {
     return serializedCartOp(async () => {
-      // Validate input
       const validation = validateInput(cartItemSchema, { productId, variantId, quantity });
       if (!validation.success) {
         toast.error(validation.errors?.[0] || "Invalid input");
         return false;
       }
 
-      // Verify product exists and check stock
       const { data: product, error: productError } = await supabase
         .from("products")
         .select("id, name, stock, price, image_url")
@@ -389,7 +331,6 @@ export const useCart = () => {
         availableStock = variant.stock;
       }
 
-      // Guest user flow
       if (!userId) {
         const guestCart = getGuestCart();
         const existingIndex = guestCart.findIndex(
@@ -411,12 +352,11 @@ export const useCart = () => {
         }
 
         saveGuestCart(guestCart);
-        await loadGuestCart();
+        invalidateCart();
         toast.success("Added to cart!");
         return true;
       }
 
-      // Authenticated user flow
       const query = supabase
         .from("cart_items")
         .select("id, quantity")
@@ -457,7 +397,7 @@ export const useCart = () => {
         if (error) throw error;
       }
 
-      await fetchCartItems(userId);
+      invalidateCart();
       toast.success("Added to cart!");
       return true;
     }).catch((error) => {
@@ -465,7 +405,7 @@ export const useCart = () => {
       toast.error("Failed to add item to cart");
       return false;
     });
-  }, [userId, fetchCartItems, loadGuestCart, serializedCartOp]);
+  }, [userId, serializedCartOp, invalidateCart]);
 
   const updateQuantity = useCallback(async (cartItemId: string, quantity: number) => {
     if (quantity < 1 || quantity > 99) {
@@ -474,7 +414,6 @@ export const useCart = () => {
     }
 
     return serializedCartOp(async () => {
-      // Guest user
       if (!userId && cartItemId.startsWith("guest_")) {
         const guestCart = getGuestCart();
         const index = parseInt(cartItemId.replace("guest_", ""), 10);
@@ -482,7 +421,6 @@ export const useCart = () => {
         if (index >= 0 && index < guestCart.length) {
           const item = guestCart[index];
 
-          // Check stock
           const { data: stockData } = item.variant_id
             ? await supabase.from("product_variants").select("stock").eq("id", item.variant_id).maybeSingle()
             : await supabase.from("products").select("stock").eq("id", item.product_id).maybeSingle();
@@ -495,13 +433,12 @@ export const useCart = () => {
 
           guestCart[index].quantity = quantity;
           saveGuestCart(guestCart);
-          await loadGuestCart();
+          invalidateCart();
           toast.success("Quantity updated");
         }
         return;
       }
 
-      // Authenticated user
       const { data: cartItem, error: fetchError } = await supabase
         .from("cart_items")
         .select(`
@@ -531,13 +468,13 @@ export const useCart = () => {
 
       if (error) throw error;
 
-      if (userId) await fetchCartItems(userId);
+      invalidateCart();
       toast.success("Quantity updated");
     }).catch((error) => {
       logger.error("Error updating quantity", error);
       toast.error("Failed to update quantity");
     });
-  }, [userId, fetchCartItems, loadGuestCart, serializedCartOp]);
+  }, [userId, serializedCartOp, invalidateCart]);
 
   const removeFromCart = useCallback(async (cartItemId: string) => {
     return serializedCartOp(async () => {
@@ -548,7 +485,7 @@ export const useCart = () => {
         if (index >= 0 && index < guestCart.length) {
           guestCart.splice(index, 1);
           saveGuestCart(guestCart);
-          await loadGuestCart();
+          invalidateCart();
           toast.success("Item removed");
         }
         return;
@@ -561,19 +498,19 @@ export const useCart = () => {
 
       if (error) throw error;
 
-      if (userId) await fetchCartItems(userId);
+      invalidateCart();
       toast.success("Item removed");
     }).catch((error) => {
       logger.error("Error removing from cart", error);
       toast.error("Failed to remove item");
     });
-  }, [userId, fetchCartItems, loadGuestCart, serializedCartOp]);
+  }, [userId, serializedCartOp, invalidateCart]);
 
   const clearCart = useCallback(async () => {
     return serializedCartOp(async () => {
       if (!userId) {
         clearGuestCart();
-        setCartItems([]);
+        invalidateCart();
         toast.success("Cart cleared");
         return;
       }
@@ -585,15 +522,16 @@ export const useCart = () => {
 
       if (error) throw error;
 
-      setCartItems([]);
+      invalidateCart();
       toast.success("Cart cleared");
     }).catch((error) => {
       logger.error("Error clearing cart", error);
       toast.error("Failed to clear cart");
     });
-  }, [userId, serializedCartOp]);
+  }, [userId, serializedCartOp, invalidateCart]);
 
-  // Memoized computed values for better performance
+  const cartItems = cartQuery.data ?? [];
+
   const cartCount = useMemo(() =>
     cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems]
@@ -610,13 +548,13 @@ export const useCart = () => {
 
   return {
     cartItems,
-    loading,
+    loading: cartQuery.isLoading,
     cartCount,
     cartTotal,
     addToCart,
     updateQuantity,
     removeFromCart,
     clearCart,
-    refetch: userId ? () => fetchCartItems(userId) : loadGuestCart,
+    refetch: () => cartQuery.refetch(),
   };
 };

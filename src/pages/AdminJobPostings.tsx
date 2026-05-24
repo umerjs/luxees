@@ -26,7 +26,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tables } from "@/integrations/supabase/types";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { RouteGuard } from "@/components/RouteGuard";
 
 type JobPosting = Tables<"job_postings">;
 
@@ -150,7 +150,7 @@ const AdminJobPostings = () => {
   };
 
   return (
-    <ProtectedAdminRoute>
+    <RouteGuard requiredRole="admin">
       <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-between items-center mb-8">
@@ -313,7 +313,7 @@ const AdminJobPostings = () => {
           )}
         </div>
       </AdminLayout>
-    </ProtectedAdminRoute>
+    </RouteGuard>
   );
 };
 

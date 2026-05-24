@@ -50,6 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { logger } from "@/lib/logger";
 import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -603,7 +604,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           "pt-14 lg:pt-0"
         )}
       >
-        <div className="min-h-screen">{children}</div>
+        <div className="min-h-screen">
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </div>
       </main>
     </div>
   );

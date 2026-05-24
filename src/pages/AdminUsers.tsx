@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { RouteGuard } from "@/components/RouteGuard";
 import AdminLayout from "@/layouts/AdminLayout";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -235,7 +235,7 @@ const AdminUsers = () => {
   };
 
   return (
-    <ProtectedAdminRoute>
+    <RouteGuard requiredRole="admin">
       <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <Breadcrumb className="mb-6">
@@ -782,7 +782,7 @@ const AdminUsers = () => {
           </Dialog>
         </div>
       </AdminLayout>
-    </ProtectedAdminRoute>
+    </RouteGuard>
   );
 };
 

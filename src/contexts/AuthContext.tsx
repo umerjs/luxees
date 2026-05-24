@@ -11,26 +11,160 @@ import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { invalidateAllQueries, clearQueryCache } from "@/lib/queryClient";
+import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
+import {
+  gateBlocks,
+  parseGateStatus,
+  type AuthGateStatus,
+} from "@/lib/authGate";
 
-interface AuthContextType {
+export type UserRole = "admin" | "employee" | "customer" | null;
+
+interface AuthState {
   user: User | null;
   session: Session | null;
+  role: UserRole;
+  gateStatus: AuthGateStatus;
   isLoading: boolean;
+  isAdmin: boolean;
+  isEmployee: boolean;
   isAuthenticated: boolean;
+}
+
+interface AuthContextType extends AuthState {
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  refreshRole: () => Promise<void>;
+  refreshGate: () => Promise<void>;
+  isGateLoading: boolean; // Alias for Auth.tsx
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [state, setState] = useState<AuthState>({
+    user: null,
+    session: null,
+    role: null,
+    gateStatus: "loading",
+    isLoading: true,
+    isAdmin: false,
+    isEmployee: false,
+    isAuthenticated: false,
+  });
 
-  const initialHydrationDone = useRef(false);
+  const emailVerifyHandled = useRef(false);
   const hasInitialized = useRef(false);
-  const authListenerRef = useRef<{ unsubscribe: () => void } | null>(null);
+  const resolvingToken = useRef<string | null>(null);
+
+  const fetchRole = async (userId: string): Promise<UserRole> => {
+    try {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .maybeSingle();
+      return (data?.role as UserRole) ?? "customer";
+    } catch {
+      return "customer";
+    }
+  };
+
+  const resolveGate = async (
+    currentSession: Session | null,
+  ): Promise<AuthGateStatus> => {
+    if (!currentSession) return "none";
+    try {
+      const { data, errorMessage } = await invokeEdgeFunction<{
+        gate?: string;
+        success?: boolean;
+      }>("resolve-auth-gate", {
+        body: {},
+        session: currentSession,
+      });
+
+      if (errorMessage) throw new Error(errorMessage);
+      return parseGateStatus(data?.gate);
+    } catch (err) {
+      logger.warn("resolve-auth-gate failed", err);
+      return "email_verify"; // Fail closed on error
+    }
+  };
+
+  const refreshRole = useCallback(async () => {
+    if (!state.user) return;
+    const role = await fetchRole(state.user.id);
+    setState((prev) => ({
+      ...prev,
+      role,
+      isAdmin: role === "admin",
+      isEmployee: role === "employee" || role === "admin",
+    }));
+  }, [state.user]);
+
+  const refreshGate = useCallback(async () => {
+    if (!state.session) return;
+    setState((prev) => ({ ...prev, isLoading: true }));
+    const gateStatus = await resolveGate(state.session);
+    setState((prev) => ({ ...prev, gateStatus, isLoading: false }));
+  }, [state.session]);
+
+  const handleAuthState = useCallback(async function handleAuthState(currentSession: Session | null) {
+    if (!currentSession?.user) {
+      setState({
+        user: null,
+        session: null,
+        role: null,
+        gateStatus: "none",
+        isLoading: false,
+        isAdmin: false,
+        isEmployee: false,
+        isAuthenticated: false,
+      });
+      emailVerifyHandled.current = false;
+      return;
+    }
+
+    const token = currentSession.access_token;
+    resolvingToken.current = token;
+
+    const [role, gateStatus] = await Promise.all([
+      fetchRole(currentSession.user.id),
+      resolveGate(currentSession),
+    ]);
+
+    // Handle side-effects for email_verify
+    if (gateStatus === "email_verify" && !emailVerifyHandled.current) {
+      emailVerifyHandled.current = true;
+      const email = currentSession.user.email;
+      if (email) {
+        sessionStorage.setItem("luxees:pending-verify-email", email);
+        supabase.functions
+          .invoke("send-email-verification", { body: { email } })
+          .catch((err) =>
+            logger.warn("send-email-verification failed", err),
+          );
+      }
+      // We sign out here to enforce the gate, and the user must login to verify
+      await supabase.auth.signOut();
+      return;
+    }
+
+    if (gateStatus === "none") {
+      sessionStorage.setItem("auth_gate_passed", "true");
+    }
+
+    setState({
+      user: currentSession.user,
+      session: currentSession,
+      role,
+      gateStatus,
+      isLoading: false,
+      isAdmin: role === "admin",
+      isEmployee: role === "employee" || role === "admin",
+      isAuthenticated: true,
+    });
+  }, []);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -40,86 +174,72 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (data.session) {
-        setSession(data.session);
-        setUser(data.session.user);
+        handleAuthState(data.session);
       }
     } catch (err) {
       logger.warn("Session refresh exception");
     }
-  }, []);
+  }, [handleAuthState]);
 
   const signOut = useCallback(async () => {
     clearQueryCache();
+    emailVerifyHandled.current = false;
     try {
       await supabase.auth.signOut();
-      setSession(null);
-      setUser(null);
     } catch (err) {
       logger.error("Error signing out");
-      setSession(null);
-      setUser(null);
     }
+    setState({
+      user: null,
+      session: null,
+      role: null,
+      gateStatus: "none",
+      isLoading: false,
+      isAdmin: false,
+      isEmployee: false,
+      isAuthenticated: false,
+    });
   }, []);
 
   useEffect(() => {
     if (hasInitialized.current) return;
     hasInitialized.current = true;
 
-    // Single source of truth: use onAuthStateChange which fires INITIAL_SESSION
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      handleAuthState(session);
+    });
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, currentSession) => {
       logger.info(`Auth state change: ${event}`);
 
-      switch (event) {
-        case "INITIAL_SESSION": {
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
-          setIsLoading(false);
-          initialHydrationDone.current = true;
-          break;
-        }
-
-        case "TOKEN_REFRESHED": {
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
-          setIsLoading(false);
-          break;
-        }
-
-        case "SIGNED_IN": {
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
-          setIsLoading(false);
-          invalidateAllQueries();
-          break;
-        }
-
-        case "SIGNED_OUT": {
-          setSession(null);
-          setUser(null);
-          setIsLoading(false);
-          clearQueryCache();
-          break;
-        }
-
-        case "USER_UPDATED": {
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
-          break;
-        }
+      if (event === "SIGNED_OUT") {
+        clearQueryCache();
+        emailVerifyHandled.current = false;
+        setState({
+          user: null,
+          session: null,
+          role: null,
+          gateStatus: "none",
+          isLoading: false,
+          isAdmin: false,
+          isEmployee: false,
+          isAuthenticated: false,
+        });
+      } else if (event === "SIGNED_IN") {
+        invalidateAllQueries();
+        handleAuthState(currentSession);
+      } else if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+        handleAuthState(currentSession);
+      } else if (event === "USER_UPDATED") {
+        handleAuthState(currentSession);
       }
     });
 
-    authListenerRef.current = subscription;
+    return () => subscription.unsubscribe();
+  }, [handleAuthState]);
 
-    return () => {
-      subscription.unsubscribe();
-      authListenerRef.current = null;
-    };
-  }, []);
-
-  // Refresh session when app regains focus, preventing stale sessions silently failing
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
@@ -133,12 +253,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshSession]);
 
   const value: AuthContextType = {
-    user,
-    session,
-    isLoading,
-    isAuthenticated: !!session,
+    ...state,
     signOut,
     refreshSession,
+    refreshRole,
+    refreshGate,
+    isGateLoading: state.isLoading,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

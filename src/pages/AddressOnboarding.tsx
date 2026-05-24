@@ -16,7 +16,7 @@ import {
 import { Loader2, MapPin, Home, Globe, Building2, Mail, ArrowRight, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useAuthGate } from "@/contexts/AuthGateContext";
+import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -87,7 +87,7 @@ const countries = [
 export default function AddressOnboarding() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading } = useAuth();
-  const { refreshGate } = useAuthGate();
+  const { refreshGate } = useAuth();
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hasAddress, setHasAddress] = useState<boolean | null>(null);

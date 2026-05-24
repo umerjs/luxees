@@ -16,8 +16,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { CartSkeleton } from "@/components/ProductSkeleton";
 import { SEOHead } from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
-import { TrendingProducts } from "@/components/TrendingProducts";
-import { RecentlyViewedProducts } from "@/components/RecentlyViewedProducts";
+import { ProductRecommendations } from "@/components/ProductRecommendations";
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -277,8 +276,8 @@ const Cart = () => {
         {/* Cross-sell */}
         {cartItems.length > 0 && (
           <>
-            <TrendingProducts limit={6} />
-            <RecentlyViewedProducts limit={4} />
+            <ProductRecommendations type="trending" limit={6} />
+            <ProductRecommendations type="recently-viewed" limit={4} />
           </>
         )}
       </main>

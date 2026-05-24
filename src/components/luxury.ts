@@ -1,4 +1,4 @@
-export { ProductCard } from "./ProductCard";
+export { DbProductCard as ProductCard } from "./DbProductCard";
 export { ProductGrid } from "./ProductGrid";
 export { EmptyState } from "./EmptyState";
 

@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
+import { useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,66 +16,43 @@ interface Favorite {
 }
 
 export const useFavorites = () => {
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isOptimistic, setIsOptimistic] = useState(false);
+  const queryClient = useQueryClient();
   const { user, isAuthenticated, isLoading } = useAuth();
-
   const authReady = isAuthenticated && !!user && !isLoading;
+  const userId = user?.id;
 
-  const fetchFavorites = useCallback(async (uid: string) => {
-    try {
+  const favoritesQuery = useQuery({
+    queryKey: ["user", userId, "favorites"],
+    queryFn: async () => {
+      if (!userId) return [];
       const { data, error } = await supabase
         .from("favorites")
         .select("*")
-        .eq("user_id", uid)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      if (error) {
-        logger.error("Error fetching favorites", error);
-        return;
-      }
-
-      setFavorites(data || []);
-    } catch (error) {
-      logger.error("Error fetching favorites", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    if (authReady && user) {
-      fetchFavorites(user.id);
-    } else {
-      setFavorites([]);
-      setLoading(false);
-    }
-  }, [authReady, isLoading, user, fetchFavorites]);
+      if (error) throw error;
+      return (data || []) as Favorite[];
+    },
+    enabled: authReady,
+    staleTime: 60_000,
+  });
 
   useRealtimeSubscription({
-    channelName: `favorites:${user?.id ?? "none"}`,
+    channelName: `favorites:${userId ?? "none"}`,
     enabled: authReady,
     filter: {
       event: "*",
       schema: "public",
       table: "favorites",
-      filter: `user_id=eq.${user?.id ?? "no-user"}`,
+      filter: `user_id=eq.${userId ?? "no-user"}`,
     },
-    callback: (payload) => {
-      if (payload.eventType === "INSERT") {
-        const newFav = payload.new as Favorite;
-        setFavorites((prev) => {
-          if (prev.some((f) => f.product_id === newFav.product_id)) return prev;
-          return [newFav, ...prev];
-        });
-      } else if (payload.eventType === "DELETE" && payload.old?.id) {
-        setFavorites((prev) => prev.filter((fav) => fav.id !== payload.old.id));
-      }
+    callback: () => {
+      queryClient.invalidateQueries({ queryKey: ["user", userId, "favorites"] });
     },
   });
+
+  const favorites = favoritesQuery.data ?? [];
 
   const isFavorite = useCallback(
     (productId: string): boolean => {
@@ -83,122 +61,96 @@ export const useFavorites = () => {
     [favorites]
   );
 
-  const addFavorite = useCallback(
-    async (productId: string): Promise<boolean> => {
-      if (!isAuthenticated || !user) {
-        toast.error("Please login to add favorites");
-        return false;
-      }
-
+  const addFavorite = useMutation({
+    mutationFn: async (productId: string) => {
+      if (!userId) throw new Error("Please login to add favorites");
       const validation = uuidSchema.safeParse(productId);
-      if (!validation.success) {
-        toast.error("Invalid product ID");
-        return false;
+      if (!validation.success) throw new Error("Invalid product ID");
+
+      const { error } = await supabase
+        .from("favorites")
+        .insert({ user_id: userId, product_id: productId });
+
+      if (error) {
+        if (error.code === "23505") return;
+        throw error;
       }
 
-      const tempId = crypto.randomUUID();
-      const optimisticFavorite: Favorite = {
-        id: tempId,
-        user_id: user.id,
-        product_id: productId,
-        created_at: new Date().toISOString(),
-      };
+      try {
+        const { data: productData } = await supabase
+          .from("products")
+          .select("id, name, price, category")
+          .eq("id", productId)
+          .single();
 
-      setIsOptimistic(true);
-      setFavorites((prev) => [optimisticFavorite, ...prev]);
+        if (productData) {
+          const product = formatProduct(productData, 1);
+          trackAddToWishlist(product, productData.price);
+        }
+      } catch (err) {
+        logger.error("Failed to track wishlist addition", err);
+      }
+    },
+    onSuccess: () => {
       toast.success("Added to wishlist");
-
-      try {
-        const { error } = await supabase
-          .from("favorites")
-          .insert({ user_id: user.id, product_id: productId });
-
-        if (error) {
-          setFavorites((prev) => prev.filter((f) => f.id !== tempId));
-
-          if (error.code === "23505") {
-            await fetchFavorites(user.id);
-            return true;
-          }
-          throw error;
-        }
-
-        try {
-          const { data: productData } = await supabase
-            .from("products")
-            .select("id, name, price, category")
-            .eq("id", productId)
-            .single();
-
-          if (productData) {
-            const product = formatProduct(productData, 1);
-            trackAddToWishlist(product, productData.price);
-          }
-        } catch (err) {
-          logger.error("Failed to track wishlist addition", err);
-        }
-
-        return true;
-      } catch (error) {
-        setFavorites((prev) => prev.filter((f) => f.id !== tempId));
-        logger.error("Error adding favorite", error);
-        toast.error("Failed to add to wishlist");
-        return false;
-      } finally {
-        setIsOptimistic(false);
-      }
+      queryClient.invalidateQueries({ queryKey: ["user", userId, "favorites"] });
     },
-    [isAuthenticated, user, fetchFavorites]
-  );
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to add to wishlist");
+    },
+  });
 
-  const removeFavorite = useCallback(
-    async (productId: string): Promise<boolean> => {
-      if (!isAuthenticated || !user) {
-        toast.error("Please login");
-        return false;
-      }
+  const removeFavorite = useMutation({
+    mutationFn: async (productId: string) => {
+      if (!userId) throw new Error("Please login");
+      const { error } = await supabase
+        .from("favorites")
+        .delete()
+        .eq("user_id", userId)
+        .eq("product_id", productId);
 
-      const previousFavorites = [...favorites];
-
-      setFavorites((prev) => prev.filter((fav) => fav.product_id !== productId));
+      if (error) throw error;
+    },
+    onMutate: async (productId) => {
+      await queryClient.cancelQueries({ queryKey: ["user", userId, "favorites"] });
+      const previous = queryClient.getQueryData<Favorite[]>(["user", userId, "favorites"]);
+      queryClient.setQueryData<Favorite[]>(["user", userId, "favorites"], (old) =>
+        (old ?? []).filter((fav) => fav.product_id !== productId)
+      );
+      return { previous };
+    },
+    onSuccess: () => {
       toast.success("Removed from wishlist");
-
-      try {
-        const { error } = await supabase
-          .from("favorites")
-          .delete()
-          .eq("user_id", user.id)
-          .eq("product_id", productId);
-
-        if (error) throw error;
-        return true;
-      } catch (error) {
-        setFavorites(previousFavorites);
-        logger.error("Error removing favorite", error);
-        toast.error("Failed to remove from wishlist");
-        return false;
-      }
     },
-    [isAuthenticated, user, favorites]
-  );
+    onError: (_error, _productId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["user", userId, "favorites"], context.previous);
+      }
+      toast.error("Failed to remove from wishlist");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["user", userId, "favorites"] });
+    },
+  });
 
   const toggleFavorite = useCallback(
     async (productId: string): Promise<boolean> => {
-      return isFavorite(productId)
-        ? removeFavorite(productId)
-        : addFavorite(productId);
+      if (isFavorite(productId)) {
+        return removeFavorite.mutateAsync(productId).then(() => true).catch(() => false);
+      }
+      return addFavorite.mutateAsync(productId).then(() => true).catch(() => false);
     },
     [isFavorite, removeFavorite, addFavorite]
   );
 
   return {
     favorites,
-    loading,
+    loading: favoritesQuery.isLoading,
     isFavorite,
-    addFavorite,
-    removeFavorite,
+    addFavorite: addFavorite.mutate,
+    removeFavorite: removeFavorite.mutate,
     toggleFavorite,
     favoriteCount: favorites.length,
-    refetch: user ? () => fetchFavorites(user.id) : () => {},
+    refetch: () => favoritesQuery.refetch(),
   };
 };

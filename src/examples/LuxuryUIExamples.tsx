@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
-import { ProductCard } from "@/components/ProductCard";
+import { DbProductCard } from "@/components/DbProductCard";
 import { ProductGrid } from "@/components/ProductGrid";
 import { EmptyState } from "@/components/EmptyState";
 import { LuxurySelect } from "@/components/ui/LuxurySelect";
@@ -54,7 +54,7 @@ export const ProductListingExample = () => {
 
       <ProductGrid className="mt-8">
         {products.map((product) => (
-          <ProductCard key={product.id} {...product} useBuiltInCart={true} />
+          <DbProductCard key={product.id} {...product} useBuiltInCart={true} imageUrl={product.image} />
         ))}
       </ProductGrid>
     </section>

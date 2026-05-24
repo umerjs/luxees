@@ -3,9 +3,9 @@ import { lazy, Suspense } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
-import { ProtectedRoleRoute } from "@/components/admin/ProtectedRoleRoute";
-import { AuthGateRoute } from "@/components/AuthGateRoute";
+
+
+import { RouteGuard } from "@/components/RouteGuard";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { PageLoader } from "@/components/PageLoader";
@@ -288,7 +288,7 @@ function AppRoutes() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route element={<AuthGateRoute />}>
+          <Route element={<RouteGuard />}>
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/wishlist" element={<Wishlist />} />
@@ -334,201 +334,201 @@ function AppRoutes() {
           <Route
             path="/admin"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminDashboard />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/dashboard"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminDashboard />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/products"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminProducts />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/inventory"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminInventory />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/categories"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminCategories />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/orders"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminOrders />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/discount-codes"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminDiscountCodes />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/settings"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminAccountSettings />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/employees"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminEmployees />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/reviews"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminReviews />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/job-postings"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminJobPostings />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/job-applications"
             element={
-              <ProtectedRoleRoute allowedRoles={["admin", "support"]}>
+              <RouteGuard requiredRole={["admin", "employee"]}>
                 <AdminJobApplications />
-              </ProtectedRoleRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/emails"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminEmails />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/email-templates"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminEmailTemplates />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/customers"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminUsers />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/users"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminUsers />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/returns"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminReturns />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/analytics"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminAnalytics />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/abandoned-carts"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminAbandonedCarts />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/sale"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminSale />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/advertisements"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminAdvertisements />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/blog"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminBlog />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/faq"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminFAQ />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/messages"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminMessages />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route
             path="/admin/account-settings"
             element={
-              <ProtectedAdminRoute>
+              <RouteGuard requiredRole="admin">
                 <AdminAccountSettings />
-              </ProtectedAdminRoute>
+              </RouteGuard>
             }
           />
           <Route path="*" element={<NotFound />} />

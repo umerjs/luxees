@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import AdminLayout from "@/layouts/AdminLayout";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { RouteGuard } from "@/components/RouteGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -251,7 +251,7 @@ const AdminSale = () => {
   const saleProducts = products.filter(p => p.sale_price !== null);
 
   return (
-    <ProtectedAdminRoute>
+    <RouteGuard requiredRole="admin">
       <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
@@ -733,7 +733,7 @@ const AdminSale = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </ProtectedAdminRoute>
+    </RouteGuard>
   );
 };
 

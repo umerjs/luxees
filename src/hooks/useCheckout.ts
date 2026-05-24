@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
@@ -80,43 +81,45 @@ export const useCheckout = () => {
   const { reset, handleSubmit, getValues } = form;
 
   // Fetch shipping methods
-  useEffect(() => {
-    const fetchShippingMethods = async () => {
-      const fallback: ShippingMethod[] = [
-        {
-          id: "standard",
-          name: "Standard Delivery",
-          description: "Delivered to your doorstep",
-          base_cost: 0,
-          estimated_days_min: 3,
-          estimated_days_max: 5,
-          active: true,
-        },
-      ];
+  const shippingQuery = useQuery({
+    queryKey: ["shipping-methods"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("shipping_methods")
+        .select("*")
+        .eq("active", true)
+        .order("base_cost", { ascending: true });
 
-      try {
-        const { data, error } = await supabase
-          .from("shipping_methods")
-          .select("*")
-          .eq("active", true)
-          .order("base_cost", { ascending: true });
-
-        if (!error && data && data.length > 0) {
-          setShippingMethods(data);
-          setSelectedShippingMethod(data[0]);
-        } else {
-          // Supabase unavailable or no methods configured — use fallback
-          setShippingMethods(fallback);
-          setSelectedShippingMethod(fallback[0]);
-        }
-      } catch {
-        setShippingMethods(fallback);
-        setSelectedShippingMethod(fallback[0]);
+      if (!error && data && data.length > 0) {
+        return data as ShippingMethod[];
       }
-    };
+      return null;
+    },
+    staleTime: 300_000,
+  });
 
-    fetchShippingMethods();
-  }, []);
+  useEffect(() => {
+    const methods = shippingQuery.data;
+    const fallback: ShippingMethod[] = [
+      {
+        id: "standard",
+        name: "Standard Delivery",
+        description: "Delivered to your doorstep",
+        base_cost: 0,
+        estimated_days_min: 3,
+        estimated_days_max: 5,
+        active: true,
+      },
+    ];
+
+    if (methods && methods.length > 0) {
+      setShippingMethods(methods);
+      setSelectedShippingMethod((prev) => prev ?? methods[0]);
+    } else if (!shippingQuery.isLoading) {
+      setShippingMethods(fallback);
+      setSelectedShippingMethod((prev) => prev ?? fallback[0]);
+    }
+  }, [shippingQuery.data, shippingQuery.isLoading]);
 
   // Helper: apply address data to the form
   const applyAddressToForm = useCallback(
@@ -155,65 +158,70 @@ export const useCheckout = () => {
   );
 
   // Auto-fill user data — fetch ALL saved addresses
+  const profileQuery = useQuery({
+    queryKey: ["checkout-profile"],
+    queryFn: async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) return null;
+
+      const [profileResult, addressesResult] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", session.user.id)
+          .maybeSingle(),
+        supabase
+          .from("customer_addresses")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .order("is_default", { ascending: false })
+          .order("created_at", { ascending: false }),
+      ]);
+
+      return {
+        profile: profileResult.data ?? null,
+        addresses: (addressesResult.data ?? []) as CustomerAddress[],
+        session,
+      };
+    },
+    staleTime: 60_000,
+  });
+
   useEffect(() => {
-    const fetchUserData = async () => {
-      setProfileLoading(true);
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (!session) return;
+    const profileData = profileQuery.data;
+    if (!profileData) return;
 
-        const [{ data: profile }, { data: addresses }] = await Promise.all([
-          supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", session.user.id)
-            .maybeSingle(),
-          supabase
-            .from("customer_addresses")
-            .select("*")
-            .eq("user_id", session.user.id)
-            .order("is_default", { ascending: false })
-            .order("created_at", { ascending: false }),
-        ]);
+    const { profile, addresses, session } = profileData;
+    const email = profile?.email || session.user.email || "";
+    const phone = profile?.phone || "";
+    setProfileEmail(email);
+    setProfilePhone(phone);
 
-        const email = profile?.email || session.user.email || "";
-        const phone = profile?.phone || "";
-        setProfileEmail(email);
-        setProfilePhone(phone);
+    if (addresses.length > 0) {
+      setSavedAddresses(addresses);
+      const defaultAddr = addresses[0];
+      setSelectedAddressId(defaultAddr.id);
+      applyAddressToForm(defaultAddr, email, phone);
+    } else if (profile) {
+      const fullName = profile.full_name || "";
+      const [firstName = "", ...lastNameParts] = fullName.split(" ");
+      reset({
+        email,
+        phone,
+        firstName,
+        lastName: lastNameParts.join(" "),
+        address: profile.address_line1 || "",
+        city: profile.city || "",
+        state: profile.state || "",
+        zip: profile.postal_code || "",
+        country: profile.country || "Pakistan",
+      });
+    }
 
-        if (addresses && addresses.length > 0) {
-          setSavedAddresses(addresses);
-          // Auto-select the default (first) address
-          const defaultAddr = addresses[0];
-          setSelectedAddressId(defaultAddr.id);
-          applyAddressToForm(defaultAddr, email, phone);
-        } else if (profile) {
-          // No saved addresses — populate from profile fields
-          const fullName = profile.full_name || "";
-          const [firstName = "", ...lastNameParts] = fullName.split(" ");
-          reset({
-            email,
-            phone,
-            firstName,
-            lastName: lastNameParts.join(" "),
-            address: profile.address_line1 || "",
-            city: profile.city || "",
-            state: profile.state || "",
-            zip: profile.postal_code || "",
-            country: profile.country || "Pakistan",
-          });
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      } finally {
-        setProfileLoading(false);
-      }
-    };
-
-    fetchUserData();
-  }, [reset, applyAddressToForm]);
+    setProfileLoading(false);
+  }, [profileQuery.data, reset, applyAddressToForm]);
 
   // When user picks a different saved address, re-populate the form
   const handleSelectAddress = useCallback(

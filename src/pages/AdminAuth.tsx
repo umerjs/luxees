@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +47,7 @@ const RATE_LIMIT = {
 
 export default function AdminAuth() {
   const navigate = useNavigate();
-  const { isAdmin, isLoading: checkingSession, revalidate } = useAdminAuth();
+  const { isAdmin, isLoading: checkingSession, refreshSession } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -172,14 +172,14 @@ export default function AdminAuth() {
       setBlockedUntil(null);
       toast.success("Security Clearance: Welcome to Admin Command");
 
-      if (typeof revalidate === 'function') await revalidate();
+      if (typeof refreshSession === 'function') await refreshSession();
       navigate(ROUTES.ADMIN, { replace: true });
     } catch (error) {
       toast.error(ERROR_MESSAGES.UNEXPECTED);
     } finally {
       if (isMountedRef.current) setLoading(false);
     }
-  }, [email, password, navigate, revalidate, loginAttempts, isBlocked, remainingSeconds]);
+  }, [email, password, navigate, refreshSession, loginAttempts, isBlocked, remainingSeconds]);
 
   if (checkingSession) {
     return (

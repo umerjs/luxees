@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/input-otp";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useAuthGate } from "@/contexts/AuthGateContext";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { toast } from "sonner";
 
@@ -27,7 +26,7 @@ export const Login2FAView = ({
   onCancel,
 }: Login2FAViewProps) => {
   const { session } = useAuth();
-  const { refreshGate } = useAuthGate();
+  const { refreshGate } = useAuth();
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);

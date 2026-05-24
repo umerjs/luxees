@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AdminLayout from "@/layouts/AdminLayout";
-import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { RouteGuard } from "@/components/RouteGuard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -167,7 +167,7 @@ const AdminJobApplications = () => {
   };
 
   return (
-    <ProtectedAdminRoute>
+    <RouteGuard requiredRole="admin">
       <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
@@ -426,7 +426,7 @@ const AdminJobApplications = () => {
           </DialogContent>
         </Dialog>
       </AdminLayout>
-    </ProtectedAdminRoute>
+    </RouteGuard>
   );
 };
 

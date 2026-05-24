@@ -7,6 +7,7 @@ import { Loader2, Menu, Package } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { EmployeeNavigation } from "@/components/employee/EmployeeNavigation";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const ALLOWED_ROLES = [
   "admin",
@@ -94,7 +95,9 @@ const EmployeeLayout = () => {
       {/* Main Content */}
       <main className="flex-1 overflow-auto custom-scrollbar">
         <div className="min-h-full">
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
     </div>

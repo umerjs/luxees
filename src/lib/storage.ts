@@ -142,3 +142,71 @@ export const sessionStorage = new SafeStorage("session");
 
 // Re-export storage keys from constants
 export const STORAGE_KEYS = APP_STORAGE_KEYS;
+
+// ─── SUPABASE STORAGE UTILITIES ──────────────────────────────────────────────
+import { supabase } from '@/integrations/supabase/client'
+
+// CONSTANTS - Verified against actual DB
+export const STORAGE_BUCKETS = {
+  products: 'product-images',
+  avatars: 'avatars',
+  blog: 'blog-images',
+} as const
+
+export type StorageBucket = keyof typeof STORAGE_BUCKETS
+
+export function getPublicUrl(bucket: StorageBucket, path: string): string {
+  const { data } = supabase.storage
+    .from(STORAGE_BUCKETS[bucket])
+    .getPublicUrl(path)
+  return data.publicUrl
+}
+
+export function getImageUrl(
+  bucket: StorageBucket,
+  path: string,
+  transform?: { width?: number; height?: number; quality?: number }
+): string {
+  const { data } = supabase.storage
+    .from(STORAGE_BUCKETS[bucket])
+    .getPublicUrl(path, transform ? { transform } : undefined)
+  return data.publicUrl
+}
+
+export async function uploadFile(
+  bucket: StorageBucket,
+  path: string,
+  file: File
+): Promise<{ url: string | null; path: string | null; error: Error | null }> {
+  const { data, error } = await supabase.storage
+    .from(STORAGE_BUCKETS[bucket])
+    .upload(path, file, { upsert: true })
+
+  if (error) return { url: null, path: null, error }
+
+  const url = getPublicUrl(bucket, data.path)
+  return { url, path: data.path, error: null }
+}
+
+export async function deleteFile(
+  bucket: StorageBucket,
+  paths: string[]
+): Promise<{ error: Error | null }> {
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKETS[bucket])
+    .remove(paths)
+  return { error: error ?? null }
+}
+
+export function getProductImageUrl(
+  imagePath: string | null | undefined,
+  width = 800
+): string {
+  if (!imagePath) return '/placeholder.svg'
+  if (imagePath.startsWith('http')) return imagePath
+  return getImageUrl('products', imagePath, { width, quality: 80 })
+}
+
+export function getProductThumbnailUrl(imagePath: string | null | undefined): string {
+  return getProductImageUrl(imagePath, 200)
+}

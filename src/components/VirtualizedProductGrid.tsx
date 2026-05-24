@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState, useMemo, memo, useCallback } from "react";
-import { MemoizedProductCard } from "./MemoizedProductCard";
+import { DbProductCard } from "./DbProductCard";
 import { ProductGridSkeleton } from "./ProductSkeleton";
 import { useImagePreload, queueImagePreload } from "@/hooks/useImagePreload";
 
@@ -149,7 +149,7 @@ export const VirtualizedProductGrid = memo(({
               paddingRight: col < columns - 1 ? gap : 0,
             }}
           >
-            <MemoizedProductCard
+            <DbProductCard
               id={product.id}
               name={product.name}
               price={product.price}
@@ -195,7 +195,7 @@ export const StandardProductGrid = memo(({
     >
       {products.map((product, index) => (
         <div key={product.id} role="listitem">
-          <MemoizedProductCard
+            <DbProductCard
             id={product.id}
             name={product.name}
             price={product.price}
