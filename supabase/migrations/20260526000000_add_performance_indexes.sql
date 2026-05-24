@@ -15,11 +15,11 @@ CREATE INDEX IF NOT EXISTS idx_orders_status_created
   ON orders(status, created_at DESC);
 
 -- Products
-CREATE INDEX IF NOT EXISTS idx_products_category_id
-  ON products(category_id);
+CREATE INDEX IF NOT EXISTS idx_products_category
+  ON products(category);
 
-CREATE INDEX IF NOT EXISTS idx_products_is_active
-  ON products(is_active);
+CREATE INDEX IF NOT EXISTS idx_products_is_featured
+  ON products(is_featured);
 
 CREATE INDEX IF NOT EXISTS idx_products_created_at
   ON products(created_at DESC);
@@ -38,17 +38,9 @@ CREATE INDEX IF NOT EXISTS idx_order_items_product_id
 CREATE INDEX IF NOT EXISTS idx_user_roles_user_id
   ON user_roles(user_id);
 
--- Inventory
-CREATE INDEX IF NOT EXISTS idx_inventory_product_id
-  ON inventory(product_id);
-
 -- Reviews
 CREATE INDEX IF NOT EXISTS idx_reviews_product_id
   ON reviews(product_id);
 
 CREATE INDEX IF NOT EXISTS idx_reviews_user_id
   ON reviews(user_id);
-
--- Abandoned carts
-CREATE INDEX IF NOT EXISTS idx_abandoned_carts_user_id
-  ON abandoned_carts(user_id);
