@@ -58,14 +58,14 @@ serve(async (req: Request) => {
     const env = readSupabaseEnv();
     if (!env) {
       logger.error("Missing required environment variables");
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(500, { error: "internal", code: "err_env", valid: false }, corsHeaders);
     }
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return jsonResponse(
         401,
-        { error: "unauthorized", valid: false },
+        { error: "unauthorized", code: "err_no_auth", valid: false },
         corsHeaders,
       );
     }
@@ -92,6 +92,7 @@ serve(async (req: Request) => {
         401,
         {
           error: isExpired ? "session_expired" : "unauthorized",
+          code: isExpired ? "err_session_expired" : "err_get_user",
           valid: false,
         },
         corsHeaders,
@@ -104,7 +105,7 @@ serve(async (req: Request) => {
     } catch {
       return jsonResponse(
         400,
-        { error: "invalid_body", valid: false },
+        { error: "invalid_body", code: "err_body", valid: false },
         corsHeaders,
       );
     }
@@ -115,6 +116,7 @@ serve(async (req: Request) => {
         400,
         {
           error: "invalid_request",
+          code: "err_validation",
           details: validationResult.error.issues,
           valid: false,
         },
@@ -125,31 +127,36 @@ serve(async (req: Request) => {
     const { userId, code } = validationResult.data;
 
     if (user.id !== userId) {
-      return jsonResponse(403, { error: "forbidden", valid: false }, corsHeaders);
+      return jsonResponse(403, { error: "forbidden", code: "err_forbidden", valid: false }, corsHeaders);
     }
 
     const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
 
-    const { count: attemptCount, error: attemptCountError } =
-      await serviceClient
-        .from("user_2fa_verification_attempts")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .gt("created_at", windowStart);
+    let priorAttempts = 0;
+    try {
+      const { data: attemptData, error: attemptCountError } =
+        await serviceClient
+          .from("user_2fa_verification_attempts")
+          .select("id")
+          .eq("user_id", userId)
+          .gt("created_at", windowStart);
 
-    if (attemptCountError) {
-      logger.error("Failed to count 2FA attempts", attemptCountError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      if (attemptCountError) {
+        logger.error("Failed to count 2FA attempts", attemptCountError);
+        return jsonResponse(500, { error: "internal", code: "err_count_attempts", valid: false }, corsHeaders);
+      }
+      priorAttempts = (attemptData as any[] | null)?.length ?? 0;
+    } catch (countCatchErr) {
+      logger.error("Exception counting 2FA attempts", countCatchErr);
+      return jsonResponse(500, { error: "internal", code: "err_count_exception", valid: false }, corsHeaders);
     }
-
-    const priorAttempts = attemptCount ?? 0;
 
     if (priorAttempts >= MAX_ATTEMPTS) {
       return jsonResponse(
         429,
         {
           error: "too_many_attempts",
-          code: "too_many_attempts",
+          code: "err_rate_limit",
           valid: false,
         },
         corsHeaders,
@@ -162,7 +169,7 @@ serve(async (req: Request) => {
 
     if (attemptInsertError) {
       logger.error("Failed to record 2FA attempt", attemptInsertError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(500, { error: "internal", code: "err_insert_attempt", valid: false }, corsHeaders);
     }
 
     const attemptNumber = priorAttempts + 1;
@@ -184,6 +191,7 @@ serve(async (req: Request) => {
         400,
         {
           error: "otp_invalid",
+          code: fetchError ? "err_fetch_codes" : "err_no_code",
           valid: false,
           attemptsRemaining,
         },
@@ -191,13 +199,20 @@ serve(async (req: Request) => {
       );
     }
 
-    const otpMatches = await verifyOtp(code, codeData.code_hash);
+    let otpMatches = false;
+    try {
+      otpMatches = await verifyOtp(code, codeData.code_hash);
+    } catch (verifyErr) {
+      logger.error("Exception in verifyOtp", verifyErr);
+      return jsonResponse(500, { error: "internal", code: "err_verify_otp", valid: false }, corsHeaders);
+    }
 
     if (!otpMatches) {
       return jsonResponse(
         400,
         {
           error: "otp_invalid",
+          code: "err_otp_mismatch",
           valid: false,
           attemptsRemaining,
         },
@@ -212,7 +227,7 @@ serve(async (req: Request) => {
 
     if (updateError) {
       logger.error("Failed to mark 2FA code verified", updateError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(500, { error: "internal", code: "err_update_code", valid: false }, corsHeaders);
     }
 
     await serviceClient
@@ -230,7 +245,7 @@ serve(async (req: Request) => {
 
     if (gateError) {
       logger.error("Failed to clear auth_gate after 2FA", gateError);
-      return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+      return jsonResponse(500, { error: "internal", code: "err_set_gate", valid: false }, corsHeaders);
     }
 
     await serviceClient
@@ -245,6 +260,6 @@ serve(async (req: Request) => {
     );
   } catch (err) {
     logger.error("Unhandled error in verify-2fa-code", err);
-    return jsonResponse(500, { error: "internal", valid: false }, corsHeaders);
+    return jsonResponse(500, { error: "internal", code: "err_unhandled", valid: false }, corsHeaders);
   }
 });

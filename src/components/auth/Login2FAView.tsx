@@ -80,6 +80,7 @@ export const Login2FAView = ({
       );
 
       if (errorMessage || !data?.valid) {
+        const code = data && typeof data === "object" && "code" in data ? String((data as { code?: unknown }).code) : "";
         const message =
           typeof errorMessage === "string"
             ? errorMessage
@@ -87,7 +88,7 @@ export const Login2FAView = ({
               ? data.error
               : "Invalid or expired verification code";
 
-        toast.error(message);
+        toast.error(code ? `${message} (${code})` : message);
         return;
       }
 
