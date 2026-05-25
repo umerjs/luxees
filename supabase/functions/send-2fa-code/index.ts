@@ -45,6 +45,12 @@ function jsonResponse(
   });
 }
 
+function isSchemaError(err: any): boolean {
+  if (!err) return false;
+  const msg = typeof err.message === "string" ? err.message.toLowerCase() : "";
+  return msg.includes("does not exist") || msg.includes("relation");
+}
+
 serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
@@ -115,6 +121,7 @@ serve(async (req: Request) => {
       return jsonResponse(403, { error: "email_mismatch" }, corsHeaders);
     }
 
+    // ── Rate limit (skip if check_otp_rate_limit RPC doesn't exist) ──
     const { data: otpRateLimit, error: otpRateError } = await serviceClient.rpc(
       "check_otp_rate_limit",
       {
@@ -127,8 +134,11 @@ serve(async (req: Request) => {
     );
 
     if (otpRateError) {
-      logger.error("OTP rate limit check failed", otpRateError);
-      return jsonResponse(500, { error: "internal" }, corsHeaders);
+      if (!isSchemaError(otpRateError)) {
+        logger.error("OTP rate limit check failed", otpRateError);
+        return jsonResponse(500, { error: "internal" }, corsHeaders);
+      }
+      logger.warn("check_otp_rate_limit RPC missing, skipping rate limit");
     }
 
     if (otpRateLimit?.[0]?.is_blocked) {
@@ -152,16 +162,35 @@ serve(async (req: Request) => {
       .eq("user_id", user.id)
       .eq("verified", false);
 
+    // ── Store OTP (try code_hash, fall back to code column) ──
+    const codeRecord: Record<string, unknown> = {
+      user_id: user.id,
+      expires_at: expiresAt,
+      verified: false,
+    };
+
     const { error: insertError } = await serviceClient
       .from("user_2fa_codes")
       .insert({
-        user_id: user.id,
+        ...codeRecord,
         code_hash: codeHash,
-        expires_at: expiresAt,
-        verified: false,
       });
 
-    if (insertError) {
+    if (insertError && isSchemaError(insertError)) {
+      // code_hash column doesn't exist → store plaintext in code column
+      logger.warn("code_hash column missing, storing plaintext code");
+      const { error: insertError2 } = await serviceClient
+        .from("user_2fa_codes")
+        .insert({
+          ...codeRecord,
+          code,
+        });
+
+      if (insertError2) {
+        logger.error("Failed to store 2FA code (fallback)", insertError2, { userId: user.id });
+        return jsonResponse(500, { error: "internal" }, corsHeaders);
+      }
+    } else if (insertError) {
       logger.error("Failed to store 2FA code", insertError, { userId: user.id });
       return jsonResponse(500, { error: "internal" }, corsHeaders);
     }
