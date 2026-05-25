@@ -62,7 +62,7 @@ export const useAdminDashboardStats = () => {
                 newCustomersRes,
             ] = await Promise.all([
                 supabase.from("orders").select("total_amount, created_at, status"),
-                supabase.from("products").select("*", { count: "exact", head: true }).eq("is_active", true),
+                supabase.from("products").select("*", { count: "exact", head: true }),
                 supabase.from("profiles").select("*", { count: "exact", head: true }),
                 supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 10),
                 supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
