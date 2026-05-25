@@ -100,149 +100,284 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 ## Directory Structure
 
 ```
-/
-├── src/
-│   ├── App.tsx                         # Root router with lazy-loaded routes
-│   ├── main.tsx                        # Entry point (Sentry, QueryClient, PWA)
-│   ├── index.css                       # Tailwind directives + amber theme CSS vars
-│   │
-│   ├── components/
-│   │   ├── ui/                         # shadcn/ui primitives (Button, Dialog, Input, etc.)
-│   │   ├── admin/                      # Admin-only components
-│   │   │   ├── settings/               # StoreSettings, PaymentSettings, ShippingSettings
-│   │   │   ├── AdminCommandPalette     # Global search palette for admin
-│   │   │   ├── BulkEmailTool           # Admin bulk email sender
-│   │   │   ├── DeliveryAssignmentDialog
-│   │   │   ├── DiscountCodeDialog
-│   │   │   ├── ImageUploader           # Single image upload
-│   │   │   ├── ImageUploadManager      # Multi-image gallery manager
-│   │   │   ├── OrderDetailsDialog
-│   │   │   ├── PermissionGuard         # CASL-based render guard
-│   │   │   ├── ProductDialog
-│   │   │   ├── ProtectedAdminRoute     # Route guard for admin
-│   │   │   ├── ProtectedRoleRoute      # Route guard for employee roles
-│   │   │   └── TableSkeleton
-│   │   ├── auth/
-│   │   │   └── Login2FAView            # 2FA login step UI
-│   │   ├── checkout/
-│   │   │   ├── ContactInformation
-│   │   │   ├── DeliveryMethod
-│   │   │   ├── OrderSummary
-│   │   │   ├── PaymentMethod
-│   │   │   ├── SavedAddressSelector
-│   │   │   └── ShippingAddress
-│   │   ├── chat/
-│   │   │   └── OrderChat               # Per-order chat
-│   │   ├── employee/
-│   │   │   └── EmployeeNavigation
-│   │   │
-│   │   ├── AccessibilityNav            # Skip-to-content link
-│   │   ├── AdvertisementPopup          # Promo popup from admin-managed ads
-│   │   ├── AuthGateRoute               # Route guard for auth gates (2FA, etc.)
-│   │   ├── BestDeals                   # Home section — discounted products
-│   │   ├── BlogPostSchema              # JSON-LD for blog posts
-│   │   ├── Breadcrumbs
-│   │   ├── CartBadge                   # Header cart count
-│   │   ├── DbProductCard               # Product card (Supabase data source)
-│   │   ├── EmailTwoFactorSetup         # Email OTP 2FA setup flow
-│   │   ├── EmptyState                  # Generic empty state component
-│   │   ├── ErrorBoundary               # Catches render errors, reports to Sentry
-│   │   ├── Footer                      # Site footer (warm stone design)
-│   │   ├── FrequentlyBoughtTogether    # Product bundle suggestions
-│   │   ├── HomeTrustBadges             # Trust signals on homepage
-│   │   ├── JobApplicationDialog        # Career page application modal
-│   │   ├── LazyLoad                    # IntersectionObserver lazy loader
-│   │   ├── MemoizedProductCard         # React.memo wrapper for ProductCard
-│   │   ├── MobileBottomNav             # Mobile sticky navigation bar
-│   │   ├── Navigation                  # Main site navigation
-│   │   ├── NewArrivals                 # Home section — latest products
-│   │   ├── NewsletterPopup             # Exit-intent newsletter modal
-│   │   ├── NotificationPreferences     # Per-user notification settings UI
-│   │   ├── NotificationProvider        # Push notification registration
-│   │   ├── OptimizedImage              # IntersectionObserver image with skeleton
-│   │   ├── OrderTrackingBadge          # Inline order status chip
-│   │   ├── OrganizationSchema          # JSON-LD organization markup
-│   │   ├── PageLoader                  # Full-page loading spinner
-│   │   ├── Pagination                  # Page number controls
-│   │   ├── ProductBadge                # Sale / New / Featured badge chip
-│   │   ├── ProductCard                 # Standard product card
-│   │   ├── ProductFilters              # Category, price, size filter panel
-│   │   ├── ProductGrid                 # Product grid container
-│   │   ├── ProductRecommendations      # AI-powered recommendation widget
-│   │   ├── ProductSkeleton             # Loading skeleton for product cards
-│   │   ├── ProductStructuredData       # JSON-LD for product pages
-│   │   ├── PromoBannerSlider           # Homepage rotating promo banners
-│   │   ├── PromoCodeInput              # Checkout promo code field
-│   │   ├── ProtectedRoute              # Route guard for authenticated users
-│   │   ├── QuickView                   # Product quick-view modal
-│   │   ├── RealtimeIndicator           # Live connection status dot
-│   │   ├── RecentlyViewed              # Recently viewed product strip
-│   │   ├── RecentlyViewedProducts      # Extended recently viewed widget
-│   │   ├── RelatedProducts             # Static related products section
-│   │   ├── ReviewForm                  # Submit a product review
-│   │   ├── ReviewsList                 # Display product reviews
-│   │   ├── SaleCountdown               # Countdown timer for sale events
-│   │   ├── SearchBar                   # Global search with debounce
-│   │   ├── SectionHeader               # Titled section header with icon
-│   │   ├── SEOHead                     # Dynamic <head> meta tags
-│   │   ├── SmartRelatedProducts        # ML-enhanced related products
-│   │   ├── SocialIcons                 # Facebook, Instagram, WhatsApp, X icons
-│   │   ├── SocialShare                 # Share product on social media
-│   │   ├── StarRating                  # Star rating display and input
-│   │   ├── StickyAddToCart             # Mobile sticky Add to Cart bar
-│   │   ├── StockIndicator              # Low stock / out of stock badge
-│   │   ├── ThemeToggle                 # Dark/light theme switcher
-│   │   ├── TrendingProducts            # Trending products carousel
-│   │   ├── TrustBadges                 # Security/shipping trust badges
-│   │   ├── TwoFactorSetup              # TOTP authenticator setup flow
-│   │   ├── ViewingIndicator            # Real-time viewer count
-│   │   └── VirtualizedProductGrid      # Virtualized grid for large catalogs
-│   │
-│   ├── contexts/
-│   │   ├── AuthContext.tsx             # Supabase auth, session, user
-│   │   ├── AdminAuthContext.tsx        # Admin role check with 5-min cache
-│   │   ├── AbilityContext.tsx          # CASL ability instance
-│   │   ├── AuthGateContext.tsx         # Auth gate for 2FA/status checks
-│   │   ├── CartContext.tsx             # Legacy cart state
-│   │   ├── StoreSettingsContext.tsx    # Dynamic store config
-│   │   └── ThemeContext.tsx            # Dark/light theme
-│   │
-│   ├── hooks/
-│   │   ├── useAbility.ts              # CASL ability access
-│   │   ├── useAdminDashboardStats.ts  # Admin analytics data
-│   │   ├── useAdminOrderTracking.ts   # Admin order management
-│   │   ├── useAdminProducts.ts        # Admin product CRUD
-│   │   ├── useAuth.ts                 # Auth context access hook
-│   │   ├── useAuthFlow.ts             # Login / signup / 2FA flow state
-│   │   ├── useCart.ts                 # Cart state (guest + authenticated)
-│   │   ├── useCheckout.ts             # Checkout state, shipping methods
-│   │   ├── useDebounce.ts             # Debounce value hook
-│   │   ├── useEmployeeDashboard.ts    # Employee dashboard data
-│   │   ├── useEmployeeOrders.ts       # Orders visible to employee roles
-│   │   ├── useFavorites.ts            # Wishlist CRUD with optimistic updates
-│   │   ├── useImagePreload.ts         # Priority image preloading queue
-│   │   ├── useInfiniteProducts.ts     # Infinite scroll product loading
-│   │   ├── use-mobile.tsx             # Breakpoint detection hook
-│   │   ├── useOrderNotifications.ts   # Realtime order status notifications
-│   │   ├── useOrderTracking.ts        # Customer order tracking
-│   │   ├── usePageTracking.ts         # Google Analytics page view events
-│   │   ├── usePagination.ts           # Page number and offset management
-│   │   ├── useProductDetails.ts       # Single product with reviews
-│   │   ├── useProductFilters.ts       # Filter state (price, size, category)
-│   │   ├── useProductImages.ts        # Product image management
-│   │   ├── useProductRealtime.ts      # Real-time product updates
-│   │   ├── useProducts.ts             # Product list with filters
-│   │   ├── useProductView.ts          # Recently viewed tracking
-│   │   ├── useRealtimeInventory.ts    # Real-time inventory updates
-│   │   ├── useRealtimeSubscription.ts # Generic real-time subscription
-│   │   ├── useReturns.ts              # Return request management
-│   │   ├── useRoutePreload.ts         # Anticipatory route preloading
-│   │   ├── use-toast.ts               # Toast notification hook
-│   │   └── useVirtualization.ts       # Virtual scroll offset calculation
-│   │
-│   ├── pages/
-│   │   ├── employee/
-│   │   │   ├── ContentCreatorDashboard
+├── .github
+│   └── workflows
+│       ├── ci.yml
+│       └── deploy-functions.yml
+├── api
+│   └── og
+│       └── product.ts
+├── docs
+│   ├── ARCHITECTURE.md
+│   ├── AUTH_QUICKSTART.md
+│   ├── CODEBASE_INVENTORY.md
+│   ├── CSV_IMPORT_GUIDE.md
+│   ├── DEVELOPMENTxDEPLOMENT.md
+│   ├── DOCUMENTATION_AUDIT_SUMMARY.md
+│   ├── FEATURES.md
+│   ├── Google_Auth_Setup.md
+│   ├── Implementation_Plan.md
+│   ├── LICENSE
+│   ├── LUXURY_UI_QUICK_REFERENCE.md
+│   ├── MASTER_FEATURE_INVENTORY.md
+│   ├── README.md
+│   ├── REVIEW_MODERATION_GUIDE.md
+│   ├── SECURITY
+│   └── SUPABASE_STORAGE_SETUP.md
+├── public
+│   ├── android-chrome-192x192.png
+│   ├── android-chrome-512x512.png
+│   ├── apple-touch-icon.png
+│   ├── favicon-16x16.png
+│   ├── favicon-32x32.png
+│   ├── favicon.ico
+│   ├── google770ad9101bf070b7.html
+│   ├── manifest.json
+│   ├── og-image.jpg
+│   ├── placeholder.svg
+│   ├── robots.txt
+│   ├── site.webmanifest
+│   └── sitemap.xml
+├── scratch
+├── src
+│   ├── admin
+│   │   └── components
+│   ├── assets
+│   │   ├── hero-banner.jpg
+│   │   ├── product-1.jpg
+│   │   ├── product-2.jpg
+│   │   └── product-3.jpg
+│   ├── components
+│   │   ├── admin
+│   │   │   ├── settings
+│   │   │   │   ├── PaymentSettings.tsx
+│   │   │   │   ├── ShippingSettings.tsx
+│   │   │   │   └── StoreSettings.tsx
+│   │   │   ├── AdminCommandPalette.tsx
+│   │   │   ├── BulkEmailTool.tsx
+│   │   │   ├── DeliveryAssignmentDialog.tsx
+│   │   │   ├── DiscountCodeDialog.tsx
+│   │   │   ├── ImageUploadManager.tsx
+│   │   │   ├── ImageUploader.tsx
+│   │   │   ├── OrderDetailsDialog.tsx
+│   │   │   ├── PermissionGuard.tsx
+│   │   │   ├── ProductDialog.tsx
+│   │   │   └── TableSkeleton.tsx
+│   │   ├── auth
+│   │   │   └── Login2FAView.tsx
+│   │   ├── chat
+│   │   │   └── OrderChat.tsx
+│   │   ├── checkout
+│   │   │   ├── ContactInformation.tsx
+│   │   │   ├── DeliveryMethod.tsx
+│   │   │   ├── OrderSummary.tsx
+│   │   │   ├── PaymentMethod.tsx
+│   │   │   ├── SavedAddressSelector.tsx
+│   │   │   └── ShippingAddress.tsx
+│   │   ├── employee
+│   │   │   └── EmployeeNavigation.tsx
+│   │   ├── shared
+│   │   │   ├── feedback
+│   │   │   ├── form
+│   │   │   └── product
+│   │   ├── ui
+│   │   │   ├── LuxurySelect.tsx
+│   │   │   ├── SearchInput.tsx
+│   │   │   ├── StatusBadge.tsx
+│   │   │   ├── accordion.tsx
+│   │   │   ├── alert-dialog.tsx
+│   │   │   ├── alert.tsx
+│   │   │   ├── aspect-ratio.tsx
+│   │   │   ├── avatar.tsx
+│   │   │   ├── badge.tsx
+│   │   │   ├── breadcrumb.tsx
+│   │   │   ├── button.tsx
+│   │   │   ├── calendar.tsx
+│   │   │   ├── card.tsx
+│   │   │   ├── carousel.tsx
+│   │   │   ├── chart.tsx
+│   │   │   ├── checkbox.tsx
+│   │   │   ├── collapsible.tsx
+│   │   │   ├── command.tsx
+│   │   │   ├── context-menu.tsx
+│   │   │   ├── dialog.tsx
+│   │   │   ├── drawer.tsx
+│   │   │   ├── dropdown-menu.tsx
+│   │   │   ├── form.tsx
+│   │   │   ├── hover-card.tsx
+│   │   │   ├── input-otp.tsx
+│   │   │   ├── input.tsx
+│   │   │   ├── label.tsx
+│   │   │   ├── loading.tsx
+│   │   │   ├── menubar.tsx
+│   │   │   ├── navigation-menu.tsx
+│   │   │   ├── pagination.tsx
+│   │   │   ├── popover.tsx
+│   │   │   ├── progress.tsx
+│   │   │   ├── radio-group.tsx
+│   │   │   ├── resizable.tsx
+│   │   │   ├── scroll-area.tsx
+│   │   │   ├── select.tsx
+│   │   │   ├── separator.tsx
+│   │   │   ├── sheet.tsx
+│   │   │   ├── sidebar.tsx
+│   │   │   ├── skeleton.tsx
+│   │   │   ├── slider.tsx
+│   │   │   ├── sonner.tsx
+│   │   │   ├── switch.tsx
+│   │   │   ├── table.tsx
+│   │   │   ├── tabs.tsx
+│   │   │   ├── textarea.tsx
+│   │   │   ├── toast.tsx
+│   │   │   ├── toaster.tsx
+│   │   │   ├── toggle-group.tsx
+│   │   │   ├── toggle.tsx
+│   │   │   ├── tooltip.tsx
+│   │   │   └── use-toast.ts
+│   │   ├── AccessibilityNav.tsx
+│   │   ├── AdvertisementPopup.tsx
+│   │   ├── BestDeals.tsx
+│   │   ├── BlogPostSchema.tsx
+│   │   ├── Breadcrumbs.tsx
+│   │   ├── CartBadge.tsx
+│   │   ├── DbProductCard.tsx
+│   │   ├── EmailTwoFactorSetup.tsx
+│   │   ├── EmptyState.tsx
+│   │   ├── ErrorBoundary.tsx
+│   │   ├── Footer.tsx
+│   │   ├── HomeTrustBadges.tsx
+│   │   ├── JobApplicationDialog.tsx
+│   │   ├── LazyLoad.tsx
+│   │   ├── MobileBottomNav.tsx
+│   │   ├── Navigation.tsx
+│   │   ├── NewsletterPopup.tsx
+│   │   ├── NotificationPreferences.tsx
+│   │   ├── NotificationProvider.tsx
+│   │   ├── OptimizedImage.tsx
+│   │   ├── OrderTrackingBadge.tsx
+│   │   ├── OrganizationSchema.tsx
+│   │   ├── PageLoader.tsx
+│   │   ├── Pagination.tsx
+│   │   ├── ProductBadge.tsx
+│   │   ├── ProductFilters.tsx
+│   │   ├── ProductGrid.tsx
+│   │   ├── ProductRecommendations.tsx
+│   │   ├── ProductSkeleton.tsx
+│   │   ├── ProductStructuredData.tsx
+│   │   ├── PromoBannerSlider.tsx
+│   │   ├── PromoCodeInput.tsx
+│   │   ├── QuickView.tsx
+│   │   ├── RealtimeIndicator.tsx
+│   │   ├── ReviewForm.tsx
+│   │   ├── ReviewsList.tsx
+│   │   ├── RouteGuard.tsx
+│   │   ├── SEOHead.tsx
+│   │   ├── SaleCountdown.tsx
+│   │   ├── SearchBar.tsx
+│   │   ├── SectionHeader.tsx
+│   │   ├── SocialIcons.tsx
+│   │   ├── SocialShare.tsx
+│   │   ├── StarRating.tsx
+│   │   ├── StickyAddToCart.tsx
+│   │   ├── StockIndicator.tsx
+│   │   ├── ThemeToggle.tsx
+│   │   ├── TrustBadges.tsx
+│   │   ├── TwoFactorSetup.tsx
+│   │   ├── ViewingIndicator.tsx
+│   │   ├── VirtualizedProductGrid.tsx
+│   │   └── luxury.ts
+│   ├── contexts
+│   │   ├── AbilityContext.tsx
+│   │   ├── AuthContext.tsx
+│   │   ├── CartContext.tsx
+│   │   ├── StoreSettingsContext.tsx
+│   │   └── ThemeContext.tsx
+│   ├── examples
+│   │   └── LuxuryUIExamples.tsx
+│   ├── features
+│   │   ├── auth
+│   │   │   ├── components
+│   │   │   └── hooks
+│   │   ├── product
+│   │   │   ├── components
+│   │   │   └── hooks
+│   │   └── recommendations
+│   ├── hooks
+│   │   ├── use-mobile.tsx
+│   │   ├── use-toast.ts
+│   │   ├── useAbility.ts
+│   │   ├── useAdminDashboardStats.ts
+│   │   ├── useAdminOrderTracking.ts
+│   │   ├── useAdminOrders.ts
+│   │   ├── useAdminProducts.ts
+│   │   ├── useAdminUsers.ts
+│   │   ├── useAuth.ts
+│   │   ├── useAuthFlow.ts
+│   │   ├── useCart.ts
+│   │   ├── useCheckout.ts
+│   │   ├── useDebounce.ts
+│   │   ├── useEmployeeDashboard.ts
+│   │   ├── useEmployeeOrders.ts
+│   │   ├── useFavorites.ts
+│   │   ├── useImagePreload.ts
+│   │   ├── useInfiniteProducts.ts
+│   │   ├── useOrderNotifications.ts
+│   │   ├── useOrderTracking.ts
+│   │   ├── usePageTracking.ts
+│   │   ├── usePagination.ts
+│   │   ├── useProductDetails.ts
+│   │   ├── useProductFilters.ts
+│   │   ├── useProductImages.ts
+│   │   ├── useProductRealtime.ts
+│   │   ├── useProductView.ts
+│   │   ├── useProducts.ts
+│   │   ├── useRealtimeInventory.ts
+│   │   ├── useRealtimeSubscription.ts
+│   │   ├── useReturns.ts
+│   │   ├── useRoutePreload.ts
+│   │   └── useVirtualization.ts
+│   ├── integrations
+│   │   └── supabase
+│   │       ├── client.ts
+│   │       └── types.ts
+│   ├── layouts
+│   │   ├── AdminLayout.tsx
+│   │   └── EmployeeLayout.tsx
+│   ├── lib
+│   │   ├── api
+│   │   │   ├── apiClient.ts
+│   │   │   └── index.ts
+│   │   ├── auth
+│   │   ├── errors
+│   │   ├── validation
+│   │   │   ├── checkout.ts
+│   │   │   ├── index.ts
+│   │   │   └── schemas.ts
+│   │   ├── abilities.ts
+│   │   ├── analytics.ts
+│   │   ├── authGate.ts
+│   │   ├── authProviders.ts
+│   │   ├── authSecurity.ts
+│   │   ├── constants.ts
+│   │   ├── csrf.ts
+│   │   ├── csvImport.ts
+│   │   ├── domUtils.ts
+│   │   ├── errors.ts
+│   │   ├── invokeEdgeFunction.ts
+│   │   ├── logger.ts
+│   │   ├── queryClient.ts
+│   │   ├── recommendationEngine.ts
+│   │   ├── securityHeaders.ts
+│   │   ├── sentry.ts
+│   │   ├── storage.ts
+│   │   ├── structuredData.ts
+│   │   ├── structuredDataProduct.ts
+│   │   ├── supabase.ts
+│   │   ├── typography.ts
+│   │   └── utils.ts
+│   ├── pages
+│   │   ├── employee
+│   │   │   ├── ContentCreatorDashboard.tsx
 │   │   │   ├── Dashboard.tsx
 │   │   │   ├── DeliveryDashboard.tsx
 │   │   │   ├── EmployeeCustomers.tsx
@@ -251,131 +386,260 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   │   ├── ProductManagerDashboard.tsx
 │   │   │   ├── SupportDashboard.tsx
 │   │   │   └── WarehouseDashboard.tsx
-│   │   │
-│   │   ├── Index.tsx                   # Homepage
-│   │   ├── Products.tsx                # Product listing with filters
-│   │   ├── ProductDetail.tsx           # Product detail page
-│   │   ├── NewArrivals.tsx             # New arrivals listing
-│   │   ├── Sale.tsx                    # Sale page with countdown
-│   │   ├── Search.tsx                  # Search results page
-│   │   ├── Cart.tsx                    # Cart page
-│   │   ├── Checkout.tsx                # Multi-step checkout
-│   │   ├── OrderSuccess.tsx            # Post-purchase confirmation
-│   │   ├── OrderHistory.tsx            # Customer order history
-│   │   ├── TrackOrder.tsx              # Order tracking
-│   │   ├── Wishlist.tsx                # Customer wishlist
-│   │   ├── Auth.tsx                    # Login and sign-up page
-│   │   ├── ForgotPassword.tsx          # Password reset request
-│   │   ├── Profile.tsx                 # Account profile
-│   │   ├── AccountSettings.tsx         # Settings (password, 2FA, notifications)
-│   │   ├── AddressOnboarding.tsx       # First-time address setup
-│   │   ├── Returns.tsx                 # Return request form
-│   │   ├── Blog.tsx                    # Blog listing
-│   │   ├── BlogPost.tsx                # Single blog post
-│   │   ├── FAQ.tsx                     # FAQ accordion
-│   │   ├── Careers.tsx                 # Job listings
-│   │   ├── ShippingInfo.tsx            # Shipping info (PKR/Pakistan)
-│   │   ├── SizeGuide.tsx               # Size chart
-│   │   ├── Contact.tsx                 # Contact form
-│   │   ├── AboutUs.tsx                 # About page
-│   │   ├── PrivacyPolicy.tsx           # Privacy policy
-│   │   ├── Terms.tsx                   # Terms and conditions
-│   │   ├── Unsubscribe.tsx             # Newsletter unsubscribe
-│   │   ├── NotFound.tsx                # 404 page
-│   │   │
-│   │   ├── AdminAuth.tsx               # Admin login
-│   │   ├── AdminDashboard.tsx          # Admin overview
-│   │   ├── AdminProducts.tsx           # Product management
-│   │   ├── AdminInventory.tsx          # Inventory management
-│   │   ├── AdminCategories.tsx         # Category management
-│   │   ├── AdminOrders.tsx             # Order management
-│   │   ├── AdminReturns.tsx            # Returns processing
-│   │   ├── AdminDiscountCodes.tsx      # Promo codes and sales
-│   │   ├── AdminSale.tsx               # Sale event management
-│   │   ├── AdminEmployees.tsx          # Employee management
-│   │   ├── AdminUsers.tsx              # Customer user management
-│   │   ├── AdminReviews.tsx            # Review moderation
-│   │   ├── AdminBlog.tsx               # Blog post editor (Tiptap)
-│   │   ├── AdminFAQ.tsx                # FAQ management
-│   │   ├── AdminJobPostings.tsx        # Job listing management
-│   │   ├── AdminJobApplications.tsx    # Applicant tracking
-│   │   ├── AdminAdvertisements.tsx     # Banner and popup ads
-│   │   ├── AdminEmails.tsx             # Email campaign management
-│   │   ├── AdminEmailTemplates.tsx     # Email template editor
-│   │   ├── AdminMessages.tsx           # Customer message inbox
-│   │   ├── AdminAbandonedCarts.tsx     # Abandoned cart tracking
-│   │   ├── AdminAnalytics.tsx          # Extended analytics
-│   │   └── AdminAccountSettings.tsx    # Admin account settings
-│   │
-│   ├── integrations/supabase/
-│   │   ├── client.ts                   # Supabase client initialization
-│   │   └── types.ts                    # Auto-generated database types
-│   │
-│   ├── layouts/
-│   │   ├── AdminLayout.tsx             # Admin panel layout with sidebar
-│   │   └── EmployeeLayout.tsx          # Employee dashboard layout
-│   │
-│   ├── types/
-│   │   ├── admin.ts                    # Admin-related types
-│   │   ├── api.ts                      # API response types
-│   │   ├── blog.ts                     # Blog types
-│   │   ├── cart.ts                     # Cart types
-│   │   ├── database.ts                # Database row types
-│   │   ├── form.ts                     # Form-related types
-│   │   ├── index.ts                    # Re-export barrel
-│   │   ├── order.ts                    # Order types
-│   │   ├── product.ts                  # Product types
-│   │   └── user.ts                     # User/profile types
-│   │
-│   └── lib/
-│       ├── api/
-│       │   ├── apiClient.ts            # Unified API client
-│       │   └── index.ts                # API re-exports
-│       ├── validation/
-│       │   ├── checkout.ts             # Checkout Zod schemas
-│       │   ├── index.ts                # Validation re-exports
-│       │   └── schemas.ts              # General Zod schemas
-│       ├── abilities.ts                # CASL ability definitions
-│       ├── analytics.ts                # Google Analytics helpers
-│       ├── authGate.ts                 # Auth gate logic
-│       ├── authProviders.ts            # Auth provider helpers
-│       ├── authSecurity.ts             # Auth security utilities
-│       ├── constants.ts                # App-wide constants
-│       ├── csrf.ts                     # CSRF token utilities
-│       ├── csvImport.ts                # CSV parsing/validation
-│       ├── domUtils.ts                 # DOM utilities
-│       ├── invokeEdgeFunction.ts       # Edge function invoker
-│       ├── logger.ts                   # Structured logger (Sentry)
-│       ├── productCache.ts             # Redis caching strategy
-│       ├── productStorage.ts           # Supabase Storage helpers
-│       ├── queryClient.ts              # TanStack Query config
-│       ├── recommendationEngine.ts     # Recommendation algorithm
-│       ├── securityHeaders.ts          # Security header helpers
-│       ├── sentry.ts                   # Sentry initialization
-│       ├── storage.ts                  # localStorage utilities
-│       ├── structuredData.ts           # JSON-LD helpers
-│       ├── structuredDataProduct.ts    # Product JSON-LD
-│       ├── supabase.ts                 # Supabase admin client
-│       ├── typography.ts               # Typography utilities
-│       └── utils.ts                    # cn(), formatCurrency(), etc.
-│
-├── supabase/
-│   └── functions/                      # Deno edge functions
-│       ├── _shared/                    # Shared runtime helpers
-│       ├── auth/                       # 2FA, verification functions
-│       ├── email/                      # Transactional email functions
-│       ├── payment/                    # Stripe functions
-│       ├── admin/                      # Admin utility functions
-│       └── product/                    # Product/inventory functions
-│
-├── public/                             # Static assets
-├── api/                                # OG image generation
-├── .github/workflows/                  # CI/CD pipelines
-├── postcss.config.js                   # Tailwind + autoprefixer
-├── tailwind.config.ts                  # Tailwind content paths and theme
-├── tsconfig.json                       # TypeScript config
-├── vite.config.ts                      # Vite config (PWA, code splitting)
-└── vercel.json                         # SPA rewrites and security headers
+│   │   ├── AboutUs.tsx
+│   │   ├── AccountSettings.tsx
+│   │   ├── AddressOnboarding.tsx
+│   │   ├── AdminAbandonedCarts.tsx
+│   │   ├── AdminAccountSettings.tsx
+│   │   ├── AdminAdvertisements.tsx
+│   │   ├── AdminAnalytics.tsx
+│   │   ├── AdminAuth.tsx
+│   │   ├── AdminBlog.tsx
+│   │   ├── AdminCategories.tsx
+│   │   ├── AdminDashboard.tsx
+│   │   ├── AdminDiscountCodes.tsx
+│   │   ├── AdminEmailTemplates.tsx
+│   │   ├── AdminEmails.tsx
+│   │   ├── AdminEmployees.tsx
+│   │   ├── AdminFAQ.tsx
+│   │   ├── AdminInventory.tsx
+│   │   ├── AdminJobApplications.tsx
+│   │   ├── AdminJobPostings.tsx
+│   │   ├── AdminMessages.tsx
+│   │   ├── AdminOrders.tsx
+│   │   ├── AdminProducts.tsx
+│   │   ├── AdminReturns.tsx
+│   │   ├── AdminReviews.tsx
+│   │   ├── AdminSale.tsx
+│   │   ├── AdminUsers.tsx
+│   │   ├── Auth.tsx
+│   │   ├── Blog.tsx
+│   │   ├── BlogPost.tsx
+│   │   ├── Careers.tsx
+│   │   ├── Cart.tsx
+│   │   ├── Checkout.tsx
+│   │   ├── Contact.tsx
+│   │   ├── FAQ.tsx
+│   │   ├── ForgotPassword.tsx
+│   │   ├── Index.tsx
+│   │   ├── NewArrivals.tsx
+│   │   ├── NotFound.tsx
+│   │   ├── OrderHistory.tsx
+│   │   ├── OrderSuccess.tsx
+│   │   ├── PrivacyPolicy.tsx
+│   │   ├── ProductDetail.tsx
+│   │   ├── Products.tsx
+│   │   ├── Profile.tsx
+│   │   ├── Returns.tsx
+│   │   ├── Sale.tsx
+│   │   ├── Search.tsx
+│   │   ├── ShippingInfo.tsx
+│   │   ├── SizeGuide.tsx
+│   │   ├── Terms.tsx
+│   │   ├── TrackOrder.tsx
+│   │   ├── Unsubscribe.tsx
+│   │   └── Wishlist.tsx
+│   ├── types
+│   │   ├── admin.ts
+│   │   ├── api.ts
+│   │   ├── blog.ts
+│   │   ├── cart.ts
+│   │   ├── database.ts
+│   │   ├── form.ts
+│   │   ├── index.ts
+│   │   ├── order.ts
+│   │   ├── product.ts
+│   │   └── user.ts
+│   ├── App.css
+│   ├── App.tsx
+│   ├── index.css
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── supabase
+│   ├── .temp
+│   │   ├── cli-latest
+│   │   ├── gotrue-version
+│   │   ├── linked-project.json
+│   │   ├── pooler-url
+│   │   ├── postgres-version
+│   │   ├── project-ref
+│   │   ├── rest-version
+│   │   ├── storage-migration
+│   │   └── storage-version
+│   ├── functions
+│   │   ├── _shared
+│   │   │   ├── authHelper.ts
+│   │   │   ├── authProviders.ts
+│   │   │   ├── cors.ts
+│   │   │   ├── errorHandler.ts
+│   │   │   ├── logger.ts
+│   │   │   ├── otp.ts
+│   │   │   ├── rateLimit.ts
+│   │   │   ├── redis.ts
+│   │   │   ├── schemas.ts
+│   │   │   ├── sentry.ts
+│   │   │   ├── templates.ts
+│   │   │   └── withValidation.ts
+│   │   ├── abandoned-cart-reminder
+│   │   │   └── index.ts
+│   │   ├── admin-inventory
+│   │   │   └── index.ts
+│   │   ├── admin-products
+│   │   │   └── index.ts
+│   │   ├── check-2fa-status
+│   │   │   └── index.ts
+│   │   ├── check-otp-rate-limit
+│   │   │   └── index.ts
+│   │   ├── check-rate-limit
+│   │   │   └── index.ts
+│   │   ├── checkout
+│   │   │   └── index.ts
+│   │   ├── get-admin-users
+│   │   │   └── index.ts
+│   │   ├── get-dashboard-stats
+│   │   │   └── index.ts
+│   │   ├── get-products-cached
+│   │   │   └── index.ts
+│   │   ├── get-recommendations
+│   │   │   └── index.ts
+│   │   ├── hire-applicant
+│   │   │   └── index.ts
+│   │   ├── manage-employee-role
+│   │   │   └── index.ts
+│   │   ├── newsletter-subscribe
+│   │   │   └── index.ts
+│   │   ├── newsletter-unsubscribe
+│   │   │   └── index.ts
+│   │   ├── remove-admin-role
+│   │   │   └── index.ts
+│   │   ├── resolve-auth-gate
+│   │   │   └── index.ts
+│   │   ├── send-2fa-code
+│   │   │   └── index.ts
+│   │   ├── send-bulk-email
+│   │   │   └── index.ts
+│   │   ├── send-contact-email
+│   │   │   └── index.ts
+│   │   ├── send-email-verification
+│   │   │   └── index.ts
+│   │   ├── send-lockout-notification
+│   │   │   └── index.ts
+│   │   ├── send-order-confirmation
+│   │   │   ├── _templates
+│   │   │   │   ├── order-confirmation.tsx
+│   │   │   │   ├── order-delivered.tsx
+│   │   │   │   ├── order-shipped.tsx
+│   │   │   │   └── welcome.tsx
+│   │   │   └── index.ts
+│   │   ├── send-password-reset
+│   │   │   └── index.ts
+│   │   ├── send-review-notification
+│   │   │   └── index.ts
+│   │   ├── send-welcome-email
+│   │   │   └── index.ts
+│   │   ├── stripe-checkout
+│   │   │   └── index.ts
+│   │   ├── stripe-webhook
+│   │   │   └── index.ts
+│   │   ├── submit-job-application
+│   │   │   └── index.ts
+│   │   ├── toggle-2fa
+│   │   │   └── index.ts
+│   │   ├── verify-2fa-code
+│   │   │   └── index.ts
+│   │   ├── verify-admin
+│   │   │   └── index.ts
+│   │   ├── verify-email-code
+│   │   │   └── index.ts
+│   │   ├── verify-password-reset
+│   │   │   └── index.ts
+│   │   ├── verify-stripe-payment
+│   │   │   └── index.ts
+│   │   ├── ambient.d.ts
+│   │   ├── deno.json
+│   │   ├── deno.lock
+│   │   ├── import_map.json
+│   │   └── tsconfig.json
+│   ├── migrations
+│   │   ├── 20260101124543_remix_migration_from_pg_dump.sql
+│   │   ├── 20260101160956_f890b3b5-19e0-43d9-86c9-c485ee0f33e0.sql
+│   │   ├── 20260101162629_ac40821b-a5ef-483a-ad9e-76ba1c7aff2c.sql
+│   │   ├── 20260103101934_745ced30-1aca-498f-ae8a-406d0bbf9a04.sql
+│   │   ├── 20260111073810_f56ebf4a-c534-43af-8dc3-4ade0b069e5d.sql
+│   │   ├── 20260111073838_ddaff41a-5575-45b5-97b7-a044d7b51f4a.sql
+│   │   ├── 20260120210000_email_template_premium.sql
+│   │   ├── 20260123154107_f31439fc-4037-454f-ab16-ecc4e890b9b8.sql
+│   │   ├── 20260123154515_57d79dd3-9dd5-4d52-90ef-e2befebf4de0.sql
+│   │   ├── 20260123155138_3722f1b1-f4e4-49d0-992c-d4d9aef1da32.sql
+│   │   ├── 20260123161330_6351579e-2c14-4f1a-8f3e-9c66ef699c7e.sql
+│   │   ├── 20260124195338_0f002c8f-529b-43d3-9e96-d603ef10c189.sql
+│   │   ├── 20260126094723_fb3f9e8f-1d44-4653-907f-328ae119da90.sql
+│   │   ├── 20260126150000_add_restock_function.sql
+│   │   ├── 20260126160000_harden_rls_policies.sql
+│   │   ├── 20260203000000_add_last_email_verified_at.sql
+│   │   ├── 20260203000001_add_employee_roles.sql
+│   │   ├── 20260203000002_create_order_assignments.sql
+│   │   ├── 20260203000003_employee_rls_policies.sql
+│   │   ├── 20260203000004_support_tickets_and_seeding.sql
+│   │   ├── 20260204112133_9eaacd41-487f-4308-ab3a-be12937a4250.sql
+│   │   ├── 20260204183000_settings_tables.sql
+│   │   ├── 20260204190000_sale_tables.sql
+│   │   ├── 20260206094141_bcac459c-04d1-4b3e-bdb5-e71662273f50.sql
+│   │   ├── 20260207090218_3b623717-3820-427e-aaeb-d766c1a7dedf.sql
+│   │   ├── 20260207090230_ca7f893e-31ef-4b22-8304-2d42fe19e08a.sql
+│   │   ├── 20260207100000_ensure_rls_enabled.sql
+│   │   ├── 20260212123349_atomic_inventory_updates.sql
+│   │   ├── 20260213140500_fix_product_category_relation.sql
+│   │   ├── 20260213153000_fix_reviews_relationships.sql
+│   │   ├── 20260224000000_security_hardening.sql
+│   │   ├── 20260225000000_audit_fixes.sql
+│   │   ├── 20260301083158_a738c35e-6e25-4407-8803-7f8809f37cc9.sql
+│   │   ├── 20260301083209_3a13d141-5448-4612-b150-2a851c685164.sql
+│   │   ├── 20260306131649_ce6e6487-865d-4410-9155-ad5c0405a674.sql
+│   │   ├── 20260308090932_bf5796e0-a80a-48bb-b5f2-874928cc5a5a.sql
+│   │   ├── 20260308092638_ea803e66-082e-4bdf-9f64-fb0a57574d69.sql
+│   │   ├── 20260308103435_b57dcf75-c4b5-49ba-8c36-2a5b8aa39426.sql
+│   │   ├── 20260310000000_atomic_stock_update_function.sql
+│   │   ├── 20260310100000_review_moderation_system.sql
+│   │   ├── 20260331000000_fix_security_advisor.sql
+│   │   ├── 20260520000000_fix_auth_lockout_rpc.sql
+│   │   ├── 20260520000001_fix_failed_login_timestamp_column.sql
+│   │   ├── 20260521000000_auth_gate.sql
+│   │   ├── 20260521000001_skip_onboarding_and_otp_hardening.sql
+│   │   ├── 20260521000002_user_2fa_code_hash.sql
+│   │   ├── 20260521000003_last_2fa_verified_at.sql
+│   │   ├── 20260521000004_fix_has_role_active_check.sql
+│   │   ├── 20260521000005_product_images_cascade.sql
+│   │   ├── 20260521000006_product_category_foreign_key.sql
+│   │   ├── 20260522000000_storage_bucket_setup.sql
+│   │   ├── 20260522000001_add_main_image_to_product_images.sql
+│   │   ├── 20260523000000_admin_products_schema.sql
+│   │   ├── 20260523000001_storage_bucket_rebuild.sql
+│   │   ├── 20260524000000_add_product_images_unique_constraint.sql
+│   │   ├── 20260525000000_fix_auth_gate_trust.sql
+│   │   ├── 20260526000000_add_performance_indexes.sql
+│   │   ├── 20260527000000_consolidate_auth_and_performance.sql
+│   │   └── 20260528000000_fix_get_dashboard_stats.sql
+│   ├── .gitignore
+│   └── config.toml
+├── .gitignore
+├── .npmrc
+├── .replit
+├── bun.lock
+├── components.json
+├── deno.lock
+├── eslint.config.js
+├── index.html
+├── package-lock.json
+├── package.json
+├── postcss.config.js
+├── tailwind.config.ts
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+├── vercel.json
+├── vite-env.d.ts
+└── vite.config.ts
 ```
 
 ---
@@ -595,38 +859,38 @@ Route preloading: `useRoutePreload` hook starts loading adjacent route bundles o
 
 ## Hooks Reference
 
-| Hook                     | Returns                                                                   |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `useCart`                | `cartItems`, `addToCart`, `removeFromCart`, `updateQuantity`, `cartTotal` |
-| `useCheckout`            | `shippingMethods`, `selectedMethod`, `placeOrder`, checkout state         |
-| `useFavorites`           | `favorites`, `toggleFavorite`, `isFavorite`                               |
-| `useProducts`            | Filtered, paginated product list                                          |
-| `useInfiniteProducts`    | Infinite scroll product list                                              |
-| `useProductDetails`      | Single product with variants and reviews                                  |
-| `useOrderTracking`       | Order status and timeline for a customer                                  |
-| `useAdminOrderTracking`  | All orders with filters for admin                                         |
-| `useAdminDashboardStats` | Revenue, order count, top products                                        |
-| `useAuthFlow`            | Login, signup, 2FA step management                                        |
-| `useVirtualization`      | Scroll offset and visible range for virtual lists                         |
-| `useImagePreload`        | Priority queue for preloading images                                      |
-| `useDebounce`            | Debounced value (used for search)                                         |
-| `useRoutePreload`        | Preload adjacent route bundle on hover                                    |
-| `usePageTracking`        | Fire Google Analytics pageview on route change                            |
-| `useAuth`                | Auth context access hook                                                  |
-| `useAbility`             | CASL ability access                                                       |
-| `use-mobile`             | Mobile breakpoint detection                                               |
-| `useProductFilters`      | Filter state management (category, price, size)                           |
-| `useProductView`         | Recently viewed tracking                                                  |
-| `useProductImages`       | Product image management (upload, delete, reorder)                        |
-| `useEmployeeDashboard`   | Employee dashboard metrics and KPIs                                       |
-| `useEmployeeOrders`      | Orders visible to specific employee roles                                 |
-| `useOrderNotifications`  | Realtime order status push notifications                                  |
-| `usePagination`          | Page number and offset management                                         |
-| `useRealtimeInventory`   | Real-time inventory level subscriptions                                   |
-| `useRealtimeSubscription`| Generic real-time Supabase subscription hook                              |
-| `useAdminProducts`       | Admin product CRUD operations                                             |
-| `useReturns`             | Return request management                                                 |
-| `use-product-realtime`   | Real-time product data updates                                            |
+| Hook                      | Returns                                                                   |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `useCart`                 | `cartItems`, `addToCart`, `removeFromCart`, `updateQuantity`, `cartTotal` |
+| `useCheckout`             | `shippingMethods`, `selectedMethod`, `placeOrder`, checkout state         |
+| `useFavorites`            | `favorites`, `toggleFavorite`, `isFavorite`                               |
+| `useProducts`             | Filtered, paginated product list                                          |
+| `useInfiniteProducts`     | Infinite scroll product list                                              |
+| `useProductDetails`       | Single product with variants and reviews                                  |
+| `useOrderTracking`        | Order status and timeline for a customer                                  |
+| `useAdminOrderTracking`   | All orders with filters for admin                                         |
+| `useAdminDashboardStats`  | Revenue, order count, top products                                        |
+| `useAuthFlow`             | Login, signup, 2FA step management                                        |
+| `useVirtualization`       | Scroll offset and visible range for virtual lists                         |
+| `useImagePreload`         | Priority queue for preloading images                                      |
+| `useDebounce`             | Debounced value (used for search)                                         |
+| `useRoutePreload`         | Preload adjacent route bundle on hover                                    |
+| `usePageTracking`         | Fire Google Analytics pageview on route change                            |
+| `useAuth`                 | Auth context access hook                                                  |
+| `useAbility`              | CASL ability access                                                       |
+| `use-mobile`              | Mobile breakpoint detection                                               |
+| `useProductFilters`       | Filter state management (category, price, size)                           |
+| `useProductView`          | Recently viewed tracking                                                  |
+| `useProductImages`        | Product image management (upload, delete, reorder)                        |
+| `useEmployeeDashboard`    | Employee dashboard metrics and KPIs                                       |
+| `useEmployeeOrders`       | Orders visible to specific employee roles                                 |
+| `useOrderNotifications`   | Realtime order status push notifications                                  |
+| `usePagination`           | Page number and offset management                                         |
+| `useRealtimeInventory`    | Real-time inventory level subscriptions                                   |
+| `useRealtimeSubscription` | Generic real-time Supabase subscription hook                              |
+| `useAdminProducts`        | Admin product CRUD operations                                             |
+| `useReturns`              | Return request management                                                 |
+| `use-product-realtime`    | Real-time product data updates                                            |
 
 ---
 
@@ -809,28 +1073,28 @@ rg "formatCurrency" src/
 
 ### Common File Locations
 
-| What                    | Where                                   |
-| ----------------------- | --------------------------------------- |
-| Supabase client         | `src/integrations/supabase/client.ts`   |
-| Database types          | `src/integrations/supabase/types.ts`    |
-| Auth context            | `src/contexts/AuthContext.tsx`          |
-| Admin auth context      | `src/contexts/AdminAuthContext.tsx`     |
-| CASL abilities          | `src/lib/abilities.ts`                  |
-| Currency util           | `src/lib/utils.ts` → `formatCurrency()` |
-| Route config            | `src/App.tsx`                           |
-| Theme variables         | `src/index.css`                         |
-| Tailwind config         | `tailwind.config.ts`                    |
-| PostCSS config          | `postcss.config.js`                     |
-| Vite config             | `vite.config.ts`                        |
-| Vercel config           | `vercel.json`                           |
-| TypeScript config       | `tsconfig.json`                         |
-| Supabase config         | `supabase/config.toml`                  |
-| Edge functions          | `supabase/functions/`                   |
-| DB migrations           | `supabase/migrations/`                  |
-| PWA manifest            | `public/manifest.json`                  |
-| Editor settings         | `.vscode/settings.json`                 |
-| CI/CD workflows         | `.github/workflows/`                    |
-| OG image API            | `api/og/product.ts`                     |
+| What               | Where                                   |
+| ------------------ | --------------------------------------- |
+| Supabase client    | `src/integrations/supabase/client.ts`   |
+| Database types     | `src/integrations/supabase/types.ts`    |
+| Auth context       | `src/contexts/AuthContext.tsx`          |
+| Admin auth context | `src/contexts/AdminAuthContext.tsx`     |
+| CASL abilities     | `src/lib/abilities.ts`                  |
+| Currency util      | `src/lib/utils.ts` → `formatCurrency()` |
+| Route config       | `src/App.tsx`                           |
+| Theme variables    | `src/index.css`                         |
+| Tailwind config    | `tailwind.config.ts`                    |
+| PostCSS config     | `postcss.config.js`                     |
+| Vite config        | `vite.config.ts`                        |
+| Vercel config      | `vercel.json`                           |
+| TypeScript config  | `tsconfig.json`                         |
+| Supabase config    | `supabase/config.toml`                  |
+| Edge functions     | `supabase/functions/`                   |
+| DB migrations      | `supabase/migrations/`                  |
+| PWA manifest       | `public/manifest.json`                  |
+| Editor settings    | `.vscode/settings.json`                 |
+| CI/CD workflows    | `.github/workflows/`                    |
+| OG image API       | `api/og/product.ts`                     |
 
 ### Adding a New Page
 
