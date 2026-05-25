@@ -13,7 +13,7 @@ AS $$
                         WHERE status NOT IN ('cancelled', 'refunded')),
     'total_products',  (SELECT COUNT(*) FROM public.products),
     'total_customers', (SELECT COUNT(*) FROM auth.users),
-    'low_stock',       (SELECT COUNT(*) FROM public.inventory WHERE quantity < 10)
+    'low_stock',       (SELECT COUNT(*) FROM public.products WHERE stock <= 10)
   )
 $$;
 
