@@ -145,7 +145,7 @@ export const useCart = () => {
   // Realtime subscription for auth user cart
   useEffect(() => {
     if (!userId) return;
-    const channelName = `cart-changes-${userId}-${Date.now()}`;
+    const channelName = `cart-changes-${userId}`;
     const channel = supabase
       .channel(channelName)
       .on(
@@ -165,7 +165,7 @@ export const useCart = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, queryClient]);
+  }, [userId]);
 
   const syncGuestCartToDatabase = useCallback(async (uid: string) => {
     const guestItems = getGuestCart();

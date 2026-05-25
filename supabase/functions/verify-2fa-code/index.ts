@@ -187,7 +187,11 @@ serve(async (req: Request) => {
     const attemptsRemaining = Math.max(0, MAX_ATTEMPTS - attemptNumber);
 
     // ── Fetch OTP (try code_hash first, fall back to plaintext code) ──
-    const { data: codeRows, error: fetchError } = await serviceClient
+    let codeData: Record<string, unknown> | null = null;
+    let otpMatches = false;
+
+    // Try hash-based verification first
+    const { data: hashRows, error: hashError } = await serviceClient
       .from("user_2fa_codes")
       .select("id, code_hash")
       .eq("user_id", userId)
@@ -196,12 +200,23 @@ serve(async (req: Request) => {
       .order("created_at", { ascending: false })
       .limit(1);
 
-    let codeData: Record<string, unknown> | null = null;
+    if (hashError && isSchemaError(hashError)) {
+      logger.warn("code_hash column missing, trying plaintext code");
+    } else if (hashError) {
+      logger.error("Failed to fetch 2FA code", hashError);
+      return jsonResponse(
+        400,
+        { error: "otp_invalid", code: "err_fetch_codes", valid: false, attemptsRemaining },
+        corsHeaders,
+      );
+    } else if (hashRows?.[0]?.code_hash) {
+      codeData = hashRows[0] as any;
+      otpMatches = await verifyOtp(code, (codeData as any).code_hash);
+    }
 
-    if (fetchError && isSchemaError(fetchError)) {
-      // code_hash column doesn't exist → fall back to code column
-      logger.warn("code_hash column missing, falling back to plaintext code");
-      const { data: fallbackRows, error: fallbackError } = await serviceClient
+    // Fall back to plaintext code column if hash path didn't resolve
+    if (!codeData) {
+      const { data: codeRows, error: codeError } = await serviceClient
         .from("user_2fa_codes")
         .select("id, code")
         .eq("user_id", userId)
@@ -210,49 +225,31 @@ serve(async (req: Request) => {
         .order("created_at", { ascending: false })
         .limit(1);
 
-      if (!fallbackError && fallbackRows?.[0]) {
-        codeData = fallbackRows[0] as any;
-
-        // Compare plaintext
-        if ((codeData as any).code !== code) {
-          return jsonResponse(
-            400,
-            { error: "otp_invalid", code: "err_otp_mismatch", valid: false, attemptsRemaining },
-            corsHeaders,
-          );
-        }
-      } else if (fallbackError) {
-        logger.error("Failed to fetch 2FA code (fallback)", fallbackError);
+      if (codeError) {
+        logger.error("Failed to fetch 2FA code (plaintext)", codeError);
         return jsonResponse(
           400,
           { error: "otp_invalid", code: "err_fetch_codes", valid: false, attemptsRemaining },
           corsHeaders,
         );
       }
-    } else if (fetchError) {
-      logger.error("Failed to fetch 2FA code", fetchError);
-      return jsonResponse(
-        400,
-        { error: "otp_invalid", code: "err_fetch_codes", valid: false, attemptsRemaining },
-        corsHeaders,
-      );
-    } else if (codeRows?.[0]?.code_hash) {
-      codeData = codeRows[0] as any;
 
-      const otpMatches = await verifyOtp(code, (codeData as any).code_hash);
-      if (!otpMatches) {
+      if (!codeRows?.[0]?.code) {
         return jsonResponse(
           400,
-          { error: "otp_invalid", code: "err_otp_mismatch", valid: false, attemptsRemaining },
+          { error: "otp_invalid", code: "err_no_code", valid: false, attemptsRemaining },
           corsHeaders,
         );
       }
+
+      codeData = codeRows[0] as any;
+      otpMatches = (codeData as any).code === code;
     }
 
-    if (!codeData) {
+    if (!otpMatches) {
       return jsonResponse(
         400,
-        { error: "otp_invalid", code: "err_no_code", valid: false, attemptsRemaining },
+        { error: "otp_invalid", code: "err_otp_mismatch", valid: false, attemptsRemaining },
         corsHeaders,
       );
     }
