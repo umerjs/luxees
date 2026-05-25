@@ -43,17 +43,121 @@ export const useAdminDashboardStats = () => {
     return useQuery({
         queryKey: ["admin-dashboard-stats"],
         queryFn: async (): Promise<DashboardData> => {
-            const { data, error } = await supabase.functions.invoke('get-dashboard-stats', {
-                method: 'GET'
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayISO = today.toISOString();
+
+            const sevenDaysAgo = new Date(today);
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
+            const [
+                allOrdersRes,
+                totalProductsRes,
+                totalUsersRes,
+                lowStockRes,
+                pendingOrdersRes,
+                recentOrdersRes,
+                topProductsRes,
+                categoryProductsRes,
+                newCustomersRes,
+            ] = await Promise.all([
+                supabase.from("orders").select("total_amount, created_at, status"),
+                supabase.from("products").select("*", { count: "exact", head: true }).eq("is_active", true),
+                supabase.from("profiles").select("*", { count: "exact", head: true }),
+                supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 10),
+                supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
+                supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
+                supabase.from("products").select("id, name, stock, price, category").order("stock", { ascending: true }).limit(5),
+                supabase.from("products").select("category"),
+                supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", todayISO),
+            ]);
+
+            if (allOrdersRes.error) throw allOrdersRes.error;
+
+            const validOrders = allOrdersRes.data || [];
+            const totalOrders = validOrders.length;
+            let totalRevenue = 0;
+            let todayRevenue = 0;
+            let todayOrdersCount = 0;
+
+            validOrders.forEach(o => {
+                const amount = Number(o.total_amount || 0);
+                totalRevenue += amount;
+                if (o.status !== "cancelled" && o.status !== "refunded") {
+                    if (new Date(o.created_at) >= today) {
+                        todayRevenue += amount;
+                        todayOrdersCount++;
+                    }
+                }
             });
 
-            if (error) {
-                console.error("Dashboard stats edge function error:", error);
-                throw error;
+            const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
+
+            let recentOrders: RecentOrder[] = [];
+            if (recentOrdersRes.data && recentOrdersRes.data.length > 0) {
+                const userIds = [...new Set(recentOrdersRes.data.map(o => o.user_id))];
+                const { data: profiles } = await supabase
+                    .from("profiles")
+                    .select("id, full_name")
+                    .in("id", userIds);
+
+                recentOrders = recentOrdersRes.data.map(order => ({
+                    id: order.id,
+                    order_number: order.order_number,
+                    total_amount: order.total_amount,
+                    status: order.status,
+                    created_at: order.created_at,
+                    customer_name: profiles?.find(p => p.id === order.user_id)?.full_name || "Guest"
+                }));
             }
 
-            return data as DashboardData;
+            const categoryCounts = (categoryProductsRes.data || []).reduce((acc: Record<string, number>, p: any) => {
+                const catName = p.category || "Uncategorized";
+                acc[catName] = (acc[catName] || 0) + 1;
+                return acc;
+            }, {});
+
+            const categoryData = Object.entries(categoryCounts).map(([name, value]) => ({ name, value }));
+
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const revenueData = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const nextDate = new Date(date);
+                nextDate.setDate(nextDate.getDate() + 1);
+
+                const dayOrders = validOrders.filter(o => {
+                    const orderDate = new Date(o.created_at);
+                    return orderDate >= date && orderDate < nextDate;
+                });
+
+                revenueData.push({
+                    date: `${monthNames[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')}`,
+                    revenue: dayOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0),
+                    orders: dayOrders.length,
+                });
+            }
+
+            return {
+                stats: {
+                    totalProducts: totalProductsRes.count || 0,
+                    totalOrders,
+                    totalUsers: totalUsersRes.count || 0,
+                    revenue: totalRevenue,
+                    pendingOrders: pendingOrdersRes.count || 0,
+                    lowStockProducts: lowStockRes.count || 0,
+                    todayOrders: todayOrdersCount,
+                    todayRevenue,
+                    newCustomers: newCustomersRes.count || 0,
+                    avgOrderValue,
+                },
+                recentOrders,
+                topProducts: (topProductsRes.data || []) as TopProduct[],
+                categoryData,
+                revenueData,
+            };
         },
-        staleTime: 1000 * 60 * 5, // 5 minutes cache
+        staleTime: 1000 * 60 * 5,
     });
 };

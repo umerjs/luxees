@@ -4,7 +4,6 @@ import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
 import { componentTagger } from "lovable-tagger";
 
-// https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
     host: "0.0.0.0",
@@ -51,31 +50,23 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}"],
         navigateFallback: "/index.html",
-        // Never intercept Supabase API, auth, realtime, or storage API calls
         navigateFallbackDenylist: [
           /^\/api /,
           /^\/auth\//,
           /^\/rest\//,
           /^\/realtime\//,
         ],
-        // Exclude ALL Supabase authenticated endpoints from runtime caching
-        // These include: /auth/v1/*, /rest/v1/*, /realtime/v1/*
-        // Only Supabase Storage public bucket URLs (images) may be cached
         runtimeCaching: [
           {
-            // Block caching of ALL Supabase auth, rest, and realtime API endpoints.
-            // This prevents stale JWT tokens and session data from being served.
             urlPattern:
               /^https:\/\/[^/]+\.supabase\.co\/(auth|rest|realtime)\/.*/i,
             handler: "NetworkOnly",
           },
           {
-            // Edge Functions: never cache — POST auth/OTP calls must always hit the network
             urlPattern: /^https:\/\/[^/]+\.supabase\.co\/functions\/.*/i,
             handler: "NetworkOnly",
           },
           {
-            // Supabase Storage public bucket images only (not API responses)
             urlPattern:
               /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/.*/i,
             handler: "CacheFirst",
@@ -83,7 +74,7 @@ export default defineConfig(({ mode }) => ({
               cacheName: "supabase-storage-images",
               expiration: {
                 maxEntries: 200,
-                maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
+                maxAgeSeconds: 60 * 60 * 24 * 7,
               },
               cacheableResponse: {
                 statuses: [200],
@@ -91,26 +82,24 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            // Local and CDN images
             urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/i,
             handler: "CacheFirst",
             options: {
               cacheName: "images-cache",
               expiration: {
                 maxEntries: 200,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+                maxAgeSeconds: 60 * 60 * 24 * 30,
               },
             },
           },
           {
-            // Google Fonts — immutable, safe to cache long-term
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
             handler: "CacheFirst",
             options: {
               cacheName: "google-fonts",
               expiration: {
                 maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+                maxAgeSeconds: 60 * 60 * 24 * 365,
               },
             },
           },
@@ -125,40 +114,61 @@ export default defineConfig(({ mode }) => ({
     dedupe: ["react", "react-dom"],
   },
   optimizeDeps: {
-    include: ["react", "react-dom", "framer-motion"],
+    include: [
+      "react",
+      "react-dom",
+      "framer-motion",
+      "@supabase/supabase-js",
+      "@tanstack/react-query",
+    ],
     force: true,
   },
   build: {
     sourcemap: true,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-
-          const normalized = id.replaceAll("\\", "/");
-
-          if (normalized.includes("/@supabase/")) return "supabase";
-          if (normalized.includes("/@tanstack/")) return "tanstack";
-          if (
-            normalized.includes("/react-hook-form/") ||
-            normalized.includes("/@hookform/") ||
-            normalized.includes("/zod/")
-          ) {
-            return "forms";
-          }
-          if (
-            normalized.includes("/@radix-ui/") ||
-            normalized.includes("/framer-motion/") ||
-            normalized.includes("/lucide-react/")
-          ) {
-            return "ui-kit";
-          }
-          if (normalized.includes("/@tiptap/")) return "editor";
-          if (normalized.includes("/recharts/")) return "charts";
-          if (normalized.includes("/date-fns/")) return "date-utils";
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-supabase": ["@supabase/supabase-js"],
+          "vendor-query": ["@tanstack/react-query"],
+          "vendor-ui": [
+            "@radix-ui/react-accordion",
+            "@radix-ui/react-alert-dialog",
+            "@radix-ui/react-avatar",
+            "@radix-ui/react-checkbox",
+            "@radix-ui/react-collapsible",
+            "@radix-ui/react-context-menu",
+            "@radix-ui/react-dialog",
+            "@radix-ui/react-dropdown-menu",
+            "@radix-ui/react-hover-card",
+            "@radix-ui/react-label",
+            "@radix-ui/react-menubar",
+            "@radix-ui/react-navigation-menu",
+            "@radix-ui/react-popover",
+            "@radix-ui/react-progress",
+            "@radix-ui/react-radio-group",
+            "@radix-ui/react-scroll-area",
+            "@radix-ui/react-select",
+            "@radix-ui/react-separator",
+            "@radix-ui/react-slider",
+            "@radix-ui/react-slot",
+            "@radix-ui/react-switch",
+            "@radix-ui/react-tabs",
+            "@radix-ui/react-toast",
+            "@radix-ui/react-toggle",
+            "@radix-ui/react-toggle-group",
+            "@radix-ui/react-tooltip",
+            "@radix-ui/react-visually-hidden",
+            "class-variance-authority",
+            "clsx",
+            "tailwind-merge",
+          ],
+          "vendor-charts": ["recharts"],
+          "vendor-editor": ["@tiptap/react", "@tiptap/starter-kit", "@tiptap/extension-image", "@tiptap/extension-link"],
+          "vendor-animation": ["framer-motion"],
         },
       },
     },
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 500,
   },
 }));

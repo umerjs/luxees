@@ -210,3 +210,7 @@ export function getProductImageUrl(
 export function getProductThumbnailUrl(imagePath: string | null | undefined): string {
   return getProductImageUrl(imagePath, 200)
 }
+
+export function getProductCardUrl(imagePath: string | null | undefined): string {
+  return getProductImageUrl(imagePath, 400)
+}
