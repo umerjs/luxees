@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { useRealtimeSubscription } from "@/hooks/useRealtimeSubscription";
 import { logger } from "@/lib/logger";
 import { uuidSchema } from "@/lib/validation/schemas";
 import { trackAddToWishlist, formatProduct } from "@/lib/analytics";
-
+  
 interface Favorite {
   id: string;
   user_id: string;
@@ -48,17 +48,22 @@ export const useFavorites = () => {
       filter: `user_id=eq.${userId ?? "no-user"}`,
     },
     callback: () => {
-      queryClient.invalidateQueries({ queryKey: ["user", userId, "favorites"] });
+      queryClient.invalidateQueries({
+        queryKey: ["user", userId, "favorites"],
+      });
     },
   });
 
-  const favorites = favoritesQuery.data ?? [];
+  const favorites = useMemo(
+    () => favoritesQuery.data ?? [],
+    [favoritesQuery.data],
+  );
 
   const isFavorite = useCallback(
     (productId: string): boolean => {
       return favorites.some((fav) => fav.product_id === productId);
     },
-    [favorites]
+    [favorites],
   );
 
   const addFavorite = useMutation({
@@ -93,7 +98,9 @@ export const useFavorites = () => {
     },
     onSuccess: () => {
       toast.success("Added to wishlist");
-      queryClient.invalidateQueries({ queryKey: ["user", userId, "favorites"] });
+      queryClient.invalidateQueries({
+        queryKey: ["user", userId, "favorites"],
+      });
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to add to wishlist");
@@ -112,10 +119,17 @@ export const useFavorites = () => {
       if (error) throw error;
     },
     onMutate: async (productId) => {
-      await queryClient.cancelQueries({ queryKey: ["user", userId, "favorites"] });
-      const previous = queryClient.getQueryData<Favorite[]>(["user", userId, "favorites"]);
-      queryClient.setQueryData<Favorite[]>(["user", userId, "favorites"], (old) =>
-        (old ?? []).filter((fav) => fav.product_id !== productId)
+      await queryClient.cancelQueries({
+        queryKey: ["user", userId, "favorites"],
+      });
+      const previous = queryClient.getQueryData<Favorite[]>([
+        "user",
+        userId,
+        "favorites",
+      ]);
+      queryClient.setQueryData<Favorite[]>(
+        ["user", userId, "favorites"],
+        (old) => (old ?? []).filter((fav) => fav.product_id !== productId),
       );
       return { previous };
     },
@@ -124,23 +138,34 @@ export const useFavorites = () => {
     },
     onError: (_error, _productId, context) => {
       if (context?.previous) {
-        queryClient.setQueryData(["user", userId, "favorites"], context.previous);
+        queryClient.setQueryData(
+          ["user", userId, "favorites"],
+          context.previous,
+        );
       }
       toast.error("Failed to remove from wishlist");
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["user", userId, "favorites"] });
+      queryClient.invalidateQueries({
+        queryKey: ["user", userId, "favorites"],
+      });
     },
   });
 
   const toggleFavorite = useCallback(
     async (productId: string): Promise<boolean> => {
       if (isFavorite(productId)) {
-        return removeFavorite.mutateAsync(productId).then(() => true).catch(() => false);
+        return removeFavorite
+          .mutateAsync(productId)
+          .then(() => true)
+          .catch(() => false);
       }
-      return addFavorite.mutateAsync(productId).then(() => true).catch(() => false);
+      return addFavorite
+        .mutateAsync(productId)
+        .then(() => true)
+        .catch(() => false);
     },
-    [isFavorite, removeFavorite, addFavorite]
+    [isFavorite, removeFavorite, addFavorite],
   );
 
   return {

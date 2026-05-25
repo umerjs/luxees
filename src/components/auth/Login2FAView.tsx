@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { KeyRound, Loader2, ArrowRight, RefreshCw, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
@@ -26,11 +27,13 @@ export const Login2FAView = ({
   onCancel,
 }: Login2FAViewProps) => {
   const { session } = useAuth();
-  const { refreshGate } = useAuth();
+  const { refreshGate, refreshSession } = useAuth();
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
+  const verifyingRef = useRef(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(60);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -63,43 +66,72 @@ export const Login2FAView = ({
     }
   };
 
-  const handleVerify = async () => {
-    if (otp.length !== 6) {
+  const handleVerify = async (codeToVerify?: string) => {
+    const code = typeof codeToVerify === "string" ? codeToVerify : otp;
+    
+    if (code.length !== 6) {
       toast.error("Please enter the 6-digit code");
       return;
     }
 
+    if (verifyingRef.current) return;
+
+    verifyingRef.current = true;
     setVerifying(true);
+    setVerifyError(null);
     try {
       const { data, errorMessage } = await invokeEdgeFunction(
         "verify-2fa-code",
         {
-          body: { userId, code: otp },
+          body: { userId, code },
           session,
         },
       );
 
       if (errorMessage || !data?.valid) {
-        const code = data && typeof data === "object" && "code" in data ? String((data as { code?: unknown }).code) : "";
-        const message =
+        const errorCode = data && typeof data === "object" && "code" in data ? String((data as { code?: unknown }).code) : "";
+        const rawMessage =
           typeof errorMessage === "string"
             ? errorMessage
             : typeof data?.error === "string"
               ? data.error
-              : "Invalid or expired verification code";
+              : "Verification failed. Please try again.";
 
-        toast.error(code ? `${message} (${code})` : message);
+        let message = rawMessage;
+        const lowerMsg = rawMessage.toLowerCase();
+        
+        if (errorCode === "expired" || lowerMsg.includes("expired")) {
+          message = "Code has expired. Please request a new one.";
+        } else if (errorCode === "invalid_code" || lowerMsg.includes("invalid") || lowerMsg.includes("incorrect")) {
+          message = "Incorrect code. Please try again.";
+        } else if (errorCode === "too_many_attempts" || lowerMsg.includes("attempts") || lowerMsg.includes("rate limit")) {
+          message = "Too many attempts. Please wait before trying again.";
+        } else {
+          message = "Verification failed. Please try again.";
+        }
+
+        setVerifyError(message);
+        setOtp("");
+        
+        // Auto focus back to first input
+        setTimeout(() => {
+          const firstInput = document.querySelector('input[data-input-otp="true"], input[data-input-otp]') as HTMLInputElement;
+          if (firstInput) firstInput.focus();
+        }, 50);
         return;
       }
 
       const sentKey = `luxees:2fa-sent:${userId}:${session?.user?.last_sign_in_at ?? "unknown"}`;
       sessionStorage.removeItem(sentKey);
+      await refreshSession();
       await refreshGate();
       toast.success("Identity verified successfully!");
       onVerified();
     } catch (error: any) {
-      toast.error("Verification failed. Please try again.");
+      setVerifyError("Verification failed. Please try again.");
+      setOtp("");
     } finally {
+      verifyingRef.current = false;
       setVerifying(false);
     }
   };
@@ -127,26 +159,41 @@ export const Login2FAView = ({
       </div>
 
       <div className="space-y-4 pt-2">
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-2">
           <InputOTP
             maxLength={6}
             value={otp}
-            onChange={(value) => setOtp(value)}
+            disabled={verifying}
+            pattern={REGEXP_ONLY_DIGITS}
+            inputMode="numeric"
+            onChange={(value) => {
+              const numericValue = value.replace(/\D/g, "");
+              setOtp(numericValue);
+              setVerifyError(null);
+              if (numericValue.length === 6 && !verifying) {
+                handleVerify(numericValue);
+              }
+            }}
           >
             <InputOTPGroup className="gap-2">
               {[0, 1, 2, 3, 4, 5].map((i) => (
                 <InputOTPSlot
                   key={i}
                   index={i}
-                  className="w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50"
                 />
               ))}
             </InputOTPGroup>
           </InputOTP>
+          {verifyError && (
+            <p className="text-sm font-medium text-destructive mt-1">
+              {verifyError}
+            </p>
+          )}
         </div>
 
         <Button
-          onClick={handleVerify}
+          onClick={() => handleVerify()}
           disabled={otp.length !== 6 || verifying}
           className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
         >

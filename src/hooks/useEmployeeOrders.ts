@@ -91,7 +91,7 @@ export const useEmployeeOrders = () => {
         },
     });
 
-    const orders = ordersQuery.data ?? [];
+    const orders = useMemo(() => ordersQuery.data ?? [], [ordersQuery.data]);
 
     const filteredOrders = useMemo(() => {
         return orders.filter((order) => {
