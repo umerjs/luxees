@@ -59,6 +59,7 @@ export function useCreateProduct() {
       category: string;
       stock?: number;
       main_image?: string | null;
+      image_url?: string | null;
     }) => {
       const { data, error } = await supabase
         .from("products")
@@ -70,6 +71,7 @@ export function useCreateProduct() {
           category: product.category,
           stock: product.stock ?? 0,
           main_image: product.main_image ?? null,
+          image_url: product.image_url ?? product.main_image ?? null,
         })
         .select()
         .single();

@@ -221,6 +221,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
           id: product.id,
           ...formData,
           main_image: mainImageUrl,
+          image_url: mainImageUrl,
         });
 
         const { error: delError } = await supabase
@@ -249,6 +250,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         const newProduct = await createMutation.mutateAsync({
           ...formData,
           main_image: mainImageUrl,
+          image_url: mainImageUrl,
         });
 
         if (imagesPayload.length > 0 && newProduct?.id) {

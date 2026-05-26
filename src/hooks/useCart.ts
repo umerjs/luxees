@@ -48,6 +48,7 @@ const clearGuestCart = (): void => {
 };
 
 const activeCartChannels = new Map<string, { channel: RealtimeChannel; refCount: number }>();
+let cartChannelSeq = 0;
 
 export const useCart = () => {
   const queryClient = useQueryClient();
@@ -175,7 +176,7 @@ export const useCart = () => {
       return;
     }
 
-    const channelName = `cart-changes-${userId}`;
+    const channelName = `cart-changes-${userId}-${++cartChannelSeq}`;
     const channel = supabase
       .channel(channelName)
       .on(
