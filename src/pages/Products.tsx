@@ -15,6 +15,7 @@ import { ProductFilters } from "@/components/ProductFilters";
 import { useProductFilters } from "@/hooks/useProductFilters";
 import { useInfiniteProducts } from "@/hooks/useInfiniteProducts";
 import { EmptyState } from "@/components/EmptyState";
+import { ActiveFilterTags } from "@/components/filters/ActiveFilterTags";
 import { toast } from "sonner";
 import { LuxurySelect } from "@/components/ui/LuxurySelect";
 
@@ -175,10 +176,7 @@ const Products = () => {
           <h1 className="text-4xl md:text-6xl font-display font-bold text-foreground mb-4 tracking-tight">
             {searchQuery ? (
               <>
-                Results for "
-                <span className="text-primary">
-                  {searchQuery}
-                </span>
+                Results for "<span className="text-primary">{searchQuery}</span>
                 "
               </>
             ) : (
@@ -253,30 +251,23 @@ const Products = () => {
           </AnimatePresence>
 
           <div className="flex-1">
-            <div className="flex justify-between items-center mb-10 flex-wrap gap-4">
-              <div className="flex flex-wrap gap-3">
-                <AnimatePresence>
-                  {selectedCategories.map((cat) => (
-                    <motion.div
-                      key={`cat-${cat}`}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                    >
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => toggleCategory(cat)}
-                        className="h-9 rounded-full bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 px-4 flex items-center gap-2 group transition-all"
-                      >
-                        <span className="text-xs font-semibold">{cat}</span>
-                        <X className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
-                      </Button>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+            {/* Active Filter Tags */}
+            <div className="mb-6">
+              <ActiveFilterTags
+                categories={selectedCategories}
+                onRemoveCategory={toggleCategory}
+                priceRange={priceRange}
+                onRemovePriceRange={() => setPriceRange([0, 50000])}
+                ratings={selectedRatings}
+                onRemoveRating={toggleRating}
+                sizes={selectedSizes}
+                onRemoveSize={toggleSize}
+                availability={availabilityFilter}
+                onRemoveAvailability={() => setAvailabilityFilter("all")}
+              />
+            </div>
 
+            <div className="flex justify-between items-center mb-10 flex-wrap gap-4">
               <div className="ml-auto">
                 <LuxurySelect
                   value={sortBy}
@@ -322,7 +313,9 @@ const Products = () => {
                   {isFetchingNextPage && (
                     <div className="flex items-center gap-3 text-muted-foreground">
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      <span className="text-sm font-medium">Loading more...</span>
+                      <span className="text-sm font-medium">
+                        Loading more...
+                      </span>
                     </div>
                   )}
                   {!hasNextPage && products.length > 0 && (
@@ -337,6 +330,7 @@ const Products = () => {
             {!loading && !isError && products.length === 0 && (
               <EmptyState
                 icon={Filter}
+                iconClassName="animate-pulse"
                 title="No treasures found"
                 description="We couldn't find any pieces matching your selection. Try broadening your criteria."
                 action={{

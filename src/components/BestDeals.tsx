@@ -26,8 +26,8 @@ export const BestDeals = ({ limit = 6 }: BestDealsProps) => {
       return (data || [])
         .filter((p) => p.sale_price && p.sale_price < p.price)
         .sort((a, b) => {
-          const discA = 1 - (a.sale_price! / a.price);
-          const discB = 1 - (b.sale_price! / b.price);
+          const discA = 1 - a.sale_price! / a.price;
+          const discB = 1 - b.sale_price! / b.price;
           return discB - discA;
         });
     },

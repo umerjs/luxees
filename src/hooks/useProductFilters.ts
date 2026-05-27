@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import { useDebouncedCallback } from "use-debounce";
 
 export type SortOption = "newest" | "price-low" | "price-high" | "featured";
 export type AvailabilityOption = "all" | "in-stock" | "out-of-stock";
@@ -50,15 +51,13 @@ export const useProductFilters = () => {
     return searchParams.get("q") || "";
   });
 
-  // Sync filters to URL whenever they change
+  // Sync filters to URL whenever they change (price range debounced separately)
   useEffect(() => {
     const params = new URLSearchParams();
 
     if (selectedCategories.length > 0) {
       params.set("category", selectedCategories.join(","));
     }
-    if (priceRange[0] > 0) params.set("minPrice", String(priceRange[0]));
-    if (priceRange[1] < 50000) params.set("maxPrice", String(priceRange[1]));
     if (selectedRatings.length > 0) {
       params.set("ratings", selectedRatings.join(","));
     }
@@ -74,7 +73,6 @@ export const useProductFilters = () => {
     setSearchParams(params, { replace: true });
   }, [
     selectedCategories,
-    priceRange,
     selectedRatings,
     selectedSizes,
     availabilityFilter,
@@ -82,6 +80,32 @@ export const useProductFilters = () => {
     searchQuery,
     setSearchParams,
   ]);
+
+  // Debounced price range URL sync
+  const syncPriceToUrl = useDebouncedCallback((range: [number, number]) => {
+    const params = new URLSearchParams(searchParams);
+    if (range[0] > 0) {
+      params.set("minPrice", String(range[0]));
+    } else {
+      params.delete("minPrice");
+    }
+    if (range[1] < 50000) {
+      params.set("maxPrice", String(range[1]));
+    } else {
+      params.delete("maxPrice");
+    }
+    setSearchParams(params, { replace: true });
+  }, 400);
+
+  // Call debounced sync when priceRange changes (but not on initial load)
+  const isInitialMount = useRef(true);
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    syncPriceToUrl(priceRange);
+  }, [priceRange, syncPriceToUrl]);
 
   const toggleCategory = useCallback((category: string) => {
     setSelectedCategories((prev) => {

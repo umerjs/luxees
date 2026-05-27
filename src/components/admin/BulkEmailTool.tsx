@@ -3,7 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Mail, Send, Loader2 } from "lucide-react";
@@ -19,15 +25,15 @@ export const BulkEmailTool = () => {
     try {
       setIsLoadingCount(true);
       const { count, error } = await supabase
-        .from('newsletter_subscribers')
-        .select('*', { count: 'exact', head: true })
-        .eq('subscribed', true);
-      
+        .from("newsletter_subscribers")
+        .select("*", { count: "exact", head: true })
+        .eq("subscribed", true);
+
       if (error) throw error;
       setSubscriberCount(count || 0);
     } catch (error) {
-      console.error('Error fetching subscriber count:', error);
-      toast.error('Failed to fetch subscriber count');
+      console.error("Error fetching subscriber count:", error);
+      toast.error("Failed to fetch subscriber count");
     } finally {
       setIsLoadingCount(false);
     }
@@ -41,23 +47,30 @@ export const BulkEmailTool = () => {
 
     try {
       setIsSending(true);
-      
-      const { data, error } = await supabase.functions.invoke('send-bulk-email', {
-        body: {
-          subject,
-          message,
+
+      const { data, error } = await supabase.functions.invoke(
+        "send-bulk-email",
+        {
+          body: {
+            subject,
+            message,
+          },
         },
-      });
+      );
 
       if (error) throw error;
 
-      toast.success(`Campaign sent successfully to ${data.sent_count} subscribers!`);
+      toast.success(
+        `Campaign sent successfully to ${data.sent_count} subscribers!`,
+      );
       setSubject("");
       setMessage("");
       setSubscriberCount(null);
     } catch (error) {
-      console.error('Error sending bulk email:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to send campaign');
+      console.error("Error sending bulk email:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to send campaign",
+      );
     } finally {
       setIsSending(false);
     }
@@ -103,7 +116,10 @@ export const BulkEmailTool = () => {
           <div className="space-y-1">
             {subscriberCount !== null ? (
               <p className="text-sm text-muted-foreground">
-                Recipients: <span className="font-semibold text-foreground">{subscriberCount} subscribers</span>
+                Recipients:{" "}
+                <span className="font-semibold text-foreground">
+                  {subscriberCount} subscribers
+                </span>
               </p>
             ) : (
               <Button
@@ -118,7 +134,7 @@ export const BulkEmailTool = () => {
                     Loading...
                   </>
                 ) : (
-                  'Check Subscriber Count'
+                  "Check Subscriber Count"
                 )}
               </Button>
             )}
