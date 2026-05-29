@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { RouteGuard } from "@/components/RouteGuard";
 import { useRoutePreload } from "@/hooks/useRoutePreload";
@@ -282,260 +281,260 @@ function AppRoutes() {
     <div className="pb-16 md:pb-0">
       <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          <Route path="/product/:id" element={<ProductDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route element={<RouteGuard />}>
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="/orders" element={<OrderHistory />} />
-            <Route path="/account-settings" element={<AccountSettings />} />
-            <Route path="/complete-profile" element={<AddressOnboarding />} />
-            <Route path="/employee" element={<EmployeeLayout />}>
-              <Route index element={<EmployeeDashboard />} />
-              <Route path="orders" element={<EmployeeOrders />} />
-              <Route path="inventory" element={<EmployeeInventory />} />
-              <Route path="customers" element={<EmployeeCustomers />} />
-              <Route path="delivery" element={<DeliveryDashboard />} />
-              <Route path="support" element={<SupportDashboard />} />
-              <Route path="warehouse" element={<WarehouseDashboard />} />
-              <Route
-                path="product-manager"
-                element={<ProductManagerDashboard />}
-              />
-              <Route
-                path="content-creator"
-                element={<ContentCreatorDashboard />}
-              />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:id" element={<ProductDetail />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route element={<RouteGuard />}>
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/orders" element={<OrderHistory />} />
+              <Route path="/account-settings" element={<AccountSettings />} />
+              <Route path="/complete-profile" element={<AddressOnboarding />} />
+              <Route path="/employee" element={<EmployeeLayout />}>
+                <Route index element={<EmployeeDashboard />} />
+                <Route path="orders" element={<EmployeeOrders />} />
+                <Route path="inventory" element={<EmployeeInventory />} />
+                <Route path="customers" element={<EmployeeCustomers />} />
+                <Route path="delivery" element={<DeliveryDashboard />} />
+                <Route path="support" element={<SupportDashboard />} />
+                <Route path="warehouse" element={<WarehouseDashboard />} />
+                <Route
+                  path="product-manager"
+                  element={<ProductManagerDashboard />}
+                />
+                <Route
+                  path="content-creator"
+                  element={<ContentCreatorDashboard />}
+                />
+              </Route>
             </Route>
-          </Route>
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/shipping" element={<ShippingInfo />} />
-          <Route path="/returns" element={<Returns />} />
-          <Route path="/size-guide" element={<SizeGuide />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="/careers" element={<Careers />} />
-          <Route path="/track-order" element={<TrackOrder />} />
-          <Route path="/order-success" element={<OrderSuccess />} />
-          <Route path="/new-arrivals" element={<NewArrivals />} />
-          <Route path="/sale" element={<Sale />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/unsubscribe" element={<Unsubscribe />} />
-          <Route path="/admin/auth" element={<AdminAuth />} />
-          <Route
-            path="/admin"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminDashboard />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/dashboard"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminDashboard />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/products"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminProducts />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/inventory"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminInventory />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/categories"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminCategories />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/orders"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminOrders />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/discount-codes"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminDiscountCodes />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/settings"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminAccountSettings />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/employees"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminEmployees />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/reviews"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminReviews />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/job-postings"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminJobPostings />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/job-applications"
-            element={
-              <RouteGuard requiredRole={["admin", "employee"]}>
-                <AdminJobApplications />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/emails"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminEmails />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/email-templates"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminEmailTemplates />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/customers"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminUsers />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminUsers />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/returns"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminReturns />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/analytics"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminAnalytics />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/abandoned-carts"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminAbandonedCarts />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/sale"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminSale />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/advertisements"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminAdvertisements />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/blog"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminBlog />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/faq"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminFAQ />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/messages"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminMessages />
-              </RouteGuard>
-            }
-          />
-          <Route
-            path="/admin/account-settings"
-            element={
-              <RouteGuard requiredRole="admin">
-                <AdminAccountSettings />
-              </RouteGuard>
-            }
-          />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/shipping" element={<ShippingInfo />} />
+            <Route path="/returns" element={<Returns />} />
+            <Route path="/size-guide" element={<SizeGuide />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/careers" element={<Careers />} />
+            <Route path="/track-order" element={<TrackOrder />} />
+            <Route path="/order-success" element={<OrderSuccess />} />
+            <Route path="/new-arrivals" element={<NewArrivals />} />
+            <Route path="/sale" element={<Sale />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/admin/auth" element={<AdminAuth />} />
+            <Route
+              path="/admin"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminDashboard />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/dashboard"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminDashboard />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/products"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminProducts />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/inventory"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminInventory />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/categories"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminCategories />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/orders"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminOrders />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/discount-codes"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminDiscountCodes />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/settings"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminAccountSettings />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/employees"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminEmployees />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/reviews"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminReviews />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/job-postings"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminJobPostings />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/job-applications"
+              element={
+                <RouteGuard requiredRole={["admin", "employee"]}>
+                  <AdminJobApplications />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/emails"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminEmails />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/email-templates"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminEmailTemplates />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/customers"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminUsers />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminUsers />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/returns"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminReturns />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/analytics"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminAnalytics />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/abandoned-carts"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminAbandonedCarts />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/sale"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminSale />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/advertisements"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminAdvertisements />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/blog"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminBlog />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/faq"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminFAQ />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/messages"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminMessages />
+                </RouteGuard>
+              }
+            />
+            <Route
+              path="/admin/account-settings"
+              element={
+                <RouteGuard requiredRole="admin">
+                  <AdminAccountSettings />
+                </RouteGuard>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </ErrorBoundary>
       <MobileBottomNav />
     </div>
