@@ -337,35 +337,33 @@ serve(async (req: Request) => {
     });
 
     if (gateError) {
-      if (isSchemaError(gateError)) {
-        logger.warn("set_auth_gate RPC missing, updating profiles directly");
-        const { error: directUpdateErr } = await serviceClient
-          .from("profiles")
-          .update({
-            auth_gate: "none",
-            last_2fa_verified_at: verifiedAt,
-          } as any)
-          .eq("id", userId);
-
-        if (directUpdateErr) {
-          if (isSchemaError(directUpdateErr)) {
-            logger.warn("auth_gate column missing, skipping gate update");
-          } else {
-            logger.error("Failed to update profiles directly", directUpdateErr);
-            return jsonResponse(
-              400,
-              { error: "otp_invalid", code: "err_set_gate", valid: false, attemptsRemaining },
-              corsHeaders,
-            );
-          }
-        }
+      // Always attempt the direct-update fallback regardless of error type.
+      // A permission / non-schema failure from the RPC must not block a user
+      // whose OTP was already verified and marked as used.
+      if (!isSchemaError(gateError)) {
+        logger.warn("set_auth_gate RPC failed (non-schema), attempting direct profiles update", gateError);
       } else {
-        logger.error("Failed to clear auth_gate after 2FA", gateError);
-        return jsonResponse(
-          400,
-          { error: "otp_invalid", code: "err_set_gate", valid: false, attemptsRemaining },
-          corsHeaders,
-        );
+        logger.warn("set_auth_gate RPC missing (schema error), updating profiles directly");
+      }
+
+      const { error: directUpdateErr } = await serviceClient
+        .from("profiles")
+        .update({
+          auth_gate: "none",
+          last_2fa_verified_at: verifiedAt,
+        } as any)
+        .eq("id", userId);
+
+      if (directUpdateErr) {
+        if (isSchemaError(directUpdateErr)) {
+          // auth_gate / last_2fa_verified_at columns don't exist — safe to skip.
+          logger.warn("auth_gate column missing, skipping gate update");
+        } else {
+          // Both paths failed. The OTP WAS verified and marked used, so log the
+          // failure but still return success — refreshGate() on the client will
+          // re-evaluate the gate state on the next call.
+          logger.error("Failed to update profiles directly after 2FA (non-fatal)", directUpdateErr);
+        }
       }
     }
 
