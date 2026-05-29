@@ -5,6 +5,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { componentTagger } from "lovable-tagger";
 
 export default defineConfig(({ mode }) => ({
+  base: "/",
   server: {
     host: "0.0.0.0",
     port: 5000,
@@ -124,6 +125,8 @@ export default defineConfig(({ mode }) => ({
     force: true,
   },
   build: {
+    outDir: "dist",
+    assetsDir: "assets",
     sourcemap: true,
     rollupOptions: {
       output: {

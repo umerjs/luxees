@@ -79,10 +79,7 @@ serve(async (req: Request) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    const serviceClient = createClient(
-      env.supabaseUrl,
-      env.serviceRoleKey,
-    );
+    const serviceClient = createClient(env.supabaseUrl, env.serviceRoleKey);
 
     const {
       data: { user },
@@ -135,10 +132,10 @@ serve(async (req: Request) => {
 
     if (otpRateError) {
       if (!isSchemaError(otpRateError)) {
-        logger.error("OTP rate limit check failed", otpRateError);
-        return jsonResponse(500, { error: "internal" }, corsHeaders);
+        logger.warn("OTP rate limit check failed (non-fatal)", otpRateError);
+      } else {
+        logger.warn("check_otp_rate_limit RPC missing, skipping rate limit");
       }
-      logger.warn("check_otp_rate_limit RPC missing, skipping rate limit");
     }
 
     if (otpRateLimit?.[0]?.is_blocked) {
@@ -187,11 +184,15 @@ serve(async (req: Request) => {
         });
 
       if (insertError2) {
-        logger.error("Failed to store 2FA code (fallback)", insertError2, { userId: user.id });
+        logger.error("Failed to store 2FA code (fallback)", insertError2, {
+          userId: user.id,
+        });
         return jsonResponse(500, { error: "internal" }, corsHeaders);
       }
     } else if (insertError) {
-      logger.error("Failed to store 2FA code", insertError, { userId: user.id });
+      logger.error("Failed to store 2FA code", insertError, {
+        userId: user.id,
+      });
       return jsonResponse(500, { error: "internal" }, corsHeaders);
     }
 

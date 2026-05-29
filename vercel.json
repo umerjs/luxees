@@ -19,7 +19,7 @@
       "destination": "/api/og/product?id=:id"
     },
     {
-      "source": "/((?!api/.*).*)",
+      "source": "/((?!api/|assets/|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.(?:js|css|json|ico|png|jpg|jpeg|svg|webp|woff|woff2)).*)",
       "destination": "/index.html"
     }
   ],

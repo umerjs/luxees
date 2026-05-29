@@ -128,6 +128,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const token = currentSession.access_token;
     resolvingToken.current = token;
 
+    // Always keep isLoading=true until gate resolves so RouteGuard doesn't redirect early
+    setState((prev) => ({
+      ...prev,
+      user: currentSession.user,
+      session: currentSession,
+      isLoading: true,
+    }));
+
     const [role, gateStatus] = await Promise.all([
       fetchRole(currentSession.user.id),
       resolveGate(currentSession),
@@ -145,7 +153,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             logger.warn("send-email-verification failed", err),
           );
       }
-      // We sign out here to enforce the gate, and the user must login to verify
       await supabase.auth.signOut();
       return;
     }

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createLogger } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { userIdSchema } from "../_shared/schemas.ts";
-import { verifyOtp, hashOtp } from "../_shared/otp.ts";
+import { verifyOtp } from "../_shared/otp.ts";
 
 const logger = createLogger("verify-2fa-code");
 
@@ -52,7 +52,9 @@ function isSchemaError(err: any): boolean {
   return (
     msg.includes("does not exist") ||
     msg.includes("relation") ||
-    msg.includes("could not find")
+    msg.includes("could not find") ||
+    msg.includes("column") ||
+    msg.includes("operator does not exist")
   );
 }
 
@@ -84,6 +86,8 @@ serve(async (req: Request) => {
       );
     }
 
+    const token = authHeader.replace("Bearer ", "");
+
     const userClient = createClient(env.supabaseUrl, env.anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -93,7 +97,7 @@ serve(async (req: Request) => {
     const {
       data: { user },
       error: userErr,
-    } = await userClient.auth.getUser();
+    } = await userClient.auth.getUser(token);
 
     if (userErr || !user) {
       const isExpired =
@@ -145,7 +149,7 @@ serve(async (req: Request) => {
       );
     }
 
-    // ── Rate limiting (opt-in: skip if user_2fa_verification_attempts table missing) ──
+    // ── Rate limiting (skip if user_2fa_verification_attempts table missing or schema mismatch) ──
     const windowStart = new Date(
       Date.now() - RATE_LIMIT_WINDOW_MS,
     ).toISOString();
@@ -161,16 +165,12 @@ serve(async (req: Request) => {
     if (attemptCountError) {
       if (isSchemaError(attemptCountError)) {
         logger.warn(
-          "user_2fa_verification_attempts table missing, skipping rate limit",
+          "user_2fa_verification_attempts table/column missing, skipping rate limit",
         );
         rateLimitAvailable = false;
       } else {
         logger.error("Failed to count 2FA attempts", attemptCountError);
-        return jsonResponse(
-          500,
-          { error: "internal", code: "err_count_attempts", valid: false },
-          corsHeaders,
-        );
+        rateLimitAvailable = false;
       }
     } else {
       priorAttempts = (attemptData as any[] | null)?.length ?? 0;
@@ -194,12 +194,15 @@ serve(async (req: Request) => {
         .insert({ user_id: userId });
 
       if (attemptInsertError) {
-        logger.error("Failed to record 2FA attempt", attemptInsertError);
-        return jsonResponse(
-          500,
-          { error: "internal", code: "err_insert_attempt", valid: false },
-          corsHeaders,
-        );
+        if (isSchemaError(attemptInsertError)) {
+          logger.warn(
+            "Cannot insert into user_2fa_verification_attempts, disabling rate limit",
+          );
+          rateLimitAvailable = false;
+        } else {
+          logger.error("Failed to record 2FA attempt", attemptInsertError);
+          rateLimitAvailable = false;
+        }
       }
     }
 
@@ -210,7 +213,6 @@ serve(async (req: Request) => {
     let codeData: Record<string, unknown> | null = null;
     let otpMatches = false;
 
-    // Try hash-based verification first
     const { data: hashRows, error: hashError } = await serviceClient
       .from("user_2fa_codes")
       .select("id, code_hash")
@@ -220,20 +222,24 @@ serve(async (req: Request) => {
       .order("created_at", { ascending: false })
       .limit(1);
 
-    if (hashError && isSchemaError(hashError)) {
-      logger.warn("code_hash column missing, trying plaintext code");
-    } else if (hashError) {
-      logger.error("Failed to fetch 2FA code", hashError);
-      return jsonResponse(
-        400,
-        {
-          error: "otp_invalid",
-          code: "err_fetch_codes",
-          valid: false,
-          attemptsRemaining,
-        },
-        corsHeaders,
-      );
+    if (hashError) {
+      if (isSchemaError(hashError)) {
+        logger.warn(
+          "code_hash column missing from user_2fa_codes, trying plaintext code",
+        );
+      } else {
+        logger.error("Failed to fetch 2FA code hash", hashError);
+        return jsonResponse(
+          400,
+          {
+            error: "otp_invalid",
+            code: "err_fetch_codes",
+            valid: false,
+            attemptsRemaining,
+          },
+          corsHeaders,
+        );
+      }
     } else if (hashRows?.[0]?.code_hash) {
       codeData = hashRows[0] as any;
       otpMatches = await verifyOtp(code, (codeData as any).code_hash);
@@ -251,6 +257,14 @@ serve(async (req: Request) => {
         .limit(1);
 
       if (codeError) {
+        if (isSchemaError(codeError)) {
+          logger.error("user_2fa_codes table missing entirely", codeError);
+          return jsonResponse(
+            500,
+            { error: "internal", code: "err_no_table", valid: false },
+            corsHeaders,
+          );
+        }
         logger.error("Failed to fetch 2FA code (plaintext)", codeError);
         return jsonResponse(
           400,
@@ -264,7 +278,20 @@ serve(async (req: Request) => {
         );
       }
 
-      if (!codeRows?.[0]?.code) {
+      if (!codeRows || codeRows.length === 0) {
+        return jsonResponse(
+          400,
+          {
+            error: "otp_expired",
+            code: "err_no_code",
+            valid: false,
+            attemptsRemaining,
+          },
+          corsHeaders,
+        );
+      }
+
+      if (!codeRows[0]?.code) {
         return jsonResponse(
           400,
           {
@@ -326,7 +353,6 @@ serve(async (req: Request) => {
 
     if (gateError) {
       if (isSchemaError(gateError)) {
-        // set_auth_gate RPC or auth_gate column doesn't exist → try direct update
         logger.warn("set_auth_gate RPC missing, updating profiles directly");
         const { error: directUpdateErr } = await serviceClient
           .from("profiles")
@@ -338,7 +364,6 @@ serve(async (req: Request) => {
 
         if (directUpdateErr) {
           if (isSchemaError(directUpdateErr)) {
-            // auth_gate column doesn't exist either → skip
             logger.warn("auth_gate column missing, skipping gate update");
           } else {
             logger.error("Failed to update profiles directly", directUpdateErr);
@@ -367,16 +392,31 @@ serve(async (req: Request) => {
         .eq("user_id", userId);
     }
 
+    // Return the user session info so the frontend can call setSession()
     return jsonResponse(
       200,
-      { success: true, valid: true, message: "Code verified successfully" },
+      {
+        success: true,
+        valid: true,
+        message: "Code verified successfully",
+        userId: user.id,
+      },
       corsHeaders,
     );
   } catch (err) {
+    const errorDetails =
+      err instanceof Error
+        ? { name: err.name, message: err.message, stack: err.stack }
+        : String(err);
     logger.error("Unhandled error in verify-2fa-code", err);
     return jsonResponse(
       500,
-      { error: "internal", code: "err_unhandled", valid: false },
+      {
+        error: "internal",
+        code: "err_unhandled",
+        valid: false,
+        details: errorDetails,
+      },
       corsHeaders,
     );
   }

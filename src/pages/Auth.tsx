@@ -413,20 +413,24 @@ export default function Auth() {
 
   useEffect(() => {
     if (!show2FA || !session?.user) return;
+    if (!session.user.email) {
+      logger.warn("Cannot send 2FA code: user email not available in session");
+      return;
+    }
 
     const sentKey = `luxees:2fa-sent:${session.user.id}:${session.user.last_sign_in_at ?? "unknown"}`;
     if (sessionStorage.getItem(sentKey) === "1") return;
 
     sessionStorage.setItem(sentKey, "1");
-    void invokeEdgeFunction("send-2fa-code", {
+    invokeEdgeFunction("send-2fa-code", {
       body: {
         userId: session.user.id,
-        email: session.user.email ?? login2FAEmail,
+        email: session.user.email,
         type: "login",
       },
       session,
-    });
-  }, [show2FA, session, login2FAEmail]);
+    }).catch((err) => logger.warn("send-2fa-code invocation failed", err));
+  }, [show2FA, session]);
 
   useEffect(() => {
     if (!isOAuthReturn || hasHandledOAuthCallback.current) return;

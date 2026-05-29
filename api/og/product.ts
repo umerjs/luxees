@@ -1,11 +1,3 @@
-// Vercel Serverless Function: prerenders Open Graph meta tags for product pages
-// so that link previews on WhatsApp, Facebook, X, iMessage, Slack, Telegram, etc.
-// show the product's thumbnail, title and description.
-//
-// Real users (non-crawler user agents) get redirected to the SPA route, which
-// renders the full client-side experience.
-
-// Lightweight inline types to avoid adding @vercel/node as a dependency.
 type VercelRequest = {
   query: Record<string, string | string[] | undefined>;
   headers: Record<string, string | string[] | undefined>;
@@ -108,7 +100,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const id = (req.query.id as string) || "";
     const ua = String(req.headers["user-agent"] || "");
-    const host = String(req.headers["x-forwarded-host"] || req.headers.host || "luxees.lovable.app");
+    const host = String(
+      req.headers["x-forwarded-host"] ||
+        req.headers.host ||
+        "https://luxee-store.vercel.app",
+    );
     const proto = String(req.headers["x-forwarded-proto"] || "https");
     const productUrl = `${proto}://${host}/products/${encodeURIComponent(id)}`;
 
@@ -166,21 +162,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         );
         if (imgRes.ok) {
           const imgs = (await imgRes.json()) as Array<{ image_url: string }>;
-          if (Array.isArray(imgs) && imgs[0]?.image_url) image = imgs[0].image_url;
+          if (Array.isArray(imgs) && imgs[0]?.image_url)
+            image = imgs[0].image_url;
         }
       } catch {
         // ignore — fall back to product.image_url
       }
     }
 
-    const title = product
-      ? `${product.name} | ${SITE_NAME}`
-      : `${SITE_NAME}`;
+    const title = product ? `${product.name} | ${SITE_NAME}` : `${SITE_NAME}`;
     const description =
       product?.description?.slice(0, 200) ||
       `Shop ${product?.name || "premium fashion"} at ${SITE_NAME}.`;
     const availability =
-      product && product.stock > 0 ? "in stock" : product ? "out of stock" : undefined;
+      product && product.stock > 0
+        ? "in stock"
+        : product
+          ? "out of stock"
+          : undefined;
 
     const html = buildHtml({
       title,
@@ -193,7 +192,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=300, stale-while-revalidate=86400",
+    );
     res.status(200).send(html);
   } catch (err) {
     res.setHeader("Content-Type", "text/html; charset=utf-8");

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import { KeyRound, Loader2, ArrowRight, RefreshCw, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { toast } from "sonner";
@@ -26,8 +25,7 @@ export const Login2FAView = ({
   onVerified,
   onCancel,
 }: Login2FAViewProps) => {
-  const { session } = useAuth();
-  const { refreshGate, refreshSession } = useAuth();
+  const { session, refreshGate, refreshSession } = useAuth();
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
   const verifyingRef = useRef(false);
@@ -66,9 +64,9 @@ export const Login2FAView = ({
     }
   };
 
-  const handleVerify = async (codeToVerify?: string) => {
-    const code = typeof codeToVerify === "string" ? codeToVerify : otp;
-    
+  const handleVerify = useCallback(async () => {
+    const code = otp;
+
     if (code.length !== 6) {
       toast.error("Please enter the 6-digit code");
       return;
@@ -89,7 +87,10 @@ export const Login2FAView = ({
       );
 
       if (errorMessage || !data?.valid) {
-        const errorCode = data && typeof data === "object" && "code" in data ? String((data as { code?: unknown }).code) : "";
+        const errorCode =
+          data && typeof data === "object" && "code" in data
+            ? String((data as { code?: unknown }).code)
+            : "";
         const rawMessage =
           typeof errorMessage === "string"
             ? errorMessage
@@ -97,25 +98,39 @@ export const Login2FAView = ({
               ? data.error
               : "Verification failed. Please try again.";
 
-        let message = rawMessage;
         const lowerMsg = rawMessage.toLowerCase();
-        
-        if (errorCode === "expired" || lowerMsg.includes("expired")) {
-          message = "Code has expired. Please request a new one.";
-        } else if (errorCode === "invalid_code" || lowerMsg.includes("invalid") || lowerMsg.includes("incorrect")) {
-          message = "Incorrect code. Please try again.";
-        } else if (errorCode === "too_many_attempts" || lowerMsg.includes("attempts") || lowerMsg.includes("rate limit")) {
+        let message: string;
+
+        if (
+          errorCode === "err_rate_limit" ||
+          lowerMsg.includes("attempts") ||
+          lowerMsg.includes("rate limit")
+        ) {
           message = "Too many attempts. Please wait before trying again.";
+        } else if (
+          errorCode === "err_no_code" ||
+          lowerMsg.includes("expired") ||
+          errorCode === "err_fetch_codes"
+        ) {
+          message = "Code has expired. Please request a new one.";
+        } else if (
+          errorCode === "err_otp_mismatch" ||
+          lowerMsg.includes("invalid") ||
+          lowerMsg.includes("incorrect") ||
+          lowerMsg.includes("mismatch")
+        ) {
+          message = "Incorrect code. Please try again.";
         } else {
           message = "Verification failed. Please try again.";
         }
 
         setVerifyError(message);
         setOtp("");
-        
-        // Auto focus back to first input
+
         setTimeout(() => {
-          const firstInput = document.querySelector('input[data-input-otp="true"], input[data-input-otp]') as HTMLInputElement;
+          const firstInput = document.querySelector(
+            'input[data-input-otp="true"], input[data-input-otp]',
+          ) as HTMLInputElement;
           if (firstInput) firstInput.focus();
         }, 50);
         return;
@@ -123,8 +138,11 @@ export const Login2FAView = ({
 
       const sentKey = `luxees:2fa-sent:${userId}:${session?.user?.last_sign_in_at ?? "unknown"}`;
       sessionStorage.removeItem(sentKey);
+
+      // Refresh session first, then gate, to avoid race conditions
       await refreshSession();
       await refreshGate();
+
       toast.success("Identity verified successfully!");
       onVerified();
     } catch (error: any) {
@@ -134,7 +152,13 @@ export const Login2FAView = ({
       verifyingRef.current = false;
       setVerifying(false);
     }
-  };
+  }, [otp, userId, session, refreshSession, refreshGate, onVerified]);
+
+  const handleOtpChange = useCallback((value: string) => {
+    const numericValue = value.replace(/\D/g, "");
+    setOtp(numericValue);
+    setVerifyError(null);
+  }, []);
 
   return (
     <motion.div
@@ -166,14 +190,7 @@ export const Login2FAView = ({
             disabled={verifying}
             pattern={REGEXP_ONLY_DIGITS}
             inputMode="numeric"
-            onChange={(value) => {
-              const numericValue = value.replace(/\D/g, "");
-              setOtp(numericValue);
-              setVerifyError(null);
-              if (numericValue.length === 6 && !verifying) {
-                handleVerify(numericValue);
-              }
-            }}
+            onChange={handleOtpChange}
           >
             <InputOTPGroup className="gap-2">
               {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -193,7 +210,7 @@ export const Login2FAView = ({
         </div>
 
         <Button
-          onClick={() => handleVerify()}
+          onClick={handleVerify}
           disabled={otp.length !== 6 || verifying}
           className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
         >
