@@ -109,17 +109,30 @@ export const Login2FAView = ({
           message = "Too many attempts. Please wait before trying again.";
         } else if (
           errorCode === "err_no_code" ||
-          lowerMsg.includes("expired") ||
-          errorCode === "err_fetch_codes"
+          errorCode === "err_fetch_codes" ||
+          lowerMsg.includes("expired")
         ) {
           message = "Code has expired. Please request a new one.";
         } else if (
           errorCode === "err_otp_mismatch" ||
-          lowerMsg.includes("invalid") ||
           lowerMsg.includes("incorrect") ||
           lowerMsg.includes("mismatch")
         ) {
           message = "Incorrect code. Please try again.";
+        } else if (
+          errorCode === "err_update_code"
+        ) {
+          message = "Something went wrong. Please try entering the code again.";
+        } else if (
+          errorCode === "err_set_gate"
+        ) {
+          message = "Verification succeeded but we couldn't update your session. Please sign in again.";
+        } else if (
+          errorCode === "err_no_table" ||
+          errorCode === "err_env" ||
+          errorCode === "err_unhandled"
+        ) {
+          message = "A system error occurred. Please try again or contact support.";
         } else {
           message = "Verification failed. Please try again.";
         }

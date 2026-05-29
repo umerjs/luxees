@@ -209,114 +209,99 @@ serve(async (req: Request) => {
     const attemptNumber = priorAttempts + 1;
     const attemptsRemaining = Math.max(0, MAX_ATTEMPTS - attemptNumber);
 
-    // ── Fetch OTP (try code_hash first, fall back to plaintext code) ──
-    let codeData: Record<string, unknown> | null = null;
+    // ── Fetch OTP (prefer plaintext code; fall back to code_hash) ──
+    let codeId: string | null = null;
     let otpMatches = false;
+    let otpSelectColumns = "id, code, code_hash";
+    let otpRows: Record<string, unknown>[] | null = null;
+    let otpError: any = null;
 
-    const { data: hashRows, error: hashError } = await serviceClient
-      .from("user_2fa_codes")
-      .select("id, code_hash")
-      .eq("user_id", userId)
-      .eq("verified", false)
-      .gt("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(1);
-
-    if (hashError) {
-      if (isSchemaError(hashError)) {
-        logger.warn(
-          "code_hash column missing from user_2fa_codes, trying plaintext code",
-        );
-      } else {
-        logger.error("Failed to fetch 2FA code hash", hashError);
-        return jsonResponse(
-          400,
-          {
-            error: "otp_invalid",
-            code: "err_fetch_codes",
-            valid: false,
-            attemptsRemaining,
-          },
-          corsHeaders,
-        );
-      }
-    } else if (hashRows?.[0]?.code_hash) {
-      codeData = hashRows[0] as any;
-      otpMatches = await verifyOtp(code, (codeData as any).code_hash);
-    }
-
-    // Fall back to plaintext code column if hash path didn't resolve
-    if (!codeData) {
-      const { data: codeRows, error: codeError } = await serviceClient
+    // Up to 2 attempts: try both columns, fall back if one column is missing
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const result = await serviceClient
         .from("user_2fa_codes")
-        .select("id, code")
+        .select(otpSelectColumns)
         .eq("user_id", userId)
         .eq("verified", false)
         .gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: false })
         .limit(1);
 
-      if (codeError) {
-        if (isSchemaError(codeError)) {
-          logger.error("user_2fa_codes table missing entirely", codeError);
-          return jsonResponse(
-            500,
-            { error: "internal", code: "err_no_table", valid: false },
-            corsHeaders,
-          );
-        }
-        logger.error("Failed to fetch 2FA code (plaintext)", codeError);
+      if (!result.error) {
+        otpRows = result.data as Record<string, unknown>[] | null;
+        otpError = null;
+        break;
+      }
+
+      if (!isSchemaError(result.error)) {
+        otpError = result.error;
+        break;
+      }
+
+      const msg = result.error.message.toLowerCase();
+      if (msg.includes("code_hash") && otpSelectColumns.includes("code_hash")) {
+        logger.warn("code_hash column missing, retrying with just code");
+        otpSelectColumns = "id, code";
+      } else if (msg.includes("code") && !msg.includes("code_hash") && otpSelectColumns.includes("code")) {
+        logger.warn("code column missing, retrying with just code_hash");
+        otpSelectColumns = "id, code_hash";
+      } else {
+        logger.error("user_2fa_codes table missing entirely", result.error);
         return jsonResponse(
           400,
-          {
-            error: "otp_invalid",
-            code: "err_fetch_codes",
-            valid: false,
-            attemptsRemaining,
-          },
+          { error: "internal", code: "err_no_table", valid: false, attemptsRemaining },
           corsHeaders,
         );
       }
+    }
 
-      if (!codeRows || codeRows.length === 0) {
+    if (otpError) {
+      if (isSchemaError(otpError)) {
+        logger.error("user_2fa_codes table missing entirely", otpError);
         return jsonResponse(
           400,
-          {
-            error: "otp_expired",
-            code: "err_no_code",
-            valid: false,
-            attemptsRemaining,
-          },
+          { error: "internal", code: "err_no_table", valid: false, attemptsRemaining },
           corsHeaders,
         );
       }
+      logger.error("Failed to fetch 2FA code", otpError);
+      return jsonResponse(
+        400,
+        { error: "otp_invalid", code: "err_fetch_codes", valid: false, attemptsRemaining },
+        corsHeaders,
+      );
+    }
 
-      if (!codeRows[0]?.code) {
-        return jsonResponse(
-          400,
-          {
-            error: "otp_invalid",
-            code: "err_no_code",
-            valid: false,
-            attemptsRemaining,
-          },
-          corsHeaders,
-        );
-      }
+    if (!otpRows || otpRows.length === 0) {
+      return jsonResponse(
+        400,
+        { error: "otp_expired", code: "err_no_code", valid: false, attemptsRemaining },
+        corsHeaders,
+      );
+    }
 
-      codeData = codeRows[0] as any;
-      otpMatches = (codeData as any).code === code;
+    const row = otpRows[0];
+
+    if (typeof row.code === "string" && row.code.length === 6) {
+      otpMatches = row.code === code;
+      codeId = row.id as string;
+    } else if (typeof row.code_hash === "string" && row.code_hash.length > 0) {
+      otpMatches = await verifyOtp(code, row.code_hash);
+      codeId = row.id as string;
+    }
+
+    if (!codeId) {
+      return jsonResponse(
+        400,
+        { error: "otp_invalid", code: "err_no_code", valid: false, attemptsRemaining },
+        corsHeaders,
+      );
     }
 
     if (!otpMatches) {
       return jsonResponse(
         400,
-        {
-          error: "otp_invalid",
-          code: "err_otp_mismatch",
-          valid: false,
-          attemptsRemaining,
-        },
+        { error: "otp_invalid", code: "err_otp_mismatch", valid: false, attemptsRemaining },
         corsHeaders,
       );
     }
@@ -325,13 +310,13 @@ serve(async (req: Request) => {
     const { error: updateError } = await serviceClient
       .from("user_2fa_codes")
       .update({ verified: true })
-      .eq("id", codeData!.id);
+      .eq("id", codeId);
 
     if (updateError) {
       logger.error("Failed to mark 2FA code verified", updateError);
       return jsonResponse(
-        500,
-        { error: "internal", code: "err_update_code", valid: false },
+        400,
+        { error: "otp_invalid", code: "err_update_code", valid: false, attemptsRemaining },
         corsHeaders,
       );
     }
@@ -341,7 +326,7 @@ serve(async (req: Request) => {
       .from("user_2fa_codes")
       .delete()
       .eq("user_id", userId)
-      .neq("id", codeData!.id);
+      .neq("id", codeId);
 
     // ── Clear auth gate (try set_auth_gate RPC, fall back to direct update) ──
     const verifiedAt = new Date().toISOString();
@@ -368,8 +353,8 @@ serve(async (req: Request) => {
           } else {
             logger.error("Failed to update profiles directly", directUpdateErr);
             return jsonResponse(
-              500,
-              { error: "internal", code: "err_set_gate", valid: false },
+              400,
+              { error: "otp_invalid", code: "err_set_gate", valid: false, attemptsRemaining },
               corsHeaders,
             );
           }
@@ -377,8 +362,8 @@ serve(async (req: Request) => {
       } else {
         logger.error("Failed to clear auth_gate after 2FA", gateError);
         return jsonResponse(
-          500,
-          { error: "internal", code: "err_set_gate", valid: false },
+          400,
+          { error: "otp_invalid", code: "err_set_gate", valid: false, attemptsRemaining },
           corsHeaders,
         );
       }

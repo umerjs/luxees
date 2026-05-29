@@ -159,7 +159,7 @@ serve(async (req: Request) => {
       .eq("user_id", user.id)
       .eq("verified", false);
 
-    // ── Store OTP (try code_hash, fall back to code column) ──
+    // ── Store OTP (always store plaintext code; include code_hash if column exists) ──
     const codeRecord: Record<string, unknown> = {
       user_id: user.id,
       expires_at: expiresAt,
@@ -170,30 +170,39 @@ serve(async (req: Request) => {
       .from("user_2fa_codes")
       .insert({
         ...codeRecord,
+        code,
         code_hash: codeHash,
       });
 
-    if (insertError && isSchemaError(insertError)) {
-      // code_hash column doesn't exist → store plaintext in code column
-      logger.warn("code_hash column missing, storing plaintext code");
-      const { error: insertError2 } = await serviceClient
-        .from("user_2fa_codes")
-        .insert({
-          ...codeRecord,
-          code,
-        });
-
-      if (insertError2) {
-        logger.error("Failed to store 2FA code (fallback)", insertError2, {
-          userId: user.id,
-        });
+    if (insertError) {
+      if (isSchemaError(insertError)) {
+        const msg = insertError.message.toLowerCase();
+        if (msg.includes("code_hash")) {
+          logger.warn("code_hash column missing, storing plaintext only");
+          const { error: fallbackError } = await serviceClient
+            .from("user_2fa_codes")
+            .insert({ ...codeRecord, code });
+          if (fallbackError) {
+            logger.error("Failed to store 2FA code (plaintext)", fallbackError, { userId: user.id });
+            return jsonResponse(500, { error: "internal" }, corsHeaders);
+          }
+        } else if (msg.includes("code") && !msg.includes("code_hash")) {
+          logger.warn("code column missing, storing hash only");
+          const { error: fallbackError } = await serviceClient
+            .from("user_2fa_codes")
+            .insert({ ...codeRecord, code_hash: codeHash });
+          if (fallbackError) {
+            logger.error("Failed to store 2FA code (hash)", fallbackError, { userId: user.id });
+            return jsonResponse(500, { error: "internal" }, corsHeaders);
+          }
+        } else {
+          logger.error("Failed to store 2FA code", insertError, { userId: user.id });
+          return jsonResponse(500, { error: "internal" }, corsHeaders);
+        }
+      } else {
+        logger.error("Failed to store 2FA code", insertError, { userId: user.id });
         return jsonResponse(500, { error: "internal" }, corsHeaders);
       }
-    } else if (insertError) {
-      logger.error("Failed to store 2FA code", insertError, {
-        userId: user.id,
-      });
-      return jsonResponse(500, { error: "internal" }, corsHeaders);
     }
 
     const { subject, html } = await renderEmail(
