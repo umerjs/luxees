@@ -422,6 +422,7 @@ export default function Auth() {
     if (sessionStorage.getItem(sentKey) === "1") return;
 
     sessionStorage.setItem(sentKey, "1");
+
     invokeEdgeFunction("send-2fa-code", {
       body: {
         userId: session.user.id,
@@ -429,7 +430,19 @@ export default function Auth() {
         type: "login",
       },
       session,
-    }).catch((err) => logger.warn("send-2fa-code invocation failed", err));
+    }).then(({ data, errorMessage }) => {
+      if (errorMessage || !data?.success) {
+        logger.warn("send-2fa-code failed", { errorMessage, data });
+        sessionStorage.removeItem(sentKey);
+        toast.error(
+          "Could not send your verification code. Please use the resend button below.",
+        );
+      }
+    }).catch((err) => {
+      logger.warn("send-2fa-code invocation threw", err);
+      sessionStorage.removeItem(sentKey);
+      toast.error("Could not send your verification code. Please try the resend button.");
+    });
   }, [show2FA, session]);
 
   useEffect(() => {
