@@ -42,6 +42,17 @@ export const loginPasswordSchema = z.string()
   .min(1, { error: 'Password is required' })
   .max(128, { error: 'Password too long' });
 
+// OTP verification code schema — 6 numeric digits, no whitespace
+export const otpSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .length(6, { message: "Verification code must contain exactly 6 digits." })
+    .regex(/^\d{6}$/, { message: "Verification code must contain exactly 6 digits." }),
+});
+
+export type OTPInput = z.infer<typeof otpSchema>;
+
 // Auth schemas
 export const signUpSchema = z.object({
   email: emailSchema.trim().toLowerCase(),

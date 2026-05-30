@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { otpSchema } from "@/lib/validation/schemas";
 import { Login2FAView } from "@/components/auth/Login2FAView";
 import { useAuthFlow } from "@/hooks/useAuthFlow";
 import { trackLogin } from "@/lib/analytics";
@@ -110,7 +112,7 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
   );
 };
 
-// OTP Email Verification Component (Indigo Theme)
+// OTP Email Verification Component
 const OTPVerificationView = ({
   email,
   password,
@@ -131,6 +133,8 @@ const OTPVerificationView = ({
   const [countdown, setCountdown] = useState(60);
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const verifyingRef = useRef(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -145,34 +149,73 @@ const OTPVerificationView = ({
       onResend();
       setCountdown(60);
       setOtp("");
+      setVerifyError(null);
     }
   };
 
-  const handleVerify = async () => {
-    if (otp.length !== 6) {
-      toast.error("Please enter the 6-digit code");
+  const handleOtpChange = useCallback((value: string) => {
+    setOtp(value.replace(/\D/g, ""));
+    setVerifyError(null);
+  }, []);
+
+  const handleVerify = useCallback(async () => {
+    if (verifyingRef.current) return;
+
+    const validation = otpSchema.safeParse({ code: otp });
+    if (!validation.success) {
+      const first = validation.error.issues[0];
+      setVerifyError(
+        otp.length === 0
+          ? "Please enter the 6-digit verification code."
+          : first?.message ?? "Verification code must contain exactly 6 digits.",
+      );
       return;
     }
 
+    verifyingRef.current = true;
     setVerifying(true);
+    setVerifyError(null);
+
     try {
-      const { data: verifyData, error: verifyError } =
+      const { data: verifyData, error: invokeError } =
         await supabase.functions.invoke("verify-email-code", {
-          body: { email, code: otp },
+          body: { email, code: validation.data.code },
         });
 
-      if (verifyError || !verifyData?.valid) {
-        toast.error(
-          verifyData?.error || "Invalid or expired verification code",
-        );
+      if (invokeError || !verifyData?.valid) {
+        const errCode = (verifyData?.code as string | undefined) ?? "";
+        const rawMsg = (verifyData?.error as string | undefined) ?? "";
+        const lower = rawMsg.toLowerCase();
+
+        let message: string;
+        if (errCode === "err_rate_limit" || lower.includes("rate") || lower.includes("attempts")) {
+          message = "Too many attempts. Please wait before trying again.";
+        } else if (errCode === "err_no_code" || lower.includes("expired")) {
+          message = "This verification code has expired. Request a new code.";
+        } else if (errCode === "err_otp_mismatch" || lower.includes("invalid") || lower.includes("incorrect")) {
+          message = "Incorrect verification code. Please try again.";
+        } else if (invokeError?.message?.toLowerCase().includes("network") || lower.includes("connection")) {
+          message = "Unable to verify code. Check your connection and try again.";
+        } else if (errCode === "err_env" || errCode === "err_unhandled") {
+          message = "Something went wrong. Please try again later.";
+        } else {
+          message = "Invalid or expired verification code. Please try again.";
+        }
+
+        setVerifyError(message);
+        setOtp("");
+        setTimeout(() => {
+          const firstInput = document.querySelector(
+            'input[data-input-otp="true"], input[data-input-otp]',
+          ) as HTMLInputElement | null;
+          firstInput?.focus();
+        }, 50);
         return;
       }
 
       toast.success("Account verified successfully!");
 
-      // If we have a password (fresh signup flow), try auto sign-in.
       if (password) {
-        // Gate no longer signs the user out, so they may already be authenticated
         const {
           data: { session: currentSession },
         } = await supabase.auth.getSession();
@@ -181,10 +224,7 @@ const OTPVerificationView = ({
 
         if (!user) {
           const { data: signInData, error: signInError } =
-            await supabase.auth.signInWithPassword({
-              email,
-              password,
-            });
+            await supabase.auth.signInWithPassword({ email, password });
 
           if (signInError) {
             logger.warn("Auto sign-in failed after verification", signInError);
@@ -196,7 +236,6 @@ const OTPVerificationView = ({
           user = signInData?.user;
         }
 
-        // Update last_email_verified_at after successful sign-in
         if (user) {
           await supabase
             .from("profiles")
@@ -210,7 +249,6 @@ const OTPVerificationView = ({
         return;
       }
 
-      // Session already exists — gate no longer signs the user out
       const {
         data: { session: existingSession },
       } = await supabase.auth.getSession();
@@ -234,13 +272,12 @@ const OTPVerificationView = ({
       }
     } catch (error: unknown) {
       logger.warn("Verification error", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to verify code",
-      );
+      setVerifyError("Unable to verify code. Check your connection and try again.");
     } finally {
+      verifyingRef.current = false;
       setVerifying(false);
     }
-  };
+  }, [otp, email, password, onVerified, onGateRefresh, navigate]);
 
   return (
     <motion.div
@@ -263,22 +300,32 @@ const OTPVerificationView = ({
       </div>
 
       <div className="space-y-4 pt-2">
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-2">
           <InputOTP
             maxLength={6}
             value={otp}
-            onChange={(value) => setOtp(value)}
+            disabled={verifying}
+            pattern={REGEXP_ONLY_DIGITS}
+            inputMode="numeric"
+            onChange={handleOtpChange}
+            onComplete={handleVerify}
+            aria-label="Enter your 6-digit email verification code"
           >
             <InputOTPGroup className="gap-2">
               {[0, 1, 2, 3, 4, 5].map((i) => (
                 <InputOTPSlot
                   key={i}
                   index={i}
-                  className="w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary"
+                  className={`w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 ${verifyError ? "border-destructive" : ""}`}
                 />
               ))}
             </InputOTPGroup>
           </InputOTP>
+          {verifyError && (
+            <p role="alert" aria-live="polite" className="text-sm font-medium text-destructive">
+              {verifyError}
+            </p>
+          )}
         </div>
 
         <Button

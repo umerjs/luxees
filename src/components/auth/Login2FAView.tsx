@@ -11,6 +11,7 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useAuth } from "@/contexts/AuthContext";
 import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
 import { toast } from "sonner";
+import { otpSchema } from "@/lib/validation/schemas";
 
 interface Login2FAViewProps {
   email: string;
@@ -57,31 +58,39 @@ export const Login2FAView = ({
       toast.success("Verification code resent!");
       setCountdown(60);
       setOtp("");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to resend code");
+      setVerifyError(null);
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to resend code",
+      );
     } finally {
       setResending(false);
     }
   };
 
   const handleVerify = useCallback(async () => {
-    const code = otp;
+    if (verifyingRef.current) return;
 
-    if (code.length !== 6) {
-      toast.error("Please enter the 6-digit code");
+    const validation = otpSchema.safeParse({ code: otp });
+    if (!validation.success) {
+      const first = validation.error.issues[0];
+      setVerifyError(
+        otp.length === 0
+          ? "Please enter the 6-digit verification code."
+          : first?.message ?? "Verification code must contain exactly 6 digits.",
+      );
       return;
     }
-
-    if (verifyingRef.current) return;
 
     verifyingRef.current = true;
     setVerifying(true);
     setVerifyError(null);
+
     try {
       const { data, errorMessage } = await invokeEdgeFunction(
         "verify-2fa-code",
         {
-          body: { userId, code },
+          body: { userId, code: validation.data.code },
           session,
         },
       );
@@ -96,43 +105,38 @@ export const Login2FAView = ({
             ? errorMessage
             : typeof data?.error === "string"
               ? data.error
-              : "Verification failed. Please try again.";
+              : "";
+        const lower = rawMessage.toLowerCase();
 
-        const lowerMsg = rawMessage.toLowerCase();
         let message: string;
-
         if (
           errorCode === "err_rate_limit" ||
-          lowerMsg.includes("attempts") ||
-          lowerMsg.includes("rate limit")
+          lower.includes("attempts") ||
+          lower.includes("rate limit")
         ) {
           message = "Too many attempts. Please wait before trying again.";
         } else if (
           errorCode === "err_no_code" ||
           errorCode === "err_fetch_codes" ||
-          lowerMsg.includes("expired")
+          lower.includes("expired")
         ) {
-          message = "Code has expired. Please request a new one.";
+          message = "This verification code has expired. Request a new code.";
         } else if (
           errorCode === "err_otp_mismatch" ||
-          lowerMsg.includes("incorrect") ||
-          lowerMsg.includes("mismatch")
+          lower.includes("incorrect") ||
+          lower.includes("mismatch")
         ) {
-          message = "Incorrect code. Please try again.";
-        } else if (
-          errorCode === "err_update_code"
-        ) {
+          message = "Incorrect verification code. Please try again.";
+        } else if (errorCode === "err_update_code") {
           message = "Something went wrong. Please try entering the code again.";
-        } else if (
-          errorCode === "err_set_gate"
-        ) {
-          message = "Verification succeeded but we couldn't update your session. Please sign in again.";
         } else if (
           errorCode === "err_no_table" ||
           errorCode === "err_env" ||
           errorCode === "err_unhandled"
         ) {
           message = "A system error occurred. Please try again or contact support.";
+        } else if (lower.includes("network") || lower.includes("connection")) {
+          message = "Unable to verify code. Check your connection and try again.";
         } else {
           message = "Verification failed. Please try again.";
         }
@@ -143,8 +147,8 @@ export const Login2FAView = ({
         setTimeout(() => {
           const firstInput = document.querySelector(
             'input[data-input-otp="true"], input[data-input-otp]',
-          ) as HTMLInputElement;
-          if (firstInput) firstInput.focus();
+          ) as HTMLInputElement | null;
+          firstInput?.focus();
         }, 50);
         return;
       }
@@ -152,14 +156,13 @@ export const Login2FAView = ({
       const sentKey = `luxees:2fa-sent:${userId}:${session?.user?.last_sign_in_at ?? "unknown"}`;
       sessionStorage.removeItem(sentKey);
 
-      // Refresh session first, then gate, to avoid race conditions
       await refreshSession();
       await refreshGate();
 
       toast.success("Identity verified successfully!");
       onVerified();
-    } catch (error: any) {
-      setVerifyError("Verification failed. Please try again.");
+    } catch {
+      setVerifyError("Unable to verify code. Check your connection and try again.");
       setOtp("");
     } finally {
       verifyingRef.current = false;
@@ -168,8 +171,7 @@ export const Login2FAView = ({
   }, [otp, userId, session, refreshSession, refreshGate, onVerified]);
 
   const handleOtpChange = useCallback((value: string) => {
-    const numericValue = value.replace(/\D/g, "");
-    setOtp(numericValue);
+    setOtp(value.replace(/\D/g, ""));
     setVerifyError(null);
   }, []);
 
@@ -204,19 +206,21 @@ export const Login2FAView = ({
             pattern={REGEXP_ONLY_DIGITS}
             inputMode="numeric"
             onChange={handleOtpChange}
+            onComplete={handleVerify}
+            aria-label="Enter your 6-digit security verification code"
           >
             <InputOTPGroup className="gap-2">
               {[0, 1, 2, 3, 4, 5].map((i) => (
                 <InputOTPSlot
                   key={i}
                   index={i}
-                  className="w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50"
+                  className={`w-12 h-14 text-xl border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 ${verifyError ? "border-destructive" : ""}`}
                 />
               ))}
             </InputOTPGroup>
           </InputOTP>
           {verifyError && (
-            <p className="text-sm font-medium text-destructive mt-1">
+            <p role="alert" aria-live="polite" className="text-sm font-medium text-destructive">
               {verifyError}
             </p>
           )}
