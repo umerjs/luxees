@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/react";
 import { Component, ErrorInfo, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -11,36 +11,74 @@ interface Props {
 interface State {
   hasError: boolean;
   error?: Error;
+  isChunkError: boolean;
 }
+
+function isChunkLoadError(error: Error): boolean {
+  const msg = error?.message ?? "";
+  return (
+    msg.includes("Failed to fetch dynamically imported module") ||
+    msg.includes("Importing a module script failed") ||
+    msg.includes("Unable to preload CSS for") ||
+    msg.includes("error loading dynamically imported module") ||
+    // Vite / Rollup chunk hash mismatch
+    (error?.name === "TypeError" && msg.includes("import"))
+  );
+}
+
+const CHUNK_RELOAD_KEY = "luxee:chunk_reload";
 
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, isChunkError: false };
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+    const isChunkError = isChunkLoadError(error);
+
+    // Auto-reload once on chunk errors (handles stale SW / new deployment)
+    if (isChunkError && !sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+      sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+      if ("caches" in window) {
+        caches
+          .keys()
+          .then((names) => Promise.all(names.map((n) => caches.delete(n))))
+          .then(() => window.location.reload());
+      } else {
+        window.location.reload();
+      }
+    }
+
+    return { hasError: true, error, isChunkError };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Log to Sentry
     Sentry.captureException(error, {
       contexts: {
-        react: {
-          componentStack: errorInfo.componentStack,
-        },
+        react: { componentStack: errorInfo.componentStack },
       },
     });
 
-    // Log to console in development
     if (import.meta.env.DEV) {
       console.error("Error caught by boundary:", error, errorInfo);
     }
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: undefined });
+    sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+    this.setState({ hasError: false, error: undefined, isChunkError: false });
+  };
+
+  handleReload = () => {
+    if ("caches" in window) {
+      caches
+        .keys()
+        .then((names) => Promise.all(names.map((n) => caches.delete(n))))
+        .then(() => window.location.reload());
+    } else {
+      window.location.reload();
+    }
   };
 
   render() {
@@ -49,25 +87,47 @@ class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
+      if (this.state.isChunkError) {
+        return (
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 text-center">
+              <RefreshCw className="w-16 h-16 text-primary mx-auto mb-4" />
+              <h1 className="text-2xl font-bold mb-2">Update available</h1>
+              <p className="text-muted-foreground mb-6">
+                A new version of the app is available. Reload to get the latest
+                version.
+              </p>
+              <Button onClick={this.handleReload} className="w-full">
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Reload app
+              </Button>
+            </div>
+          </div>
+        );
+      }
+
       return (
         <div className="min-h-screen flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
             <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
             <p className="text-muted-foreground mb-6">
-              We've been notified and are working on a fix. Please try refreshing the page.
+              We've been notified and are working on a fix. Please try
+              refreshing the page.
             </p>
             {import.meta.env.DEV && this.state.error && (
               <div className="mb-4 p-4 bg-secondary rounded text-left text-sm">
-                <p className="font-mono text-red-600">{this.state.error.message}</p>
+                <p className="font-mono text-red-600">
+                  {this.state.error.message}
+                </p>
               </div>
             )}
             <div className="flex gap-3 justify-center">
               <Button onClick={this.handleReset} variant="outline">
-                Try Again
+                Try again
               </Button>
-              <Button onClick={() => window.location.href = "/"}>
-                Go Home
+              <Button onClick={() => (window.location.href = "/")}>
+                Go home
               </Button>
             </div>
           </div>

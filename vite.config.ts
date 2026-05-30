@@ -48,9 +48,10 @@ export default defineConfig(() => ({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}"],
+        cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [
-          /^\/api /,
+          /^\/api\//,
           /^\/auth\//,
           /^\/rest\//,
           /^\/realtime\//,
@@ -125,7 +126,7 @@ export default defineConfig(() => ({
   build: {
     outDir: "dist",
     assetsDir: "assets",
-    sourcemap: true,
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {
