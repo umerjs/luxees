@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ThemeToggle } from "./ThemeToggle";
 import { SearchBar } from "./SearchBar";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -200,6 +201,7 @@ export const Navigation = () => {
 
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
   const { toggleTheme } = useTheme();
+  const isMobile = useIsMobile();
 
   /* ── Scroll detection ── */
   useEffect(() => {
@@ -467,12 +469,17 @@ export const Navigation = () => {
             </div>
           </div>
 
-          {/* ── Search Bar Expansion ── */}
+          {/* ── Search Bar (desktop drop-down) ── */}
           <AnimatePresence>
-            {searchOpen && (
-              <SearchBar isOpen={searchOpen} onClose={handleCloseSearch} />
+            {searchOpen && !isMobile && (
+              <SearchBar isOpen={searchOpen} onClose={handleCloseSearch} isMobile={false} />
             )}
           </AnimatePresence>
+
+          {/* ── Search Bar (mobile full-screen overlay, rendered outside nav flow) ── */}
+          {isMobile && (
+            <SearchBar isOpen={searchOpen} onClose={handleCloseSearch} isMobile={true} />
+          )}
         </div>
       </motion.nav>
 
@@ -496,62 +503,84 @@ export const Navigation = () => {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
-              className="fixed top-0 right-0 z-50 h-full w-[85vw] max-w-[380px] bg-background/95 backdrop-blur-2xl border-l border-border/40 shadow-2xl lg:hidden overflow-hidden"
+              className="fixed top-0 right-0 z-50 h-full w-full sm:w-[88vw] max-w-[420px] bg-background/98 backdrop-blur-3xl border-l border-border/20 shadow-[0_0_80px_rgba(0,0,0,0.25)] lg:hidden overflow-hidden"
             >
               <div className="flex flex-col h-full">
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
-                  <Link
-                    to="/"
-                    onClick={closeMobile}
-                    className="flex items-center gap-2"
-                  >
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    <span className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                      {settings.store_name}
-                    </span>
-                  </Link>
-                  <IconAction ariaLabel="Close menu" onClick={closeMobile}>
-                    <X className="h-5 w-5" />
-                  </IconAction>
+                {/* ── Drawer Hero Header ── */}
+                <div className="relative overflow-hidden px-5 pt-5 pb-6">
+                  {/* Gradient background */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/18 via-amber-500/8 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+                  {/* Decorative orb */}
+                  <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+
+                  <div className="relative flex items-start justify-between">
+                    <div className="flex-1">
+                      <Link to="/" onClick={closeMobile} className="flex items-center gap-2.5 mb-3">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/30">
+                          <Sparkles className="h-4.5 w-4.5 text-white" />
+                        </div>
+                        <span className="text-xl font-black tracking-tight bg-gradient-to-r from-primary via-amber-500 to-orange-500 bg-clip-text text-transparent">
+                          {settings.store_name}
+                        </span>
+                      </Link>
+                      {isAuthenticated && user ? (
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/30 to-amber-500/20 border border-primary/30 flex items-center justify-center flex-shrink-0">
+                            <span className="text-sm font-black text-primary uppercase">
+                              {user.email?.[0] ?? "U"}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-widest">Signed in</p>
+                            <p className="text-sm font-bold text-foreground truncate max-w-[180px]">{user.email}</p>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground font-medium">
+                          Sign in for exclusive access
+                        </p>
+                      )}
+                    </div>
+                    <IconAction ariaLabel="Close menu" onClick={closeMobile}>
+                      <X className="h-5 w-5" />
+                    </IconAction>
+                  </div>
                 </div>
 
                 {/* Drawer Body — Scrollable */}
-                <div className="flex-1 overflow-y-auto overscroll-contain py-4 px-3 space-y-6">
+                <div className="flex-1 overflow-y-auto overscroll-contain py-5 px-4 space-y-6">
                   {/* Quick Actions */}
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground px-4 mb-2">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 px-1 mb-3">
                       Quick Actions
                     </p>
-                    <div className="grid grid-cols-3 gap-2 px-1">
+                    <div className="grid grid-cols-3 gap-2.5">
                       <Link
                         to="/search"
                         onClick={closeMobile}
-                        className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-colors active:scale-[0.97]"
+                        className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/10 to-primary/5 border border-primary/15 active:scale-[0.95] transition-all"
                       >
-                        <Search className="h-4 w-4 text-primary" />
-                        <span className="text-sm font-medium">Search</span>
+                        <Search className="h-5 w-5 text-primary" />
+                        <span className="text-[11px] font-bold text-foreground">Search</span>
                       </Link>
                       <button
-                        onClick={() => {
-                          toggleTheme();
-                          closeMobile();
-                        }}
-                        className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-colors active:scale-[0.97]"
+                        onClick={() => { toggleTheme(); closeMobile(); }}
+                        className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-muted/80 to-muted/40 border border-border/40 active:scale-[0.95] transition-all"
                         aria-label="Toggle theme"
                       >
-                        <Sparkles className="h-4 w-4 text-primary" />
-                        <span className="text-sm font-medium">Theme</span>
+                        <Sparkles className="h-5 w-5 text-primary" />
+                        <span className="text-[11px] font-bold text-foreground">Theme</span>
                       </button>
                       <Link
                         to="/wishlist"
                         onClick={closeMobile}
-                        className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-colors relative active:scale-[0.97]"
+                        className="relative flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-rose-500/10 to-rose-500/5 border border-rose-500/15 active:scale-[0.95] transition-all"
                       >
-                        <Heart className="h-4 w-4 text-primary" />
-                        <span className="text-sm font-medium">Wishlist</span>
+                        <Heart className="h-5 w-5 text-rose-500" />
+                        <span className="text-[11px] font-bold text-foreground">Saved</span>
                         {favoriteCount > 0 && (
-                          <span className="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground px-1">
+                          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white px-1 shadow">
                             {favoriteCount}
                           </span>
                         )}
@@ -561,7 +590,7 @@ export const Navigation = () => {
 
                   {/* Shop Links */}
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground px-4 mb-2">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 px-1 mb-3">
                       Shop
                     </p>
                     <div className="space-y-0.5">
@@ -580,20 +609,12 @@ export const Navigation = () => {
                   </div>
 
                   {/* Account Section */}
-                  <div className="border-t border-border/30 pt-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground px-4 mb-2">
+                  <div className="border-t border-border/20 pt-5">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 px-1 mb-3">
                       Account
                     </p>
                     {isAuthenticated && user ? (
-                      <div className="space-y-0.5">
-                        <div className="mx-1 mb-2 p-3 rounded-xl bg-muted/40">
-                          <p className="text-[11px] text-muted-foreground">
-                            Signed in as
-                          </p>
-                          <p className="text-sm font-medium truncate mt-0.5">
-                            {user.email}
-                          </p>
-                        </div>
+                      <div className="space-y-1">
                         <MobileLink
                           to="/profile"
                           label="Profile"
@@ -603,7 +624,7 @@ export const Navigation = () => {
                         />
                         <MobileLink
                           to="/orders"
-                          label="Orders"
+                          label="My Orders"
                           icon={<Package className="h-4 w-4" />}
                           onClick={closeMobile}
                           delay={0.1}
@@ -616,44 +637,37 @@ export const Navigation = () => {
                           delay={0.15}
                         />
                         <motion.div
-                          initial={{ opacity: 0, x: -24 }}
+                          initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.2, duration: 0.3 }}
                         >
                           <button
-                            onClick={() => {
-                              handleLogout();
-                              closeMobile();
-                            }}
-                            className="flex items-center gap-3 w-full px-4 py-3.5 rounded-xl text-[15px] font-medium text-destructive hover:bg-destructive/10 transition-colors active:scale-[0.98]"
+                            onClick={() => { handleLogout(); closeMobile(); }}
+                            className="flex items-center gap-3 w-full px-4 py-3.5 rounded-2xl text-[15px] font-bold text-destructive hover:bg-destructive/10 transition-all active:scale-[0.97] mt-2"
                           >
-                            <LogOut className="h-4 w-4" />
-                            Logout
+                            <div className="w-8 h-8 rounded-xl bg-destructive/10 flex items-center justify-center">
+                              <LogOut className="h-4 w-4" />
+                            </div>
+                            Sign Out
                           </button>
                         </motion.div>
                       </div>
                     ) : (
-                      <div className="space-y-2 px-1">
+                      <div className="space-y-2.5">
                         <Button
                           variant="outline"
-                          className="w-full h-12 text-[15px] font-medium rounded-xl border border-border/60"
-                          onClick={() => {
-                            navigate("/auth");
-                            closeMobile();
-                          }}
+                          className="w-full h-13 text-[15px] font-bold rounded-2xl border-2 border-border/60"
+                          onClick={() => { navigate("/auth"); closeMobile(); }}
                         >
                           <User className="mr-2 h-4 w-4" />
                           Sign In
                         </Button>
                         <Button
-                          className="w-full h-12 text-[15px] font-medium rounded-xl bg-foreground text-background hover:bg-foreground/90 shadow-sm"
-                          onClick={() => {
-                            navigate("/auth?tab=signup");
-                            closeMobile();
-                          }}
+                          className="w-full h-13 text-[15px] font-black rounded-2xl bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-white shadow-lg shadow-primary/30 border-0"
+                          onClick={() => { navigate("/auth?tab=signup"); closeMobile(); }}
                         >
                           <Sparkles className="mr-2 h-4 w-4" />
-                          Create Account
+                          Join Luxee
                         </Button>
                       </div>
                     )}
@@ -661,7 +675,8 @@ export const Navigation = () => {
                 </div>
 
                 {/* Drawer Footer */}
-                <div className="border-t border-border/30 px-5 py-4">
+                <div className="relative border-t border-border/20 px-5 py-4">
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
                     <Link
                       to="/about"
