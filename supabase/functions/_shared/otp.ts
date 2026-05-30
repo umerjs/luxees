@@ -9,7 +9,10 @@ export async function hashOtp(code: string): Promise<string> {
 }
 
 /** Constant-time compare of a user-entered OTP against a stored hash. */
-export async function verifyOtp(input: string, storedHash: string): Promise<boolean> {
+export async function verifyOtp(
+  input: string,
+  storedHash: string,
+): Promise<boolean> {
   const inputHash = await hashOtp(input);
   if (inputHash.length !== storedHash.length) return false;
   let result = 0;

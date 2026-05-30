@@ -45,9 +45,9 @@ window.addEventListener("unhandledrejection", (event) => {
     caches
       .keys()
       .then((names) => Promise.all(names.map((n) => caches.delete(n))))
-      .then(() => window.location.reload());
+      .then(() => globalThis.location.reload());
   } else {
-    window.location.reload();
+    globalThis.location.reload();
   }
 });
 

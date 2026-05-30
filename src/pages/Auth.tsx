@@ -167,7 +167,8 @@ const OTPVerificationView = ({
       setVerifyError(
         otp.length === 0
           ? "Please enter the 6-digit verification code."
-          : first?.message ?? "Verification code must contain exactly 6 digits.",
+          : (first?.message ??
+              "Verification code must contain exactly 6 digits."),
       );
       return;
     }
@@ -188,14 +189,26 @@ const OTPVerificationView = ({
         const lower = rawMsg.toLowerCase();
 
         let message: string;
-        if (errCode === "err_rate_limit" || lower.includes("rate") || lower.includes("attempts")) {
+        if (
+          errCode === "err_rate_limit" ||
+          lower.includes("rate") ||
+          lower.includes("attempts")
+        ) {
           message = "Too many attempts. Please wait before trying again.";
         } else if (errCode === "err_no_code" || lower.includes("expired")) {
           message = "This verification code has expired. Request a new code.";
-        } else if (errCode === "err_otp_mismatch" || lower.includes("invalid") || lower.includes("incorrect")) {
+        } else if (
+          errCode === "err_otp_mismatch" ||
+          lower.includes("invalid") ||
+          lower.includes("incorrect")
+        ) {
           message = "Incorrect verification code. Please try again.";
-        } else if (invokeError?.message?.toLowerCase().includes("network") || lower.includes("connection")) {
-          message = "Unable to verify code. Check your connection and try again.";
+        } else if (
+          invokeError?.message?.toLowerCase().includes("network") ||
+          lower.includes("connection")
+        ) {
+          message =
+            "Unable to verify code. Check your connection and try again.";
         } else if (errCode === "err_env" || errCode === "err_unhandled") {
           message = "Something went wrong. Please try again later.";
         } else {
@@ -272,7 +285,9 @@ const OTPVerificationView = ({
       }
     } catch (error: unknown) {
       logger.warn("Verification error", error);
-      setVerifyError("Unable to verify code. Check your connection and try again.");
+      setVerifyError(
+        "Unable to verify code. Check your connection and try again.",
+      );
     } finally {
       verifyingRef.current = false;
       setVerifying(false);
@@ -322,7 +337,11 @@ const OTPVerificationView = ({
             </InputOTPGroup>
           </InputOTP>
           {verifyError && (
-            <p role="alert" aria-live="polite" className="text-sm font-medium text-destructive">
+            <p
+              role="alert"
+              aria-live="polite"
+              className="text-sm font-medium text-destructive"
+            >
               {verifyError}
             </p>
           )}
@@ -477,19 +496,23 @@ export default function Auth() {
         type: "login",
       },
       session,
-    }).then(({ data, errorMessage }) => {
-      if (errorMessage || !data?.success) {
-        logger.warn("send-2fa-code failed", { errorMessage, data });
+    })
+      .then(({ data, errorMessage }) => {
+        if (errorMessage || !data?.success) {
+          logger.warn("send-2fa-code failed", { errorMessage, data });
+          sessionStorage.removeItem(sentKey);
+          toast.error(
+            "Could not send your verification code. Please use the resend button below.",
+          );
+        }
+      })
+      .catch((err) => {
+        logger.warn("send-2fa-code invocation threw", err);
         sessionStorage.removeItem(sentKey);
         toast.error(
-          "Could not send your verification code. Please use the resend button below.",
+          "Could not send your verification code. Please try the resend button.",
         );
-      }
-    }).catch((err) => {
-      logger.warn("send-2fa-code invocation threw", err);
-      sessionStorage.removeItem(sentKey);
-      toast.error("Could not send your verification code. Please try the resend button.");
-    });
+      });
   }, [show2FA, session]);
 
   useEffect(() => {

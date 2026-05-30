@@ -2,8 +2,9 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
+import { componentTagger } from "lovable-tagger";
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   base: "/",
   server: {
     host: "0.0.0.0",
@@ -12,6 +13,7 @@ export default defineConfig(() => ({
   },
   plugins: [
     react(),
+    mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt", "assets/**"],
@@ -48,7 +50,6 @@ export default defineConfig(() => ({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}"],
-        cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [
           /^\/api\//,

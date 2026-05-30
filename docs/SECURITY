@@ -1,0 +1,303 @@
+LUXE SECURITY POLICY
+
+LUXE takes security seriously. This document outlines our security policies, practices, and commitments to protecting customer data and maintaining system integrity.
+
+1. SECURITY OVERVIEW
+
+LUXE is a production-grade e-commerce platform built with modern security best practices. We employ multiple layers of security to protect customer data, payment information, and business operations.
+
+SECURITY CERTIFICATIONS & STANDARDS:
+
+- Built on Supabase (enterprise-grade database with encryption)
+- PCI DSS compliant payment processing via Stripe
+- OWASP Top 10 protections implemented
+- Regular security audits and code reviews
+
+2. AUTHENTICATION & ACCESS CONTROL
+
+USER AUTHENTICATION
+
+- Password Security: All passwords are hashed using industry-standard algorithms
+- Session Management: Secure session tokens with expiration
+- Two-Factor Authentication (2FA): Optional email OTP and TOTP support
+- Rate Limiting: Login attempts are rate-limited to prevent brute force attacks
+
+ADMIN & EMPLOYEE AUTHENTICATION
+
+- Role-Based Access Control (RBAC): Admin and employee roles with granular permissions
+- CASL Integration: Client-side permission system prevents unauthorized actions
+- Protected Routes: All admin pages require authentication and role verification
+- Session Timeout: Admin sessions timeout after inactivity
+
+3. DATA PROTECTION
+
+ENCRYPTION
+
+- In Transit: TLS 1.3 encryption for all data in transit
+- At Rest: Supabase encryption for database records
+- Sensitive Data: Password hashing, PII encryption where applicable
+
+DATA HANDLING
+
+- Minimal Collection: Only necessary customer data is collected
+- Secure Storage: Sensitive data stored in Supabase with RLS policies
+- Data Retention: Old data is securely deleted per GDPR/privacy policies
+- Customer Privacy: No unauthorized third-party data sharing
+
+ROW-LEVEL SECURITY (RLS)
+
+- Database Level: RLS policies protect customer data at the database level
+- User Isolation: Customers can only access their own orders and profile
+- Admin Access: Admins have appropriate access with audit logging
+
+4. PAYMENT SECURITY
+
+PCI DSS COMPLIANCE
+
+- Stripe Integration: All payment processing delegated to Stripe (Level 1 PCI DSS certified)
+- No Card Storage: Credit card details never touch our servers
+- Secure Tokens: Payment tokens encrypted and securely processed
+- Transaction Logging: All payment transactions logged for audit trails
+
+PAYMENT VALIDATION
+
+- Input validation on all payment forms
+- Server-side verification of payment amounts
+- Stripe webhook verification to prevent spoofing
+
+5. API & APPLICATION SECURITY
+
+INPUT VALIDATION
+
+- Form Validation: React Hook Form + Zod schema validation
+- Server Validation: All inputs validated server-side
+- SQL Injection Prevention: Parameterized queries via Supabase client
+- XSS Prevention: React's built-in XSS protections + Content Security Policy
+
+API SECURITY
+
+- Edge Functions: Supabase edge functions use Deno with security sandboxing
+- API Keys: Environment variables for sensitive keys (never committed)
+- Webhook Verification: Stripe webhooks verified using secret signatures
+- Rate Limiting: API endpoints protected with rate limiting
+
+CORS & CSP
+
+- CORS: Properly configured to allow only trusted origins
+- Content Security Policy: Restricts resource loading to trusted sources
+- X-Frame-Options: Clickjacking protection enabled
+
+6. CODE SECURITY
+
+DEVELOPMENT PRACTICES
+
+- Code Reviews: All code changes reviewed before merge
+- Static Analysis: TypeScript with strict type checking (zero errors enforced)
+- Dependency Management: Regular npm updates and vulnerability scanning
+- Git Security: Protected main branch with required reviews
+
+SECRETS MANAGEMENT
+
+- Environment Variables: All sensitive data in .env files (never committed)
+- Supabase Credentials: Stored securely, rotated regularly
+- API Keys: Rotated periodically and monitored for misuse
+- GitHub Secrets: Used for CI/CD pipeline sensitive data
+
+7. INFRASTRUCTURE SECURITY
+
+HOSTING & CDN
+
+- Vercel Deployment: Enterprise-grade hosting with DDoS protection
+- Auto HTTPS: All traffic encrypted with TLS 1.3
+- Network Security: Firewalls and network protection enabled
+- Monitoring: Real-time infrastructure monitoring and alerting
+
+DATABASE SECURITY
+
+- Supabase Infrastructure: Enterprise-grade database infrastructure
+- Automatic Backups: Daily encrypted backups retained
+- Access Logs: Database access is logged and monitored
+- Isolation: Production data isolated from development/staging
+
+8. ERROR HANDLING & LOGGING
+
+ERROR MANAGEMENT
+
+- Sentry Integration: Real-time error tracking and alerting
+- User-Facing Errors: Generic error messages (no sensitive info exposed)
+- Internal Logging: Detailed logs for debugging and auditing
+- No Silent Failures: All errors explicitly logged or displayed
+
+SECURITY LOGGING
+
+- Authentication Events: Login attempts, password changes logged
+- Admin Actions: Admin operations logged with timestamps and user info
+- Payment Events: Payment transactions logged for compliance
+- Suspicious Activity: Unusual patterns trigger alerts
+
+9. VULNERABILITY MANAGEMENT
+
+REPORTING SECURITY ISSUES
+
+Do not open public GitHub issues for security vulnerabilities.
+
+If you discover a security vulnerability in LUXE, please email: security@luxe.store
+
+Include:
+
+- Description of the vulnerability
+- Steps to reproduce (if applicable)
+- Potential impact
+- Suggested fix (if available)
+
+RESPONSE TIMELINE:
+
+- Acknowledgment within 24 hours
+- Initial assessment within 48 hours
+- Fix deployment within 7 days (for critical issues)
+- Public disclosure after fix is deployed
+
+DEPENDENCY VULNERABILITIES
+
+- NPM Audit: Regular npm audit checks
+- Automated Updates: Dependabot monitors and updates dependencies
+- Critical Patches: Zero-day vulnerabilities patched immediately
+
+10. THIRD-PARTY INTEGRATIONS
+
+TRUSTED PROVIDERS
+
+- Supabase: Database, auth, realtime, edge functions
+- Stripe: Payment processing
+- Sentry: Error tracking and monitoring
+- Vercel: Hosting and deployment
+
+SERVICE AGREEMENTS
+
+- All third-party providers have Data Processing Agreements (DPA)
+- Regular security audits of third-party integrations
+- Incident response coordination with vendors
+
+11. CUSTOMER RESPONSIBILITIES
+
+While we provide robust security, customers share responsibility:
+
+- Strong Passwords: Choose unique, complex passwords
+- Account Security: Don't share login credentials
+- Updates: Keep browser and devices updated
+- Reporting: Report suspicious activity immediately
+- 2FA: Enable Two-Factor Authentication when available
+
+12. COMPLIANCE & STANDARDS
+
+DATA PROTECTION
+
+- GDPR Compliance: Customer data rights respected
+- Local Laws: Complies with Pakistani data protection regulations
+- Privacy Policy: See PRIVACY.md for detailed privacy practices
+
+SECURITY STANDARDS
+
+- OWASP Top 10: Protection against common web vulnerabilities
+- NIST Cybersecurity Framework: Aligned with best practices
+- CWE/SANS Top 25: Protections against critical weaknesses
+
+13. SECURITY UPDATES & PATCHES
+
+RELEASE CYCLE
+
+- Critical Security Fixes: Deployed within 24 hours
+- High-Priority Patches: Deployed within 1 week
+- Regular Updates: Monthly security review and updates
+- Maintenance Windows: Emergency patches may occur any time
+
+NOTIFICATION
+
+- Security updates announced via email to registered customers
+- Critical vulnerabilities disclosed within 30 days of fix
+- Patch notes include security improvements
+
+14. INCIDENT RESPONSE
+
+SECURITY INCIDENTS
+
+If you suspect a security breach:
+
+1. Report Immediately: Email security@luxe.store with details
+2. Preserve Evidence: Don't modify or delete affected data
+3. Cooperate: Work with our security team to resolve
+4. Confidentiality: Details kept confidential during investigation
+
+RESPONSE PROCESS
+
+- Immediate investigation and containment
+- Impact assessment and customer notification
+- Root cause analysis and fix deployment
+- Follow-up verification and hardening
+
+15. REGULAR SECURITY REVIEWS
+
+INTERNAL REVIEWS
+
+- Quarterly: Security audit and penetration testing
+- Monthly: Code review and dependency scanning
+- Weekly: Infrastructure and network monitoring
+- Continuous: Real-time threat detection via Sentry
+
+EXTERNAL REVIEWS
+
+- Annual third-party security assessment
+- Regular compliance audits
+- Customer security questionnaires completed
+
+16. BUSINESS CONTINUITY
+
+DISASTER RECOVERY
+
+- Backup Strategy: Daily encrypted backups retained for 30 days
+- Recovery RTO: 1 hour maximum recovery time
+- Recovery RPO: 1 hour maximum data loss
+- Testing: Monthly disaster recovery drills
+
+AVAILABILITY
+
+- 99.9% Uptime SLA: Vercel infrastructure guarantees
+- Auto-Scaling: Handles traffic spikes automatically
+- Redundancy: Multiple availability zones
+- Status Page: Real-time status at status.luxe.store
+
+17. SECURITY TEAM & CONTACTS
+
+SECURITY CONTACT
+
+- Email: security@luxe.store
+- Response Time: 24 hours
+- Encryption: PGP key available on request
+
+REPORTING OPTIONS
+
+- Security vulnerabilities: security@luxe.store
+- Privacy concerns: privacy@luxe.store
+- General support: support@luxe.store
+
+18. COMMITMENT TO SECURITY
+
+LUXE is committed to:
+
+- Protecting customer data and privacy
+- Maintaining transparent security practices
+- Responding promptly to security concerns
+- Continuously improving security measures
+- Complying with applicable laws and standards
+
+Your security and trust are our highest priorities.
+
+VERSION HISTORY
+
+Date: March 30, 2026
+Version: 1.0
+Changes: Initial security policy document
+
+Document: SECURITY
+Status: Active
+Classification: Public

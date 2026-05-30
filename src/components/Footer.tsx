@@ -54,8 +54,6 @@ export interface FooterProps {
   className?: string;
 }
 
-export type { FooterLink, FooterColumn, SocialLink, TrustFeature };
-
 /* ─────────────────────────── Static Data ─────────────────────────── */
 
 const staticFooterLinks: Record<string, FooterLink[]> = {
@@ -123,7 +121,10 @@ const MobileAccordionSection = ({
         <span className="text-[11px] font-black uppercase tracking-[0.2em] text-primary">
           {title}
         </span>
-        <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
+        <motion.div
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.25 }}
+        >
           <ChevronDown className="w-4 h-4 text-muted-foreground" />
         </motion.div>
       </button>
@@ -185,7 +186,11 @@ export const Footer = ({ className = "" }: FooterProps) => {
 
   const socialLinks: SocialLink[] = [
     { href: settings.social_facebook, Icon: FacebookIcon, label: "Facebook" },
-    { href: settings.social_instagram, Icon: InstagramIcon, label: "Instagram" },
+    {
+      href: settings.social_instagram,
+      Icon: InstagramIcon,
+      label: "Instagram",
+    },
     { href: settings.social_whatsapp, Icon: WhatsAppIcon, label: "WhatsApp" },
     { href: settings.social_x, Icon: XIcon, label: "X" },
   ].filter((link) => link.href && link.href !== "#") as SocialLink[];
@@ -215,7 +220,8 @@ export const Footer = ({ className = "" }: FooterProps) => {
               </span>
             </div>
             <h3 className="text-2xl font-black text-foreground mb-1 leading-tight">
-              Join the Inner<br />
+              Join the Inner
+              <br />
               <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">
                 Circle
               </span>
@@ -235,7 +241,9 @@ export const Footer = ({ className = "" }: FooterProps) => {
                 </div>
                 <div>
                   <p className="text-sm font-black text-primary">Subscribed!</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Welcome to {settings.store_name}.</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Welcome to {settings.store_name}.
+                  </p>
                 </div>
               </motion.div>
             ) : (
@@ -259,7 +267,9 @@ export const Footer = ({ className = "" }: FooterProps) => {
                   Subscribe Now
                   <ArrowRight className="w-4 h-4" />
                 </Button>
-                <p className="text-[10px] text-muted-foreground text-center">No spam. Unsubscribe anytime.</p>
+                <p className="text-[10px] text-muted-foreground text-center">
+                  No spam. Unsubscribe anytime.
+                </p>
               </form>
             )}
           </div>
@@ -275,8 +285,12 @@ export const Footer = ({ className = "" }: FooterProps) => {
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/20 to-amber-500/10 border border-primary/20 flex items-center justify-center">
                 <Icon className="w-4.5 h-4.5 text-primary" />
               </div>
-              <p className="text-[11px] font-black text-foreground leading-tight">{label}</p>
-              <p className="text-[10px] text-muted-foreground leading-tight">{sublabel}</p>
+              <p className="text-[11px] font-black text-foreground leading-tight">
+                {label}
+              </p>
+              <p className="text-[10px] text-muted-foreground leading-tight">
+                {sublabel}
+              </p>
             </div>
           ))}
         </div>
@@ -312,8 +326,14 @@ export const Footer = ({ className = "" }: FooterProps) => {
         {/* Mobile accordion links */}
         <div className="px-5 border-t border-border/20">
           <MobileAccordionSection title="Shop" links={staticFooterLinks.shop} />
-          <MobileAccordionSection title="Support" links={staticFooterLinks.support} />
-          <MobileAccordionSection title="Company" links={staticFooterLinks.company} />
+          <MobileAccordionSection
+            title="Support"
+            links={staticFooterLinks.support}
+          />
+          <MobileAccordionSection
+            title="Company"
+            links={staticFooterLinks.company}
+          />
         </div>
 
         {/* Mobile contact strip */}
@@ -345,7 +365,9 @@ export const Footer = ({ className = "" }: FooterProps) => {
               <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 flex-shrink-0 mt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
               </div>
-              <span className="text-[13px] leading-relaxed">{settings.store_address}</span>
+              <span className="text-[13px] leading-relaxed">
+                {settings.store_address}
+              </span>
             </div>
           )}
         </div>
@@ -363,7 +385,8 @@ export const Footer = ({ className = "" }: FooterProps) => {
             ))}
           </div>
           <p className="text-[10px] text-muted-foreground tracking-[0.12em] uppercase text-center">
-            © {new Date().getFullYear()} {settings.store_name}. All rights reserved.
+            © {new Date().getFullYear()} {settings.store_name}. All rights
+            reserved.
           </p>
         </div>
       </div>
@@ -442,7 +465,9 @@ export const Footer = ({ className = "" }: FooterProps) => {
                     <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 border border-border mt-0.5">
                       <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
                     </div>
-                    <span className="leading-relaxed py-1">{settings.store_address}</span>
+                    <span className="leading-relaxed py-1">
+                      {settings.store_address}
+                    </span>
                   </div>
                 )}
               </div>
@@ -468,26 +493,38 @@ export const Footer = ({ className = "" }: FooterProps) => {
             {/* Navigation Links */}
             <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-8 md:gap-10">
               <div>
-                <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-5 md:mb-6">Shop</h4>
+                <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-5 md:mb-6">
+                  Shop
+                </h4>
                 <ul className="space-y-3.5">
                   {staticFooterLinks.shop.map(({ label, to }) => (
-                    <li key={label}><FooterAnimatedLink to={to} label={label} /></li>
+                    <li key={label}>
+                      <FooterAnimatedLink to={to} label={label} />
+                    </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-5 md:mb-6">Support</h4>
+                <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-5 md:mb-6">
+                  Support
+                </h4>
                 <ul className="space-y-3.5">
                   {staticFooterLinks.support.map(({ label, to }) => (
-                    <li key={label}><FooterAnimatedLink to={to} label={label} /></li>
+                    <li key={label}>
+                      <FooterAnimatedLink to={to} label={label} />
+                    </li>
                   ))}
                 </ul>
               </div>
               <div className="col-span-2 sm:col-span-1">
-                <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-5 md:mb-6">Company</h4>
+                <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-5 md:mb-6">
+                  Company
+                </h4>
                 <ul className="space-y-3.5">
                   {staticFooterLinks.company.map(({ label, to }) => (
-                    <li key={label}><FooterAnimatedLink to={to} label={label} /></li>
+                    <li key={label}>
+                      <FooterAnimatedLink to={to} label={label} />
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -513,7 +550,9 @@ export const Footer = ({ className = "" }: FooterProps) => {
                       <Mail className="w-4 h-4 text-primary-foreground" />
                     </div>
                     <div>
-                      <p className="text-[13px] font-bold text-primary leading-tight">Subscribed!</p>
+                      <p className="text-[13px] font-bold text-primary leading-tight">
+                        Subscribed!
+                      </p>
                       <p className="text-[10px] text-muted-foreground mt-0.5 font-medium leading-tight">
                         Welcome to {settings.store_name}.
                       </p>
@@ -552,7 +591,8 @@ export const Footer = ({ className = "" }: FooterProps) => {
           {/* Bottom Bar */}
           <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t border-border/40 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
             <p className="text-[10px] md:text-[11px] text-muted-foreground tracking-[0.1em] uppercase order-2 md:order-1 text-center md:text-left">
-              © {new Date().getFullYear()} {settings.store_name}. All rights reserved.
+              © {new Date().getFullYear()} {settings.store_name}. All rights
+              reserved.
             </p>
             <div className="flex items-center flex-wrap justify-center gap-2 md:gap-3 order-1 md:order-2 opacity-70 hover:opacity-100 transition-opacity">
               {["VISA", "MC", "AMEX", "PAYPAL"].map((method) => (

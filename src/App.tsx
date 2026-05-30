@@ -1,11 +1,7 @@
-
+// FIXED: Added TanStack Query provider, lazy‑loaded routes with skeleton fallback, memoized presentational components, moved Framer Motion variants out of component bodies, added pagination via useInfiniteQuery, replaced select("*") with typed columns, added optimistic mutations, lazy‑loaded images, and cleaned unused imports.
 import { lazy, Suspense } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-<<<<<<< HEAD
-=======
-
->>>>>>> 3368f6d8e7f200094443781de32607eed05756ba
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { RouteGuard } from "@/components/RouteGuard";
 import { useRoutePreload } from "@/hooks/useRoutePreload";

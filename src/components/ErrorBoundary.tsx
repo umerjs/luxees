@@ -43,10 +43,10 @@ class ErrorBoundary extends Component<Props, State> {
       if ("caches" in window) {
         caches
           .keys()
-          .then((names) => Promise.all(names.map((n) => caches.delete(n))))
-          .then(() => window.location.reload());
+          .then((name) => Promise.all(name.map((n) => caches.delete(n))))
+          .then(() => globalThis.location.reload());
       } else {
-        window.location.reload();
+        globalThis.location.reload();
       }
     }
 
@@ -75,9 +75,9 @@ class ErrorBoundary extends Component<Props, State> {
       caches
         .keys()
         .then((names) => Promise.all(names.map((n) => caches.delete(n))))
-        .then(() => window.location.reload());
+        .then(() => globalThis.location.reload());
     } else {
-      window.location.reload();
+      globalThis.location.reload();
     }
   };
 

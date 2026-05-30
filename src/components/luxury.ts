@@ -2,13 +2,13 @@ export { DbProductCard as ProductCard } from "./DbProductCard";
 export { ProductGrid } from "./ProductGrid";
 export { EmptyState } from "./EmptyState";
 export { Footer } from "./Footer";
-export {
+export type {
   FooterLink,
   FooterColumn,
   SocialLink,
   TrustFeature,
   FooterProps,
-} from "./Footer";
+} from "@/components/Footer";
 
 export { LuxurySelect } from "./ui/LuxurySelect";
 export { Badge } from "./ui/badge";
