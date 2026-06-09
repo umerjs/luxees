@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
 import { localStorage, STORAGE_KEYS } from "@/lib/storage";
 import { checkoutSchema, CheckoutFormData } from "@/lib/validation/checkout";
+import { normalizePhoneNumber, getOperatorFromNumber, type Operator } from "@/lib/phone";
 import {
   trackBeginCheckout,
   formatProduct,
@@ -61,6 +62,10 @@ export const useCheckout = () => {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileEmail, setProfileEmail] = useState("");
   const [profilePhone, setProfilePhone] = useState("");
+  const [detectedOperator, setDetectedOperator] = useState<Operator | null>(null);
+  const [selectedOperator, setSelectedOperator] = useState<Operator | null>(null);
+  const [operatorVerified, setOperatorVerified] = useState(false);
+  const [operatorError, setOperatorError] = useState<string | null>(null);
 
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -78,7 +83,39 @@ export const useCheckout = () => {
     },
   });
 
-  const { reset, handleSubmit, getValues } = form;
+  const { reset, handleSubmit, getValues, watch } = form;
+
+  const phoneValue = watch("phone");
+
+  useEffect(() => {
+    setSelectedOperator(null);
+    setOperatorVerified(false);
+    setOperatorError(null);
+
+    if (!phoneValue) {
+      setDetectedOperator(null);
+      return;
+    }
+
+    const normalized = normalizePhoneNumber(phoneValue);
+    if (normalized) {
+      const operator = getOperatorFromNumber(normalized);
+      setDetectedOperator(operator);
+    } else {
+      setDetectedOperator(null);
+    }
+  }, [phoneValue]);
+
+  const handleOperatorSelect = (op: Operator) => {
+    setSelectedOperator(op);
+    setOperatorError(null);
+    if (op === detectedOperator) {
+      setOperatorVerified(true);
+    } else {
+      setOperatorVerified(false);
+      setOperatorError("Verification failed. Please select the correct network for this number.");
+    }
+  };
 
   // Fetch shipping methods
   const shippingQuery = useQuery({
@@ -315,6 +352,12 @@ export const useCheckout = () => {
       return;
     }
 
+    if (!operatorVerified) {
+      toast.error("Please verify your phone number's network operator before proceeding.");
+      setProcessing(false);
+      return;
+    }
+
     const formData = getValues();
 
     try {
@@ -387,6 +430,12 @@ export const useCheckout = () => {
       },
     )();
     if (!isValid) {
+      setProcessing(false);
+      return;
+    }
+
+    if (!operatorVerified) {
+      toast.error("Please verify your phone number's network operator before proceeding.");
       setProcessing(false);
       return;
     }
@@ -475,5 +524,10 @@ export const useCheckout = () => {
     selectedAddressId,
     handleSelectAddress,
     profileLoading,
+    detectedOperator,
+    selectedOperator,
+    operatorVerified,
+    operatorError,
+    handleOperatorSelect,
   };
 };

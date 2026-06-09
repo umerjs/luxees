@@ -41,6 +41,11 @@ const Checkout = () => {
     selectedAddressId,
     handleSelectAddress,
     profileLoading,
+    detectedOperator,
+    selectedOperator,
+    operatorVerified,
+    operatorError,
+    handleOperatorSelect,
   } = useCheckout();
 
   const {
@@ -125,7 +130,15 @@ const Checkout = () => {
               </div>
 
               <div className="bg-background p-5 md:p-8 rounded-2xl md:rounded-[32px] border border-border shadow-sm space-y-6 md:space-y-8">
-                <ContactInformation register={register} errors={errors} />
+                <ContactInformation
+                  register={register}
+                  errors={errors}
+                  detectedOperator={detectedOperator}
+                  selectedOperator={selectedOperator}
+                  operatorVerified={operatorVerified}
+                  operatorError={operatorError}
+                  onOperatorSelect={handleOperatorSelect}
+                />
                 <div className="h-px bg-secondary" />
                 <ShippingAddress
                   register={register}

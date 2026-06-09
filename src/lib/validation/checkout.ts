@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const pakistanPhoneRegex = /^(\+92|0)?[0-9]{10,11}$/;
+const pakistanPhoneRegex = /^(?:\+92|92|0)(3[0-9]{9})$/;
 
 export const checkoutSchema = z.object({
     email: z.email("Invalid email address"),
