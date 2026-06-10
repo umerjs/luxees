@@ -1,4 +1,4 @@
-import { AbilityBuilder, PureAbility } from "@casl/ability";
+import { Ability, AbilityBuilder } from "@casl/ability";
 
 export type Actions = "manage" | "create" | "read" | "update" | "delete";
 export type Subjects =
@@ -15,10 +15,10 @@ export type Subjects =
   | "Content"
   | "all";
 
-export type AppAbility = PureAbility<[Actions, Subjects]>;
+export type AppAbility = Ability<[Actions, Subjects]>;
 
 export const defineAbilitiesFor = (role: string): AppAbility => {
-  const { can, build } = new AbilityBuilder<AppAbility>(PureAbility);
+  const { can, build } = new AbilityBuilder<AppAbility>(Ability);
 
   switch (role) {
     case "admin":

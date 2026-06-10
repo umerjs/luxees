@@ -349,7 +349,6 @@ const AdminOrders = () => {
                     align="start"
                   >
                     <Calendar
-                      initialFocus
                       mode="range"
                       defaultMonth={date?.from}
                       selected={date}

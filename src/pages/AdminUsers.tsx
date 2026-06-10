@@ -306,7 +306,6 @@ const AdminUsers = () => {
                     align="end"
                   >
                     <Calendar
-                      initialFocus
                       mode="range"
                       selected={date}
                       onSelect={setDate}
