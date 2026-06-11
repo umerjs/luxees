@@ -102,8 +102,8 @@ const AdminJobApplications = () => {
       URL.revokeObjectURL(url);
 
       toast.success("Resume downloaded");
-    } catch (error: any) {
-      toast.error("Failed to download resume: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to download resume: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 
@@ -159,9 +159,9 @@ const AdminJobApplications = () => {
       setHireDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Hiring error:", error);
-      toast.error("Failed to hire applicant: " + error.message);
+      toast.error("Failed to hire applicant: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setIsHiring(false);
     }

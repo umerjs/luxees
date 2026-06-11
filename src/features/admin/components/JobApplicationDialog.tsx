@@ -187,9 +187,9 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
       toast.success("Application submitted successfully! We'll be in touch soon.");
       resetForm();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Application submission error:', error);
-      toast.error(error.message || "Failed to submit application. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Failed to submit application. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

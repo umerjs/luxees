@@ -165,9 +165,9 @@ const AdminAdvertisements = () => {
       toast("Success", {
         description: "Image uploaded successfully",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Upload failed", {
-        description: error.message,
+        description: error instanceof Error ? error.message : "Could not upload image",
       });
     } finally {
       setUploading(false);

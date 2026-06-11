@@ -13,7 +13,7 @@ const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@
 // Primitive validators
 export const uuidSchema = z.string().regex(UUID_REGEX, { error: 'Invalid UUID format' });
 export const positiveIntSchema = z.number().int().positive({ error: 'Must be a positive integer' });
-export const emailSchema = z.email('Invalid email address').max(255);
+export const emailSchema = z.string().email('Invalid email address').max(255);
 export const phoneSchema = z.string().min(10).max(20).optional();
 
 // Password validation with strength requirements

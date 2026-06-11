@@ -180,7 +180,7 @@ const WarehouseDashboard = () => {
           assigned_at: new Date().toISOString(),
           status: "pending_pickup",
           delivery_user_id: "",
-        } as any);
+        });
 
       if (assignError) {
         await supabase

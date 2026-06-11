@@ -79,9 +79,21 @@ export default function AdminReviews() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
-  const [reviewToReject, setReviewToReject] = useState<string | null>(null);
-  const queryClient = useQueryClient();
+  const [reviewToReject, setReviewToReject] = useState<string | null>(null);
 
+  interface AdminReview {
+    id: string;
+    product_id: string;
+    user_id: string;
+    rating: number;
+    review_text: string | null;
+    created_at: string;
+    updated_at: string;
+    products: { name: string } | null;
+    profiles: { full_name: string | null; email: string } | null;
+  }
+
+  const queryClient = useQueryClient();
   const { data: reviews, isLoading } = useQuery({
     queryKey: ["admin-reviews", searchQuery, ratingFilter, statusFilter],
     queryFn: async () => {
@@ -102,7 +114,7 @@ export default function AdminReviews() {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data as any[];
+      return data as AdminReview[];
     },
   });
 

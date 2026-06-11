@@ -138,8 +138,8 @@ const AdminSale = () => {
 
       setSettings({ ...settings, ...updates });
       toast.success("Settings updated");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update settings");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update settings");
     }
   };
 
@@ -156,8 +156,8 @@ const AdminSale = () => {
         p.id === productId ? { ...p, stripe_enabled: enabled } : p
       ));
       toast.success(`Stripe ${enabled ? 'enabled' : 'disabled'} for product`);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update product");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update product");
     }
   };
 
@@ -210,8 +210,8 @@ const AdminSale = () => {
       setBanners(banners.filter(b => b.id !== selectedBanner.id));
       toast.success("Banner deleted");
       setShowDeleteDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete banner");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to delete banner");
     }
   };
 
@@ -238,8 +238,8 @@ const AdminSale = () => {
 
       setShowBannerDialog(false);
       fetchData();
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save banner");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to save banner");
     }
   };
 

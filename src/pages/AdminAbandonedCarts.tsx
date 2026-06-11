@@ -18,6 +18,14 @@ import {
 } from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
 
+interface CartSnapshotItem {
+  price: number;
+  quantity: number;
+  product_name?: string;
+  size?: string;
+  color?: string;
+}
+
 const AdminAbandonedCarts = () => {
   const navigate = useNavigate();
   // Fetch abandoned cart emails
@@ -151,7 +159,7 @@ const AdminAbandonedCarts = () => {
             ) : abandonedCarts && abandonedCarts.length > 0 ? (
               <div className="space-y-4">
                 {abandonedCarts.map((cart) => {
-                  const items = (cart.cart_items_snapshot as any[]) || [];
+                  const items = (cart.cart_items_snapshot as CartSnapshotItem[]) || [];
                   const totalValue = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
                   return (

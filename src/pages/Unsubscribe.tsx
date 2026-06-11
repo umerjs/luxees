@@ -32,9 +32,9 @@ const Unsubscribe = () => {
       toast.success(
         data.message || "Successfully unsubscribed from newsletter.",
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Unsubscribe error:", error);
-      toast.error(error.message || "Failed to unsubscribe. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Failed to unsubscribe. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

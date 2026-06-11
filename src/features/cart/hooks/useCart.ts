@@ -131,13 +131,13 @@ export const useCart = () => {
       supabase
         .from("products")
         .select("id, name, price, image_url, category")
-        .in("id", productIds) as any,
+        .in("id", productIds),
       variantIds.length > 0
         ? supabase
             .from("product_variants")
             .select("id, size, color, price_adjustment")
             .in("id", variantIds)
-        : Promise.resolve({ data: [] } as any),
+        : Promise.resolve<{ data: { id: string; size: string | null; color: string | null; price_adjustment: number | null }[]; error: null }>({ data: [], error: null }),
     ]);
 
     const products = productsResult.data || [];

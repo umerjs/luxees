@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import type { User } from "@supabase/supabase-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
@@ -25,7 +26,7 @@ import { cn } from "@/shared/lib/utils";
 
 const AccountSettings = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("identity");
 
@@ -136,8 +137,8 @@ const AccountSettings = () => {
       setPendingEmail(newEmail);
       setNeedsEmailVerification(true);
       toast.success("A verification code has been dispatched to your new email");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update email");
     }
     setSavingEmail(false);
   };
@@ -166,7 +167,7 @@ const AccountSettings = () => {
       setPendingEmail("");
       const { data: { user: updatedUser } } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Invalid verification code. Please request a new one if needed.");
     }
   };
@@ -194,8 +195,8 @@ const AccountSettings = () => {
       setPendingPhone(newPhone);
       setNeedsPhoneVerification(true);
       toast.success("SMS verification code has been sent");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update phone");
     }
     setSavingPhone(false);
   };
@@ -232,7 +233,7 @@ const AccountSettings = () => {
       setPendingPhone("");
       const { data: { user: updatedUser } } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Verification failed. Please check the code and try again.");
     }
   };
@@ -244,8 +245,8 @@ const AccountSettings = () => {
       if (error) throw error;
       toast.success("A fresh verification code has been sent");
       setEmailResendCooldown(60);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to resend code");
     }
   };
 
@@ -256,8 +257,8 @@ const AccountSettings = () => {
       if (error) throw error;
       toast.success("A new SMS code has been dispatched");
       setPhoneResendCooldown(60);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to resend SMS");
     }
   };
 
@@ -289,8 +290,8 @@ const AccountSettings = () => {
       if (error) throw error;
       setIsSubscribedToNewsletter(subscribe);
       toast.success(subscribe ? "Subscription activated! Welcome to Luxee news" : "You have been unsubscribed from our newsletter");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to update subscription");
     }
   };
 

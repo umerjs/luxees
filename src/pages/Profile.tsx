@@ -243,9 +243,9 @@ export default function Profile() {
       toast.success("Profile updated successfully");
       setEditingSection(null);
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error updating profile:", error);
-      toast.error(error.message || "Failed to save changes");
+      toast.error(error instanceof Error ? error.message : "Failed to save changes");
       return false;
     } finally {
       setSaving(false);

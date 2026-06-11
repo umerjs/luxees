@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { supabase } from "@/shared/lib/supabase/client";
+import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { ScrollArea } from "@/shared/ui/scroll-area";
@@ -32,8 +32,8 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     useEffect(() => {
         // Fetch initial messages
         const fetchMessages = async () => {
-            const { data, error } = await (supabase
-                .from('order_chat_messages' as any) as any)
+            const { data, error } = await supabase
+                .from('order_chat_messages')
                 .select('*')
                 .eq('order_id', orderId)
                 .order('created_at', { ascending: true });
@@ -42,7 +42,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
                 console.error("Error fetching messages:", error);
                 toast.error("Failed to load messages");
             } else {
-                setMessages((data as any) || []);
+                setMessages(data as Message[] || []);
             }
             setLoading(false);
         };
@@ -66,8 +66,8 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
                     // If we receive a message while chat is open, mark it as read
                     if (newMsg.sender_id !== currentUserId) {
                         supabase
-                            .from('order_chat_messages' as any)
-                            .update({ is_read: true } as any)
+                            .from('order_chat_messages')
+                            .update({ is_read: true })
                             .eq('id', newMsg.id)
                             .then();
                     }
@@ -78,8 +78,8 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
         // Mark existing messages as read
         const markAsRead = async () => {
             const { error } = await supabase
-                .from('order_chat_messages' as any)
-                .update({ is_read: true } as any)
+                .from('order_chat_messages')
+                .update({ is_read: true })
                 .eq('order_id', orderId)
                 .neq('sender_id', currentUserId)
                 .eq('is_read', false);
@@ -108,8 +108,8 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
         const messageContent = newMessage.trim();
         setNewMessage("");
 
-        const { error } = await (supabase
-            .from('order_chat_messages' as any) as any)
+        const { error } = await supabase
+            .from('order_chat_messages')
             .insert({
                 order_id: orderId,
                 sender_id: currentUserId,

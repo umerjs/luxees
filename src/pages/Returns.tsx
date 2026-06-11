@@ -48,6 +48,28 @@ import { Link } from "react-router-dom";
 import { useReturns } from "@/features/orders/hooks/useReturns";
 import { Checkbox } from "@/shared/ui/checkbox";
 
+interface OrderItem {
+  id: string;
+  product_name: string;
+  quantity: number;
+  size?: string;
+  color?: string;
+  price: number;
+}
+
+interface Order {
+  id: string;
+  order_number: string;
+  status: string;
+  created_at: string;
+  total_amount: number;
+  subtotal: number;
+  tax_amount: number;
+  discount_amount: number;
+  shipping_cost: number;
+  order_items: OrderItem[];
+}
+
 const Returns = () => {
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [formStep, setFormStep] = useState(1);
@@ -63,7 +85,7 @@ const Returns = () => {
     description: "",
   });
 
-  const [foundOrder, setFoundOrder] = useState<any>(null);
+  const [foundOrder, setFoundOrder] = useState<Order | null>(null);
   const [selectedItems, setSelectedItems] = useState<Record<string, number>>(
     {},
   );
@@ -355,7 +377,7 @@ const Returns = () => {
                         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                           Eligible Items
                         </p>
-                        {foundOrder?.order_items?.map((item: any) => (
+                        {foundOrder?.order_items?.map((item) => (
                           <div
                             key={item.id}
                             className="flex gap-4 p-3 rounded-xl border bg-muted/30 hover:bg-muted/50 transition-colors"

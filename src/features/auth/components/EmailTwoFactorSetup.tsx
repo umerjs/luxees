@@ -54,7 +54,7 @@ export function EmailTwoFactorSetup() {
 
       if (errorMessage) throw new Error(errorMessage);
       setIs2FAEnabled(!!data?.enabled);
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error("Error checking 2FA status", error);
       toast.error("Failed to check security status");
     } finally {
@@ -98,9 +98,9 @@ export function EmailTwoFactorSetup() {
       setVerificationStep(true);
       setCountdown(60);
       toast.success("Verification code sent to your email");
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error("Error enabling 2FA", error);
-      toast.error(error.message || "Failed to send verification code");
+      toast.error(error instanceof Error ? error.message : "Failed to send verification code");
     } finally {
       setLoading(false);
     }
@@ -143,9 +143,9 @@ export function EmailTwoFactorSetup() {
       setVerificationStep(false);
       setVerificationCode("");
       toast.success("Two-factor authentication enabled!");
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error("Error verifying 2FA code", error);
-      toast.error(error.message || "Failed to verify code");
+      toast.error(error instanceof Error ? error.message : "Failed to verify code");
     } finally {
       setLoading(false);
     }
@@ -177,7 +177,7 @@ export function EmailTwoFactorSetup() {
 
       setIs2FAEnabled(false);
       toast.success("2FA has been disabled");
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error("Error disabling 2FA", error);
       toast.error("Failed to disable 2FA");
     } finally {

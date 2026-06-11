@@ -253,7 +253,7 @@ export function ProductRecommendations({
               .in("id", trendingIds)
               .gt("stock", 0)
             if (!error && data && data.length >= 3) {
-              return trendingIds.map((id) => data.find((p) => p.id === id)).filter(Boolean) as any[]
+              return trendingIds.map((id) => data.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => p != null)
             }
           }
           const { data, error } = await supabase

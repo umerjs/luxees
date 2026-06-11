@@ -3,7 +3,7 @@ import AdminLayout from "@/app/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/shared/lib/supabase/client";
+import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
@@ -195,7 +195,7 @@ const AdminReturns = () => {
 
       // Atomically complete return and restock inventory
       const { error: rpcError } = await supabase.rpc(
-        "complete_return_and_restock" as any,
+        "complete_return_and_restock",
         {
           p_return_id: returnId,
           p_admin_id: userData.user.id,

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/shared/lib/supabase/client";
+import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 
 export interface AdminUser {
   id: string;
@@ -26,7 +26,7 @@ export function useAdminUsers(
   pageSize = 20,
   filters: {
     search?: string;
-  } = {}
+  } = {},
 ) {
   return useQuery({
     queryKey: ["admin", "users", { page, pageSize, ...filters }],
@@ -37,10 +37,12 @@ export function useAdminUsers(
       let userIds: string[] | null = null;
 
       if (filters.search) {
-        const { data: searchResult, error: searchError } = await supabase
-          .rpc("search_users_by_email" as any, { search_term: filters.search });
+        const { data: searchResult, error: searchError } = await supabase.rpc(
+          "search_users_by_email",
+          { search_term: filters.search },
+        );
         if (searchError) throw searchError;
-        userIds = ((searchResult || []) as { id: string }[]).map(r => r.id);
+        userIds = ((searchResult || []) as { id: string }[]).map((r) => r.id);
         if (userIds.length === 0) {
           return {
             items: [] as AdminUser[],
@@ -62,7 +64,7 @@ export function useAdminUsers(
         query = query.in("id", userIds);
       } else if (filters.search) {
         query = query.or(
-          `full_name.ilike.%${filters.search}%,email.ilike.%${filters.search}%`
+          `full_name.ilike.%${filters.search}%,email.ilike.%${filters.search}%`,
         );
       }
 

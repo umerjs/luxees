@@ -13,7 +13,7 @@ import {
   AlertCircle,
   MessageCircle,
 } from "lucide-react";
-import { supabase } from "@/shared/lib/supabase/client";
+import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import {
@@ -192,7 +192,7 @@ const TrackOrder = () => {
       // Fetch unread count if user is logged in
       if (user) {
         const { data: unreadData, error: unreadError } = await supabase
-          .from("order_chat_messages" as any)
+          .from("order_chat_messages")
           .select("id")
           .eq("order_id", order.id)
           .eq("is_read", false)
