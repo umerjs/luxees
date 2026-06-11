@@ -18,7 +18,8 @@ const Blog = () => {
         .select("*")
         .eq("published", true)
         .order("published_at", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (error) throw error;
       return data;

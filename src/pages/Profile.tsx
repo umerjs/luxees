@@ -151,7 +151,8 @@ export default function Profile() {
       `,
       )
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(50);
 
     if (error) {
       console.error("Error fetching orders:", error);

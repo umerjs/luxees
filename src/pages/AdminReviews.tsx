@@ -100,7 +100,8 @@ export default function AdminReviews() {
       let query = supabase
         .from("reviews")
         .select("*, products(name), profiles(full_name, email)")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (searchQuery) {
         query = query.or(

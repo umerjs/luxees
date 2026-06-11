@@ -97,14 +97,9 @@ export function StoreSettings() {
         { key: 'store_address', value: storeInfo.store_address },
       ];
 
-      for (const update of updates) {
-        const { error } = await supabase
-          .from("store_settings")
-          .update({ value: update.value })
-          .eq("key", update.key);
+      const { error } = await supabase.from("store_settings").upsert(updates, { onConflict: "key" });
 
-        if (error) throw error;
-      }
+      if (error) throw error;
 
       await refreshSettings();
       toast.success("Store settings updated successfully");

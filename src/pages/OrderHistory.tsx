@@ -78,7 +78,8 @@ const OrderHistory = () => {
         `,
         )
         .eq("user_id", userId)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (queryError) throw queryError;
       return data as Order[];

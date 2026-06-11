@@ -60,7 +60,8 @@ const AdminJobApplications = () => {
           *,
           job_posting:job_postings(title, department)
         `)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
       return (data || []) as unknown as JobApplication[];

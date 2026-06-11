@@ -49,7 +49,8 @@ const AdminJobPostings = () => {
       const { data, error } = await supabase
         .from("job_postings")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
       return data;

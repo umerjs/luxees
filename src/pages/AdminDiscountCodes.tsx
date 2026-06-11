@@ -128,7 +128,8 @@ const AdminDiscountCodes = () => {
       const { data, error } = await supabase
         .from("discount_codes")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       const codes = (data || []) as DiscountCode[];

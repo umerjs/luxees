@@ -73,7 +73,8 @@ const ProductManagerDashboard = () => {
         .select(
           "id, name, category, price, sale_price, stock, image_url, is_featured",
         )
-        .order("name");
+        .order("name")
+        .limit(500);
 
       if (error) throw error;
       setProducts(

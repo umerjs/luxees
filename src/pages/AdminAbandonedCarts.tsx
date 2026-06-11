@@ -35,24 +35,25 @@ const AdminAbandonedCarts = () => {
       const { data, error } = await supabase
         .from("abandoned_cart_emails")
         .select("*")
-        .order("email_sent_at", { ascending: false });
+        .order("email_sent_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
 
-      // Fetch profiles for each abandoned cart
-      const enrichedData = await Promise.all(
-        data.map(async (cart) => {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("email, full_name")
-            .eq("id", cart.user_id)
-            .single();
+      const userIds = [...new Set(data.map((cart) => cart.user_id).filter(Boolean))];
+      let profileMap = new Map<string, { email: string; full_name: string }>();
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, email, full_name")
+          .in("id", userIds);
+        profileMap = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+      }
 
-          return { ...cart, profile };
-        })
-      );
-
-      return enrichedData;
+      return data.map((cart) => ({
+        ...cart,
+        profile: cart.user_id ? profileMap.get(cart.user_id) : undefined,
+      }));
     },
   });
 

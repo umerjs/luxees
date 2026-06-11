@@ -52,7 +52,8 @@ const Products = () => {
         .from("categories")
         .select("name, slug")
         .eq("active", true)
-        .order("name");
+        .order("name")
+        .limit(200);
 
       if (error) throw error;
       return data || [];

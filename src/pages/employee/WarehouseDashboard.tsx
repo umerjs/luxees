@@ -54,7 +54,8 @@ const WarehouseDashboard = () => {
           .from("orders")
           .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
           .in("status", ["paid", "processing"])
-          .order("created_at", { ascending: true }),
+          .order("created_at", { ascending: true })
+          .limit(500),
         supabase
           .from("products")
           .select("*", { count: "exact", head: true })
@@ -88,7 +89,8 @@ const WarehouseDashboard = () => {
           .from("orders")
           .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
           .in("status", ["paid", "processing"])
-          .order("created_at", { ascending: true }),
+          .order("created_at", { ascending: true })
+          .limit(500),
         supabase
           .from("orders")
           .select("*", { count: "exact", head: true })

@@ -152,7 +152,8 @@ export default function AdminFAQ() {
       const { data, error } = await supabase
         .from("faq_categories")
         .select("*")
-        .order("sort_order", { ascending: true });
+        .order("sort_order", { ascending: true })
+        .limit(200);
       if (error) throw error;
       return data as FAQCategory[];
     },
@@ -164,7 +165,8 @@ export default function AdminFAQ() {
       const { data, error } = await supabase
         .from("faq_items")
         .select("*")
-        .order("sort_order", { ascending: true });
+        .order("sort_order", { ascending: true })
+        .limit(500);
       if (error) throw error;
       return data as FAQItem[];
     },

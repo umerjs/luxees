@@ -61,14 +61,14 @@ export const useAdminDashboardStats = () => {
                 categoryProductsRes,
                 newCustomersRes,
             ] = await Promise.all([
-                supabase.from("orders").select("total_amount, created_at, status"),
+                supabase.from("orders").select("total_amount, created_at, status").not("status", "in", '("cancelled","refunded")').limit(5000),
                 supabase.from("products").select("*", { count: "exact", head: true }),
                 supabase.from("profiles").select("*", { count: "exact", head: true }),
                 supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 10),
                 supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
                 supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
                 supabase.from("products").select("id, name, stock, price, category").order("stock", { ascending: true }).limit(5),
-                supabase.from("products").select("category"),
+                supabase.from("products").select("category").limit(5000),
                 supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", todayISO),
             ]);
 
@@ -84,9 +84,7 @@ export const useAdminDashboardStats = () => {
             if (newCustomersRes.error) errors.push(`new_customers: ${newCustomersRes.error.message}`);
             if (errors.length > 0) throw new Error("Dashboard query errors: " + errors.join("; "));
 
-            const validOrders = (allOrdersRes.data || []).filter(
-                o => o.status !== "cancelled" && o.status !== "refunded"
-            );
+            const validOrders = allOrdersRes.data || [];
             const totalOrders = validOrders.length;
             let totalRevenue = 0;
             let todayRevenue = 0;

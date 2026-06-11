@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 export interface AdminOrderUpdate {
   id: string;
@@ -14,7 +14,7 @@ export interface AdminOrderUpdate {
 }
 
 export const useAdminOrderTracking = (isAdmin: boolean) => {
-  const seenIdsRef = useRef<Set<string>>(new Set());
+  const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: ['admin-order-tracking'],
@@ -34,22 +34,45 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
     },
     enabled: isAdmin,
     staleTime: 10_000,
-    refetchInterval: 10_000,
   });
 
   useEffect(() => {
-    if (!query.data || query.data.length === 0) return;
-    
-    // Compare new data with all previously seen IDs to trigger toasts
-    query.data.forEach(order => {
-      if (!seenIdsRef.current.has(order.id)) {
-        seenIdsRef.current.add(order.id);
-        toast('🛒 New Order Received', {
-          description: `Order ${order.order_number} - $${(order.total_amount || 0).toFixed(2)}`,
-        });
-      }
-    });
-  }, [query.data]);
+    if (!isAdmin) return;
+
+    const channel = supabase
+      .channel("admin-order-tracking-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "orders",
+        },
+        (payload) => {
+          const newOrder = payload.new as Record<string, unknown>;
+          toast('🛒 New Order Received', {
+            description: `Order ${newOrder.order_number} - $${(Number(newOrder.total_amount) || 0).toFixed(2)}`,
+          });
+          queryClient.invalidateQueries({ queryKey: ["admin-order-tracking"] });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "orders",
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["admin-order-tracking"] });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [isAdmin, queryClient]);
 
   return { recentOrders: query.data || [] };
 };

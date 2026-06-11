@@ -106,7 +106,8 @@ const AdminSale = () => {
       const { data: bannersData } = await supabase
         .from("sale_banners")
         .select("*")
-        .order("position", { ascending: true });
+        .order("position", { ascending: true })
+        .limit(200);
 
       setBanners(bannersData || []);
 
@@ -114,7 +115,8 @@ const AdminSale = () => {
       const { data: productsData } = await supabase
         .from("products")
         .select("id, name, price, sale_price, image_url, stripe_enabled")
-        .order("name", { ascending: true });
+        .order("name", { ascending: true })
+        .limit(500);
 
       setProducts(productsData || []);
     } catch (error) {

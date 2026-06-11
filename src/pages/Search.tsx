@@ -110,7 +110,8 @@ const Search = () => {
         .select("*")
         .or(
           `name.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%`,
-        );
+        )
+        .limit(100);
 
       if (error) throw error;
       if (products) {

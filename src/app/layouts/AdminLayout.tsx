@@ -43,7 +43,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { logger } from "@/shared/lib/logger";
 import { AdminCommandPalette } from "@/features/admin/components/AdminCommandPalette";
 import ErrorBoundary from "@/app/providers/ErrorBoundary";
@@ -399,6 +399,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     document.documentElement.classList.contains("dark"),
   );
 
+  const queryClient = useQueryClient();
   const { data: activeOrdersCount = 0 } = useQuery({
     queryKey: ["admin-active-orders-count"],
     queryFn: async () => {
@@ -409,9 +410,29 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       if (error) throw error;
       return count || 0;
     },
-    refetchInterval: 30000,
     staleTime: 15000,
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("admin-active-orders-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "orders",
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["admin-active-orders-count"] });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   useEffect(() => {
     const getAdminEmail = async () => {

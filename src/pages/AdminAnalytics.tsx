@@ -63,7 +63,8 @@ const AdminAnalytics = () => {
         .from("orders")
         .select("*")
         .gte("created_at", startDate)
-        .lt("created_at", endDate);
+        .lt("created_at", endDate)
+        .limit(5000);
 
       if (ordersError) throw ordersError;
 
@@ -77,7 +78,8 @@ const AdminAnalytics = () => {
       // Get products
       const { data: products, error: productsError } = await supabase
         .from("products")
-        .select("*, categories(name)");
+        .select("*, categories(name)")
+        .limit(5000);
 
       if (productsError) throw productsError;
 
@@ -86,7 +88,8 @@ const AdminAnalytics = () => {
         .from("order_items")
         .select("product_name, quantity, price")
         .gte("created_at", startDate)
-        .lt("created_at", endDate);
+        .lt("created_at", endDate)
+        .limit(5000);
 
       if (itemsError) throw itemsError;
 
@@ -166,7 +169,8 @@ const AdminAnalytics = () => {
         .from("orders")
         .select("total_amount")
         .gte("created_at", previousStart.toISOString())
-        .lt("created_at", previousEnd.toISOString());
+        .lt("created_at", previousEnd.toISOString())
+        .limit(5000);
 
       const previousRevenue = previousOrders?.reduce((sum, o) => sum + o.total_amount, 0) || 0;
       const revenueGrowth = previousRevenue > 0

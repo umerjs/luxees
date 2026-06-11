@@ -72,7 +72,8 @@ export default function AdminMessages() {
       let query = supabase
         .from("contact_messages")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (statusFilter !== "all") {
         query = query.eq("status", statusFilter);

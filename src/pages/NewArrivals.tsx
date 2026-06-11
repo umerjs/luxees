@@ -32,7 +32,8 @@ const NewArrivals = () => {
           .from("products")
           .select("*")
           .eq("is_new_arrival", true)
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: false })
+          .limit(50);
 
         if (error) throw error;
 
