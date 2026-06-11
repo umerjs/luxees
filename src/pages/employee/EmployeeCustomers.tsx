@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Card, CardContent } from "@/shared/ui/card";
-import { Input } from "@/shared/ui/input";
 import { Badge } from "@/shared/ui/badge";
 import {
   Table,
@@ -22,7 +22,6 @@ import { Users, Eye, Loader2, ShoppingBag } from "lucide-react";
 import { formatCurrency } from "@/shared/lib/utils";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
-import { toast } from "sonner";
 
 interface Profile {
   id: string;
@@ -43,15 +42,12 @@ interface CustomerOrder {
 }
 
 const EmployeeCustomers = () => {
-  const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<Profile | null>(null);
-  const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
-  const [loadingOrders, setLoadingOrders] = useState(false);
 
-  const fetchProfiles = useCallback(async () => {
-    try {
+  const { data: profiles = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["employee", "customers"],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, email, full_name, phone, city, country, created_at")
@@ -59,37 +55,29 @@ const EmployeeCustomers = () => {
         .limit(200);
 
       if (error) throw error;
-      setProfiles(data || []);
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unknown error";
-      toast.error("Failed to load customers: " + message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return (data || []) as Profile[];
+    },
+  });
 
-  useEffect(() => {
-    fetchProfiles();
-  }, [fetchProfiles]);
-
-  const handleViewCustomer = async (profile: Profile) => {
-    setSelectedCustomer(profile);
-    setLoadingOrders(true);
-    try {
+  const { data: customerOrders = [], isLoading: loadingOrders } = useQuery({
+    queryKey: ["customer-orders", selectedCustomer?.id],
+    queryFn: async () => {
+      if (!selectedCustomer?.id) return [];
       const { data, error } = await supabase
         .from("orders")
         .select("id, order_number, status, total_amount, created_at")
-        .eq("user_id", profile.id)
+        .eq("user_id", selectedCustomer.id)
         .order("created_at", { ascending: false })
         .limit(10);
 
       if (error) throw error;
-      setCustomerOrders(data || []);
-    } catch {
-      toast.error("Failed to load customer orders");
-    } finally {
-      setLoadingOrders(false);
-    }
+      return (data || []) as CustomerOrder[];
+    },
+    enabled: !!selectedCustomer?.id,
+  });
+
+  const handleViewCustomer = (profile: Profile) => {
+    setSelectedCustomer(profile);
   };
 
   const filteredProfiles = profiles.filter((p) => {
@@ -102,7 +90,16 @@ const EmployeeCustomers = () => {
     );
   });
 
-  if (loading) {
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center p-16 text-center">
+        <p className="text-destructive font-medium mb-4">Failed to load customers</p>
+        <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+      </div>
+    );
+  }
+
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center p-16">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { useCart } from "@/app/providers/CartContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
 import {
   checkoutSchema,
@@ -52,6 +53,7 @@ interface ShippingMethod {
 export const useCheckout = () => {
   const navigate = useNavigate();
   const { cartItems, loading: cartLoading } = useCart();
+  const { user } = useAuth();
   const [processing, setProcessing] = useState(false);
   const [appliedDiscount, setAppliedDiscount] = useState<
     | {
@@ -229,7 +231,7 @@ export const useCheckout = () => {
 
   // Auto-fill user data — fetch ALL saved addresses
   const profileQuery = useQuery({
-    queryKey: ["checkout-profile"],
+    queryKey: ["checkout-profile", user?.id],
     queryFn: async () => {
       const {
         data: { session },
