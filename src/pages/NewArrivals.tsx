@@ -8,7 +8,6 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
 import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
 import { toast } from "sonner";
-import { logger } from "@/shared/lib/logger";
 import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
 import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 import { logger } from "@/shared/lib/logger";

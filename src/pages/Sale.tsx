@@ -4,7 +4,6 @@ import { Footer } from "@/app/components/Footer";
 import { supabase } from "@/shared/lib/supabase/client";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
 import { useCart } from "@/features/cart/hooks/useCart";
-import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { motion } from "framer-motion";
 import {
@@ -26,7 +25,6 @@ import {
 import { Button } from "@/shared/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { logger } from "@/shared/lib/logger";
 import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
 import { formatCurrency } from "@/shared/lib/utils";
 import { logger } from "@/shared/lib/logger";

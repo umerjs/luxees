@@ -16,11 +16,9 @@ import {
 import { Loader2, MapPin, Home, Globe, Building2, Mail, ArrowRight, Sparkles } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
-import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
 import { z } from "zod";
-import { logger } from "@/shared/lib/logger";
 
 const addressSchema = z.object({
   fullName: z.string().min(2, "Full name is required"),

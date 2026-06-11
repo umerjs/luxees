@@ -15,15 +15,12 @@ import {
 } from "lucide-react";
 import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
-import { logger } from "@/shared/lib/logger";
 import { format } from "date-fns";
 import { formatCurrency } from "@/shared/lib/utils";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
-  DialogHeader,
-  DialogTitle,
 } from "@/shared/ui/dialog";
 import { OrderChat } from "@/features/orders/components/OrderChat";
 import { useAuth } from "@/app/providers/AuthContext";

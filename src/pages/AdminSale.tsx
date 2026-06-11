@@ -14,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Plus, Pencil, Trash2, Zap, Gift, Percent, Sparkles, Clock, Tag, Eye, EyeOff, CreditCard } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { formatCurrency } from "@/shared/lib/utils";
-import { logger } from "@/shared/lib/logger";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
 import { TableSkeleton } from "@/features/admin/components/TableSkeleton";

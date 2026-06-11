@@ -8,7 +8,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
 import { formatCurrency } from "@/shared/lib/utils";
-import { logger } from "@/shared/lib/logger";
 import { Eye, Check, X, RefreshCw } from "lucide-react";
 import {
   Dialog,
@@ -19,14 +18,8 @@ import {
 import { Textarea } from "@/shared/ui/textarea";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Breadcrumb,
   BreadcrumbItem,

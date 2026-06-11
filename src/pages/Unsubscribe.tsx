@@ -6,7 +6,6 @@ import { Input } from "@/shared/ui/input";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
-import { logger } from "@/shared/lib/logger";
 import { Mail, CheckCircle } from "lucide-react";
 import { logger } from "@/shared/lib/logger";
 
