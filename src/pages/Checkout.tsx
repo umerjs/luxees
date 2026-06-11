@@ -46,6 +46,8 @@ const Checkout = () => {
     operatorVerified,
     operatorError,
     handleOperatorSelect,
+    geolocation,
+    handleUseCurrentLocation,
   } = useCheckout();
 
   const {
@@ -170,6 +172,10 @@ const Checkout = () => {
                   selectedAddressId={selectedAddressId}
                   onSelectAddress={handleSelectAddress}
                   profileLoading={profileLoading}
+                  detectedArea={geolocation.area}
+                  isOutsideKarachi={geolocation.isOutsideKarachi}
+                  onUseCurrentLocation={handleUseCurrentLocation}
+                  hasGeolocation={geolocation.lat !== null && !geolocation.permissionDenied}
                 />
               </div>
             </section>

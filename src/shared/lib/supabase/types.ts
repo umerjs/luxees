@@ -1476,6 +1476,8 @@ export type Database = {
           full_name: string | null;
           id: string;
           last_email_verified_at: string | null;
+          last_known_lat: number | null;
+          last_known_lng: number | null;
           phone: string | null;
           postal_code: string | null;
           skip_onboarding: boolean | null;
@@ -1492,6 +1494,8 @@ export type Database = {
           full_name?: string | null;
           id: string;
           last_email_verified_at?: string | null;
+          last_known_lat?: number | null;
+          last_known_lng?: number | null;
           phone?: string | null;
           postal_code?: string | null;
           skip_onboarding?: boolean | null;
@@ -1508,6 +1512,8 @@ export type Database = {
           full_name?: string | null;
           id?: string;
           last_email_verified_at?: string | null;
+          last_known_lat?: number | null;
+          last_known_lng?: number | null;
           phone?: string | null;
           postal_code?: string | null;
           skip_onboarding?: boolean | null;

@@ -274,10 +274,10 @@ export default function Profile() {
     await updateProfile({
       address_line1: formData.get("address_line1") as string,
       address_line2: formData.get("address_line2") as string,
-      city: formData.get("city") as string,
-      state: formData.get("state") as string,
+      city: "Karachi",
+      state: "Sindh",
       postal_code: formData.get("postal_code") as string,
-      country: (formData.get("country") as string) || "Pakistan",
+      country: "Pakistan",
     });
   };
 
@@ -803,14 +803,9 @@ export default function Profile() {
                             >
                               City
                             </Label>
-                            <Input
-                              id="city"
-                              name="city"
-                              defaultValue={profile?.city || ""}
-                              placeholder="Lahore"
-                              required
-                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
-                            />
+                            <div className="h-12 flex items-center px-4 bg-muted border border-border rounded-xl font-semibold text-foreground">
+                              Karachi
+                            </div>
                           </div>
                           <div className="space-y-2">
                             <Label
@@ -819,14 +814,9 @@ export default function Profile() {
                             >
                               State / Province
                             </Label>
-                            <Input
-                              id="state"
-                              name="state"
-                              defaultValue={profile?.state || ""}
-                              placeholder="Punjab"
-                              required
-                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
-                            />
+                            <div className="h-12 flex items-center px-4 bg-muted border border-border rounded-xl font-semibold text-foreground">
+                              Sindh
+                            </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4 md:col-span-2">
                             <div className="space-y-2">
@@ -851,13 +841,9 @@ export default function Profile() {
                               >
                                 Country
                               </Label>
-                              <Input
-                                id="country"
-                                name="country"
-                                defaultValue={profile?.country || "Pakistan"}
-                                disabled
-                                className="h-12 bg-muted border-border rounded-xl font-bold text-muted-foreground"
-                              />
+                              <div className="h-12 flex items-center px-4 bg-muted border border-border rounded-xl font-semibold text-foreground">
+                                Pakistan
+                              </div>
                             </div>
                           </div>
                         </div>

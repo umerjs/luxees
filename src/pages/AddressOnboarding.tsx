@@ -7,13 +7,15 @@ import { Label } from "@/shared/ui/label";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { Loader2, MapPin, Home, Globe, Building2, Mail, ArrowRight, Sparkles } from "lucide-react";
+  Loader2,
+  MapPin,
+  Home,
+  Globe,
+  Building2,
+  Mail,
+  ArrowRight,
+  Sparkles,
+} from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
 import { toast } from "sonner";
@@ -25,64 +27,11 @@ const addressSchema = z.object({
   phone: z.string().optional(),
   addressLine1: z.string().min(5, "Street address is required"),
   addressLine2: z.string().optional(),
-  city: z.string().min(2, "City is required"),
-  state: z.string().min(2, "State/Province is required"),
+  city: z.literal("Karachi"),
+  state: z.literal("Sindh"),
   postalCode: z.string().min(3, "Postal code is required"),
-  country: z.string().min(2, "Country is required"),
+  country: z.literal("Pakistan"),
 });
-
-const countries = [
-  "United States",
-  "United Kingdom",
-  "Canada",
-  "Australia",
-  "Germany",
-  "France",
-  "India",
-  "Pakistan",
-  "UAE",
-  "Saudi Arabia",
-  "Japan",
-  "South Korea",
-  "Singapore",
-  "Malaysia",
-  "Indonesia",
-  "Philippines",
-  "Thailand",
-  "Vietnam",
-  "Brazil",
-  "Mexico",
-  "Italy",
-  "Spain",
-  "Netherlands",
-  "Belgium",
-  "Sweden",
-  "Norway",
-  "Denmark",
-  "Finland",
-  "Ireland",
-  "New Zealand",
-  "South Africa",
-  "Nigeria",
-  "Kenya",
-  "Egypt",
-  "Morocco",
-  "Turkey",
-  "Poland",
-  "Czech Republic",
-  "Austria",
-  "Switzerland",
-  "Portugal",
-  "Greece",
-  "Russia",
-  "Ukraine",
-  "Argentina",
-  "Chile",
-  "Colombia",
-  "Peru",
-  "Bangladesh",
-  "Sri Lanka",
-];
 
 export default function AddressOnboarding() {
   const navigate = useNavigate();
@@ -97,10 +46,10 @@ export default function AddressOnboarding() {
     phone: "",
     addressLine1: "",
     addressLine2: "",
-    city: "",
-    state: "",
+    city: "Karachi",
+    state: "Sindh",
     postalCode: "",
-    country: "",
+    country: "Pakistan",
   });
 
   // Check if user already has an address
@@ -125,13 +74,16 @@ export default function AddressOnboarding() {
 
     if (isAuthenticated && user) {
       checkExistingAddress();
-      
+
       // Pre-fill name from profile
       if (user.user_metadata?.full_name) {
-        setFormData(prev => ({ ...prev, fullName: user.user_metadata.full_name }));
+        setFormData((prev) => ({
+          ...prev,
+          fullName: user.user_metadata.full_name,
+        }));
       }
       if (user.user_metadata?.phone) {
-        setFormData(prev => ({ ...prev, phone: user.user_metadata.phone }));
+        setFormData((prev) => ({ ...prev, phone: user.user_metadata.phone }));
       }
     }
   }, [user, isAuthenticated, navigate]);
@@ -144,9 +96,9 @@ export default function AddressOnboarding() {
   }, [isAuthenticated, isLoading, navigate]);
 
   const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: "" }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
@@ -262,7 +214,12 @@ export default function AddressOnboarding() {
           <motion.div
             className="absolute bottom-32 right-16 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl"
             animate={{ y: [0, 20, 0], scale: [1, 1.05, 1] }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            transition={{
+              duration: 7,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1,
+            }}
           />
         </div>
 
@@ -288,7 +245,8 @@ export default function AddressOnboarding() {
                   Complete Your Profile
                 </h1>
                 <p className="text-muted-foreground">
-                  Add your shipping address to enjoy a seamless shopping experience
+                  Add your shipping address to enjoy a seamless shopping
+                  experience
                 </p>
                 <div className="flex items-center justify-center gap-2 mt-3 text-sm text-amber-600">
                   <Sparkles className="h-4 w-4" />
@@ -300,7 +258,10 @@ export default function AddressOnboarding() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Full Name */}
                 <div className="space-y-2">
-                  <Label htmlFor="fullName" className="flex items-center gap-2 text-sm font-medium">
+                  <Label
+                    htmlFor="fullName"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
                     <Building2 className="h-4 w-4 text-muted-foreground" />
                     Full Name *
                   </Label>
@@ -312,13 +273,18 @@ export default function AddressOnboarding() {
                     className={errors.fullName ? "border-destructive" : ""}
                   />
                   {errors.fullName && (
-                    <p className="text-sm text-destructive">{errors.fullName}</p>
+                    <p className="text-sm text-destructive">
+                      {errors.fullName}
+                    </p>
                   )}
                 </div>
 
                 {/* Phone */}
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="flex items-center gap-2 text-sm font-medium">
+                  <Label
+                    htmlFor="phone"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
                     <Mail className="h-4 w-4 text-muted-foreground" />
                     Phone Number (Optional)
                   </Label>
@@ -333,57 +299,57 @@ export default function AddressOnboarding() {
 
                 {/* Country */}
                 <div className="space-y-2">
-                  <Label htmlFor="country" className="flex items-center gap-2 text-sm font-medium">
+                  <Label
+                    htmlFor="country"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
                     <Globe className="h-4 w-4 text-muted-foreground" />
                     Country *
                   </Label>
-                  <Select
-                    value={formData.country}
-                    onValueChange={(value) => handleChange("country", value)}
-                  >
-                    <SelectTrigger className={errors.country ? "border-destructive" : ""}>
-                      <SelectValue placeholder="Select your country" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[300px]">
-                      {countries.sort().map((country) => (
-                        <SelectItem key={country} value={country}>
-                          {country}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {errors.country && (
-                    <p className="text-sm text-destructive">{errors.country}</p>
-                  )}
+                  <div className="h-10 flex items-center px-4 bg-muted border border-border rounded-lg font-semibold text-foreground">
+                    Pakistan
+                  </div>
                 </div>
 
                 {/* Address Line 1 */}
                 <div className="space-y-2">
-                  <Label htmlFor="addressLine1" className="flex items-center gap-2 text-sm font-medium">
+                  <Label
+                    htmlFor="addressLine1"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
                     <Home className="h-4 w-4 text-muted-foreground" />
                     Street Address *
                   </Label>
                   <Input
                     id="addressLine1"
                     value={formData.addressLine1}
-                    onChange={(e) => handleChange("addressLine1", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("addressLine1", e.target.value)
+                    }
                     placeholder="123 Main Street, Apt 4B"
                     className={errors.addressLine1 ? "border-destructive" : ""}
                   />
                   {errors.addressLine1 && (
-                    <p className="text-sm text-destructive">{errors.addressLine1}</p>
+                    <p className="text-sm text-destructive">
+                      {errors.addressLine1}
+                    </p>
                   )}
                 </div>
 
                 {/* Address Line 2 */}
                 <div className="space-y-2">
-                  <Label htmlFor="addressLine2" className="text-sm font-medium text-muted-foreground">
+                  <Label
+                    htmlFor="addressLine2"
+                    className="text-sm font-medium text-muted-foreground"
+                  >
                     Apartment, Suite, Area (Optional)
                   </Label>
                   <Input
                     id="addressLine2"
                     value={formData.addressLine2}
-                    onChange={(e) => handleChange("addressLine2", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("addressLine2", e.target.value)
+                    }
                     placeholder="Building name, landmark, etc."
                   />
                 </div>
@@ -394,32 +360,18 @@ export default function AddressOnboarding() {
                     <Label htmlFor="city" className="text-sm font-medium">
                       City *
                     </Label>
-                    <Input
-                      id="city"
-                      value={formData.city}
-                      onChange={(e) => handleChange("city", e.target.value)}
-                      placeholder="New York"
-                      className={errors.city ? "border-destructive" : ""}
-                    />
-                    {errors.city && (
-                      <p className="text-sm text-destructive">{errors.city}</p>
-                    )}
+                    <div className="h-10 flex items-center px-4 bg-muted border border-border rounded-lg font-semibold text-foreground">
+                      Karachi
+                    </div>
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="state" className="text-sm font-medium">
                       State / Province *
                     </Label>
-                    <Input
-                      id="state"
-                      value={formData.state}
-                      onChange={(e) => handleChange("state", e.target.value)}
-                      placeholder="NY"
-                      className={errors.state ? "border-destructive" : ""}
-                    />
-                    {errors.state && (
-                      <p className="text-sm text-destructive">{errors.state}</p>
-                    )}
+                    <div className="h-10 flex items-center px-4 bg-muted border border-border rounded-lg font-semibold text-foreground">
+                      Sindh
+                    </div>
                   </div>
                 </div>
 
@@ -436,7 +388,9 @@ export default function AddressOnboarding() {
                     className={errors.postalCode ? "border-destructive" : ""}
                   />
                   {errors.postalCode && (
-                    <p className="text-sm text-destructive">{errors.postalCode}</p>
+                    <p className="text-sm text-destructive">
+                      {errors.postalCode}
+                    </p>
                   )}
                 </div>
 

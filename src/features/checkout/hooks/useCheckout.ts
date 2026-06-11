@@ -23,8 +23,9 @@ import {
   trackAddShippingInfo,
   trackAddPaymentInfo,
 } from "@/shared/lib/analytics";
+import { useGeolocation } from "./useGeolocation";
 
-const TAX_RATE = 0.17; // Pakistan GST — update via store settings in future
+const TAX_RATE = 0.17;
 
 export interface CustomerAddress {
   id: string;
@@ -85,6 +86,8 @@ export const useCheckout = () => {
   const [operatorVerified, setOperatorVerified] = useState(false);
   const [operatorError, setOperatorError] = useState<string | null>(null);
 
+  const geolocation = useGeolocation(user?.id);
+
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
@@ -92,11 +95,10 @@ export const useCheckout = () => {
       phone: "",
       firstName: "",
       lastName: "",
+      area: "",
       address: "",
-      city: "",
-      state: "",
+      apartment: "",
       zip: "",
-      country: "Pakistan",
       deliveryNotes: "",
     },
   });
@@ -152,7 +154,6 @@ export const useCheckout = () => {
     }
   };
 
-  // Fetch shipping methods
   const shippingQuery = useQuery({
     queryKey: ["shipping-methods"],
     queryFn: async () => {
@@ -193,7 +194,6 @@ export const useCheckout = () => {
     }
   }, [shippingQuery.data, shippingQuery.isLoading]);
 
-  // Helper: apply address data to the form
   const applyAddressToForm = useCallback(
     (address: CustomerAddress | null, email: string, phone: string) => {
       if (address) {
@@ -205,31 +205,27 @@ export const useCheckout = () => {
           phone: address.phone || phone || "",
           firstName,
           lastName: lastNameParts.join(" "),
+          area: "",
           address: address.address_line1 || "",
-          city: address.city || "",
-          state: address.state || "",
+          apartment: address.address_line2 || "",
           zip: address.postal_code || "",
-          country: address.country || "Pakistan",
         });
       } else {
-        // "New address" — clear shipping fields but keep contact info
         reset({
           email,
           phone: phone || "",
           firstName: "",
           lastName: "",
+          area: "",
           address: "",
-          city: "",
-          state: "",
+          apartment: "",
           zip: "",
-          country: "Pakistan",
         });
       }
     },
     [reset],
   );
 
-  // Auto-fill user data — fetch ALL saved addresses
   const profileQuery = useQuery({
     queryKey: ["checkout-profile", user?.id],
     queryFn: async () => {
@@ -284,23 +280,20 @@ export const useCheckout = () => {
         phone,
         firstName,
         lastName: lastNameParts.join(" "),
+        area: "",
         address: profile.address_line1 || "",
-        city: profile.city || "",
-        state: profile.state || "",
+        apartment: profile.address_line2 || "",
         zip: profile.postal_code || "",
-        country: profile.country || "Pakistan",
       });
     }
 
     setProfileLoading(false);
   }, [profileQuery.data, reset, applyAddressToForm]);
 
-  // When user picks a different saved address, re-populate the form
   const handleSelectAddress = useCallback(
     (addressId: string | null) => {
       setSelectedAddressId(addressId);
       if (addressId === null) {
-        // "Use a new address"
         applyAddressToForm(null, profileEmail, profilePhone);
         return;
       }
@@ -312,7 +305,13 @@ export const useCheckout = () => {
     [savedAddresses, profileEmail, profilePhone, applyAddressToForm],
   );
 
-  // Analytics: Begin Checkout
+  const handleUseCurrentLocation = useCallback(() => {
+    if (geolocation.area) {
+      form.setValue("area", geolocation.area);
+      toast.success("Area auto-filled from your location");
+    }
+  }, [geolocation.area, form]);
+
   useEffect(() => {
     if (!cartLoading && cartItems.length > 0) {
       const items = cartItems.map((item, index) =>
@@ -333,7 +332,6 @@ export const useCheckout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartLoading]);
 
-  // Redirect if cart is empty
   useEffect(() => {
     if (!cartLoading && cartItems.length === 0) {
       navigate("/cart");
@@ -407,11 +405,12 @@ export const useCheckout = () => {
               email: formData.email,
               phone: formData.phone,
               full_name: `${formData.firstName} ${formData.lastName}`.trim(),
-              address_line1: formData.address,
-              city: formData.city,
-              state: formData.state,
+              address_line1: `${formData.area}, ${formData.address}`,
+              address_line2: formData.apartment,
+              city: "Karachi",
+              state: "Sindh",
               postal_code: formData.zip,
-              country: formData.country,
+              country: "Pakistan",
               delivery_notes: formData.deliveryNotes,
             },
           },
@@ -500,16 +499,15 @@ export const useCheckout = () => {
             email: formData.email,
             phone: formData.phone,
             full_name: `${formData.firstName} ${formData.lastName}`.trim(),
-            address_line1: formData.address,
-            address_line2: formData.deliveryNotes || undefined,
-            city: formData.city,
-            state: formData.state,
+            address_line1: `${formData.area}, ${formData.address}`,
+            address_line2: formData.apartment,
+            city: "Karachi",
+            state: "Sindh",
             postal_code: formData.zip,
-            country: formData.country,
+            country: "Pakistan",
             delivery_notes: formData.deliveryNotes || undefined,
           },
           discount_code: appliedDiscount?.code,
-          // Only send real DB UUIDs; skip the local "standard" fallback id
           shipping_method_id:
             selectedShippingMethod?.id &&
             /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -576,5 +574,7 @@ export const useCheckout = () => {
     operatorVerified,
     operatorError,
     handleOperatorSelect,
+    geolocation,
+    handleUseCurrentLocation,
   };
 };

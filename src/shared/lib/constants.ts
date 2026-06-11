@@ -27,6 +27,7 @@ export const STORAGE_KEYS = {
   SESSION_ID: "session_id",
   POPUP_SHOWN: "newsletter-popup-shown",
   THEME: "theme",
+  GUEST_LOCATION: "luxee_guest_location",
 } as const;
 
 // Shipping
