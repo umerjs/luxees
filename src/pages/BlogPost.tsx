@@ -1,12 +1,12 @@
 import { useParams, Link, Navigate } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
 import { Calendar, User, ArrowLeft } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/shared/ui/skeleton";
 import DOMPurify from "dompurify";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 
 // Reusable SEO Schema Component (you can later extract to src/components/seo/BlogPostSchema.tsx)
 const BlogPostSchema = ({ post }: { post: any }) => {

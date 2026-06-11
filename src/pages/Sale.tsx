@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { supabase } from "@/integrations/supabase/client";
-import { DbProductCard } from "@/components/DbProductCard";
-import { useCart } from "@/hooks/useCart";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { supabase } from "@/shared/lib/supabase/client";
+import { ProductCard } from "@/entities/product/ui/ProductCard";
+import { useCart } from "@/features/cart/hooks/useCart";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { Badge } from "@/shared/ui/badge";
 import { motion } from "framer-motion";
 import {
   Zap,
@@ -23,11 +23,11 @@ import {
   Truck,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
-import { formatCurrency } from "@/lib/utils";
+import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
+import { formatCurrency } from "@/shared/lib/utils";
 
 interface SaleProduct {
   id: string;
@@ -546,7 +546,7 @@ export default function Sale() {
                     transition={{ delay: Math.min(index * 0.06, 0.4) }}
                     className="h-full"
                   >
-                    <DbProductCard
+                    <ProductCard
                       id={product.id}
                       name={product.name}
                       price={product.sale_price || product.price}

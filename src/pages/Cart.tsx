@@ -1,6 +1,6 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
 import {
   Minus,
   Plus,
@@ -9,14 +9,14 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "@/hooks/useCart";
-import { formatCurrency } from "@/lib/utils";
+import { useCart } from "@/features/cart/hooks/useCart";
+import { formatCurrency } from "@/shared/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { EmptyState } from "@/components/EmptyState";
-import { CartSkeleton } from "@/components/ProductSkeleton";
-import { SEOHead } from "@/components/SEOHead";
-import { Badge } from "@/components/ui/badge";
-import { ProductRecommendations } from "@/components/ProductRecommendations";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { CartSkeleton } from "@/entities/product/ui/ProductSkeleton";
+import { SEOHead } from "@/shared/ui/SEOHead";
+import { Badge } from "@/shared/ui/badge";
+import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
 
 const Cart = () => {
   const navigate = useNavigate();

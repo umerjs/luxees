@@ -1,11 +1,11 @@
-import AdminLayout from "@/layouts/AdminLayout";
-import { EmailTwoFactorSetup } from "@/components/EmailTwoFactorSetup";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { EmailTwoFactorSetup } from "@/features/auth/components/EmailTwoFactorSetup";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Settings, Shield, Store, Truck, CreditCard, Users, Construction } from "lucide-react";
-import { StoreSettings } from "@/components/admin/settings/StoreSettings";
-import { PaymentSettings } from "@/components/admin/settings/PaymentSettings";
-import { ShippingSettings } from "@/components/admin/settings/ShippingSettings";
+import { StoreSettings } from "@/features/admin/components/settings/StoreSettings";
+import { PaymentSettings } from "@/features/admin/components/settings/PaymentSettings";
+import { ShippingSettings } from "@/features/admin/components/settings/ShippingSettings";
 
 export default function AdminAccountSettings() {
   return (

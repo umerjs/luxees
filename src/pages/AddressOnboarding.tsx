@@ -1,22 +1,22 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/shared/ui/select";
 import { Loader2, MapPin, Home, Globe, Building2, Mail, ArrowRight, Sparkles } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
+import { supabase } from "@/shared/lib/supabase/client";
+import { useAuth } from "@/app/providers/AuthContext";
+import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
 import { toast } from "sonner";
 import { z } from "zod";
 

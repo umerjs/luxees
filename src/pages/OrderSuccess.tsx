@@ -1,13 +1,13 @@
 import { useSearchParams, Link } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { CheckCircle, Package, Mail, Loader2, AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { trackPurchase, formatProduct } from "@/lib/analytics";
-import { formatCurrency } from "@/lib/utils";
+import { supabase } from "@/shared/lib/supabase/client";
+import { trackPurchase, formatProduct } from "@/shared/lib/analytics";
+import { formatCurrency } from "@/shared/lib/utils";
 
 interface OrderItemRow {
   product_id: string | null;

@@ -1,23 +1,23 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { StandardProductGrid } from "@/components/VirtualizedProductGrid";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { StandardProductGrid } from "@/features/products/components/VirtualizedProductGrid";
+import { Button } from "@/shared/ui/button";
 import { Filter, SlidersHorizontal, X, RefreshCw, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
-import { ProductGridSkeleton } from "@/components/ProductSkeleton";
-import { useCart } from "@/hooks/useCart";
+import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
+import { useCart } from "@/features/cart/hooks/useCart";
 import { useQuery } from "@tanstack/react-query";
-import { useImagePreload, queueImagePreload } from "@/hooks/useImagePreload";
-import { SEOHead } from "@/components/SEOHead";
-import { ProductFilters } from "@/components/ProductFilters";
-import { useProductFilters } from "@/hooks/useProductFilters";
-import { useInfiniteProducts } from "@/hooks/useInfiniteProducts";
-import { EmptyState } from "@/components/EmptyState";
-import { ActiveFilterTags } from "@/components/filters/ActiveFilterTags";
+import { useImagePreload, queueImagePreload } from "@/shared/hooks/useImagePreload";
+import { SEOHead } from "@/shared/ui/SEOHead";
+import { ProductFilters } from "@/features/products/components/ProductFilters";
+import { useProductFilters } from "@/features/products/hooks/useProductFilters";
+import { useInfiniteProducts } from "@/features/products/hooks/useInfiniteProducts";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ActiveFilterTags } from "@/features/products/components/ActiveFilterTags";
 import { toast } from "sonner";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 
 const Products = () => {
   const [showFilters, setShowFilters] = useState(false);

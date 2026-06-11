@@ -1,7 +1,7 @@
 import * as React from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Card } from "@/components/ui/card";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Card } from "@/shared/ui/card";
 import { Truck, Globe, Package, Zap } from "lucide-react";
 
 const ShippingInfo = () => {

@@ -1,28 +1,28 @@
-import AdminLayout from "@/layouts/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { TrendingUp, ShoppingBag, Users, DollarSign, Package, Star, ArrowUp, ArrowDown, Activity, CreditCard } from "lucide-react";
 import { format, subDays, addDays, eachDayOfInterval, startOfDay } from "date-fns";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/shared/ui/badge";
 import { DateRange } from "react-day-picker";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { Button } from "@/components/ui/button";
-import { cn, formatCurrency } from "@/lib/utils";
+import { Calendar } from "@/shared/ui/calendar";
+import { Button } from "@/shared/ui/button";
+import { cn, formatCurrency } from "@/shared/lib/utils";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/ui/popover";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart";
+} from "@/shared/ui/chart";
 import { Area, AreaChart, Bar, BarChart, Line, LineChart, Pie, PieChart, Cell, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
 
 const AdminAnalytics = () => {

@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
 import {
   Loader2,
   Mail,
@@ -19,15 +19,15 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { forgotPasswordSchema } from "@/lib/validation/schemas";
+import { supabase } from "@/shared/lib/supabase/client";
+import { useAuth } from "@/app/providers/AuthContext";
+import { forgotPasswordSchema } from "@/shared/lib/validation/schemas";
 import { toast } from "sonner";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "@/components/ui/input-otp";
+} from "@/shared/ui/input-otp";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {

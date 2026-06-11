@@ -1,8 +1,8 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -10,16 +10,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import { Package, Truck, CheckCircle, Clock, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { useState, useEffect } from "react";
-import { ReviewForm } from "@/components/ReviewForm";
-import { useOrderTracking } from "@/hooks/useOrderTracking";
-import { OrderTrackingBadge } from "@/components/OrderTrackingBadge";
-import { RealtimeIndicator } from "@/components/RealtimeIndicator";
+import { ReviewForm } from "@/features/products/components/ReviewForm";
+import { useOrderTracking } from "@/features/orders/hooks/useOrderTracking";
+import { OrderTrackingBadge } from "@/entities/order/ui/OrderTrackingBadge";
+import { RealtimeIndicator } from "@/app/components/RealtimeIndicator";
 
 interface OrderItem {
   id: string;

@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,16 +14,16 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Plus, Minus, AlertTriangle, Package } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { formatCurrency } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import AdminLayout from "@/layouts/AdminLayout";
-import { TableSkeleton } from "@/components/admin/TableSkeleton";
-import { useRealtimeInventory } from "@/hooks/useRealtimeInventory";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { formatCurrency } from "@/shared/lib/utils";
+import { useToast } from "@/shared/hooks/use-toast";
+import { supabase } from "@/shared/lib/supabase/client";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
+import { useRealtimeInventory } from "@/features/products/hooks/useRealtimeInventory";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 
 type InventoryItem = {
   id: string;

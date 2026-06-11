@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent } from "@/shared/ui/card";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,17 +8,17 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
-import AdminLayout from "@/layouts/AdminLayout";
+import AdminLayout from "@/app/layouts/AdminLayout";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { format } from "date-fns";
 import { useState, useEffect } from "react";
-import { OrderDetailsDialog } from "@/components/admin/OrderDetailsDialog";
-import { useAdminOrderTracking } from "@/hooks/useAdminOrderTracking";
-import { useAuth } from "@/contexts/AuthContext";
+import { OrderDetailsDialog } from "@/features/admin/components/OrderDetailsDialog";
+import { useAdminOrderTracking } from "@/features/admin/hooks/useAdminOrderTracking";
+import { useAuth } from "@/app/providers/AuthContext";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
 import {
@@ -34,26 +34,26 @@ import {
   Truck,
   ChevronDown,
 } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
-import { Calendar } from "@/components/ui/calendar";
+import { cn, formatCurrency } from "@/shared/lib/utils";
+import { Calendar } from "@/shared/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Checkbox } from "@/components/ui/checkbox";
+} from "@/shared/ui/popover";
+import { Checkbox } from "@/shared/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/shared/ui/dropdown-menu";
 import { toast } from "sonner";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { DeliveryAssignmentDialog } from "@/components/admin/DeliveryAssignmentDialog";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
+import { Badge } from "@/shared/ui/badge";
+import { DeliveryAssignmentDialog } from "@/features/admin/components/DeliveryAssignmentDialog";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 
 const AdminOrders = () => {
   const [searchQuery, setSearchQuery] = useState("");

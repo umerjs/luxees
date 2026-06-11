@@ -1,9 +1,9 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Card } from "@/components/ui/card";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Card } from "@/shared/ui/card";
 import { Heart, Award, Users, Globe } from "lucide-react";
-import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
-import { useStoreSettings } from "@/contexts/StoreSettingsContext";
+import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 const AboutUs = () => {
   const { settings } = useStoreSettings();

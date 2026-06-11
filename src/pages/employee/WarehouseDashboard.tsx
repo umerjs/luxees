@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
 import {
   Package,
   Barcode,
@@ -13,11 +13,11 @@ import {
   CheckCircle,
   RefreshCw,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
-import { formatCurrency, getErrorMessage } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 import { toast } from "sonner";
-import { useDebounce } from "@/hooks/useDebounce";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 interface StockProduct {
   id: string;

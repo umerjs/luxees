@@ -1,11 +1,11 @@
 import * as React from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { Mail, CheckCircle } from "lucide-react";
 
 const Unsubscribe = () => {

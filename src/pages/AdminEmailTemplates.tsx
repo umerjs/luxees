@@ -1,18 +1,18 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import AdminLayout from "@/layouts/AdminLayout";
-import { RouteGuard } from "@/components/RouteGuard";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { RouteGuard } from "@/app/router/RouteGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Textarea } from "@/shared/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog";
 import { Mail, Plus, Edit, Trash2, FileText } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/shared/hooks/use-toast";
+import { Label } from "@/shared/ui/label";
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Eye, Send, Info } from "lucide-react";
 import {
   Breadcrumb,
@@ -21,7 +21,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
 
 // Match the actual database schema - uses 'body' not 'html_content'

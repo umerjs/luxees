@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -11,16 +11,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/shared/ui/table";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import {
   Package,
   Tag,
@@ -31,8 +31,8 @@ import {
   Loader2,
   CheckCircle,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { formatCurrency, getErrorMessage } from "@/lib/utils";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 

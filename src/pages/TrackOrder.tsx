@@ -1,13 +1,13 @@
 import * as React from "react";
 import { useState } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Package, Truck, CheckCircle, Clock, AlertCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/shared/lib/supabase/client";
+import { useToast } from "@/shared/hooks/use-toast";
 import { format } from "date-fns";
 import { MessageCircle } from "lucide-react";
 import {
@@ -16,9 +16,9 @@ import {
   DialogTrigger,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { OrderChat } from "@/components/chat/OrderChat";
-import { useAuth } from "@/contexts/AuthContext";
+} from "@/shared/ui/dialog";
+import { OrderChat } from "@/features/orders/components/OrderChat";
+import { useAuth } from "@/app/providers/AuthContext";
 
 interface OrderItem {
   id: string;

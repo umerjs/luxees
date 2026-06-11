@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Card, CardContent } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
 import {
   Table,
   TableBody,
@@ -10,17 +10,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/shared/ui/table";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+} from "@/shared/ui/dialog";
+import { Button } from "@/shared/ui/button";
 import { Users, Eye, Loader2, ShoppingBag } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { formatCurrency } from "@/shared/lib/utils";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
 import { toast } from "sonner";
 

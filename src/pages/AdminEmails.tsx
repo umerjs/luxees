@@ -1,23 +1,23 @@
 import { useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { RouteGuard } from "@/components/RouteGuard";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { RouteGuard } from "@/app/router/RouteGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Textarea } from "@/shared/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { Badge } from "@/shared/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import {
   Mail, Send, Users, History, BarChart3,
   CheckCircle2, XCircle, Clock, Loader2, Eye, Trash2,
   RefreshCw, AlertCircle
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { useToast } from "@/hooks/use-toast";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { useToast } from "@/shared/hooks/use-toast";
 import { format } from "date-fns";
 
 interface EmailCampaign {

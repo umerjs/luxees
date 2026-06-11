@@ -1,27 +1,27 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { EmailTwoFactorSetup } from "@/components/EmailTwoFactorSetup";
-import { NotificationPreferences } from "@/components/NotificationPreferences";
+import { supabase } from "@/shared/lib/supabase/client";
+import { EmailTwoFactorSetup } from "@/features/auth/components/EmailTwoFactorSetup";
+import { NotificationPreferences } from "@/app/providers/NotificationPreferences";
 import {
   Mail, Phone, ShieldCheck, Lock, Bell, Trash2, CheckCircle2, AlertCircle,
   ArrowLeft, Settings, Eye, EyeOff, User, Loader2, ChevronRight, Shield, RefreshCw
 } from "lucide-react";
-import { PageLoader, Spinner } from "@/components/ui/loading";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { PageLoader, Spinner } from "@/shared/ui/loading";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
+import { Switch } from "@/shared/ui/switch";
+import { Tabs, TabsContent } from "@/shared/ui/tabs";
+import { Badge } from "@/shared/ui/badge";
+import { cn } from "@/shared/lib/utils";
 
 const AccountSettings = () => {
   const navigate = useNavigate();

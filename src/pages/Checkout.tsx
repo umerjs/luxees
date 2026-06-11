@@ -1,20 +1,20 @@
 import { useEffect, useRef } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldCheck, Lock, CreditCard, Truck } from "lucide-react";
 import { motion } from "framer-motion";
-import { useCheckout } from "@/hooks/useCheckout";
-import { CheckoutSkeleton } from "@/components/ProductSkeleton";
-import { SEOHead } from "@/components/SEOHead";
+import { useCheckout } from "@/features/checkout/hooks/useCheckout";
+import { CheckoutSkeleton } from "@/entities/product/ui/ProductSkeleton";
+import { SEOHead } from "@/shared/ui/SEOHead";
 
 // Sub-components
-import { ContactInformation } from "@/components/checkout/ContactInformation";
-import { ShippingAddress } from "@/components/checkout/ShippingAddress";
-import { DeliveryMethod } from "@/components/checkout/DeliveryMethod";
-import { PaymentMethod } from "@/components/checkout/PaymentMethod";
-import { OrderSummary } from "@/components/checkout/OrderSummary";
+import { ContactInformation } from "@/features/checkout/components/ContactInformation";
+import { ShippingAddress } from "@/features/checkout/components/ShippingAddress";
+import { DeliveryMethod } from "@/features/checkout/components/DeliveryMethod";
+import { PaymentMethod } from "@/features/checkout/components/PaymentMethod";
+import { OrderSummary } from "@/features/checkout/components/OrderSummary";
 
 const Checkout = () => {
   const navigate = useNavigate();

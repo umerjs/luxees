@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { Separator } from "@/shared/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   MessageSquare,
   Search,
@@ -19,10 +19,10 @@ import {
   Phone,
   MapPin,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { formatDistanceToNow, format } from "date-fns";
 import { toast } from "sonner";
-import { formatCurrency, getErrorMessage } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 
 interface ReturnRequest {
   id: string;

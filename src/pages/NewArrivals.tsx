@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
 import { Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
-import { DbProductCard } from "@/components/DbProductCard";
-import { ProductGridSkeleton } from "@/components/ProductSkeleton";
+import { Badge } from "@/shared/ui/badge";
+import { supabase } from "@/shared/lib/supabase/client";
+import { ProductCard } from "@/entities/product/ui/ProductCard";
+import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
 import { toast } from "sonner";
-import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
+import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 
 type DBProduct = {
   id: string;
@@ -123,7 +123,7 @@ const NewArrivals = () => {
             <ProductGridSkeleton count={6} />
           ) : sortedProducts.length > 0 ? (
             sortedProducts.map((product) => (
-              <DbProductCard
+              <ProductCard
                 key={product.id}
                 id={product.id}
                 name={product.name}

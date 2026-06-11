@@ -288,18 +288,18 @@
 
 ### Employee Dashboards
 
-| Feature Name        | Category | Description                                 | Location                                                                                         | Status |
-| ------------------- | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ |
-| Employee Dashboard  | Employee | Overview of employee responsibilities       | [src/pages/employee/Dashboard.tsx](src/pages/employee/Dashboard.tsx)                             | Active |
-| Employee Orders     | Employee | Order visibility for support & warehouse    | [src/pages/employee/EmployeeOrders.tsx](src/pages/employee/EmployeeOrders.tsx)                   | Active |
-| Employee Inventory  | Employee | Inventory access for warehouse staff        | [src/pages/employee/EmployeeInventory.tsx](src/pages/employee/EmployeeInventory.tsx)             | Active |
-| Employee Customers  | Employee | Customer list for support team              | [src/pages/employee/EmployeeCustomers.tsx](src/pages/employee/EmployeeCustomers.tsx)             | Active |
-| Delivery Dashboard  | Employee | Delivery staff order assignments and status | [src/pages/employee/DeliveryDashboard.tsx](src/pages/employee/DeliveryDashboard.tsx)             | Active |
-| Warehouse Dashboard | Employee | Warehouse staff inventory and picking tasks | [src/pages/employee/WarehouseDashboard.tsx](src/pages/employee/WarehouseDashboard.tsx)           | Active |
-| Support Dashboard   | Employee | Support team customer service queue         | [src/pages/employee/SupportDashboard.tsx](src/pages/employee/SupportDashboard.tsx)               | Active |
-| Product Manager Dashboard | Employee | Product manager dashboard              | [src/pages/employee/ProductManagerDashboard.tsx](src/pages/employee/ProductManagerDashboard.tsx) | Active |
-| Content Creator Dashboard | Employee | Content creator dashboard              | [src/pages/employee/ContentCreatorDashboard.tsx](src/pages/employee/ContentCreatorDashboard.tsx) | Active |
-| Employee Navigation | Employee | Role-specific navigation for employees      | [src/components/employee/EmployeeNavigation.tsx](src/components/employee/EmployeeNavigation.tsx) | Active |
+| Feature Name              | Category | Description                                 | Location                                                                                         | Status |
+| ------------------------- | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------ |
+| Employee Dashboard        | Employee | Overview of employee responsibilities       | [src/pages/employee/Dashboard.tsx](src/pages/employee/Dashboard.tsx)                             | Active |
+| Employee Orders           | Employee | Order visibility for support & warehouse    | [src/pages/employee/EmployeeOrders.tsx](src/pages/employee/EmployeeOrders.tsx)                   | Active |
+| Employee Inventory        | Employee | Inventory access for warehouse staff        | [src/pages/employee/EmployeeInventory.tsx](src/pages/employee/EmployeeInventory.tsx)             | Active |
+| Employee Customers        | Employee | Customer list for support team              | [src/pages/employee/EmployeeCustomers.tsx](src/pages/employee/EmployeeCustomers.tsx)             | Active |
+| Delivery Dashboard        | Employee | Delivery staff order assignments and status | [src/pages/employee/DeliveryDashboard.tsx](src/pages/employee/DeliveryDashboard.tsx)             | Active |
+| Warehouse Dashboard       | Employee | Warehouse staff inventory and picking tasks | [src/pages/employee/WarehouseDashboard.tsx](src/pages/employee/WarehouseDashboard.tsx)           | Active |
+| Support Dashboard         | Employee | Support team customer service queue         | [src/pages/employee/SupportDashboard.tsx](src/pages/employee/SupportDashboard.tsx)               | Active |
+| Product Manager Dashboard | Employee | Product manager dashboard                   | [src/pages/employee/ProductManagerDashboard.tsx](src/pages/employee/ProductManagerDashboard.tsx) | Active |
+| Content Creator Dashboard | Employee | Content creator dashboard                   | [src/pages/employee/ContentCreatorDashboard.tsx](src/pages/employee/ContentCreatorDashboard.tsx) | Active |
+| Employee Navigation       | Employee | Role-specific navigation for employees      | [src/components/employee/EmployeeNavigation.tsx](src/components/employee/EmployeeNavigation.tsx) | Active |
 
 ### Employee Visibility & Permissions
 

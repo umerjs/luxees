@@ -1,32 +1,32 @@
 import { useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Card } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { Switch } from "@/shared/ui/switch";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+} from "@/shared/ui/select";
+import { supabase } from "@/shared/lib/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Tables } from "@/integrations/supabase/types";
-import { RouteGuard } from "@/components/RouteGuard";
+import { Badge } from "@/shared/ui/badge";
+import { Tables } from "@/shared/lib/supabase/types";
+import { RouteGuard } from "@/app/router/RouteGuard";
 
 type JobPosting = Tables<"job_postings">;
 

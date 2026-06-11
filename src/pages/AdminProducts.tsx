@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Checkbox } from "@/shared/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +13,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
+} from "@/shared/ui/dropdown-menu";
+import { Badge } from "@/shared/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +24,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/shared/ui/alert-dialog";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -32,8 +32,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/shared/ui/breadcrumb";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Plus,
   Edit,
@@ -52,19 +52,19 @@ import {
   AlertCircle,
   ImageIcon,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { formatCurrency, getErrorMessage } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import AdminLayout from "@/layouts/AdminLayout";
-import { TableSkeleton } from "@/components/admin/TableSkeleton";
-import { ProductDialog } from "@/components/admin/ProductDialog";
-import { useProductRealtime } from "@/hooks/useProductRealtime";
-import { useAdminProducts, useDeleteProduct } from "@/hooks/useAdminProducts";
-import { useSetMainImage } from "@/hooks/useAdminProducts";
-import { parseCSV, importProducts } from "@/lib/csvImport";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
-import type { Product } from "@/types/product";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
+import { useToast } from "@/shared/hooks/use-toast";
+import { supabase } from "@/shared/lib/supabase/client";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
+import { ProductDialog } from "@/features/admin/components/ProductDialog";
+import { useProductRealtime } from "@/features/products/hooks/useProductRealtime";
+import { useAdminProducts, useDeleteProduct } from "@/features/admin/hooks/useAdminProducts";
+import { useSetMainImage } from "@/features/admin/hooks/useAdminProducts";
+import { parseCSV, importProducts } from "@/shared/lib/csvImport";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
+import type { Product } from "@/entities/product/types";
 
 type Category = { id: string; name: string; slug: string };
 

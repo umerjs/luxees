@@ -1,7 +1,7 @@
-import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/app/providers/AuthContext";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Badge } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   ClipboardList,
   Package,
@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { formatCurrency } from "@/lib/utils";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useEmployeeDashboard } from "@/hooks/useEmployeeDashboard";
+import { formatCurrency } from "@/shared/lib/utils";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
+import { useEmployeeDashboard } from "@/features/employee/hooks/useEmployeeDashboard";
 import { motion } from "framer-motion";
 
 const EmployeeDashboard = () => {

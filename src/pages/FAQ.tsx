@@ -1,13 +1,13 @@
 import { useMemo } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
-import { SEOHead, generateFAQSchema } from "@/components/SEOHead";
+} from "@/shared/ui/accordion";
+import { SEOHead, generateFAQSchema } from "@/shared/ui/SEOHead";
 
 const FAQ = () => {
   const faqs = [

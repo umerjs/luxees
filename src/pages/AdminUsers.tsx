@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { RouteGuard } from "@/components/RouteGuard";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { RouteGuard } from "@/app/router/RouteGuard";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Input } from "@/shared/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Mail,
   Phone,
@@ -18,16 +18,16 @@ import {
   UserCheck,
   Search,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/ui/dialog";
+import { Badge } from "@/shared/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -35,7 +35,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
@@ -45,13 +45,13 @@ import {
   DollarSign,
   Calendar as CalIcon,
 } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
-import { Calendar } from "@/components/ui/calendar";
+import { cn, formatCurrency } from "@/shared/lib/utils";
+import { Calendar } from "@/shared/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/shared/ui/popover";
 import { toast } from "sonner";
 
 const AdminUsers = () => {

@@ -1,7 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Table,
   TableBody,
@@ -9,27 +9,27 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/shared/ui/table";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/shared/ui/select";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/shared/ui/dialog";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { Eye, Package, Search, Filter, ArrowUpDown } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
-import { formatCurrency } from "@/lib/utils";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useEmployeeOrders } from "@/hooks/useEmployeeOrders";
+import { formatCurrency } from "@/shared/lib/utils";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
+import { useEmployeeOrders } from "@/features/employee/hooks/useEmployeeOrders";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 

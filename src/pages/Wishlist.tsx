@@ -1,16 +1,16 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { DbProductCard } from "@/components/DbProductCard";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
-import { useCart } from "@/hooks/useCart";
-import { useFavorites } from "@/hooks/useFavorites";
-import { useAuth } from "@/contexts/AuthContext";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { ProductCard } from "@/entities/product/ui/ProductCard";
+import { supabase } from "@/shared/lib/supabase/client";
+import { useToast } from "@/shared/hooks/use-toast";
+import { useCart } from "@/features/cart/hooks/useCart";
+import { useFavorites } from "@/features/cart/hooks/useFavorites";
+import { useAuth } from "@/app/providers/AuthContext";
 import { Loader2, Heart, ShoppingCart, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from "@/shared/ui/alert-dialog";
 
 interface Product {
   id: string;
@@ -278,7 +278,7 @@ export default function Wishlist() {
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <div className="flex-1">
-                    <DbProductCard
+                    <ProductCard
                       id={fav.product.id}
                       name={fav.product.name}
                       price={fav.product.price}
