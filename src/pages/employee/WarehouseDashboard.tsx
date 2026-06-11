@@ -175,6 +175,9 @@ const WarehouseDashboard = () => {
 
       if (orderError) throw orderError;
 
+      // Phase 7: deduct reserved stock on shipment
+      await supabase.rpc("ship_order_stock", { p_order_id: orderId });
+
       const { error: assignError } = await supabase
         .from("delivery_assignments")
         .insert({

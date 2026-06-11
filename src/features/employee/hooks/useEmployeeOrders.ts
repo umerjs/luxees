@@ -89,6 +89,14 @@ export const useEmployeeOrders = () => {
         .eq("id", orderId);
 
       if (error) throw error;
+
+      // Phase 7: update inventory for ship/cancelled/refunded transitions
+      if (newStatus === "shipped") {
+        await supabase.rpc("ship_order_stock", { p_order_id: orderId });
+      } else if (newStatus === "cancelled" || newStatus === "refunded") {
+        await supabase.rpc("cancel_order_stock", { p_order_id: orderId });
+      }
+
       return { orderId, newStatus };
     },
     onSuccess: ({ orderId, newStatus }) => {

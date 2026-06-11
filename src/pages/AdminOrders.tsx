@@ -187,6 +187,16 @@ const AdminOrders = () => {
 
       if (error) throw error;
 
+      // Phase 7: update inventory for all affected orders
+      if (newStatus === "shipped" || newStatus === "cancelled") {
+        const rpc = newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
+        await Promise.allSettled(
+          selectedOrders.map((orderId: string) =>
+            supabase.rpc(rpc, { p_order_id: orderId }),
+          ),
+        );
+      }
+
       toast.success(`Updated ${selectedOrders.length} orders to ${newStatus}`);
       setSelectedOrders([]);
       refetch();
@@ -208,6 +218,19 @@ const AdminOrders = () => {
         .eq("id", orderId);
 
       if (error) throw error;
+
+      // Phase 7: update inventory for ship/cancelled transitions
+      if (newStatus === "shipped") {
+        const { error: shipError } = await supabase.rpc("ship_order_stock", {
+          p_order_id: orderId,
+        });
+        if (shipError) console.error("Ship stock error:", shipError);
+      } else if (newStatus === "cancelled") {
+        const { error: cancelError } = await supabase.rpc("cancel_order_stock", {
+          p_order_id: orderId,
+        });
+        if (cancelError) console.error("Cancel stock error:", cancelError);
+      }
 
       toast.success(`Order updated to ${newStatus}`);
 

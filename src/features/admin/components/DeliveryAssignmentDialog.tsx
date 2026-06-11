@@ -150,6 +150,9 @@ export function DeliveryAssignmentDialog({
           .from("orders")
           .update({ status: "shipped", shipped_at: new Date().toISOString() })
           .eq("id", orderId);
+
+        // Phase 7: deduct reserved stock on shipment
+        await supabase.rpc("ship_order_stock", { p_order_id: orderId });
       }
 
       toast.success(
