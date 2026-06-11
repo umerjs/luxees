@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { RouteGuard } from "@/components/RouteGuard";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { RouteGuard } from "@/app/router/RouteGuard";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Input } from "@/shared/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Mail,
   Phone,
@@ -18,16 +18,16 @@ import {
   UserCheck,
   Search,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/ui/dialog";
+import { Badge } from "@/shared/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -35,7 +35,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
@@ -45,18 +45,31 @@ import {
   DollarSign,
   Calendar as CalIcon,
 } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { cn, formatCurrency } from "@/shared/lib/utils";
+import { Calendar } from "@/shared/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { toast } from "sonner";
+import type { Database } from "@/shared/lib/supabase/types";
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+type UserOrderRow = Database["public"]["Tables"]["orders"]["Row"] & {
+  order_items: Array<{
+    id: string;
+    product_name: string;
+    quantity: number;
+    price: number;
+  }>;
+};
+type UserCartRow = Database["public"]["Tables"]["cart_items"]["Row"] & {
+  products: { name: string; price: number; image_url: string | null } | null;
+};
+type UserWishlistRow = Database["public"]["Tables"]["favorites"]["Row"] & {
+  products: { name: string; price: number; image_url: string | null } | null;
+};
 
 const AdminUsers = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedUser, setSelectedUser] = useState<ProfileRow | null>(null);
   const [userDialogOpen, setUserDialogOpen] = useState(false);
   const [date, setDate] = useState<DateRange | undefined>(undefined);
 
@@ -121,7 +134,7 @@ const AdminUsers = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data;
+      return (data || []) as UserOrderRow[];
     },
     enabled: !!selectedUser?.id,
   });
@@ -146,7 +159,7 @@ const AdminUsers = () => {
         .eq("user_id", selectedUser.id);
 
       if (error) throw error;
-      return data;
+      return (data || []) as UserCartRow[];
     },
     enabled: !!selectedUser?.id && userDialogOpen,
   });
@@ -154,7 +167,7 @@ const AdminUsers = () => {
   // Fetch user wishlist (favorites)
   const { data: userWishlist } = useQuery({
     queryKey: ["user-wishlist", selectedUser?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<UserWishlistRow[]> => {
       if (!selectedUser?.id) return [];
 
       // 1. Fetch favorites
@@ -171,7 +184,7 @@ const AdminUsers = () => {
         .map((f) => f.product_id)
         .filter((id) => id !== null);
 
-      if (productIds.length === 0) return favorites;
+      if (productIds.length === 0) return favorites.map((f) => ({ ...f, products: null }));
 
       const { data: products, error: prodError } = await supabase
         .from("products")
@@ -183,16 +196,24 @@ const AdminUsers = () => {
       // 3. Merge data
       const productsMap = (products || []).reduce(
         (acc, p) => {
-          acc[p.id] = p;
+          acc[p.id] = {
+            name: p.name,
+            price: p.price,
+            image_url: p.image_url,
+            id: p.id,
+          };
           return acc;
         },
-        {} as Record<string, any>,
+        {} as Record<
+          string,
+          { name: string; price: number; image_url: string | null; id: string }
+        >,
       );
 
       return favorites.map((fav) => ({
         ...fav,
         products: fav.product_id ? productsMap[fav.product_id] : null,
-      }));
+      })) as UserWishlistRow[];
     },
     enabled: !!selectedUser?.id && userDialogOpen,
   });
@@ -217,12 +238,12 @@ const AdminUsers = () => {
     return matchesSearch && matchesDate;
   });
 
-  const handleViewUser = (user: any) => {
+  const handleViewUser = (user: ProfileRow) => {
     setSelectedUser(user);
     setUserDialogOpen(true);
   };
 
-  const calculateUserStats = (orders: any[]) => {
+  const calculateUserStats = (orders: { total_amount?: number }[]) => {
     if (!orders || orders.length === 0)
       return { totalOrders: 0, totalSpent: 0, avgOrderValue: 0 };
     const totalOrders = orders.length;
@@ -593,7 +614,7 @@ const AdminUsers = () => {
                               </div>
 
                               <div className="space-y-3 bg-muted/30 p-4 rounded-xl mb-4">
-                                {order.order_items?.map((item: any) => (
+                                {order.order_items?.map((item) => (
                                   <div
                                     key={item.id}
                                     className="flex justify-between text-sm items-center"
@@ -651,7 +672,7 @@ const AdminUsers = () => {
                         <CardContent className="p-0">
                           {userCart && userCart.length > 0 ? (
                             <div className="divide-y">
-                              {userCart.map((item: any) => (
+                              {userCart.map((item) => (
                                 <div
                                   key={item.id}
                                   className="flex items-center gap-4 p-4 hover:bg-muted/30 transition-colors"
@@ -676,7 +697,7 @@ const AdminUsers = () => {
                                   <div className="text-right">
                                     <p className="font-black text-primary">
                                       {formatCurrency(
-                                        item.products?.price * item.quantity,
+                                        (item.products?.price ?? 0) * item.quantity,
                                       )}
                                     </p>
                                     <p className="text-[10px] text-muted-foreground">
@@ -695,9 +716,9 @@ const AdminUsers = () => {
                                 <span className="text-xl font-black text-primary">
                                   {formatCurrency(
                                     userCart.reduce(
-                                      (sum: number, item: any) =>
+                                      (sum: number, item) =>
                                         sum +
-                                        item.products?.price * item.quantity,
+                                        (item.products?.price ?? 0) * item.quantity,
                                       0,
                                     ),
                                   )}
@@ -726,7 +747,7 @@ const AdminUsers = () => {
                         <CardContent className="p-0">
                           {userWishlist && userWishlist.length > 0 ? (
                             <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px bg-border">
-                              {userWishlist.map((item: any) => (
+                              {userWishlist.map((item) => (
                                 <div
                                   key={item.id}
                                   className="flex items-center gap-4 p-4 bg-white hover:bg-muted/30 transition-colors"

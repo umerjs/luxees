@@ -1,9 +1,9 @@
 import { useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -11,28 +11,28 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useToast } from "@/hooks/use-toast";
+} from "@/shared/ui/select";
+import { Textarea } from "@/shared/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { format } from "date-fns";
 import {
   Search,
@@ -58,8 +58,7 @@ interface ContactMessage {
   created_at: string;
 }
 
-export default function AdminMessages() {
-  const { toast } = useToast();
+export default function AdminMessages() {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -99,10 +98,10 @@ export default function AdminMessages() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-contact-messages"] });
-      toast({ title: "Updated", description: "Message status updated." });
+      toast("Updated", { description: "Message status updated." });
     },
     onError: (error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -110,7 +109,7 @@ export default function AdminMessages() {
     setSelectedMessage(message);
     setAdminNotes(message.admin_notes || "");
     setDialogOpen(true);
-    // Mark as read if unread
+    // Mark as read if unread (silent — no toast for side effects)
     if (message.status === "unread") {
       updateStatusMutation.mutate({ id: message.id, status: "read" });
     }

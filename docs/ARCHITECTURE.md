@@ -55,22 +55,22 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 
 ### Frontend
 
-| Technology        | Version    | Purpose                                 |
-| ----------------- | ---------- | --------------------------------------- |
-| React             | 19         | UI framework (Concurrent Mode)          |
-| TypeScript        | 5 (strict) | Type safety                             |
-| Vite + SWC        | latest     | Build tool and dev server               |
-| Tailwind CSS      | 3.4.17     | Utility-first styling                   |
-| shadcn/ui         | latest     | Component library (Radix UI primitives) |
-| Framer Motion     | latest     | Animations and transitions              |
-| TanStack Query    | latest     | Server state management                 |
-| React Router      | latest     | Client-side routing                     |
-| React Hook Form   | latest     | Form state management                   |
-| Zod               | latest     | Schema validation                       |
-| CASL              | latest     | Client-side permissions                 |
-| Tiptap            | latest     | Rich text editor for admin              |
-| Lucide React      | latest     | Icon library                            |
-| vite-plugin-pwa   | latest     | Progressive Web App support             |
+| Technology      | Version    | Purpose                                 |
+| --------------- | ---------- | --------------------------------------- |
+| React           | 19         | UI framework (Concurrent Mode)          |
+| TypeScript      | 5 (strict) | Type safety                             |
+| Vite + SWC      | latest     | Build tool and dev server               |
+| Tailwind CSS    | 3.4.17     | Utility-first styling                   |
+| shadcn/ui       | latest     | Component library (Radix UI primitives) |
+| Framer Motion   | latest     | Animations and transitions              |
+| TanStack Query  | latest     | Server state management                 |
+| React Router    | latest     | Client-side routing                     |
+| React Hook Form | latest     | Form state management                   |
+| Zod             | latest     | Schema validation                       |
+| CASL            | latest     | Client-side permissions                 |
+| Tiptap          | latest     | Rich text editor for admin              |
+| Lucide React    | latest     | Icon library                            |
+| vite-plugin-pwa | latest     | Progressive Web App support             |
 
 ### Backend & Services
 
@@ -110,7 +110,20 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   └── og
 │       └── product.ts
 ├── docs
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md
+│   ├── AUDIT_REPORT.md
+│   ├── AUTH_QUICKSTART.md
+│   ├── CODEBASE_INVENTORY.md
+│   ├── CSV_IMPORT_GUIDE.md
+│   ├── DEVELOPMENTxDEPLOMENT.md
+│   ├── FEATURES.md
+│   ├── Google_Auth_Setup.md
+│   ├── LICENSE
+│   ├── MASTER_FEATURE_INVENTORY.md
+│   ├── README.md
+│   ├── REVIEW_MODERATION_GUIDE.md
+│   ├── SECURITY
+│   └── SUPABASE_STORAGE_SETUP.md
 ├── public
 │   ├── android-chrome-192x192.png
 │   ├── android-chrome-512x512.png
@@ -126,241 +139,156 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   ├── site.webmanifest
 │   └── sitemap.xml
 ├── src
-│   ├── admin
-│   │   └── components
+│   ├── app
+│   │   ├── components
+│   │   │   ├── AccessibilityNav.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   ├── MobileBottomNav.tsx
+│   │   │   ├── Navigation.tsx
+│   │   │   ├── PageLoader.tsx
+│   │   │   ├── RealtimeIndicator.tsx
+│   │   │   └── ThemeToggle.tsx
+│   │   ├── layouts
+│   │   │   ├── AdminLayout.tsx
+│   │   │   └── EmployeeLayout.tsx
+│   │   ├── providers
+│   │   │   ├── AbilityContext.tsx
+│   │   │   ├── AuthContext.tsx
+│   │   │   ├── CartContext.tsx
+│   │   │   ├── ErrorBoundary.tsx
+│   │   │   ├── NotificationPreferences.tsx
+│   │   │   ├── NotificationProvider.tsx
+│   │   │   ├── StoreSettingsContext.tsx
+│   │   │   └── ThemeContext.tsx
+│   │   ├── router
+│   │   │   └── RouteGuard.tsx
+│   │   ├── App.css
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
 │   ├── assets
 │   │   ├── hero-banner.jpg
 │   │   ├── product-1.jpg
 │   │   ├── product-2.jpg
 │   │   └── product-3.jpg
-│   ├── components
-│   │   ├── admin
-│   │   │   ├── settings
-│   │   │   │   ├── PaymentSettings.tsx
-│   │   │   │   ├── ShippingSettings.tsx
-│   │   │   │   └── StoreSettings.tsx
-│   │   │   ├── AdminCommandPalette.tsx
-│   │   │   ├── BulkEmailTool.tsx
-│   │   │   ├── DeliveryAssignmentDialog.tsx
-│   │   │   ├── DiscountCodeDialog.tsx
-│   │   │   ├── ImageUploadManager.tsx
-│   │   │   ├── ImageUploader.tsx
-│   │   │   ├── OrderDetailsDialog.tsx
-│   │   │   ├── PermissionGuard.tsx
-│   │   │   ├── ProductDialog.tsx
-│   │   │   └── TableSkeleton.tsx
-│   │   ├── auth
-│   │   │   └── Login2FAView.tsx
-│   │   ├── chat
-│   │   │   └── OrderChat.tsx
-│   │   ├── checkout
-│   │   │   ├── ContactInformation.tsx
-│   │   │   ├── DeliveryMethod.tsx
-│   │   │   ├── OrderSummary.tsx
-│   │   │   ├── PaymentMethod.tsx
-│   │   │   ├── SavedAddressSelector.tsx
-│   │   │   └── ShippingAddress.tsx
-│   │   ├── employee
-│   │   │   └── EmployeeNavigation.tsx
-│   │   ├── filters
-│   │   │   └── ActiveFilterTags.tsx
-│   │   ├── shared
-│   │   │   ├── feedback
-│   │   │   ├── form
-│   │   │   └── product
-│   │   ├── ui
-│   │   │   ├── LuxurySelect.tsx
-│   │   │   ├── SearchInput.tsx
-│   │   │   ├── StatusBadge.tsx
-│   │   │   ├── accordion.tsx
-│   │   │   ├── alert-dialog.tsx
-│   │   │   ├── alert.tsx
-│   │   │   ├── aspect-ratio.tsx
-│   │   │   ├── avatar.tsx
-│   │   │   ├── badge.tsx
-│   │   │   ├── breadcrumb.tsx
-│   │   │   ├── button.tsx
-│   │   │   ├── calendar.tsx
-│   │   │   ├── card.tsx
-│   │   │   ├── carousel.tsx
-│   │   │   ├── chart.tsx
-│   │   │   ├── checkbox.tsx
-│   │   │   ├── collapsible.tsx
-│   │   │   ├── command.tsx
-│   │   │   ├── context-menu.tsx
-│   │   │   ├── dialog.tsx
-│   │   │   ├── drawer.tsx
-│   │   │   ├── dropdown-menu.tsx
-│   │   │   ├── form.tsx
-│   │   │   ├── hover-card.tsx
-│   │   │   ├── input-otp.tsx
-│   │   │   ├── input.tsx
-│   │   │   ├── label.tsx
-│   │   │   ├── loading.tsx
-│   │   │   ├── menubar.tsx
-│   │   │   ├── navigation-menu.tsx
-│   │   │   ├── pagination.tsx
-│   │   │   ├── popover.tsx
-│   │   │   ├── progress.tsx
-│   │   │   ├── radio-group.tsx
-│   │   │   ├── resizable.tsx
-│   │   │   ├── scroll-area.tsx
-│   │   │   ├── select.tsx
-│   │   │   ├── separator.tsx
-│   │   │   ├── sheet.tsx
-│   │   │   ├── sidebar.tsx
-│   │   │   ├── skeleton.tsx
-│   │   │   ├── slider.tsx
-│   │   │   ├── sonner.tsx
-│   │   │   ├── switch.tsx
-│   │   │   ├── table.tsx
-│   │   │   ├── tabs.tsx
-│   │   │   ├── textarea.tsx
-│   │   │   ├── toast.tsx
-│   │   │   ├── toaster.tsx
-│   │   │   ├── toggle-group.tsx
-│   │   │   ├── toggle.tsx
-│   │   │   ├── tooltip.tsx
-│   │   │   └── use-toast.ts
-│   │   ├── AccessibilityNav.tsx
-│   │   ├── AdvertisementPopup.tsx
-│   │   ├── BestDeals.tsx
-│   │   ├── BlogPostSchema.tsx
-│   │   ├── Breadcrumbs.tsx
-│   │   ├── CartBadge.tsx
-│   │   ├── DbProductCard.tsx
-│   │   ├── EmailTwoFactorSetup.tsx
-│   │   ├── EmptyState.tsx
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── Footer.tsx
-│   │   ├── HomeTrustBadges.tsx
-│   │   ├── JobApplicationDialog.tsx
-│   │   ├── LazyLoad.tsx
-│   │   ├── MobileBottomNav.tsx
-│   │   ├── Navigation.tsx
-│   │   ├── NewsletterPopup.tsx
-│   │   ├── NotificationPreferences.tsx
-│   │   ├── NotificationProvider.tsx
-│   │   ├── OptimizedImage.tsx
-│   │   ├── OrderTrackingBadge.tsx
-│   │   ├── OrganizationSchema.tsx
-│   │   ├── PageLoader.tsx
-│   │   ├── Pagination.tsx
-│   │   ├── ProductBadge.tsx
-│   │   ├── ProductFilters.tsx
-│   │   ├── ProductGrid.tsx
-│   │   ├── ProductRecommendations.tsx
-│   │   ├── ProductSkeleton.tsx
-│   │   ├── ProductStructuredData.tsx
-│   │   ├── PromoBannerSlider.tsx
-│   │   ├── PromoCodeInput.tsx
-│   │   ├── QuickView.tsx
-│   │   ├── RealtimeIndicator.tsx
-│   │   ├── ReviewForm.tsx
-│   │   ├── ReviewsList.tsx
-│   │   ├── RouteGuard.tsx
-│   │   ├── SEOHead.tsx
-│   │   ├── SaleCountdown.tsx
-│   │   ├── SearchBar.tsx
-│   │   ├── SectionHeader.tsx
-│   │   ├── SocialIcons.tsx
-│   │   ├── SocialShare.tsx
-│   │   ├── StarRating.tsx
-│   │   ├── StickyAddToCart.tsx
-│   │   ├── StockIndicator.tsx
-│   │   ├── ThemeToggle.tsx
-│   │   ├── TrustBadges.tsx
-│   │   ├── TwoFactorSetup.tsx
-│   │   ├── ViewingIndicator.tsx
-│   │   ├── VirtualizedProductGrid.tsx
-│   │   └── luxury.ts
-│   ├── contexts
-│   │   ├── AbilityContext.tsx
-│   │   ├── AuthContext.tsx
-│   │   ├── CartContext.tsx
-│   │   ├── StoreSettingsContext.tsx
-│   │   └── ThemeContext.tsx
+│   ├── entities
+│   │   ├── cart
+│   │   │   ├── CartBadge.tsx
+│   │   │   └── types.ts
+│   │   ├── order
+│   │   │   ├── ui
+│   │   │   │   └── OrderTrackingBadge.tsx
+│   │   │   └── types.ts
+│   │   ├── post
+│   │   │   └── types.ts
+│   │   ├── product
+│   │   │   ├── ui
+│   │   │   │   ├── BestDeals.tsx
+│   │   │   │   ├── ProductBadge.tsx
+│   │   │   │   ├── ProductCard.tsx
+│   │   │   │   ├── ProductSkeleton.tsx
+│   │   │   │   └── StockIndicator.tsx
+│   │   │   └── types.ts
+│   │   └── user
+│   │       ├── ui
+│   │       └── types.ts
 │   ├── features
+│   │   ├── admin
+│   │   │   ├── components
+│   │   │   │   ├── settings
+│   │   │   │   │   ├── PaymentSettings.tsx
+│   │   │   │   │   ├── ShippingSettings.tsx
+│   │   │   │   │   └── StoreSettings.tsx
+│   │   │   │   ├── AdminCommandPalette.tsx
+│   │   │   │   ├── BulkEmailTool.tsx
+│   │   │   │   ├── DeliveryAssignmentDialog.tsx
+│   │   │   │   ├── DiscountCodeDialog.tsx
+│   │   │   │   ├── ImageUploadManager.tsx
+│   │   │   │   ├── ImageUploader.tsx
+│   │   │   │   ├── JobApplicationDialog.tsx
+│   │   │   │   ├── OrderDetailsDialog.tsx
+│   │   │   │   ├── ProductDialog.tsx
+│   │   │   │   └── TableSkeleton.tsx
+│   │   │   └── hooks
+│   │   │       ├── useAdminDashboardStats.ts
+│   │   │       ├── useAdminOrderTracking.ts
+│   │   │       ├── useAdminOrders.ts
+│   │   │       ├── useAdminProducts.ts
+│   │   │       └── useAdminUsers.ts
 │   │   ├── auth
 │   │   │   ├── components
+│   │   │   │   ├── EmailTwoFactorSetup.tsx
+│   │   │   │   ├── Login2FAView.tsx
+│   │   │   │   └── TwoFactorSetup.tsx
+│   │   │   ├── hooks
+│   │   │   │   ├── useAuth.ts
+│   │   │   │   └── useAuthFlow.ts
+│   │   │   └── lib
+│   │   │       ├── authGate.ts
+│   │   │       ├── authProviders.ts
+│   │   │       ├── authSecurity.ts
+│   │   │       └── csrf.ts
+│   │   ├── cart
 │   │   │   └── hooks
+│   │   │       ├── useCart.ts
+│   │   │       └── useFavorites.ts
+│   │   ├── checkout
+│   │   │   ├── components
+│   │   │   │   ├── ContactInformation.tsx
+│   │   │   │   ├── DeliveryMethod.tsx
+│   │   │   │   ├── OrderSummary.tsx
+│   │   │   │   ├── PaymentMethod.tsx
+│   │   │   │   ├── SavedAddressSelector.tsx
+│   │   │   │   └── ShippingAddress.tsx
+│   │   │   └── hooks
+│   │   │       └── useCheckout.ts
+│   │   ├── employee
+│   │   │   ├── components
+│   │   │   │   └── EmployeeNavigation.tsx
+│   │   │   └── hooks
+│   │   │       ├── useEmployeeDashboard.ts
+│   │   │       └── useEmployeeOrders.ts
+│   │   ├── orders
+│   │   │   ├── components
+│   │   │   │   └── OrderChat.tsx
+│   │   │   └── hooks
+│   │   │       ├── useOrderNotifications.ts
+│   │   │       ├── useOrderTracking.ts
+│   │   │       └── useReturns.ts
+│   │   ├── permission-check
+│   │   │   ├── components
+│   │   │   │   └── PermissionGuard.tsx
+│   │   │   ├── hooks
+│   │   │   │   └── useAbility.ts
+│   │   │   └── lib
+│   │   │       └── abilities.ts
 │   │   ├── product
 │   │   │   ├── components
 │   │   │   └── hooks
+│   │   ├── products
+│   │   │   ├── components
+│   │   │   │   ├── ActiveFilterTags.tsx
+│   │   │   │   ├── ProductFilters.tsx
+│   │   │   │   ├── ProductGrid.tsx
+│   │   │   │   ├── ProductRecommendations.tsx
+│   │   │   │   ├── QuickView.tsx
+│   │   │   │   ├── ReviewForm.tsx
+│   │   │   │   ├── ReviewsList.tsx
+│   │   │   │   ├── SearchBar.tsx
+│   │   │   │   ├── SectionHeader.tsx
+│   │   │   │   ├── StickyAddToCart.tsx
+│   │   │   │   └── VirtualizedProductGrid.tsx
+│   │   │   └── hooks
+│   │   │       ├── useInfiniteProducts.ts
+│   │   │       ├── useProductDetails.ts
+│   │   │       ├── useProductFilters.ts
+│   │   │       ├── useProductImages.ts
+│   │   │       ├── useProductRealtime.ts
+│   │   │       ├── useProductView.ts
+│   │   │       ├── useProducts.ts
+│   │   │       ├── useRealtimeInventory.ts
+│   │   │       └── useRealtimeSubscription.ts
 │   │   └── recommendations
-│   ├── hooks
-│   │   ├── use-mobile.tsx
-│   │   ├── use-toast.ts
-│   │   ├── useAbility.ts
-│   │   ├── useAdminDashboardStats.ts
-│   │   ├── useAdminOrderTracking.ts
-│   │   ├── useAdminOrders.ts
-│   │   ├── useAdminProducts.ts
-│   │   ├── useAdminUsers.ts
-│   │   ├── useAuth.ts
-│   │   ├── useAuthFlow.ts
-│   │   ├── useCart.ts
-│   │   ├── useCheckout.ts
-│   │   ├── useDebounce.ts
-│   │   ├── useEmployeeDashboard.ts
-│   │   ├── useEmployeeOrders.ts
-│   │   ├── useFavorites.ts
-│   │   ├── useImagePreload.ts
-│   │   ├── useInfiniteProducts.ts
-│   │   ├── useOrderNotifications.ts
-│   │   ├── useOrderTracking.ts
-│   │   ├── usePageTracking.ts
-│   │   ├── usePagination.ts
-│   │   ├── useProductDetails.ts
-│   │   ├── useProductFilters.ts
-│   │   ├── useProductImages.ts
-│   │   ├── useProductRealtime.ts
-│   │   ├── useProductView.ts
-│   │   ├── useProducts.ts
-│   │   ├── useRealtimeInventory.ts
-│   │   ├── useRealtimeSubscription.ts
-│   │   ├── useReturns.ts
-│   │   ├── useRoutePreload.ts
-│   │   └── useVirtualization.ts
-│   ├── integrations
-│   │   └── supabase
-│   │       ├── client.ts
-│   │       └── types.ts
-│   ├── layouts
-│   │   ├── AdminLayout.tsx
-│   │   └── EmployeeLayout.tsx
-│   ├── lib
-│   │   ├── api
-│   │   │   ├── apiClient.ts
-│   │   │   └── index.ts
-│   │   ├── auth
-│   │   ├── errors
-│   │   ├── validation
-│   │   │   ├── checkout.ts
-│   │   │   ├── index.ts
-│   │   │   └── schemas.ts
-│   │   ├── abilities.ts
-│   │   ├── analytics.ts
-│   │   ├── authGate.ts
-│   │   ├── authProviders.ts
-│   │   ├── authSecurity.ts
-│   │   ├── constants.ts
-│   │   ├── csrf.ts
-│   │   ├── csvImport.ts
-│   │   ├── domUtils.ts
-│   │   ├── errors.ts
-│   │   ├── invokeEdgeFunction.ts
-│   │   ├── logger.ts
-│   │   ├── queryClient.ts
-│   │   ├── recommendationEngine.ts
-│   │   ├── securityHeaders.ts
-│   │   ├── sentry.ts
-│   │   ├── storage.ts
-│   │   ├── structuredData.ts
-│   │   ├── structuredDataProduct.ts
-│   │   ├── supabase.ts
-│   │   ├── typography.ts
-│   │   └── utils.ts
 │   ├── pages
 │   │   ├── employee
 │   │   │   ├── ContentCreatorDashboard.tsx
@@ -425,27 +353,133 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   ├── TrackOrder.tsx
 │   │   ├── Unsubscribe.tsx
 │   │   └── Wishlist.tsx
+│   ├── shared
+│   │   ├── constants
+│   │   ├── hooks
+│   │   │   ├── use-mobile.tsx
+│   │   │   ├── use-toast.ts
+│   │   │   ├── useDebounce.ts
+│   │   │   ├── useImagePreload.ts
+│   │   │   ├── usePageTracking.ts
+│   │   │   ├── usePagination.ts
+│   │   │   ├── useRoutePreload.ts
+│   │   │   └── useVirtualization.ts
+│   │   ├── lib
+│   │   │   ├── api
+│   │   │   │   ├── apiClient.ts
+│   │   │   │   └── index.ts
+│   │   │   ├── supabase
+│   │   │   │   ├── client.ts
+│   │   │   │   └── types.ts
+│   │   │   ├── validation
+│   │   │   │   ├── checkout.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── schemas.ts
+│   │   │   ├── analytics.ts
+│   │   │   ├── constants.ts
+│   │   │   ├── csvImport.ts
+│   │   │   ├── domUtils.ts
+│   │   │   ├── errors.ts
+│   │   │   ├── invokeEdgeFunction.ts
+│   │   │   ├── logger.ts
+│   │   │   ├── luxury.ts
+│   │   │   ├── phone.ts
+│   │   │   ├── queryClient.ts
+│   │   │   ├── recommendationEngine.ts
+│   │   │   ├── securityHeaders.ts
+│   │   │   ├── sentry.ts
+│   │   │   ├── storage.ts
+│   │   │   ├── structuredData.ts
+│   │   │   ├── structuredDataProduct.ts
+│   │   │   ├── supabase.ts
+│   │   │   ├── typography.ts
+│   │   │   └── utils.ts
+│   │   ├── types
+│   │   │   ├── admin.ts
+│   │   │   ├── api.ts
+│   │   │   ├── database.ts
+│   │   │   ├── form.ts
+│   │   │   ├── index.ts
+│   │   │   └── vite-env.d.ts
+│   │   └── ui
+│   │       ├── AdvertisementPopup.tsx
+│   │       ├── BlogPostSchema.tsx
+│   │       ├── Breadcrumbs.tsx
+│   │       ├── EmptyState.tsx
+│   │       ├── HomeTrustBadges.tsx
+│   │       ├── LazyLoad.tsx
+│   │       ├── LuxurySelect.tsx
+│   │       ├── NewsletterPopup.tsx
+│   │       ├── OptimizedImage.tsx
+│   │       ├── OrganizationSchema.tsx
+│   │       ├── Pagination.tsx
+│   │       ├── ProductStructuredData.tsx
+│   │       ├── PromoBannerSlider.tsx
+│   │       ├── PromoCodeInput.tsx
+│   │       ├── SEOHead.tsx
+│   │       ├── SaleCountdown.tsx
+│   │       ├── SearchInput.tsx
+│   │       ├── SocialIcons.tsx
+│   │       ├── SocialShare.tsx
+│   │       ├── StarRating.tsx
+│   │       ├── StatusBadge.tsx
+│   │       ├── TrustBadges.tsx
+│   │       ├── ViewingIndicator.tsx
+│   │       ├── accordion.tsx
+│   │       ├── alert-dialog.tsx
+│   │       ├── alert.tsx
+│   │       ├── aspect-ratio.tsx
+│   │       ├── avatar.tsx
+│   │       ├── badge.tsx
+│   │       ├── breadcrumb.tsx
+│   │       ├── button.tsx
+│   │       ├── calendar.tsx
+│   │       ├── card.tsx
+│   │       ├── carousel.tsx
+│   │       ├── chart.tsx
+│   │       ├── checkbox.tsx
+│   │       ├── collapsible.tsx
+│   │       ├── command.tsx
+│   │       ├── context-menu.tsx
+│   │       ├── dialog.tsx
+│   │       ├── drawer.tsx
+│   │       ├── dropdown-menu.tsx
+│   │       ├── form.tsx
+│   │       ├── hover-card.tsx
+│   │       ├── input-otp.tsx
+│   │       ├── input.tsx
+│   │       ├── label.tsx
+│   │       ├── loading.tsx
+│   │       ├── menubar.tsx
+│   │       ├── navigation-menu.tsx
+│   │       ├── popover.tsx
+│   │       ├── progress.tsx
+│   │       ├── radio-group.tsx
+│   │       ├── resizable.tsx
+│   │       ├── scroll-area.tsx
+│   │       ├── select.tsx
+│   │       ├── separator.tsx
+│   │       ├── sheet.tsx
+│   │       ├── sidebar.tsx
+│   │       ├── skeleton.tsx
+│   │       ├── slider.tsx
+│   │       ├── sonner.tsx
+│   │       ├── switch.tsx
+│   │       ├── table.tsx
+│   │       ├── tabs.tsx
+│   │       ├── textarea.tsx
+│   │       ├── toast.tsx
+│   │       ├── toaster.tsx
+│   │       ├── toggle-group.tsx
+│   │       ├── toggle.tsx
+│   │       ├── tooltip.tsx
+│   │       └── use-toast.ts
 │   ├── store
 │   │   ├── slices
 │   │   │   └── filtersSlice.ts
 │   │   ├── hooks.ts
 │   │   └── index.ts
-│   ├── types
-│   │   ├── admin.ts
-│   │   ├── api.ts
-│   │   ├── blog.ts
-│   │   ├── cart.ts
-│   │   ├── database.ts
-│   │   ├── form.ts
-│   │   ├── index.ts
-│   │   ├── order.ts
-│   │   ├── product.ts
-│   │   └── user.ts
-│   ├── App.css
-│   ├── App.tsx
-│   ├── index.css
-│   ├── main.tsx
-│   └── vite-env.d.ts
+│   └── tests
 ├── supabase
 │   ├── .temp
 │   │   ├── cli-latest
@@ -625,7 +659,6 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 ├── package.json
 ├── postcss.config.js
 ├── replit.md
-├── tailwind.config.ts
 ├── tsconfig.app.json
 ├── tsconfig.json
 ├── tsconfig.node.json
@@ -753,67 +786,67 @@ Route preloading: `useRoutePreload` hook starts loading adjacent route bundles o
 
 ### Customer-Facing Pages
 
-| Page              | Route                 | Auth Required |
-| ----------------- | --------------------- | ------------- |
-| Index             | `/`                   | No            |
-| Products          | `/products`           | No            |
-| ProductDetail     | `/products/:id`       | No            |
-| ProductDetail     | `/product/:id`        | No            |
-| NewArrivals       | `/new-arrivals`       | No            |
-| Sale              | `/sale`               | No            |
-| Search            | `/search`             | No            |
-| Cart              | `/cart`               | No            |
-| Checkout          | `/checkout`           | Yes           |
-| OrderSuccess      | `/order-success`      | No            |
-| OrderHistory      | `/orders`             | Yes           |
-| TrackOrder        | `/track-order`        | No            |
-| Wishlist          | `/wishlist`           | Yes           |
-| Auth              | `/auth`               | No            |
-| ForgotPassword    | `/forgot-password`    | No            |
-| Profile           | `/profile`            | Yes           |
-| AccountSettings   | `/account-settings`   | Yes           |
-| AddressOnboarding | `/complete-profile`   | Yes           |
-| Returns           | `/returns`            | Yes           |
-| Blog              | `/blog`               | No            |
-| BlogPost          | `/blog/:slug`         | No            |
-| FAQ               | `/faq`                | No            |
-| Careers           | `/careers`            | No            |
-| ShippingInfo      | `/shipping`           | No            |
-| SizeGuide         | `/size-guide`         | No            |
-| Contact           | `/contact`            | No            |
-| AboutUs           | `/about`              | No            |
-| PrivacyPolicy     | `/privacy`            | No            |
-| Terms             | `/terms`              | No            |
-| Unsubscribe       | `/unsubscribe`        | No            |
-| NotFound          | `*`                   | No            |
+| Page              | Route               | Auth Required |
+| ----------------- | ------------------- | ------------- |
+| Index             | `/`                 | No            |
+| Products          | `/products`         | No            |
+| ProductDetail     | `/products/:id`     | No            |
+| ProductDetail     | `/product/:id`      | No            |
+| NewArrivals       | `/new-arrivals`     | No            |
+| Sale              | `/sale`             | No            |
+| Search            | `/search`           | No            |
+| Cart              | `/cart`             | No            |
+| Checkout          | `/checkout`         | Yes           |
+| OrderSuccess      | `/order-success`    | No            |
+| OrderHistory      | `/orders`           | Yes           |
+| TrackOrder        | `/track-order`      | No            |
+| Wishlist          | `/wishlist`         | Yes           |
+| Auth              | `/auth`             | No            |
+| ForgotPassword    | `/forgot-password`  | No            |
+| Profile           | `/profile`          | Yes           |
+| AccountSettings   | `/account-settings` | Yes           |
+| AddressOnboarding | `/complete-profile` | Yes           |
+| Returns           | `/returns`          | Yes           |
+| Blog              | `/blog`             | No            |
+| BlogPost          | `/blog/:slug`       | No            |
+| FAQ               | `/faq`              | No            |
+| Careers           | `/careers`          | No            |
+| ShippingInfo      | `/shipping`         | No            |
+| SizeGuide         | `/size-guide`       | No            |
+| Contact           | `/contact`          | No            |
+| AboutUs           | `/about`            | No            |
+| PrivacyPolicy     | `/privacy`          | No            |
+| Terms             | `/terms`            | No            |
+| Unsubscribe       | `/unsubscribe`      | No            |
+| NotFound          | `*`                 | No            |
 
 ### Admin Pages (all require admin role)
 
-| Page                 | Route                    |
-| -------------------- | ------------------------ |
+| Page                 | Route                          |
+| -------------------- | ------------------------------ |
 | AdminDashboard       | `/admin` or `/admin/dashboard` |
-| AdminProducts        | `/admin/products`        |
-| AdminCategories      | `/admin/categories`      |
-| AdminOrders          | `/admin/orders`          |
-| AdminReturns         | `/admin/returns`         |
-| AdminDiscountCodes   | `/admin/discount-codes`  |
-| AdminSale            | `/admin/sale`            |
-| AdminEmployees       | `/admin/employees`       |
-| AdminUsers           | `/admin/users`           |
-| AdminReviews         | `/admin/reviews`         |
-| AdminBlog            | `/admin/blog`            |
-| AdminFAQ             | `/admin/faq`             |
-| AdminJobPostings     | `/admin/job-postings`    |
-| AdminJobApplications | `/admin/job-applications`|
-| AdminAdvertisements  | `/admin/advertisements`  |
-| AdminEmails          | `/admin/emails`          |
-| AdminEmailTemplates  | `/admin/email-templates` |
-| AdminAdminAuth       | `/admin/auth`            |
-| AdminMessages        | `/admin/messages`        |
-| AdminAbandonedCarts  | `/admin/abandoned-carts` |
-| AdminAnalytics       | `/admin/analytics`       |
-| AdminAccountSettings | `/admin/account-settings`|
-| AdminInventory       | `/admin/inventory`       |
+| AdminProducts        | `/admin/products`              |
+| AdminCategories      | `/admin/categories`            |
+| AdminOrders          | `/admin/orders`                |
+| AdminReturns         | `/admin/returns`               |
+| AdminDiscountCodes   | `/admin/discount-codes`        |
+| AdminSale            | `/admin/sale`                  |
+| AdminEmployees       | `/admin/employees`             |
+| AdminUsers           | `/admin/users`                 |
+| AdminReviews         | `/admin/reviews`               |
+| AdminBlog            | `/admin/blog`                  |
+| AdminFAQ             | `/admin/faq`                   |
+| AdminJobPostings     | `/admin/job-postings`          |
+| AdminJobApplications | `/admin/job-applications`      |
+| AdminAdvertisements  | `/admin/advertisements`        |
+| AdminEmails          | `/admin/emails`                |
+| AdminEmailTemplates  | `/admin/email-templates`       |
+| AdminAdminAuth       | `/admin/auth`                  |
+| AdminMessages        | `/admin/messages`              |
+| AdminAbandonedCarts  | `/admin/abandoned-carts`       |
+| AdminAnalytics       | `/admin/analytics`             |
+| AdminAccountSettings | `/admin/account-settings`      |
+| AdminInventory       | `/admin/inventory`             |
 
 ### Employee Pages (wrapped in `<RouteGuard>` with EmployeeLayout)
 
@@ -898,68 +931,68 @@ Route preloading: `useRoutePreload` hook starts loading adjacent route bundles o
 
 ### Authentication & 2FA
 
-| Function                    | Method    | Purpose                                  |
-| --------------------------- | --------- | ---------------------------------------- |
-| `resolve-auth-gate`         | POST      | Determine auth gate state (email_verify, 2FA) |
-| `check-2fa-status`          | POST      | Check if 2FA is enabled for user         |
-| `send-2fa-code`             | POST      | Generate and send email OTP              |
-| `verify-2fa-code`           | POST      | Verify email OTP                         |
-| `toggle-2fa`                | POST      | Enable or disable 2FA                    |
-| `send-email-verification`   | POST      | Send account email verification          |
-| `verify-email-code`         | POST      | Verify email verification OTP            |
-| `send-password-reset`       | POST      | Send password reset OTP                  |
-| `verify-password-reset`     | POST      | Verify password reset OTP + update pwd   |
-| `check-rate-limit`          | POST      | General login rate limiter               |
-| `check-otp-rate-limit`      | POST      | OTP-specific rate limiter                |
-| `send-lockout-notification` | POST      | Account lockout alert                    |
+| Function                    | Method | Purpose                                       |
+| --------------------------- | ------ | --------------------------------------------- |
+| `resolve-auth-gate`         | POST   | Determine auth gate state (email_verify, 2FA) |
+| `check-2fa-status`          | POST   | Check if 2FA is enabled for user              |
+| `send-2fa-code`             | POST   | Generate and send email OTP                   |
+| `verify-2fa-code`           | POST   | Verify email OTP                              |
+| `toggle-2fa`                | POST   | Enable or disable 2FA                         |
+| `send-email-verification`   | POST   | Send account email verification               |
+| `verify-email-code`         | POST   | Verify email verification OTP                 |
+| `send-password-reset`       | POST   | Send password reset OTP                       |
+| `verify-password-reset`     | POST   | Verify password reset OTP + update pwd        |
+| `check-rate-limit`          | POST   | General login rate limiter                    |
+| `check-otp-rate-limit`      | POST   | OTP-specific rate limiter                     |
+| `send-lockout-notification` | POST   | Account lockout alert                         |
 
 ### Payments & Checkout
 
-| Function                    | Method    | Purpose                                  |
-| --------------------------- | --------- | ---------------------------------------- |
-| `checkout`                  | POST      | Validate cart, apply discounts, create order |
-| `stripe-checkout`           | POST      | Create Stripe Checkout session           |
-| `stripe-webhook`            | POST      | Handle Stripe events (payment, refund, dispute) |
-| `verify-stripe-payment`    | POST      | Verify payment status after redirect      |
+| Function                | Method | Purpose                                         |
+| ----------------------- | ------ | ----------------------------------------------- |
+| `checkout`              | POST   | Validate cart, apply discounts, create order    |
+| `stripe-checkout`       | POST   | Create Stripe Checkout session                  |
+| `stripe-webhook`        | POST   | Handle Stripe events (payment, refund, dispute) |
+| `verify-stripe-payment` | POST   | Verify payment status after redirect            |
 
 ### Admin & Operations
 
-| Function                    | Method    | Purpose                                  |
-| --------------------------- | --------- | ---------------------------------------- |
-| `verify-admin`              | POST      | Verify caller has admin role             |
-| `admin-products`            | GET/POST/PUT/DELETE | Admin product CRUD               |
-| `admin-inventory`           | POST      | Adjust product stock atomically          |
-| `get-admin-users`           | GET       | User list for admin                      |
-| `get-dashboard-stats`       | POST      | Admin analytics aggregation              |
-| `manage-employee-role`      | POST      | Assign or revoke employee role           |
-| `remove-admin-role`         | POST      | Remove admin role from user              |
-| `hire-applicant`            | POST      | Mark job applicant as hired              |
-| `send-bulk-email`           | POST      | Admin bulk email campaign                |
+| Function               | Method              | Purpose                         |
+| ---------------------- | ------------------- | ------------------------------- |
+| `verify-admin`         | POST                | Verify caller has admin role    |
+| `admin-products`       | GET/POST/PUT/DELETE | Admin product CRUD              |
+| `admin-inventory`      | POST                | Adjust product stock atomically |
+| `get-admin-users`      | GET                 | User list for admin             |
+| `get-dashboard-stats`  | POST                | Admin analytics aggregation     |
+| `manage-employee-role` | POST                | Assign or revoke employee role  |
+| `remove-admin-role`    | POST                | Remove admin role from user     |
+| `hire-applicant`       | POST                | Mark job applicant as hired     |
+| `send-bulk-email`      | POST                | Admin bulk email campaign       |
 
 ### Email & Notifications
 
-| Function                    | Method    | Purpose                                  |
-| --------------------------- | --------- | ---------------------------------------- |
-| `send-order-confirmation`   | POST      | Send transactional order email           |
-| `send-welcome-email`        | POST      | New user welcome email                   |
-| `send-contact-email`        | POST      | Forward contact form submission          |
-| `send-review-notification`  | POST      | Notify user of review approval/rejection |
+| Function                   | Method | Purpose                                  |
+| -------------------------- | ------ | ---------------------------------------- |
+| `send-order-confirmation`  | POST   | Send transactional order email           |
+| `send-welcome-email`       | POST   | New user welcome email                   |
+| `send-contact-email`       | POST   | Forward contact form submission          |
+| `send-review-notification` | POST   | Notify user of review approval/rejection |
 
 ### Products & Content
 
-| Function                    | Method    | Purpose                                  |
-| --------------------------- | --------- | ---------------------------------------- |
-| `get-products-cached`       | GET       | Products with optional Redis caching     |
-| `get-recommendations`       | POST      | Product recommendations engine           |
-| `submit-job-application`    | POST      | Job application with resume upload       |
-| `newsletter-subscribe`      | POST      | Add email to newsletter list             |
-| `newsletter-unsubscribe`    | POST      | Remove email from newsletter             |
+| Function                 | Method | Purpose                              |
+| ------------------------ | ------ | ------------------------------------ |
+| `get-products-cached`    | GET    | Products with optional Redis caching |
+| `get-recommendations`    | POST   | Product recommendations engine       |
+| `submit-job-application` | POST   | Job application with resume upload   |
+| `newsletter-subscribe`   | POST   | Add email to newsletter list         |
+| `newsletter-unsubscribe` | POST   | Remove email from newsletter         |
 
 ### Scheduled / Internal
 
-| Function                    | Method    | Purpose                                  |
-| --------------------------- | --------- | ---------------------------------------- |
-| `abandoned-cart-reminder`   | POST      | Send reminder emails for abandoned carts |
+| Function                  | Method | Purpose                                  |
+| ------------------------- | ------ | ---------------------------------------- |
+| `abandoned-cart-reminder` | POST   | Send reminder emails for abandoned carts |
 
 ---
 
@@ -967,91 +1000,91 @@ Route preloading: `useRoutePreload` hook starts loading adjacent route bundles o
 
 ### Core E-commerce Tables
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `products`                 | `id`, `name`, `slug`, `price`, `sale_price`, `stock`, `category`, `is_featured`, `is_new_arrival`, `stripe_enabled` |
-| `categories`               | `id`, `name`, `slug`, `description`, `active`                                            |
-| `product_images`           | `id`, `product_id`, `image_url`, `storage_path`, `alt_text`, `sort_order`, `is_main`     |
-| `product_variants`         | `id`, `product_id`, `size`, `color`, `stock`, `price_adjustment`                         |
-| `orders`                   | `id`, `user_id`, `order_number`, `status`, `total_amount`, `subtotal`, `tax`, `shipping`, `stripe_session_id` |
-| `order_items`              | `id`, `order_id`, `product_id`, `product_name`, `quantity`, `price`, `size`, `color`     |
-| `cart_items`               | `id`, `user_id`, `product_id`, `variant_id`, `quantity`                                  |
-| `profiles`                 | `id` (user_id), `full_name`, `email`, `phone`, `auth_gate`, `skip_onboarding`            |
-| `customer_addresses`       | `id`, `user_id`, `address_type`, `is_default`, `full_name`, `city`, `postal_code`        |
-| `favorites`                | `id`, `user_id`, `product_id` (unique pair)                                              |
-| `reviews`                  | `id`, `product_id`, `user_id`, `rating`, `review_text`, `status`, `moderated_by`, `is_featured` |
-| `review_moderation_log`    | `id`, `review_id`, `moderator_id`, `action`, `reason`, `previous_status`, `new_status`   |
+| Table                   | Key Columns                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `products`              | `id`, `name`, `slug`, `price`, `sale_price`, `stock`, `category`, `is_featured`, `is_new_arrival`, `stripe_enabled` |
+| `categories`            | `id`, `name`, `slug`, `description`, `active`                                                                       |
+| `product_images`        | `id`, `product_id`, `image_url`, `storage_path`, `alt_text`, `sort_order`, `is_main`                                |
+| `product_variants`      | `id`, `product_id`, `size`, `color`, `stock`, `price_adjustment`                                                    |
+| `orders`                | `id`, `user_id`, `order_number`, `status`, `total_amount`, `subtotal`, `tax`, `shipping`, `stripe_session_id`       |
+| `order_items`           | `id`, `order_id`, `product_id`, `product_name`, `quantity`, `price`, `size`, `color`                                |
+| `cart_items`            | `id`, `user_id`, `product_id`, `variant_id`, `quantity`                                                             |
+| `profiles`              | `id` (user_id), `full_name`, `email`, `phone`, `auth_gate`, `skip_onboarding`                                       |
+| `customer_addresses`    | `id`, `user_id`, `address_type`, `is_default`, `full_name`, `city`, `postal_code`                                   |
+| `favorites`             | `id`, `user_id`, `product_id` (unique pair)                                                                         |
+| `reviews`               | `id`, `product_id`, `user_id`, `rating`, `review_text`, `status`, `moderated_by`, `is_featured`                     |
+| `review_moderation_log` | `id`, `review_id`, `moderator_id`, `action`, `reason`, `previous_status`, `new_status`                              |
 
 ### Discounts & Sales
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `discount_codes`           | `id`, `code`, `discount_type`, `discount_value`, `minimum_purchase`, `usage_limit`, `usage_count`, `applies_to` |
-| `discount_code_products`   | `id`, `discount_code_id`, `product_id` (M2M)                                             |
-| `sale_settings`            | `id`, `sale_active`, `sale_navbar_visible`, `sale_title`, `sale_subtitle`                |
-| `sale_banners`             | `id`, `title`, `cta_text`, `cta_link`, `bg_gradient`, `position`, `active`               |
-| `sale_products`            | `id`, `product_id`, `sale_price`, `discount_percentage`                                  |
+| Table                    | Key Columns                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `discount_codes`         | `id`, `code`, `discount_type`, `discount_value`, `minimum_purchase`, `usage_limit`, `usage_count`, `applies_to` |
+| `discount_code_products` | `id`, `discount_code_id`, `product_id` (M2M)                                                                    |
+| `sale_settings`          | `id`, `sale_active`, `sale_navbar_visible`, `sale_title`, `sale_subtitle`                                       |
+| `sale_banners`           | `id`, `title`, `cta_text`, `cta_link`, `bg_gradient`, `position`, `active`                                      |
+| `sale_products`          | `id`, `product_id`, `sale_price`, `discount_percentage`                                                         |
 
 ### Auth & Security
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
+| Table                      | Key Columns                                                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `user_roles`               | `id`, `user_id`, `role` (ENUM: admin/user/warehouse/delivery/support/product_manager/content_creator/manager), `active` |
-| `employee_roles`           | `id`, `user_id`, `role`, `assigned_by`, `active`                                         |
-| `user_2fa_settings`        | `id`, `user_id`, `enabled`, `email`, `totp_secret`                                       |
-| `user_2fa_codes`           | `id`, `user_id`, `code_hash`, `expires_at`, `type`                                       |
-| `email_verification_codes` | `id`, `email`, `code` (SHA-256 hash), `expires_at`, `verified`                           |
-| `password_reset_codes`     | `id`, `email`, `code_hash`, `expires_at`, `used`                                         |
-| `login_attempts`           | `id`, `identifier`, `attempt_type`, `attempts`, `fingerprint`, `blocked_until`           |
+| `employee_roles`           | `id`, `user_id`, `role`, `assigned_by`, `active`                                                                        |
+| `user_2fa_settings`        | `id`, `user_id`, `enabled`, `email`, `totp_secret`                                                                      |
+| `user_2fa_codes`           | `id`, `user_id`, `code_hash`, `expires_at`, `type`                                                                      |
+| `email_verification_codes` | `id`, `email`, `code` (SHA-256 hash), `expires_at`, `verified`                                                          |
+| `password_reset_codes`     | `id`, `email`, `code_hash`, `expires_at`, `used`                                                                        |
+| `login_attempts`           | `id`, `identifier`, `attempt_type`, `attempts`, `fingerprint`, `blocked_until`                                          |
 
 ### Shipping & Fulfillment
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `shipping_methods`         | `id`, `name`, `description`, `base_cost`, `estimated_days_min/max`, `active`             |
-| `shipments`                | `id`, `order_id`, `tracking_number`, `carrier`, `shipped_at`, `delivered_at`, `status`   |
-| `order_assignments`        | `id`, `order_id`, `employee_id`, `assigned_by`, `status`, `is_current`                    |
-| `return_requests`          | `id`, `order_id`, `user_id`, `status`, `reason`, `refund_amount`                         |
-| `return_items`             | `id`, `return_request_id`, `order_item_id`, `quantity`                                   |
+| Table               | Key Columns                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `shipping_methods`  | `id`, `name`, `description`, `base_cost`, `estimated_days_min/max`, `active`           |
+| `shipments`         | `id`, `order_id`, `tracking_number`, `carrier`, `shipped_at`, `delivered_at`, `status` |
+| `order_assignments` | `id`, `order_id`, `employee_id`, `assigned_by`, `status`, `is_current`                 |
+| `return_requests`   | `id`, `order_id`, `user_id`, `status`, `reason`, `refund_amount`                       |
+| `return_items`      | `id`, `return_request_id`, `order_item_id`, `quantity`                                 |
 
 ### Content & Communication
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `blog_posts`               | `id`, `title`, `slug`, `author`, `excerpt`, `content`, `image_url`, `category`, `published` |
-| `job_postings`             | `id`, `title`, `department`, `location`, `type`, `description`, `active`                 |
-| `job_applications`         | `id`, `job_posting_id`, `full_name`, `email`, `resume_path`, `status`                    |
-| `support_tickets`          | `id`, `user_id`, `subject`, `description`, `status`, `priority`, `assigned_to`           |
-| `newsletter_subscribers`   | `id`, `email`, `subscribed`, `created_at`                                                |
-| `email_templates`          | `id`, `name`, `subject`, `body`, `category`                                              |
-| `campaigns`                | `id`, `type`, `recipient_count`, `sent_count`, `status`, `metadata`                      |
+| Table                    | Key Columns                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `blog_posts`             | `id`, `title`, `slug`, `author`, `excerpt`, `content`, `image_url`, `category`, `published` |
+| `job_postings`           | `id`, `title`, `department`, `location`, `type`, `description`, `active`                    |
+| `job_applications`       | `id`, `job_posting_id`, `full_name`, `email`, `resume_path`, `status`                       |
+| `support_tickets`        | `id`, `user_id`, `subject`, `description`, `status`, `priority`, `assigned_to`              |
+| `newsletter_subscribers` | `id`, `email`, `subscribed`, `created_at`                                                   |
+| `email_templates`        | `id`, `name`, `subject`, `body`, `category`                                                 |
+| `campaigns`              | `id`, `type`, `recipient_count`, `sent_count`, `status`, `metadata`                         |
 
 ### Store Config
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `store_settings`           | `id`, `store_name`, `store_email`, `logo_url`, `currency` (PKR), `tax_rate`              |
-| `payment_methods`          | `id`, `name`, `enabled`, `config` (JSONB)                                                |
-| `shipping_zones`           | `id`, `name`, `countries`, `regions`, `base_price`, `weight_price`                       |
-| `tax_rates`                | `id`, `country`, `state`, `rate`, `name`, `active`                                       |
+| Table             | Key Columns                                                                 |
+| ----------------- | --------------------------------------------------------------------------- |
+| `store_settings`  | `id`, `store_name`, `store_email`, `logo_url`, `currency` (PKR), `tax_rate` |
+| `payment_methods` | `id`, `name`, `enabled`, `config` (JSONB)                                   |
+| `shipping_zones`  | `id`, `name`, `countries`, `regions`, `base_price`, `weight_price`          |
+| `tax_rates`       | `id`, `country`, `state`, `rate`, `name`, `active`                          |
 
 ### Collections & Marketing
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `collections`              | `id`, `name`, `slug`, `description`, `image_url`, `active`                               |
-| `product_collections`      | `id`, `product_id`, `collection_id` (M2M)                                                |
-| `gift_cards`               | `id`, `code`, `initial_balance`, `current_balance`, `recipient_email`, `active`          |
-| `notifications`            | `id`, `user_id`, `type`, `title`, `message`, `read`, `metadata` (JSONB)                  |
+| Table                 | Key Columns                                                                     |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `collections`         | `id`, `name`, `slug`, `description`, `image_url`, `active`                      |
+| `product_collections` | `id`, `product_id`, `collection_id` (M2M)                                       |
+| `gift_cards`          | `id`, `code`, `initial_balance`, `current_balance`, `recipient_email`, `active` |
+| `notifications`       | `id`, `user_id`, `type`, `title`, `message`, `read`, `metadata` (JSONB)         |
 
 ### Audit & Tracking
 
-| Table                      | Key Columns                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `activity_logs`            | `user_id`, `action`, `details` (JSONB), `created_at`                                     |
-| `product_views`            | `id`, `user_id`, `product_id`, `session_id`, `viewed_at`                                 |
-| `inventory_log`            | `product_id`, `change`, `reason`, `created_at`                                           |
-| `abandoned_cart_emails`    | `id`, `user_id`, `cart_items_snapshot` (JSONB), `email_sent_at`                          |
+| Table                   | Key Columns                                                     |
+| ----------------------- | --------------------------------------------------------------- |
+| `activity_logs`         | `user_id`, `action`, `details` (JSONB), `created_at`            |
+| `product_views`         | `id`, `user_id`, `product_id`, `session_id`, `viewed_at`        |
+| `inventory_log`         | `product_id`, `change`, `reason`, `created_at`                  |
+| `abandoned_cart_emails` | `id`, `user_id`, `cart_items_snapshot` (JSONB), `email_sent_at` |
 
 ---
 
@@ -1164,29 +1197,29 @@ rg "formatCurrency" src/
 
 ### Common File Locations
 
-| What               | Where                                   |
-| ------------------ | --------------------------------------- |
-| Supabase client    | `src/integrations/supabase/client.ts`   |
-| Database types     | `src/integrations/supabase/types.ts`    |
-| Auth context       | `src/contexts/AuthContext.tsx`          |
-| Cart context       | `src/contexts/CartContext.tsx`          |
-| Ability context    | `src/contexts/AbilityContext.tsx`       |
-| CASL abilities     | `src/lib/abilities.ts`                  |
-| Currency util      | `src/lib/utils.ts` → `formatCurrency()` |
-| Route config       | `src/App.tsx`                           |
-| Theme variables    | `src/index.css`                         |
-| Tailwind config    | `tailwind.config.ts`                    |
-| PostCSS config     | `postcss.config.js`                     |
-| Vite config        | `vite.config.ts`                        |
-| Vercel config      | `vercel.json`                           |
-| TypeScript config  | `tsconfig.json`                         |
-| Supabase config    | `supabase/config.toml`                  |
-| Edge functions     | `supabase/functions/`                   |
-| DB migrations      | `supabase/migrations/`                  |
-| PWA manifest       | `public/manifest.json`                  |
-| Editor settings    | `.vscode/settings.json`                 |
-| CI/CD workflows    | `.github/workflows/`                    |
-| OG image API       | `api/og/product.ts`                     |
+| What              | Where                                   |
+| ----------------- | --------------------------------------- |
+| Supabase client   | `src/integrations/supabase/client.ts`   |
+| Database types    | `src/integrations/supabase/types.ts`    |
+| Auth context      | `src/contexts/AuthContext.tsx`          |
+| Cart context      | `src/contexts/CartContext.tsx`          |
+| Ability context   | `src/contexts/AbilityContext.tsx`       |
+| CASL abilities    | `src/lib/abilities.ts`                  |
+| Currency util     | `src/lib/utils.ts` → `formatCurrency()` |
+| Route config      | `src/App.tsx`                           |
+| Theme variables   | `src/index.css`                         |
+| Tailwind config   | `tailwind.config.ts`                    |
+| PostCSS config    | `postcss.config.js`                     |
+| Vite config       | `vite.config.ts`                        |
+| Vercel config     | `vercel.json`                           |
+| TypeScript config | `tsconfig.json`                         |
+| Supabase config   | `supabase/config.toml`                  |
+| Edge functions    | `supabase/functions/`                   |
+| DB migrations     | `supabase/migrations/`                  |
+| PWA manifest      | `public/manifest.json`                  |
+| Editor settings   | `.vscode/settings.json`                 |
+| CI/CD workflows   | `.github/workflows/`                    |
+| OG image API      | `api/og/product.ts`                     |
 
 ### Adding a New Page
 

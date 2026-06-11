@@ -42,15 +42,15 @@ The platform implements a sophisticated product discovery system combining tradi
 
 ### Hooks & Services
 
-| Hook/Service              | Purpose                                     |
-| ------------------------- | ------------------------------------------- |
-| `useProducts()`           | Fetch paginated products with filters       |
-| `useProductFilters()`     | Manage filter state (category, price, etc.) |
-| `useProductDetails()`     | Fetch single product with reviews           |
-| `useInfiniteProducts()`   | Infinite scroll loading                     |
-| `useProductView()`        | Track recently viewed products              |
+| Hook/Service              | Purpose                                               |
+| ------------------------- | ----------------------------------------------------- |
+| `useProducts()`           | Fetch paginated products with filters                 |
+| `useProductFilters()`     | Manage filter state (category, price, etc.)           |
+| `useProductDetails()`     | Fetch single product with reviews                     |
+| `useInfiniteProducts()`   | Infinite scroll loading                               |
+| `useProductView()`        | Track recently viewed products                        |
 | `recommendationEngine.ts` | Recommendation algorithm (category + price heuristic) |
-| `get-products-cached`     | Edge function with Upstash Redis caching    |
+| `get-products-cached`     | Edge function with Upstash Redis caching              |
 
 ### Feature 1: Intelligent Product Filtering
 
@@ -432,12 +432,15 @@ const setupTOTP = async () => {
 
   // 4. User enters 6-digit code from authenticator
   // 5. Frontend verifies via verify-2fa-code
-  const { error: verifyError } = await supabase.functions.invoke("verify-2fa-code", {
-    body: {
-      user_id: user.id,
-      code: userEnteredCode,
+  const { error: verifyError } = await supabase.functions.invoke(
+    "verify-2fa-code",
+    {
+      body: {
+        user_id: user.id,
+        code: userEnteredCode,
+      },
     },
-  });
+  );
 
   // Backend:
   // 1. Retrieves stored TOTP secret from user_2fa_settings.totp_secret

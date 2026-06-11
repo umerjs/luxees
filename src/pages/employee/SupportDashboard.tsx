@@ -1,11 +1,20 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { supabase } from "@/shared/lib/supabase/client";
+import type { Database } from "@/shared/lib/supabase/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { Separator } from "@/shared/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { Textarea } from "@/shared/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/shared/ui/dialog";
 import {
   MessageSquare,
   Search,
@@ -19,10 +28,10 @@ import {
   Phone,
   MapPin,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { formatDistanceToNow, format } from "date-fns";
 import { toast } from "sonner";
-import { formatCurrency, getErrorMessage } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 
 interface ReturnRequest {
   id: string;
@@ -69,6 +78,12 @@ const SupportDashboard = () => {
   const [foundCustomer, setFoundCustomer] = useState<CustomerProfile | null>(null);
   const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
+
+  const [resolveDialog, setResolveDialog] = useState<{
+    ticketId: string;
+    newStatus: string;
+  } | null>(null);
+  const [resolveNotes, setResolveNotes] = useState("");
 
   const fetchTickets = useCallback(async () => {
     try {
@@ -119,13 +134,14 @@ const SupportDashboard = () => {
         query.ilike("phone", `%${q}%`);
       }
 
-      const { data, error } = await query.single();
-      if (error || !data) {
-        toast.error("No customer found for that email or phone");
+      const { data, error } = await query.maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        toast.error("No customer found with that email or phone");
         return;
       }
 
-      setFoundCustomer(data);
+      setFoundCustomer(data as CustomerProfile);
       setLoadingOrders(true);
 
       const { data: orders, error: ordersError } = await supabase
@@ -144,11 +160,15 @@ const SupportDashboard = () => {
     }
   };
 
-  const handleUpdateTicket = async (ticketId: string, newStatus: string) => {
+  const handleUpdateTicket = async (ticketId: string, newStatus: string, adminNotes?: string) => {
     try {
+      const updateData: Database["public"]["Tables"]["return_requests"]["Update"] = { status: newStatus, admin_notes: adminNotes || null };
+      if (newStatus === "resolved" || newStatus === "approved" || newStatus === "rejected") {
+        (updateData as Record<string, unknown>).resolved_at = new Date().toISOString();
+      }
       const { error } = await supabase
         .from("return_requests")
-        .update({ status: newStatus })
+        .update(updateData)
         .eq("id", ticketId);
 
       if (error) throw error;
@@ -157,6 +177,18 @@ const SupportDashboard = () => {
     } catch (error) {
       toast.error("Failed to update: " + getErrorMessage(error));
     }
+  };
+
+  const handleResolveConfirm = () => {
+    if (!resolveDialog) return;
+    handleUpdateTicket(resolveDialog.ticketId, resolveDialog.newStatus, resolveNotes);
+    setResolveDialog(null);
+    setResolveNotes("");
+  };
+
+  const openResolveDialog = (ticketId: string, newStatus: string) => {
+    setResolveDialog({ ticketId, newStatus });
+    setResolveNotes("");
   };
 
   const pendingCount = tickets.filter((t) => t.status === "pending").length;
@@ -305,7 +337,7 @@ const SupportDashboard = () => {
                               <Button
                                 size="sm"
                                 className="bg-emerald-600 hover:bg-emerald-700 text-white h-8 px-3"
-                                onClick={() => handleUpdateTicket(ticket.id, "approved")}
+                                onClick={() => openResolveDialog(ticket.id, "approved")}
                               >
                                 Approve
                               </Button>
@@ -313,7 +345,7 @@ const SupportDashboard = () => {
                                 size="sm"
                                 variant="outline"
                                 className="h-8 px-3 text-rose-600 border-rose-200 hover:bg-rose-50"
-                                onClick={() => handleUpdateTicket(ticket.id, "rejected")}
+                                onClick={() => openResolveDialog(ticket.id, "rejected")}
                               >
                                 Reject
                               </Button>
@@ -458,6 +490,42 @@ const SupportDashboard = () => {
           </Card>
         </div>
       </div>
+      {/* Resolve Dialog */}
+      <Dialog open={!!resolveDialog} onOpenChange={() => setResolveDialog(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {resolveDialog?.newStatus === "approved" ? "Approve Request" : "Reject Request"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-muted-foreground">
+              Add notes about this decision (optional):
+            </p>
+            <Textarea
+              placeholder="Enter admin notes..."
+              value={resolveNotes}
+              onChange={(e) => setResolveNotes(e.target.value)}
+              rows={4}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResolveDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              className={
+                resolveDialog?.newStatus === "approved"
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-rose-600 hover:bg-rose-700"
+              }
+              onClick={handleResolveConfirm}
+            >
+              Confirm {resolveDialog?.newStatus === "approved" ? "Approve" : "Reject"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

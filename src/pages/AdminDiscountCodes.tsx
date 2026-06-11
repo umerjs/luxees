@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Card, CardContent } from "@/shared/ui/card";
 import {
   Table,
   TableBody,
@@ -10,14 +10,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/shared/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
+} from "@/shared/ui/dropdown-menu";
+import { Badge } from "@/shared/ui/badge";
 import {
   Plus,
   MoreHorizontal,
@@ -32,10 +32,10 @@ import {
   XCircle,
   Copy,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { supabase } from "@/integrations/supabase/client";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
-import { DiscountCodeDialog } from "@/components/admin/DiscountCodeDialog";
+import { DiscountCodeDialog } from "@/features/admin/components/DiscountCodeDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,10 +45,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { logger } from "@/lib/logger";
+} from "@/shared/ui/alert-dialog";
+import { logger } from "@/shared/lib/logger";
 import { motion } from "framer-motion";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 // Match the actual database schema
 interface DiscountCode {

@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
 import { Home, ShoppingBag } from "lucide-react";
-import { logger } from "@/lib/logger";
+import { logger } from "@/shared/lib/logger";
 
 const NotFound = () => {
   const location = useLocation();

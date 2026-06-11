@@ -1,22 +1,17 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import {
-  Minus,
-  Plus,
-  Trash2,
-  ShoppingBag,
-  ArrowRight,
-} from "lucide-react";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Button } from "@/shared/ui/button";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "@/hooks/useCart";
-import { formatCurrency } from "@/lib/utils";
+import { useCart } from "@/features/cart/hooks/useCart";
+import { formatCurrency } from "@/shared/lib/utils";
+import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import { EmptyState } from "@/components/EmptyState";
-import { CartSkeleton } from "@/components/ProductSkeleton";
-import { SEOHead } from "@/components/SEOHead";
-import { Badge } from "@/components/ui/badge";
-import { ProductRecommendations } from "@/components/ProductRecommendations";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { CartSkeleton } from "@/entities/product/ui/ProductSkeleton";
+import { SEOHead } from "@/shared/ui/SEOHead";
+import { Badge } from "@/shared/ui/badge";
+import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -67,7 +62,8 @@ const Cart = () => {
               Your Collection
             </h1>
             <p className="text-muted-foreground font-medium mt-1">
-              {cartCount} exquisite {cartCount === 1 ? "piece" : "pieces"} curated
+              {cartCount} exquisite {cartCount === 1 ? "piece" : "pieces"}{" "}
+              curated
             </p>
           </div>
         </motion.div>
@@ -157,9 +153,16 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 sm:h-9 sm:w-9 hover:bg-background rounded-lg transition-colors"
-                              onClick={() =>
-                                updateQuantity(item.id, item.quantity - 1)
-                              }
+                              onClick={async () => {
+                                try {
+                                  await updateQuantity(
+                                    item.id,
+                                    item.quantity - 1,
+                                  );
+                                } catch {
+                                  toast.error("Failed to update quantity");
+                                }
+                              }}
                               disabled={item.quantity <= 1}
                             >
                               <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -171,9 +174,16 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 sm:h-9 sm:w-9 hover:bg-background rounded-lg transition-colors"
-                              onClick={() =>
-                                updateQuantity(item.id, item.quantity + 1)
-                              }
+                              onClick={async () => {
+                                try {
+                                  await updateQuantity(
+                                    item.id,
+                                    item.quantity + 1,
+                                  );
+                                } catch {
+                                  toast.error("Failed to update quantity");
+                                }
+                              }}
                             >
                               <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </Button>
@@ -184,7 +194,13 @@ const Cart = () => {
                             variant="ghost"
                             size="sm"
                             className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
-                            onClick={() => removeFromCart(item.id)}
+                            onClick={async () => {
+                              try {
+                                await removeFromCart(item.id);
+                              } catch {
+                                toast.error("Failed to remove item");
+                              }
+                            }}
                           >
                             <Trash2 className="h-4 w-4 mr-1.5" />
                             <span className="font-bold uppercase tracking-widest text-[10px]">
@@ -208,25 +224,32 @@ const Cart = () => {
               >
                 <div className="flex items-center justify-between gap-4 mb-6">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground">Summary</h2>
+                    <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground">
+                      Summary
+                    </h2>
                     <p className="text-sm text-muted-foreground mt-1">
                       Review totals before confirming.
                     </p>
                   </div>
                   <span className="text-sm font-semibold text-muted-foreground">
-                    {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
+                    {cartItems.length}{" "}
+                    {cartItems.length === 1 ? "item" : "items"}
                   </span>
                 </div>
 
                 <div className="space-y-4 mb-8">
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground font-medium">Subtotal</span>
+                    <span className="text-muted-foreground font-medium">
+                      Subtotal
+                    </span>
                     <span className="font-bold text-lg text-foreground">
                       {formatCurrency(subtotal)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground font-medium">Delivery</span>
+                    <span className="text-muted-foreground font-medium">
+                      Delivery
+                    </span>
                     <span className="text-sm font-semibold text-primary">
                       Calculated at checkout
                     </span>

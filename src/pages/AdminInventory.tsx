@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,16 +14,16 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Plus, Minus, AlertTriangle, Package } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { formatCurrency } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import AdminLayout from "@/layouts/AdminLayout";
-import { TableSkeleton } from "@/components/admin/TableSkeleton";
-import { useRealtimeInventory } from "@/hooks/useRealtimeInventory";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { formatCurrency } from "@/shared/lib/utils";
+import { toast } from "sonner";
+import { supabase } from "@/shared/lib/supabase/client";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
+import { useRealtimeInventory } from "@/features/products/hooks/useRealtimeInventory";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 
 type InventoryItem = {
   id: string;
@@ -36,11 +36,12 @@ type InventoryItem = {
 
 const LOW_STOCK_THRESHOLD = 20;
 
-const AdminInventory = () => {
-  const { toast } = useToast();
+const AdminInventory = () => {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "out">("all");
+  const [localStock, setLocalStock] = useState<Record<string, string>>({});
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Main inventory query
   const { data: items = [], isLoading } = useQuery({
@@ -97,10 +98,10 @@ const AdminInventory = () => {
       if (context?.previous) {
         queryClient.setQueryData(["admin-inventory", search, stockFilter], context.previous);
       }
-      toast({ title: "Failed to update stock", description: String(err), variant: "destructive" });
+      toast.error("Failed to update stock", { description: String(err) });
     },
     onSuccess: () => {
-      toast({ title: "Stock updated" });
+      toast("Stock updated");
       queryClient.invalidateQueries({ queryKey: ["admin-inventory"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
@@ -110,10 +111,15 @@ const AdminInventory = () => {
     adjustStockMutation.mutate({ productId, change, reason: "Quick adjustment" });
   };
 
-  const handleDirectInput = (productId: string, newStock: number, currentStock: number) => {
-    const change = newStock - currentStock;
+  const handleDirectInput = (productId: string, rawValue: string, currentStock: number) => {
+    setLocalStock((prev) => ({ ...prev, [productId]: rawValue }));
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    const parsed = parseInt(rawValue) || 0;
+    const change = parsed - currentStock;
     if (change !== 0) {
-      adjustStockMutation.mutate({ productId, change, reason: "Direct input" });
+      debounceRef.current = setTimeout(() => {
+        adjustStockMutation.mutate({ productId, change, reason: "Direct input" });
+      }, 300);
     }
   };
 
@@ -241,10 +247,22 @@ const AdminInventory = () => {
                             <Input
                               type="number"
                               min="0"
-                              value={item.stock}
+                              value={localStock[item.id] ?? item.stock}
                               onChange={(e) => {
-                                const val = parseInt(e.target.value) || 0;
-                                handleDirectInput(item.id, val, item.stock);
+                                handleDirectInput(item.id, e.target.value, item.stock);
+                              }}
+                              onBlur={() => {
+                                if (debounceRef.current) clearTimeout(debounceRef.current);
+                                const val = parseInt(localStock[item.id]) || 0;
+                                const change = val - item.stock;
+                                if (change !== 0) {
+                                  adjustStockMutation.mutate({ productId: item.id, change, reason: "Direct input" });
+                                }
+                                setLocalStock((prev) => {
+                                  const next = { ...prev };
+                                  delete next[item.id];
+                                  return next;
+                                });
                               }}
                               className="w-20 text-center"
                             />

@@ -1,20 +1,20 @@
 import { useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { RouteGuard } from "@/components/RouteGuard";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { RouteGuard } from "@/app/router/RouteGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Textarea } from "@/shared/ui/textarea";
+import { Checkbox } from "@/shared/ui/checkbox";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Star,
   Trash2,
@@ -25,9 +25,9 @@ import {
   ChevronDown,
   Sparkles,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { useToast } from "@/hooks/use-toast";
-import { StarRating } from "@/components/StarRating";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { toast } from "sonner";
+import { StarRating } from "@/shared/ui/StarRating";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,7 +38,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from "@/shared/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -46,7 +46,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,8 +54,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
+} from "@/shared/ui/dropdown-menu";
+import { Badge } from "@/shared/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Review {
@@ -79,8 +79,7 @@ export default function AdminReviews() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
-  const [reviewToReject, setReviewToReject] = useState<string | null>(null);
-  const { toast } = useToast();
+  const [reviewToReject, setReviewToReject] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const { data: reviews, isLoading } = useQuery({
@@ -115,7 +114,7 @@ export default function AdminReviews() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
-      toast({ title: "Review approved" });
+      toast("Review approved");
     },
   });
 
@@ -135,7 +134,7 @@ export default function AdminReviews() {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
       setRejectDialogOpen(false);
       setRejectReason("");
-      toast({ title: "Review rejected" });
+      toast("Review rejected");
     },
   });
 
@@ -153,7 +152,7 @@ export default function AdminReviews() {
     },
     onSuccess: (_, { isFeatured }) => {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
-      toast({ title: isFeatured ? "Review featured" : "Review unfeatured" });
+      toast(isFeatured ? "Review featured" : "Review unfeatured");
     },
   });
 
@@ -166,7 +165,7 @@ export default function AdminReviews() {
     onSuccess: (_, ids) => {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
       setSelectedIds([]);
-      toast({ title: `${ids.length} reviews approved` });
+      toast(`${ids.length} reviews approved`);
     },
   });
 
@@ -181,7 +180,7 @@ export default function AdminReviews() {
       setSelectedIds([]);
       setRejectDialogOpen(false);
       setRejectReason("");
-      toast({ title: `${ids.length} reviews rejected` });
+      toast(`${ids.length} reviews rejected`);
     },
   });
 

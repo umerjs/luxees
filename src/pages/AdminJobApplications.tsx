@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import AdminLayout from "@/layouts/AdminLayout";
-import { RouteGuard } from "@/components/RouteGuard";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { RouteGuard } from "@/app/router/RouteGuard";
+import { Card } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { format } from "date-fns";
 import {
   Select,
@@ -19,13 +19,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/shared/ui/select";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 
 type JobApplication = {
   id: string;
@@ -158,6 +158,7 @@ const AdminJobApplications = () => {
       toast.success(`Successfully hired ${selectedApplication.full_name} as ${selectedRole}`);
       setHireDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
     } catch (error: any) {
       console.error("Hiring error:", error);
       toast.error("Failed to hire applicant: " + error.message);

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
 import { Eye, Check, X, RefreshCw } from "lucide-react";
 import {
@@ -13,8 +13,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/shared/ui/dialog";
+import { Textarea } from "@/shared/ui/textarea";
 import { toast } from "sonner";
 import {
   Select,
@@ -22,8 +22,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -31,11 +31,26 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
+import type { Database } from "@/shared/lib/supabase/types";
+
+type ReturnWithDetails = Database["public"]["Tables"]["return_requests"]["Row"] & {
+  return_items?: Array<{
+    id: string;
+    quantity: number;
+    order_items?: { product_name: string; price: number } | null;
+  }>;
+  order?: {
+    order_number: string;
+    total_amount: number;
+    user_id: string;
+    profile: { id: string; email: string; full_name: string } | null;
+  };
+};
 
 const AdminReturns = () => {
-  const [selectedReturn, setSelectedReturn] = useState<any>(null);
+  const [selectedReturn, setSelectedReturn] = useState<ReturnWithDetails | null>(null);
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [adminNotes, setAdminNotes] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
@@ -58,6 +73,11 @@ const AdminReturns = () => {
               product_name,
               price
             )
+          ),
+          orders!return_requests_order_id_fkey (
+            order_number,
+            total_amount,
+            user_id
           )
         `,
         )
@@ -65,30 +85,26 @@ const AdminReturns = () => {
 
       if (error) throw error;
 
-      // Enrich with order and profile data
-      const enrichedData = await Promise.all(
-        data.map(async (returnRequest) => {
-          const { data: order } = await supabase
-            .from("orders")
-            .select("order_number, total_amount, user_id")
-            .eq("id", returnRequest.order_id)
-            .single();
+      const userIds = [
+        ...new Set(data.map((r) => r.orders?.user_id).filter(Boolean)),
+      ];
+      let profileMap = new Map();
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, email, full_name")
+          .in("id", userIds);
+        profileMap = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+      }
 
-          let profile = null;
-          if (order?.user_id) {
-            const { data: profileData } = await supabase
-              .from("profiles")
-              .select("email, full_name")
-              .eq("id", order.user_id)
-              .single();
-            profile = profileData;
-          }
-
-          return { ...returnRequest, order: { ...order, profile } };
-        }),
-      );
-
-      return enrichedData;
+      return data.map((r) => ({
+        ...r,
+        order: {
+          ...r.orders,
+          profile: profileMap.get(r.orders?.user_id) ?? null,
+        },
+        orders: undefined,
+      }));
     },
   });
 
@@ -107,7 +123,7 @@ const AdminReturns = () => {
       refund: string;
       orderId: string;
     }) => {
-      const updateData: any = {
+      const updateData: Database["public"]["Tables"]["return_requests"]["Update"] = {
         status,
         admin_notes: notes,
         updated_at: new Date().toISOString(),
@@ -128,13 +144,17 @@ const AdminReturns = () => {
       if (status === "approved" || status === "rejected") {
         const type =
           status === "approved" ? "return_approved" : "return_rejected";
-        await supabase.functions.invoke("send-order-confirmation", {
-          body: {
-            type,
-            order_id: orderId,
-            adminNotes: notes,
-          },
-        });
+        try {
+          await supabase.functions.invoke("send-order-confirmation", {
+            body: {
+              type,
+              order_id: orderId,
+              adminNotes: notes,
+            },
+          });
+        } catch {
+          console.warn("Failed to send return notification email");
+        }
       }
     },
     onSuccess: () => {
@@ -164,17 +184,24 @@ const AdminReturns = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
 
-      // Update return status to completed
-      const { error } = await supabase
-        .from("return_requests")
-        .update({
-          status: "completed",
-          updated_at: new Date().toISOString(),
-          refund_amount: refund ? parseFloat(refund) : null,
-        })
-        .eq("id", returnId);
+      // Update refund amount separately
+      if (refund) {
+        const { error: refundError } = await supabase
+          .from("return_requests")
+          .update({ refund_amount: parseFloat(refund) })
+          .eq("id", returnId);
+        if (refundError) throw refundError;
+      }
 
-      if (error) throw error;
+      // Atomically complete return and restock inventory
+      const { error: rpcError } = await supabase.rpc(
+        "complete_return_and_restock" as any,
+        {
+          p_return_id: returnId,
+          p_admin_id: userData.user.id,
+        },
+      );
+      if (rpcError) throw rpcError;
 
       // Trigger completion email
       await supabase.functions.invoke("send-order-confirmation", {
@@ -198,7 +225,7 @@ const AdminReturns = () => {
     },
   });
 
-  const handleViewReturn = (returnRequest: any) => {
+  const handleViewReturn = (returnRequest: ReturnWithDetails) => {
     setSelectedReturn(returnRequest);
     setAdminNotes(returnRequest.admin_notes || "");
     setRefundAmount(returnRequest.refund_amount?.toString() || "");
@@ -368,7 +395,7 @@ const AdminReturns = () => {
                       <div>
                         <p className="text-sm font-medium">Items:</p>
                         <div className="text-sm text-muted-foreground">
-                          {returnRequest.return_items?.map((item: any) => (
+                          {returnRequest.return_items?.map((item: { id: string; quantity: number; order_items?: { product_name: string; price: number } | null }) => (
                             <div key={item.id}>
                               {item.order_items?.product_name} (Qty:{" "}
                               {item.quantity})
@@ -467,7 +494,7 @@ const AdminReturns = () => {
                         Items to Return
                       </p>
                       <div className="space-y-2 mt-2">
-                        {selectedReturn.return_items?.map((item: any) => (
+                        {selectedReturn.return_items?.map((item) => (
                           <div
                             key={item.id}
                             className="flex justify-between p-2 bg-muted rounded"
@@ -483,7 +510,7 @@ const AdminReturns = () => {
                         Requested Date
                       </p>
                       <p className="font-medium">
-                        {format(new Date(selectedReturn.created_at), "PPp")}
+                        {format(new Date(selectedReturn.created_at ?? ""), "PPp")}
                       </p>
                     </div>
                   </CardContent>

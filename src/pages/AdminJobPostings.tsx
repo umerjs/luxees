@@ -1,32 +1,32 @@
 import { useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Card } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { Switch } from "@/shared/ui/switch";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+} from "@/shared/ui/select";
+import { supabase } from "@/shared/lib/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Tables } from "@/integrations/supabase/types";
-import { RouteGuard } from "@/components/RouteGuard";
+import { Badge } from "@/shared/ui/badge";
+import { Tables } from "@/shared/lib/supabase/types";
+import { RouteGuard } from "@/app/router/RouteGuard";
 
 type JobPosting = Tables<"job_postings">;
 
@@ -58,14 +58,16 @@ const AdminJobPostings = () => {
 
   const createMutation = useMutation({
     mutationFn: async (newJob: typeof formData) => {
-      const { error } = await supabase.from("job_postings").insert([{
-        title: newJob.title,
-        department: newJob.department,
-        location: newJob.location,
-        type: newJob.type,
-        description: newJob.description,
-        active: newJob.active,
-      }]);
+      const { error } = await supabase.from("job_postings").insert([
+        {
+          title: newJob.title,
+          department: newJob.department,
+          location: newJob.location,
+          type: newJob.type,
+          description: newJob.description,
+          active: newJob.active,
+        },
+      ]);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -81,7 +83,13 @@ const AdminJobPostings = () => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: Partial<JobPosting> }) => {
+    mutationFn: async ({
+      id,
+      updates,
+    }: {
+      id: string;
+      updates: Partial<JobPosting>;
+    }) => {
       const { error } = await supabase
         .from("job_postings")
         .update(updates)
@@ -102,7 +110,10 @@ const AdminJobPostings = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("job_postings").delete().eq("id", id);
+      const { error } = await supabase
+        .from("job_postings")
+        .delete()
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -155,7 +166,9 @@ const AdminJobPostings = () => {
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">Job Postings</h1>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+                Job Postings
+              </h1>
               <p className="text-muted-foreground">
                 Manage career opportunities on the Careers page
               </p>
@@ -194,20 +207,33 @@ const AdminJobPostings = () => {
                       <Input
                         id="location"
                         value={formData.location}
-                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, location: e.target.value })
+                        }
                         placeholder="e.g., Remote, New York, London"
                         required
                       />
                     </div>
                     <div>
                       <Label htmlFor="type">Job Type *</Label>
-                      <Input
-                        id="type"
+                      <Select
                         value={formData.type}
-                        onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                        placeholder="e.g., full-time, part-time, contract"
-                        required
-                      />
+                        onValueChange={(value) =>
+                          setFormData({ ...formData, type: value })
+                        }
+                      >
+                        <SelectTrigger id="type">
+                          <SelectValue placeholder="Select job type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="full-time">Full-time</SelectItem>
+                          <SelectItem value="part-time">Part-time</SelectItem>
+                          <SelectItem value="contract">Contract</SelectItem>
+                          <SelectItem value="internship">Internship</SelectItem>
+                          <SelectItem value="remote">Remote</SelectItem>
+                          <SelectItem value="freelance">Freelance</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
@@ -216,7 +242,12 @@ const AdminJobPostings = () => {
                     <Textarea
                       id="description"
                       value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        })
+                      }
                       rows={4}
                       required
                     />
@@ -226,9 +257,13 @@ const AdminJobPostings = () => {
                     <Switch
                       id="active"
                       checked={formData.active}
-                      onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
+                      onCheckedChange={(checked) =>
+                        setFormData({ ...formData, active: checked })
+                      }
                     />
-                    <Label htmlFor="active">Active (visible on Careers page)</Label>
+                    <Label htmlFor="active">
+                      Active (visible on Careers page)
+                    </Label>
                   </div>
 
                   <div className="flex justify-end gap-2 pt-4">
@@ -244,7 +279,9 @@ const AdminJobPostings = () => {
                     </Button>
                     <Button
                       type="submit"
-                      disabled={createMutation.isPending || updateMutation.isPending}
+                      disabled={
+                        createMutation.isPending || updateMutation.isPending
+                      }
                     >
                       {editingJob ? "Update" : "Create"} Job Posting
                     </Button>
@@ -271,12 +308,17 @@ const AdminJobPostings = () => {
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-xl font-bold">{job.title}</h3>
                         {!job.active && (
-                          <Badge variant="outline" className="bg-muted text-muted-foreground border-border">
+                          <Badge
+                            variant="outline"
+                            className="bg-muted text-muted-foreground border-border"
+                          >
                             Inactive
                           </Badge>
                         )}
                       </div>
-                      <p className="text-muted-foreground mb-4">{job.description}</p>
+                      <p className="text-muted-foreground mb-4">
+                        {job.description}
+                      </p>
                       <div className="flex gap-4 text-sm text-muted-foreground">
                         <span>{job.department}</span>
                         <span>•</span>
@@ -298,7 +340,11 @@ const AdminJobPostings = () => {
                         variant="outline"
                         size="icon"
                         onClick={() => {
-                          if (confirm("Are you sure you want to delete this job posting?")) {
+                          if (
+                            confirm(
+                              "Are you sure you want to delete this job posting?",
+                            )
+                          ) {
                             deleteMutation.mutate(job.id);
                           }
                         }}

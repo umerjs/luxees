@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { supabase } from "@/shared/lib/supabase/client";
+import { useAuth } from "@/app/providers/AuthContext";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { toast } from "sonner";
 import { Shield, Lock, Mail, Loader2, Eye, EyeOff, AlertCircle, Sparkles, KeyRound, ArrowRight, ShieldCheck } from "lucide-react";
-import { logger } from "@/lib/logger";
-import { adminSignInSchema } from "@/lib/validation/schemas";
+import { logger } from "@/shared/lib/logger";
+import { adminSignInSchema } from "@/shared/lib/validation/schemas";
 
 const ROUTES = {
   ADMIN: '/admin',

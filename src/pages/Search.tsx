@@ -1,16 +1,16 @@
 import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { DbProductCard } from "@/components/DbProductCard";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { ProductCard } from "@/entities/product/ui/ProductCard";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
 import { Search as SearchIcon } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { logger } from "@/lib/logger";
-import { trackSearch } from "@/lib/analytics";
+import { logger } from "@/shared/lib/logger";
+import { trackSearch } from "@/shared/lib/analytics";
 
 interface SearchSuggestion {
   type: "category" | "product";
@@ -248,7 +248,7 @@ const Search = () => {
           {results.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {results.map((product) => (
-                <DbProductCard
+                <ProductCard
                   key={product.id}
                   id={product.id}
                   name={product.name}

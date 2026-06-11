@@ -1,0 +1,363 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  ReactNode,
+} from "react";
+import type { User, Session } from "@supabase/supabase-js";
+import { supabase } from "@/shared/lib/supabase/client";
+import { logger } from "@/shared/lib/logger";
+import {
+  invalidateAllQueries,
+  clearQueryCache,
+} from "@/shared/lib/queryClient";
+import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
+import {
+  gateBlocks,
+  parseGateStatus,
+  type AuthGateStatus,
+} from "@/features/auth/lib/authGate";
+import { toast } from "sonner";
+
+export type UserRole = "admin" | "employee" | "customer" | null;
+
+const VALID_ROLES: ReadonlySet<string> = new Set([
+  "admin",
+  "employee",
+  "customer",
+]);
+
+const VISIBILITY_THROTTLE_MS = 5 * 60 * 1000;
+
+interface AuthState {
+  user: User | null;
+  session: Session | null;
+  role: UserRole;
+  gateStatus: AuthGateStatus;
+  isLoading: boolean;
+  isAdmin: boolean;
+  isEmployee: boolean;
+  isAuthenticated: boolean;
+}
+
+interface AuthContextType extends AuthState {
+  signOut: () => Promise<void>;
+  refreshSession: () => Promise<void>;
+  refreshRole: () => Promise<void>;
+  refreshGate: () => Promise<void>;
+  isGateLoading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AuthState>({
+    user: null,
+    session: null,
+    role: null,
+    gateStatus: "loading",
+    isLoading: true,
+    isAdmin: false,
+    isEmployee: false,
+    isAuthenticated: false,
+  });
+
+  const emailVerifyHandled = useRef(false);
+  const hasInitialized = useRef(false);
+  const resolvingToken = useRef<string | null>(null);
+  const lastVisibilityRefresh = useRef(0);
+  const mountedRef = useRef(true);
+  const initialSessionResolved = useRef(false);
+
+  const fetchRole = async (userId: string): Promise<UserRole> => {
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (error) {
+      logger.error("fetchRole: query failed", error);
+      toast.error("Could not verify account permissions. Please refresh.");
+      throw new Error(`Failed to fetch user role: ${error.message}`);
+    }
+
+    const rawRole = data?.role;
+    if (rawRole && VALID_ROLES.has(rawRole)) {
+      return rawRole as UserRole;
+    }
+
+    if (rawRole) {
+      logger.warn(
+        `fetchRole: unrecognized role "${rawRole}" — falling back to "customer"`,
+      );
+    }
+
+    return "customer";
+  };
+
+  const resolveGate = async (
+    currentSession: Session | null,
+  ): Promise<AuthGateStatus> => {
+    if (!currentSession) return "none";
+    try {
+      const { data, errorMessage } = await invokeEdgeFunction<{
+        gate?: string;
+        success?: boolean;
+      }>("resolve-auth-gate", {
+        body: {},
+        session: currentSession,
+      });
+
+      if (errorMessage) throw new Error(errorMessage);
+      return parseGateStatus(data?.gate);
+    } catch (err) {
+      logger.error("resolve-auth-gate failed", err);
+      toast.error("Service temporarily unavailable. Please try again.");
+      return "error";
+    }
+  };
+
+  const refreshRole = useCallback(async () => {
+    if (!state.user) return;
+    try {
+      const role = await fetchRole(state.user.id);
+      setState((prev) => ({
+        ...prev,
+        role,
+        isAdmin: role === "admin",
+        isEmployee: role === "employee" || role === "admin",
+      }));
+    } catch {
+      // Error already toasted in fetchRole
+    }
+  }, [state.user]);
+
+  const refreshGate = useCallback(async () => {
+    if (!state.session) return;
+    setState((prev) => ({ ...prev, isLoading: true }));
+    try {
+      const gateStatus = await resolveGate(state.session);
+      if (mountedRef.current) {
+        setState((prev) => ({ ...prev, gateStatus, isLoading: false }));
+      }
+    } catch {
+      if (mountedRef.current) {
+        setState((prev) => ({ ...prev, isLoading: false }));
+      }
+    }
+  }, [state.session]);
+
+  const handleAuthState = useCallback(async function handleAuthState(
+    currentSession: Session | null,
+  ) {
+    if (!currentSession?.user) {
+      setState({
+        user: null,
+        session: null,
+        role: null,
+        gateStatus: "none",
+        isLoading: false,
+        isAdmin: false,
+        isEmployee: false,
+        isAuthenticated: false,
+      });
+      emailVerifyHandled.current = false;
+      return;
+    }
+
+    const token = currentSession.access_token;
+    resolvingToken.current = token;
+
+    setState((prev) => ({
+      ...prev,
+      user: currentSession.user,
+      session: currentSession,
+      isLoading: true,
+    }));
+
+    let role: UserRole;
+    let gateStatus: AuthGateStatus;
+
+    try {
+      const controller = new AbortController();
+      const results = await Promise.all([
+        fetchRole(currentSession.user.id),
+        resolveGate(currentSession),
+      ]);
+      if (!mountedRef.current || controller.signal.aborted) return;
+      role = results[0];
+      gateStatus = results[1];
+    } catch {
+      if (!mountedRef.current) return;
+      role = "customer";
+      gateStatus = "error";
+    }
+
+    if (!mountedRef.current) return;
+
+    if (gateStatus === "email_verify" && !emailVerifyHandled.current) {
+      emailVerifyHandled.current = true;
+      const email = currentSession.user.email;
+      if (email) {
+        sessionStorage.setItem("luxees:pending-verify-email", email);
+        supabase.functions
+          .invoke("send-email-verification", { body: { email } })
+          .catch((err) => logger.warn("send-email-verification failed", err));
+      }
+      try {
+        await supabase.auth.signOut();
+      } catch (err) {
+        logger.error("signOut during email_verify failed", err);
+      } finally {
+        if (mountedRef.current) {
+          setState((prev) => ({
+            ...prev,
+            isLoading: false,
+          }));
+        }
+      }
+      return;
+    }
+
+    if (gateStatus === "none") {
+      sessionStorage.setItem("auth_gate_passed", "true");
+    }
+
+    setState({
+      user: currentSession.user,
+      session: currentSession,
+      role,
+      gateStatus,
+      isLoading: false,
+      isAdmin: role === "admin",
+      isEmployee: role === "employee" || role === "admin",
+      isAuthenticated: true,
+    });
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const { data, error } = await supabase.auth.refreshSession();
+      if (error) {
+        logger.warn("Session refresh failed", error.message);
+        return;
+      }
+      if (data.session) {
+        handleAuthState(data.session);
+      }
+    } catch (err) {
+      logger.warn("Session refresh exception");
+    }
+  }, [handleAuthState]);
+
+  const signOut = useCallback(async () => {
+    clearQueryCache();
+    emailVerifyHandled.current = false;
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      logger.error("Error signing out");
+    }
+    setState({
+      user: null,
+      session: null,
+      role: null,
+      gateStatus: "none",
+      isLoading: false,
+      isAdmin: false,
+      isEmployee: false,
+      isAuthenticated: false,
+    });
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
+    const pendingGetSession = supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!initialSessionResolved.current) {
+          initialSessionResolved.current = true;
+          handleAuthState(session);
+        }
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, currentSession) => {
+      logger.info(`Auth state change: ${event}`);
+
+      if (event === "INITIAL_SESSION") {
+        initialSessionResolved.current = true;
+        handleAuthState(currentSession);
+        return;
+      }
+
+      if (event === "SIGNED_OUT") {
+        clearQueryCache();
+        emailVerifyHandled.current = false;
+        setState({
+          user: null,
+          session: null,
+          role: null,
+          gateStatus: "none",
+          isLoading: false,
+          isAdmin: false,
+          isEmployee: false,
+          isAuthenticated: false,
+        });
+      } else if (event === "SIGNED_IN") {
+        invalidateAllQueries();
+        handleAuthState(currentSession);
+      } else if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        handleAuthState(currentSession);
+      }
+    });
+
+    return () => {
+      mountedRef.current = false;
+      subscription.unsubscribe();
+    };
+  }, [handleAuthState]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        const now = Date.now();
+        if (now - lastVisibilityRefresh.current >= VISIBILITY_THROTTLE_MS) {
+          lastVisibilityRefresh.current = now;
+          void refreshSession();
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [refreshSession]);
+
+  const value: AuthContextType = {
+    ...state,
+    signOut,
+    refreshSession,
+    refreshRole,
+    refreshGate,
+    isGateLoading: state.isLoading,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+}

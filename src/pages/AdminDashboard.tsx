@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Users,
   Package,
@@ -29,9 +29,9 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { formatCurrency } from "@/lib/utils";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useAdminDashboardStats } from "@/hooks/useAdminDashboardStats";
+import { formatCurrency } from "@/shared/lib/utils";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
+import { useAdminDashboardStats } from "@/features/admin/hooks/useAdminDashboardStats";
 import { motion } from "framer-motion";
 
 const COLORS = ["#F59E0B", "#F97316", "#FB923C", "#FCD34D", "#10B981"];

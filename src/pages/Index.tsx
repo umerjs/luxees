@@ -1,31 +1,31 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Link, useSearchParams } from "react-router-dom";
+import { Button } from "@/shared/ui/button";
 import { ArrowRight, Sparkles, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
 import heroBanner from "@/assets/hero-banner.jpg";
 import product1 from "@/assets/product-1.jpg";
 import product2 from "@/assets/product-2.jpg";
 import product3 from "@/assets/product-3.jpg";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { HomeTrustBadges } from "@/components/HomeTrustBadges";
-import { NewsletterPopup } from "@/components/NewsletterPopup";
-import { AdvertisementPopup } from "@/components/AdvertisementPopup";
-import { OrganizationSchema } from "@/components/OrganizationSchema";
-import { AccessibilityNav } from "@/components/AccessibilityNav";
-import { supabase } from "@/integrations/supabase/client";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { HomeTrustBadges } from "@/shared/ui/HomeTrustBadges";
+import { NewsletterPopup } from "@/shared/ui/NewsletterPopup";
+import { AdvertisementPopup } from "@/shared/ui/AdvertisementPopup";
+import { OrganizationSchema } from "@/shared/ui/OrganizationSchema";
+import { AccessibilityNav } from "@/app/components/AccessibilityNav";
+import { supabase } from "@/shared/lib/supabase/client";
 import { motion } from "framer-motion";
-import { ProductRecommendations } from "@/components/ProductRecommendations";
-import { BestDeals } from "@/components/BestDeals";
-import { ProductGridSkeleton } from "@/components/ProductSkeleton";
-import { ViewportLazy, SectionLoader } from "@/components/LazyLoad";
+import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
+import { BestDeals } from "@/entities/product/ui/BestDeals";
+import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
+import { ViewportLazy, SectionLoader } from "@/shared/ui/LazyLoad";
 import { useQuery } from "@tanstack/react-query";
-import { PromoBannerSlider } from "@/components/PromoBannerSlider";
-import { useStoreSettings } from "@/contexts/StoreSettingsContext";
-import { SEOHead, generateLocalBusinessSchema } from "@/components/SEOHead";
-import { useImagePreload } from "@/hooks/useImagePreload";
-import { DbProductCard } from "@/components/DbProductCard";
+import { PromoBannerSlider } from "@/shared/ui/PromoBannerSlider";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
+import { SEOHead, generateLocalBusinessSchema } from "@/shared/ui/SEOHead";
+import { useImagePreload } from "@/shared/hooks/useImagePreload";
+import { ProductCard } from "@/entities/product/ui/ProductCard";
 
 type DBProduct = {
   id: string;
@@ -41,7 +41,34 @@ const Index = () => {
     e: React.FormEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
-    toast.success("Welcome to the cozy club! ✨");
+    const form = e.currentTarget;
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
+    const email = emailInput?.value;
+    if (!email) return;
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("newsletter_subscribers")
+        .insert({ email });
+      if (error) {
+        if (error.code === "23505") {
+          toast.success("You're already subscribed!");
+        } else {
+          throw error;
+        }
+      } else {
+        toast.success("Welcome to the club!");
+      }
+      emailInput.value = "";
+    } catch {
+      toast.error("Failed to subscribe. Please try again.");
+    }
   };
 
   const { data: featuredProducts = [], isLoading } = useQuery({
@@ -77,6 +104,17 @@ const Index = () => {
     hidden: { opacity: 0, y: 16 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("unauthorized") === "true") {
+      toast.error("You don't have permission to access that page");
+      const url = new URL(window.location.href);
+      url.searchParams.delete("unauthorized");
+      window.history.replaceState({}, "", url.pathname + url.search);
+    }
+  }, [searchParams]);
 
   const { settings } = useStoreSettings();
 
@@ -264,7 +302,7 @@ const Index = () => {
                 <ProductGridSkeleton count={6} />
               ) : featuredProducts.length > 0 ? (
                 featuredProducts.map((product) => (
-                  <DbProductCard
+                  <ProductCard
                     key={product.id}
                     id={product.id}
                     name={product.name}

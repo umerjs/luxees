@@ -9,10 +9,14 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@app/*": ["./src/app/*"],
+      "@entities/*": ["./src/entities/*"],
+      "@features/*": ["./src/features/*"],
+      "@shared/*": ["./src/shared/*"]
     },
     "skipLibCheck": true,
-    "strictNullChecks": false,
+    "strictNullChecks": true,
     "target": "ES2020"
   },
   "files": [],

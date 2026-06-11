@@ -1,8 +1,8 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -10,16 +10,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import { Package, Truck, CheckCircle, Clock, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { useState, useEffect } from "react";
-import { ReviewForm } from "@/components/ReviewForm";
-import { useOrderTracking } from "@/hooks/useOrderTracking";
-import { OrderTrackingBadge } from "@/components/OrderTrackingBadge";
-import { RealtimeIndicator } from "@/components/RealtimeIndicator";
+import { ReviewForm } from "@/features/products/components/ReviewForm";
+import { useOrderTracking } from "@/features/orders/hooks/useOrderTracking";
+import { OrderTrackingBadge } from "@/entities/order/ui/OrderTrackingBadge";
+import { RealtimeIndicator } from "@/app/components/RealtimeIndicator";
 
 interface OrderItem {
   id: string;
@@ -60,17 +60,16 @@ const OrderHistory = () => {
   const {
     data: orders,
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ["user-orders", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!userId) throw new Error("Not authenticated");
 
-      const { data, error } = await supabase
+      const { data, error: queryError } = await supabase
         .from("orders")
         .select(
           `
@@ -78,10 +77,10 @@ const OrderHistory = () => {
           order_items(*)
         `,
         )
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
+      if (queryError) throw queryError;
       return data as Order[];
     },
   });
@@ -203,6 +202,22 @@ const OrderHistory = () => {
                 Synced with server...
               </p>
             </div>
+          ) : isError ? (
+            <Card className="glass-card border-destructive/30">
+              <CardContent className="py-16 text-center">
+                <div className="w-20 h-20 mx-auto bg-destructive/5 rounded-full flex items-center justify-center mb-6">
+                  <Package className="h-10 w-10 text-destructive/50" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">
+                  Failed to load orders
+                </h3>
+                <p className="text-muted-foreground mb-8 text-lg max-w-md mx-auto">
+                  {error instanceof Error
+                    ? error.message
+                    : "An unexpected error occurred"}
+                </p>
+              </CardContent>
+            </Card>
           ) : !orders || orders.length === 0 ? (
             <Card className="glass-card border-dashed border-2 overflow-hidden">
               <CardContent className="py-16 text-center">

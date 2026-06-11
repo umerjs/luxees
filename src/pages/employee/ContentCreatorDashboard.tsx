@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/shared/lib/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -11,18 +11,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/shared/ui/table";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   FileText,
   HelpCircle,
@@ -37,11 +37,12 @@ import {
   Globe,
   EyeOff,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage } from "@/shared/lib/utils";
+import type { Database } from "@/shared/lib/supabase/types";
 
 interface BlogPost {
   id: string;
@@ -53,13 +54,7 @@ interface BlogPost {
   excerpt: string | null;
 }
 
-interface FAQ {
-  id: string;
-  question: string;
-  answer: string;
-  category_id: string | null;
-  sort_order: number | null;
-}
+type FAQ = Database["public"]["Tables"]["faq_items"]["Row"];
 
 interface JobPosting {
   id: string;
@@ -95,7 +90,7 @@ const ContentCreatorDashboard = () => {
           .order("created_at", { ascending: false })
           .limit(50),
         supabase
-          .from("faq_items" as any)
+          .from("faq_items")
           .select("id, question, answer, category_id, sort_order")
           .order("sort_order", { ascending: true })
           .limit(100),
@@ -111,7 +106,7 @@ const ContentCreatorDashboard = () => {
       if (jobsRes.error) throw jobsRes.error;
 
       setBlogs(blogsRes.data || []);
-      setFaqs(((faqsRes.data as unknown) as FAQ[]) || []);
+      setFaqs((faqsRes.data as FAQ[]) || []);
       setJobs(((jobsRes.data as unknown) as JobPosting[]) || []);
     } catch (error) {
       toast.error("Failed to load content: " + getErrorMessage(error));
@@ -161,6 +156,13 @@ const ContentCreatorDashboard = () => {
     setFaqCategory(faq?.category_id || "");
   };
 
+  const getNextSortOrder = async () => {
+    const { count } = await supabase
+      .from("faq_items")
+      .select("*", { count: "exact", head: true });
+    return (count || 0) + 1;
+  };
+
   const handleSaveFaq = async () => {
     if (!faqQuestion.trim() || !faqAnswer.trim()) {
       toast.error("Question and answer are required");
@@ -168,17 +170,18 @@ const ContentCreatorDashboard = () => {
     }
     setSavingFaq(true);
     try {
-      if (editingFaq?.id && editingFaq.id !== "new") {
+      if (editingFaq?.id) {
         const { error } = await supabase
-          .from("faq_items" as any)
+          .from("faq_items")
           .update({ question: faqQuestion, answer: faqAnswer, category_id: faqCategory || null })
           .eq("id", editingFaq.id);
         if (error) throw error;
         toast.success("FAQ updated");
       } else {
+        const sortOrder = await getNextSortOrder();
         const { error } = await supabase
-          .from("faq_items" as any)
-          .insert({ question: faqQuestion, answer: faqAnswer, category_id: faqCategory || null });
+          .from("faq_items")
+          .insert({ question: faqQuestion, answer: faqAnswer, category_id: faqCategory || null, sort_order: sortOrder });
         if (error) throw error;
         toast.success("FAQ created");
       }
@@ -289,7 +292,7 @@ const ContentCreatorDashboard = () => {
               <Button
                 size="sm"
                 className="bg-amber-600 hover:bg-amber-700 text-white gap-1"
-                onClick={() => openFaqEditor({ id: "new", question: "", answer: "", category_id: null, sort_order: null })}
+                onClick={() => openFaqEditor(null)}
               >
                 <Plus className="h-4 w-4" /> Add FAQ
               </Button>
@@ -410,15 +413,7 @@ const ContentCreatorDashboard = () => {
                     <Button
                       size="sm"
                       className="mt-4 bg-amber-600 hover:bg-amber-700 text-white"
-                      onClick={() =>
-                        openFaqEditor({
-                          id: "new",
-                          question: "",
-                          answer: "",
-                          category_id: null,
-                          sort_order: null,
-                        })
-                      }
+                      onClick={() => openFaqEditor(null)}
                     >
                       <Plus className="h-4 w-4 mr-1" /> Add First FAQ
                     </Button>
@@ -511,8 +506,8 @@ const ContentCreatorDashboard = () => {
       <Dialog open={!!editingFaq} onOpenChange={() => setEditingFaq(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>
-              {editingFaq?.id === "new" ? "New FAQ" : "Edit FAQ"}
+            <            DialogTitle>
+              {editingFaq?.id ? "Edit FAQ" : "New FAQ"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">

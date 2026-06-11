@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Checkbox } from "@/shared/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +13,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
+} from "@/shared/ui/dropdown-menu";
+import { Badge } from "@/shared/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +24,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/shared/ui/alert-dialog";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -32,8 +32,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/shared/ui/breadcrumb";
+import { Skeleton } from "@/shared/ui/skeleton";
 import {
   Plus,
   Edit,
@@ -52,19 +52,22 @@ import {
   AlertCircle,
   ImageIcon,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { formatCurrency, getErrorMessage } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import AdminLayout from "@/layouts/AdminLayout";
-import { TableSkeleton } from "@/components/admin/TableSkeleton";
-import { ProductDialog } from "@/components/admin/ProductDialog";
-import { useProductRealtime } from "@/hooks/useProductRealtime";
-import { useAdminProducts, useDeleteProduct } from "@/hooks/useAdminProducts";
-import { useSetMainImage } from "@/hooks/useAdminProducts";
-import { parseCSV, importProducts } from "@/lib/csvImport";
-import { LuxurySelect } from "@/components/ui/LuxurySelect";
-import type { Product } from "@/types/product";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
+import { toast } from "sonner";
+import { supabase } from "@/shared/lib/supabase/client";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
+import { ProductDialog } from "@/features/admin/components/ProductDialog";
+import { useProductRealtime } from "@/features/products/hooks/useProductRealtime";
+import {
+  useAdminProducts,
+  useDeleteProduct,
+} from "@/features/admin/hooks/useAdminProducts";
+import { useSetMainImage } from "@/features/admin/hooks/useAdminProducts";
+import { parseCSV, importProducts } from "@/shared/lib/csvImport";
+import { LuxurySelect } from "@/shared/ui/LuxurySelect";
+import type { Product } from "@/entities/product/types";
 
 type Category = { id: string; name: string; slug: string };
 
@@ -77,7 +80,6 @@ type Filters = {
 };
 
 const AdminProducts = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -101,7 +103,10 @@ const AdminProducts = () => {
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data } = await supabase.from("categories").select("id, name, slug").order("name");
+      const { data } = await supabase
+        .from("categories")
+        .select("id, name, slug")
+        .order("name");
       return data || [];
     },
     staleTime: 10 * 60 * 1000,
@@ -130,10 +135,15 @@ const AdminProducts = () => {
     setMainImageMutation.mutate({ productId, imageId });
   };
 
-  const productsQueryKey = ["admin-products", currentPage, itemsPerPage, {
-    search: filters.search || undefined,
-    category: filters.category !== "all" ? filters.category : undefined,
-  }];
+  const productsQueryKey = [
+    "admin-products",
+    currentPage,
+    itemsPerPage,
+    {
+      search: filters.search || undefined,
+      category: filters.category !== "all" ? filters.category : undefined,
+    },
+  ];
 
   const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
@@ -157,10 +167,11 @@ const AdminProducts = () => {
       );
       return { previous };
     },
-    onSuccess: (_data, ids) => toast({ title: `${ids.length} products deleted` }),
+    onSuccess: (_data, ids) => toast(`${ids.length} products deleted`),
     onError: (_err, _ids, context) => {
-      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
-      toast({ title: "Failed to delete", variant: "destructive" });
+      if (context?.previous)
+        queryClient.setQueryData(productsQueryKey, context.previous);
+      toast.error("Failed to delete");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
@@ -170,7 +181,10 @@ const AdminProducts = () => {
 
   const bulkToggleFeaturedMutation = useMutation({
     mutationFn: async ({ ids, value }: { ids: string[]; value: boolean }) => {
-      const { error } = await supabase.from("products").update({ is_featured: value }).in("id", ids);
+      const { error } = await supabase
+        .from("products")
+        .update({ is_featured: value })
+        .in("id", ids);
       if (error) throw error;
     },
     onMutate: async ({ ids, value }) => {
@@ -192,10 +206,11 @@ const AdminProducts = () => {
       return { previous };
     },
     onSuccess: (_data, { ids, value }) =>
-      toast({ title: `${ids.length} products ${value ? "featured" : "unfeatured"}` }),
+      toast(`${ids.length} products ${value ? "featured" : "unfeatured"}`),
     onError: (_err, _params, context) => {
-      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
-      toast({ title: "Failed to update", variant: "destructive" });
+      if (context?.previous)
+        queryClient.setQueryData(productsQueryKey, context.previous);
+      toast.error("Failed to update");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
@@ -205,7 +220,10 @@ const AdminProducts = () => {
 
   const bulkToggleNewArrivalMutation = useMutation({
     mutationFn: async ({ ids, value }: { ids: string[]; value: boolean }) => {
-      const { error } = await supabase.from("products").update({ is_new_arrival: value }).in("id", ids);
+      const { error } = await supabase
+        .from("products")
+        .update({ is_new_arrival: value })
+        .in("id", ids);
       if (error) throw error;
     },
     onMutate: async ({ ids, value }) => {
@@ -227,10 +245,13 @@ const AdminProducts = () => {
       return { previous };
     },
     onSuccess: (_data, { ids, value }) =>
-      toast({ title: `${ids.length} products marked as ${value ? "new arrivals" : "regular"}` }),
+      toast(
+        `${ids.length} products marked as ${value ? "new arrivals" : "regular"}`,
+      ),
     onError: (_err, _params, context) => {
-      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
-      toast({ title: "Failed to update", variant: "destructive" });
+      if (context?.previous)
+        queryClient.setQueryData(productsQueryKey, context.previous);
+      toast.error("Failed to update");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
@@ -240,7 +261,10 @@ const AdminProducts = () => {
 
   const bulkStockMutation = useMutation({
     mutationFn: async ({ ids, stock }: { ids: string[]; stock: number }) => {
-      const { error } = await supabase.from("products").update({ stock }).in("id", ids);
+      const { error } = await supabase
+        .from("products")
+        .update({ stock })
+        .in("id", ids);
       if (error) throw error;
     },
     onMutate: async ({ ids, stock }) => {
@@ -261,10 +285,12 @@ const AdminProducts = () => {
       );
       return { previous };
     },
-    onSuccess: (_data, { ids }) => toast({ title: `Stock updated for ${ids.length} products` }),
+    onSuccess: (_data, { ids }) =>
+      toast(`Stock updated for ${ids.length} products`),
     onError: (_err, _params, context) => {
-      if (context?.previous) queryClient.setQueryData(productsQueryKey, context.previous);
-      toast({ title: "Failed to update stock", variant: "destructive" });
+      if (context?.previous)
+        queryClient.setQueryData(productsQueryKey, context.previous);
+      toast.error("Failed to update stock");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
@@ -297,7 +323,7 @@ const AdminProducts = () => {
   const handleBulkStock = () => {
     const stock = parseInt(bulkStockValue);
     if (isNaN(stock) || stock < 0) {
-      toast({ title: "Invalid stock value", variant: "destructive" });
+      toast.error("Invalid stock value");
       return;
     }
     bulkStockMutation.mutate({ ids: selectedIds, stock });
@@ -305,7 +331,17 @@ const AdminProducts = () => {
 
   const handleExportCSV = () => {
     if (products.length === 0) return;
-    const headers = ["ID", "Name", "Description", "Category", "Price", "Sale Price", "Stock", "Featured", "New Arrival"];
+    const headers = [
+      "ID",
+      "Name",
+      "Description",
+      "Category",
+      "Price",
+      "Sale Price",
+      "Stock",
+      "Featured",
+      "New Arrival",
+    ];
     const rows = products.map((p) => [
       p.id,
       p.name,
@@ -317,7 +353,9 @@ const AdminProducts = () => {
       p.is_featured ? "Yes" : "No",
       p.is_new_arrival ? "Yes" : "No",
     ]);
-    const csv = [headers, ...rows].map((row) => row.map((cell) => `"${cell}"`).join(",")).join("\n");
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -325,11 +363,21 @@ const AdminProducts = () => {
     a.download = `products-${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast({ title: "CSV exported" });
+    toast("CSV exported");
   };
 
   const handleDownloadTemplate = () => {
-    const headers = ["Name", "Description", "Category", "Price", "Sale_Price", "Stock", "Is_Featured", "Is_New_Arrival", "Stripe_Enabled"];
+    const headers = [
+      "Name",
+      "Description",
+      "Category",
+      "Price",
+      "Sale_Price",
+      "Stock",
+      "Is_Featured",
+      "Is_New_Arrival",
+      "Stripe_Enabled",
+    ];
     const example = [
       "Premium Silk Dress",
       "Elegant silk dress perfect for formal occasions",
@@ -341,7 +389,9 @@ const AdminProducts = () => {
       "Yes",
       "Yes",
     ];
-    const csv = [headers, example].map((row) => row.map((cell) => `"${cell}"`).join(",")).join("\n");
+    const csv = [headers, example]
+      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -349,7 +399,7 @@ const AdminProducts = () => {
     a.download = "product-import-template.csv";
     a.click();
     URL.revokeObjectURL(url);
-    toast({ title: "Template downloaded" });
+    toast("Template downloaded");
   };
 
   const handleImportCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -361,23 +411,23 @@ const AdminProducts = () => {
       try {
         const text = event.target?.result as string;
         const parsed = parseCSV(text);
-        toast({ title: "Importing...", description: `Processing ${parsed.length} products` });
+        toast("Importing...", {
+          description: `Processing ${parsed.length} products`,
+        });
         const { success, failed } = await importProducts(parsed);
         queryClient.invalidateQueries({ queryKey: ["admin-products"] });
         if (failed > 0) {
-          toast({
-            title: "Import completed with errors",
+          toast.error("Import completed with errors", {
             description: `${success} imported, ${failed} failed`,
-            variant: "destructive",
           });
         } else {
-          toast({ title: "Import successful", description: `${success} products imported` });
+          toast("Import successful", {
+            description: `${success} products imported`,
+          });
         }
       } catch (err) {
-        toast({
-          title: "Import failed",
+        toast.error("Import failed", {
           description: getErrorMessage(err, "Failed to import CSV"),
-          variant: "destructive",
         });
       }
     };
@@ -395,9 +445,15 @@ const AdminProducts = () => {
       <div className="container mx-auto px-4 py-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/admin">Admin</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/admin">Admin</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>Products</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbPage>Products</BreadcrumbPage>
+            </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
@@ -409,30 +465,52 @@ const AdminProducts = () => {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => refetch()} disabled={isLoading}>
-              <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            <Button
+              variant="outline"
+              onClick={() => refetch()}
+              disabled={isLoading}
+            >
+              <RefreshCw
+                className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+              />
               Refresh
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
-                  <Upload className="mr-2 h-4 w-4" /> Import <ChevronDown className="ml-2 h-4 w-4" />
+                  <Upload className="mr-2 h-4 w-4" /> Import{" "}
+                  <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onClick={handleDownloadTemplate}>
                   <Download className="mr-2 h-4 w-4" /> Download Template
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => document.getElementById("csv-import")?.click()}>
+                <DropdownMenuItem
+                  onClick={() => document.getElementById("csv-import")?.click()}
+                >
                   <Upload className="mr-2 h-4 w-4" /> Upload CSV
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <input type="file" accept=".csv" onChange={handleImportCSV} className="hidden" id="csv-import" />
-            <Button variant="outline" onClick={handleExportCSV} disabled={products.length === 0}>
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handleImportCSV}
+              className="hidden"
+              id="csv-import"
+            />
+            <Button
+              variant="outline"
+              onClick={handleExportCSV}
+              disabled={products.length === 0}
+            >
               <Download className="mr-2 h-4 w-4" /> Export CSV
             </Button>
-            <Button onClick={handleAdd} className="bg-gradient-to-r from-amber-500 to-orange-600">
+            <Button
+              onClick={handleAdd}
+              className="bg-gradient-to-r from-amber-500 to-orange-600"
+            >
               <Plus className="mr-2 h-4 w-4" /> Add Product
             </Button>
           </div>
@@ -447,8 +525,15 @@ const AdminProducts = () => {
               className="mb-6 bg-amber-600 text-white rounded-2xl p-4 flex items-center justify-between"
             >
               <div className="flex items-center gap-4">
-                <span className="font-semibold">{selectedIds.length} selected</span>
-                <Button variant="ghost" size="sm" onClick={() => setSelectedIds([])} className="text-white hover:bg-white/10">
+                <span className="font-semibold">
+                  {selectedIds.length} selected
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedIds([])}
+                  className="text-white hover:bg-white/10"
+                >
                   <X className="mr-2 h-4 w-4" /> Clear
                 </Button>
               </div>
@@ -461,27 +546,60 @@ const AdminProducts = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuLabel>Visibility</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => bulkToggleFeaturedMutation.mutate({ ids: selectedIds, value: true })}>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      bulkToggleFeaturedMutation.mutate({
+                        ids: selectedIds,
+                        value: true,
+                      })
+                    }
+                  >
                     <Eye className="mr-2 h-4 w-4" /> Mark as Featured
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => bulkToggleFeaturedMutation.mutate({ ids: selectedIds, value: false })}>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      bulkToggleFeaturedMutation.mutate({
+                        ids: selectedIds,
+                        value: false,
+                      })
+                    }
+                  >
                     <EyeOff className="mr-2 h-4 w-4" /> Unmark Featured
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>New Arrivals</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => bulkToggleNewArrivalMutation.mutate({ ids: selectedIds, value: true })}>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      bulkToggleNewArrivalMutation.mutate({
+                        ids: selectedIds,
+                        value: true,
+                      })
+                    }
+                  >
                     <Plus className="mr-2 h-4 w-4" /> Mark as New Arrival
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => bulkToggleNewArrivalMutation.mutate({ ids: selectedIds, value: false })}>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      bulkToggleNewArrivalMutation.mutate({
+                        ids: selectedIds,
+                        value: false,
+                      })
+                    }
+                  >
                     <X className="mr-2 h-4 w-4" /> Unmark New Arrival
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>Inventory</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => setBulkStockDialogOpen(true)}>
+                  <DropdownMenuItem
+                    onClick={() => setBulkStockDialogOpen(true)}
+                  >
                     <Package2 className="mr-2 h-4 w-4" /> Set Stock Level
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-destructive" onClick={handleBulkDelete}>
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={handleBulkDelete}
+                  >
                     <Trash2 className="mr-2 h-4 w-4" /> Delete Selected
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -496,7 +614,9 @@ const AdminProducts = () => {
               <SearchInput
                 placeholder="Search products..."
                 value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, search: e.target.value })
+                }
                 onClear={() => setFilters({ ...filters, search: "" })}
                 containerClassName="w-full"
               />
@@ -504,23 +624,39 @@ const AdminProducts = () => {
 
             <LuxurySelect
               value={filters.category}
-              onValueChange={(value) => setFilters({ ...filters, category: value })}
+              onValueChange={(value) =>
+                setFilters({ ...filters, category: value })
+              }
               options={[
                 { value: "all", label: "All Categories" },
-                ...categories.map((c: Category) => ({ value: c.slug, label: c.name })),
+                ...categories.map((c: Category) => ({
+                  value: c.slug,
+                  label: c.name,
+                })),
               ]}
               width="w-full"
             />
 
             <LuxurySelect
               value={filters.priceRange}
-              onValueChange={(value) => setFilters({ ...filters, priceRange: value })}
+              onValueChange={(value) =>
+                setFilters({ ...filters, priceRange: value })
+              }
               options={[
                 { value: "all", label: "All Prices" },
                 { value: "0-500", label: `Under ${formatCurrency(500)}` },
-                { value: "500-1000", label: `${formatCurrency(500)} - ${formatCurrency(1000)}` },
-                { value: "1000-3000", label: `${formatCurrency(1000)} - ${formatCurrency(3000)}` },
-                { value: "3000-10000", label: `${formatCurrency(3000)} - ${formatCurrency(10000)}` },
+                {
+                  value: "500-1000",
+                  label: `${formatCurrency(500)} - ${formatCurrency(1000)}`,
+                },
+                {
+                  value: "1000-3000",
+                  label: `${formatCurrency(1000)} - ${formatCurrency(3000)}`,
+                },
+                {
+                  value: "3000-10000",
+                  label: `${formatCurrency(3000)} - ${formatCurrency(10000)}`,
+                },
                 { value: "10000+", label: `${formatCurrency(10000)}+` },
               ]}
               width="w-full"
@@ -528,7 +664,9 @@ const AdminProducts = () => {
 
             <LuxurySelect
               value={filters.stockLevel}
-              onValueChange={(value) => setFilters({ ...filters, stockLevel: value })}
+              onValueChange={(value) =>
+                setFilters({ ...filters, stockLevel: value })
+              }
               options={[
                 { value: "all", label: "All Stock" },
                 { value: "in-stock", label: "In Stock" },
@@ -540,7 +678,9 @@ const AdminProducts = () => {
 
             <LuxurySelect
               value={filters.sortBy}
-              onValueChange={(value) => setFilters({ ...filters, sortBy: value })}
+              onValueChange={(value) =>
+                setFilters({ ...filters, sortBy: value })
+              }
               options={[
                 { value: "newest", label: "Newest" },
                 { value: "oldest", label: "Oldest" },
@@ -562,7 +702,11 @@ const AdminProducts = () => {
               <AlertCircle className="h-12 w-12 text-destructive" />
               <h3 className="text-lg font-semibold">Failed to load products</h3>
               <p className="text-muted-foreground">{getErrorMessage(error)}</p>
-              <Button onClick={() => refetch()} variant="outline" className="gap-2">
+              <Button
+                onClick={() => refetch()}
+                variant="outline"
+                className="gap-2"
+              >
                 <RefreshCw className="h-4 w-4" /> Retry
               </Button>
             </div>
@@ -592,10 +736,15 @@ const AdminProducts = () => {
                   <tr>
                     <th className="w-12 p-4">
                       <Checkbox
-                        checked={selectedIds.length === products.length && products.length > 0}
+                        checked={
+                          selectedIds.length === products.length &&
+                          products.length > 0
+                        }
                         onCheckedChange={() =>
                           setSelectedIds(
-                            selectedIds.length === products.length ? [] : products.map((p) => p.id),
+                            selectedIds.length === products.length
+                              ? []
+                              : products.map((p) => p.id),
                           )
                         }
                       />
@@ -625,7 +774,11 @@ const AdminProducts = () => {
                       <td className="p-4">
                         <div className="flex items-center gap-4">
                           <img
-                            src={product.main_image || product.image_url || "/placeholder.svg"}
+                            src={
+                              product.main_image ||
+                              product.image_url ||
+                              "/placeholder.svg"
+                            }
                             alt={product.name}
                             className="w-12 h-12 rounded-lg object-cover border"
                             loading="lazy"
@@ -634,17 +787,25 @@ const AdminProducts = () => {
                             <div className="flex items-center gap-2">
                               <p className="font-medium">{product.name}</p>
                               {product.is_featured && (
-                                <Badge variant="default" className="bg-amber-500 text-white">
+                                <Badge
+                                  variant="default"
+                                  className="bg-amber-500 text-white"
+                                >
                                   <Star className="h-3 w-3 mr-1" /> Featured
                                 </Badge>
                               )}
                               {product.is_new_arrival && (
-                                <Badge variant="default" className="bg-emerald-500 text-white">
+                                <Badge
+                                  variant="default"
+                                  className="bg-emerald-500 text-white"
+                                >
                                   <Sparkles className="h-3 w-3 mr-1" /> New
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-xs text-muted-foreground">ID: {product.id.slice(0, 8)}...</p>
+                            <p className="text-xs text-muted-foreground">
+                              ID: {product.id.slice(0, 8)}...
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -662,20 +823,30 @@ const AdminProducts = () => {
                             </span>
                           </div>
                         ) : (
-                          <span className="font-semibold">{formatCurrency(product.price)}</span>
+                          <span className="font-semibold">
+                            {formatCurrency(product.price)}
+                          </span>
                         )}
                       </td>
                       <td className="p-4">
                         <Badge
                           variant={
-                            product.stock > 20 ? "default" : product.stock > 0 ? "secondary" : "destructive"
+                            product.stock > 20
+                              ? "default"
+                              : product.stock > 0
+                                ? "secondary"
+                                : "destructive"
                           }
                         >
                           {product.stock} in stock
                         </Badge>
                       </td>
                       <td className="p-4 text-right pr-8">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(product)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEdit(product)}
+                        >
                           <Edit className="h-4 w-4" />
                         </Button>
                         <Button
@@ -723,14 +894,18 @@ const AdminProducts = () => {
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           product={selectedProduct}
-          onSuccess={() => queryClient.invalidateQueries({ queryKey: ["admin-products"] })}
+          onSuccess={() =>
+            queryClient.invalidateQueries({ queryKey: ["admin-products"] })
+          }
         />
 
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Product?</AlertDialogTitle>
-              <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+              <AlertDialogDescription>
+                This action cannot be undone.
+              </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -747,12 +922,16 @@ const AdminProducts = () => {
           </AlertDialogContent>
         </AlertDialog>
 
-        <AlertDialog open={bulkStockDialogOpen} onOpenChange={setBulkStockDialogOpen}>
+        <AlertDialog
+          open={bulkStockDialogOpen}
+          onOpenChange={setBulkStockDialogOpen}
+        >
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Set Stock Level</AlertDialogTitle>
               <AlertDialogDescription>
-                Set the same stock level for {selectedIds.length} selected product
+                Set the same stock level for {selectedIds.length} selected
+                product
                 {selectedIds.length > 1 ? "s" : ""}.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -767,7 +946,10 @@ const AdminProducts = () => {
             </div>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleBulkStock} className="bg-amber-600">
+              <AlertDialogAction
+                onClick={handleBulkStock}
+                className="bg-amber-600"
+              >
                 Update Stock
               </AlertDialogAction>
             </AlertDialogFooter>

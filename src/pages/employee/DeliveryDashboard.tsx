@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
-import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/app/providers/AuthContext";
+import { supabase } from "@/shared/lib/supabase/client";
+import type { Database } from "@/shared/lib/supabase/types";
+import { Card, CardContent } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   MapPin,
   Navigation,
@@ -16,7 +16,7 @@ import {
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -252,6 +252,7 @@ const DeliveryDashboard = () => {
   }, [fetchDeliveries]);
 
   const handleStatusUpdate = useCallback(async (orderId: string, newStatus: string) => {
+    if (!user?.id) return;
     try {
       setUpdatingId(orderId);
       const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
@@ -275,7 +276,8 @@ const DeliveryDashboard = () => {
           ...(newStatus === "out_for_delivery" ? { picked_up_at: new Date().toISOString() } : {}),
           updated_at: new Date().toISOString(),
         })
-        .eq("order_id", orderId);
+        .eq("order_id", orderId)
+        .eq("delivery_user_id", user.id);
 
       toast.success(`Order marked as ${STATUS_LABELS[newStatus] ?? newStatus}`);
       setDeliveries((prev) =>
@@ -289,7 +291,7 @@ const DeliveryDashboard = () => {
     } finally {
       setUpdatingId(null);
     }
-  }, []);
+  }, [user?.id]);
 
   const openMap = useCallback((address: string) => {
     window.open(

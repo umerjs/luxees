@@ -1,18 +1,18 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { ProductRecommendations } from "@/components/ProductRecommendations";
-import { ReviewForm } from "@/components/ReviewForm";
-import { ReviewsList } from "@/components/ReviewsList";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { SocialShare } from "@/components/SocialShare";
-import { StockIndicator } from "@/components/StockIndicator";
-import { StickyAddToCart } from "@/components/StickyAddToCart";
-import { ViewingIndicator } from "@/components/ViewingIndicator";
-import { SaleCountdown } from "@/components/SaleCountdown";
-import { TrustBadges } from "@/components/TrustBadges";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
+import { ReviewForm } from "@/features/products/components/ReviewForm";
+import { ReviewsList } from "@/features/products/components/ReviewsList";
+import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
+import { SocialShare } from "@/shared/ui/SocialShare";
+import { StockIndicator } from "@/entities/product/ui/StockIndicator";
+import { StickyAddToCart } from "@/features/products/components/StickyAddToCart";
+import { ViewingIndicator } from "@/shared/ui/ViewingIndicator";
+import { SaleCountdown } from "@/shared/ui/SaleCountdown";
+import { TrustBadges } from "@/shared/ui/TrustBadges";
+import { Button } from "@/shared/ui/button";
+import { Badge } from "@/shared/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   ShoppingCart,
   Heart,
@@ -27,26 +27,26 @@ import {
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { useCart } from "@/hooks/useCart";
-import { useFavorites } from "@/hooks/useFavorites";
-import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/features/cart/hooks/useCart";
+import { useFavorites } from "@/features/cart/hooks/useFavorites";
+import { useAuth } from "@/app/providers/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { createStructuredDataScript } from "@/lib/structuredData";
-import { formatCurrency } from "@/lib/utils";
+import { createStructuredDataScript } from "@/shared/lib/structuredData";
+import { formatCurrency } from "@/shared/lib/utils";
 import {
   SEOHead,
   generateProductSchema,
   generateBreadcrumbSchema,
-} from "@/components/SEOHead";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+} from "@/shared/ui/SEOHead";
+import { Dialog, DialogContent, DialogTitle } from "@/shared/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { useProductView } from "@/hooks/useProductView";
-import { addRecentlyViewedProduct, trackProductClick } from "@/lib/recommendationEngine";
-import { trackAddToCart, formatProduct } from "@/lib/analytics";
-import { useProductDetails } from "@/hooks/useProductDetails";
-import { ProductDetailSkeleton } from "@/components/ProductSkeleton";
-import { EmptyState } from "@/components/EmptyState";
-import { useStoreSettings } from "@/contexts/StoreSettingsContext";
+import { useProductView } from "@/features/products/hooks/useProductView";
+import { addRecentlyViewedProduct, trackProductClick } from "@/shared/lib/recommendationEngine";
+import { trackAddToCart, formatProduct } from "@/shared/lib/analytics";
+import { useProductDetails } from "@/features/products/hooks/useProductDetails";
+import { ProductDetailSkeleton } from "@/entities/product/ui/ProductSkeleton";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();

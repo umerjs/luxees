@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
 import {
   Loader2,
   Mail,
@@ -18,16 +18,14 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
+  Eye,
+  EyeOff,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { forgotPasswordSchema } from "@/lib/validation/schemas";
+import { supabase } from "@/shared/lib/supabase/client";
+import { useAuth } from "@/app/providers/AuthContext";
+import { forgotPasswordSchema } from "@/shared/lib/validation/schemas";
 import { toast } from "sonner";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -453,7 +451,7 @@ export default function ForgotPassword() {
                           className="absolute right-4 top-10 text-muted-foreground"
                         >
                           {showPassword ? (
-                            <X className="h-5 w-5" />
+                            <EyeOff className="h-5 w-5" />
                           ) : (
                             <Eye className="h-5 w-5" />
                           )}
@@ -540,21 +538,4 @@ export default function ForgotPassword() {
   );
 }
 
-// Re-using Eye/EyeOff for the button toggle in step password
-const Eye = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z" />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
+// Eye/EyeOff imported from lucide-react above

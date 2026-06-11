@@ -1,15 +1,15 @@
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
+import { Card } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
 import { MapPin, Clock, Briefcase, ArrowRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { useQuery } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
-import { JobApplicationDialog } from "@/components/JobApplicationDialog";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { JobApplicationDialog } from "@/features/admin/components/JobApplicationDialog";
 import { useState } from "react";
-import { SEOHead, generateWebPageSchema } from "@/components/SEOHead";
-import { useStoreSettings } from "@/contexts/StoreSettingsContext";
+import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 const Careers = () => {
   const [selectedJob, setSelectedJob] = useState<{

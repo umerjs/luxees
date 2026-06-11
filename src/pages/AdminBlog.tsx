@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import AdminLayout from "@/app/layouts/AdminLayout";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Badge } from "@/shared/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +13,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/shared/ui/alert-dialog";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -21,14 +21,14 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/shared/ui/breadcrumb";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import {
   Form,
   FormControl,
@@ -36,27 +36,27 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
+} from "@/shared/ui/form";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useToast } from "@/hooks/use-toast";
+} from "@/shared/ui/select";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
-import { queryClient } from "@/lib/queryClient";
+import { supabase } from "@/shared/lib/supabase/client";
+import { cn } from "@/shared/lib/utils";
+import { queryClient } from "@/shared/lib/queryClient";
 import {
   Plus,
   Search,
@@ -206,8 +206,7 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
   );
 }
 
-const AdminBlog = () => {
-  const { toast } = useToast();
+const AdminBlog = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -321,16 +320,13 @@ const AdminBlog = () => {
       const { error } = await supabase.from("blog_posts").delete().eq("id", postToDelete);
       if (error) throw error;
 
-      toast({
-        title: "Post deleted",
+      toast("Post deleted", {
         description: "The blog post has been removed.",
       });
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
     } catch (error: any) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: error.message || "Failed to delete post",
-        variant: "destructive",
       });
     } finally {
       setDeleteDialogOpen(false);
@@ -343,19 +339,15 @@ const AdminBlog = () => {
     const file = files[0];
 
     if (!file.type.startsWith("image/")) {
-      toast({
-        title: "Invalid file",
+      toast.error("Invalid file", {
         description: "Please upload an image file",
-        variant: "destructive",
       });
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "File too large",
+      toast.error("File too large", {
         description: "Image must be less than 10MB",
-        variant: "destructive",
       });
       return;
     }
@@ -375,15 +367,12 @@ const AdminBlog = () => {
 
       form.setValue("image_url", publicUrl, { shouldValidate: true });
 
-      toast({
-        title: "Image uploaded",
+      toast("Image uploaded", {
         description: "Featured image has been uploaded successfully.",
       });
     } catch (error: any) {
-      toast({
-        title: "Upload failed",
+      toast.error("Upload failed", {
         description: error.message || "Could not upload image",
-        variant: "destructive",
       });
     } finally {
       setUploadingImage(false);
@@ -434,15 +423,13 @@ const AdminBlog = () => {
         };
         const { error } = await supabase.from("blog_posts").insert([insertPayload]);
         if (error) throw error;
-        toast({
-          title: "Post created",
+        toast("Post created", {
           description: "The blog post has been created successfully.",
         });
       } else {
         const { error } = await supabase.from("blog_posts").update(payload).eq("id", values.id);
         if (error) throw error;
-        toast({
-          title: "Post updated",
+        toast("Post updated", {
           description: "The blog post has been updated successfully.",
         });
       }
@@ -451,10 +438,8 @@ const AdminBlog = () => {
       setDialogOpen(false);
       setInitialFormValues(null);
     } catch (error: any) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: error.message || "Failed to save post",
-        variant: "destructive",
       });
     }
   };

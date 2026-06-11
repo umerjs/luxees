@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+import { Navigation } from "@/app/components/Navigation";
+import { Footer } from "@/app/components/Footer";
 import {
   Loader2,
   Mail,
@@ -23,24 +23,24 @@ import {
   RefreshCw,
   KeyRound,
   Phone,
+  Shield,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { otpSchema } from "@/lib/validation/schemas";
-import { Login2FAView } from "@/components/auth/Login2FAView";
-import { useAuthFlow } from "@/hooks/useAuthFlow";
-import { trackLogin } from "@/lib/analytics";
-import { useStoreSettings } from "@/contexts/StoreSettingsContext";
-import { isOAuthCallbackUrl, sanitizeRedirectPath } from "@/lib/authSecurity";
-import { useAuth } from "@/contexts/AuthContext";
-import { invokeEdgeFunction } from "@/lib/invokeEdgeFunction";
-import { logger } from "@/lib/logger";
+import { otpSchema } from "@/shared/lib/validation/schemas";
+import { Login2FAView } from "@/features/auth/components/Login2FAView";
+import { useAuthFlow } from "@/features/auth/hooks/useAuthFlow";
+import { trackLogin } from "@/shared/lib/analytics";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
+import {
+  isOAuthCallbackUrl,
+  sanitizeRedirectPath,
+} from "@/features/auth/lib/authSecurity";
+import { useAuth } from "@/app/providers/AuthContext";
+import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
+import { logger } from "@/shared/lib/logger";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -400,7 +400,12 @@ const OTPVerificationView = ({
 export default function Auth() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, isLoading: authLoading, session } = useAuth();
+  const {
+    isAuthenticated,
+    isLoading: authLoading,
+    session,
+    signOut,
+  } = useAuth();
   const { gateStatus, isGateLoading, refreshGate } = useAuth();
   const hasHandledOAuthCallback = useRef(false);
   const isOAuthReturn = isOAuthCallbackUrl();
@@ -519,8 +524,14 @@ export default function Auth() {
     if (!isOAuthReturn || hasHandledOAuthCallback.current) return;
     if (authLoading) return;
 
-    hasHandledOAuthCallback.current = true;
-    void handleOAuthCallback(session ?? undefined);
+    (async () => {
+      try {
+        await handleOAuthCallback(session ?? undefined);
+        hasHandledOAuthCallback.current = true;
+      } catch {
+        hasHandledOAuthCallback.current = false;
+      }
+    })();
   }, [isOAuthReturn, authLoading, session, handleOAuthCallback]);
 
   useEffect(() => {
@@ -561,6 +572,38 @@ export default function Auth() {
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
           <p className="text-muted-foreground font-medium">Authenticating...</p>
         </motion.div>
+      </div>
+    );
+  }
+
+  // Gate error state — blocking UI with sign-out option
+  const isGateError =
+    searchParams.get("error") === "gate_failure" || gateStatus === "error";
+
+  if (isGateError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="max-w-md mx-auto px-4 text-center space-y-6">
+          <div className="p-4 bg-destructive/10 rounded-full inline-flex mx-auto">
+            <Shield className="h-12 w-12 text-destructive" />
+          </div>
+          <h1 className="text-2xl font-bold">
+            Something went wrong with your account
+          </h1>
+          <p className="text-muted-foreground">
+            Please contact support to resolve this issue. You can sign out and
+            try again.
+          </p>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await signOut();
+              window.location.reload();
+            }}
+          >
+            Sign Out
+          </Button>
+        </div>
       </div>
     );
   }
