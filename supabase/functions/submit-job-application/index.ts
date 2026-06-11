@@ -3,6 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { withValidation } from '../_shared/withValidation.ts';
 import { uuidSchema } from "../_shared/schemas.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("submit-job-application");
 
 // Comprehensive validation schema
 const jobApplicationSchema = z.object({
@@ -151,7 +154,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
 
     const rateLimitResult = await checkRateLimit(supabase, ipAddress, fingerprint, 3, 60);
     if (!rateLimitResult.allowed) {
-      console.log('Rate limit exceeded for:', ipAddress);
+      log.warn('Rate limit exceeded', { ipAddress });
       return new Response(
         JSON.stringify({ error: 'Too many submission attempts. Please try again later.' }),
         { status: 429, headers: { ...corsObj, 'Content-Type': 'application/json' } }
@@ -160,7 +163,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
 
     if (!validatedData) throw new Error("Missing validated data");
 
-    console.log('Processing job application for:', validatedData.email);
+    log.info('Processing job application', { email: validatedData.email });
 
     // Validate file size
     const estimatedFileSize = (validatedData.resumeFile.data.length * 0.75);
@@ -188,14 +191,14 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
       });
 
     if (uploadError) {
-      console.error('Resume upload error:', uploadError);
+      log.error('Resume upload error', uploadError);
       return new Response(
         JSON.stringify({ error: 'Unable to upload resume. Please try again.' }),
         { status: 500, headers: { ...corsObj, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('Resume uploaded successfully:', filePath);
+    log.info('Resume uploaded successfully', { filePath });
 
     // Insert job application record
     const { data: application, error: insertError } = await supabase
@@ -214,7 +217,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
       .single();
 
     if (insertError) {
-      console.error('Application insert error:', insertError);
+      log.error('Application insert error', insertError);
 
       // Clean up uploaded file if database insert fails
       await supabase.storage.from('resumes').remove([filePath]);
@@ -225,7 +228,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
       );
     }
 
-    console.log('Job application submitted successfully:', application.id);
+    log.info('Job application submitted successfully', { applicationId: application.id });
 
     // Fetch admin emails and send notification
     try {
@@ -252,11 +255,11 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
               adminEmails: adminProfiles.map((p: { email: string }) => p.email).filter(Boolean)
             }
           });
-          console.log('Admin notification emails sent');
+          log.info('Admin notification emails sent');
         }
       }
     } catch (emailError) {
-      console.error('Error sending admin notifications:', emailError);
+      log.error('Error sending admin notifications', emailError);
     }
 
     return new Response(
@@ -272,7 +275,7 @@ const handler = async (req: Request, validatedData: JobApplicationRequest | null
     );
 
   } catch (error: any) {
-    console.error('Error in submit-job-application function:', error);
+    log.error('Error in submit-job-application function', error);
 
     // Fallback if corsObj isn't defined yet
     const headers = typeof corsObj !== 'undefined' ?

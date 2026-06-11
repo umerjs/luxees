@@ -12,7 +12,7 @@ import {
   Clock,
   Ruler,
 } from "lucide-react";
-import { cn, toTitleCase } from "@/shared/lib/utils";
+import { cn, formatCurrency, toTitleCase } from "@/shared/lib/utils";
 import {
   PRODUCT_SIZES,
   type AvailabilityOption,
@@ -192,7 +192,7 @@ export const ProductFilters = React.memo(
                       Min
                     </span>
                     <span className="font-bold text-foreground">
-                      PKR {priceRange[0].toLocaleString()}
+                      {formatCurrency(priceRange[0])}
                     </span>
                   </div>
                   <div className="text-muted-foreground">—</div>
@@ -201,7 +201,7 @@ export const ProductFilters = React.memo(
                       Max
                     </span>
                     <span className="font-bold text-foreground">
-                      PKR {priceRange[1].toLocaleString()}
+                      {formatCurrency(priceRange[1])}
                     </span>
                   </div>
                 </div>

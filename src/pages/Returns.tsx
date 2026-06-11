@@ -98,7 +98,7 @@ const Returns = () => {
         loginData.email,
       );
       if (order) {
-        setFoundOrder(order);
+        setFoundOrder(order as unknown as Order);
         setFormStep(2);
       }
     } catch {

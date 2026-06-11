@@ -1,3 +1,7 @@
+import { createLogger } from "./logger.ts";
+
+const log = createLogger("sentry");
+
 // Sentry error tracking for Edge Functions
 // Note: Using fetch API since Sentry SDK for Deno is limited
 
@@ -30,7 +34,7 @@ export async function captureException(
   context?: { tags?: Record<string, string>; extra?: Record<string, any> },
 ) {
   if (!SENTRY_DSN || isDevelopment) {
-    console.error("Error:", error);
+    log.error("Error", error);
     return;
   }
 
@@ -63,7 +67,7 @@ export async function captureMessage(
   context?: { tags?: Record<string, string>; extra?: Record<string, any> },
 ) {
   if (!SENTRY_DSN || isDevelopment) {
-    console.log(`[${level}] ${message}`);
+    log.info(message);
     return;
   }
 
@@ -138,6 +142,6 @@ async function sendToSentry(event: SentryEvent) {
       body: JSON.stringify(event),
     });
   } catch (error) {
-    console.error("Failed to send error to Sentry:", error);
+    log.error("Failed to send error to Sentry", error);
   }
 }

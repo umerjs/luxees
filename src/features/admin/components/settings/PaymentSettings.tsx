@@ -6,6 +6,7 @@ import { Badge } from "@/shared/ui/badge";
 import { CreditCard, Wallet, CheckCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 export function PaymentSettings() {

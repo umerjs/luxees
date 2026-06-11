@@ -6,6 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { Store, Save } from "lucide-react";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
@@ -76,7 +77,7 @@ export function StoreSettings() {
         });
       }
     } catch (error) {
-      console.error("Error fetching store settings:", error);
+      logger.error("Error fetching store settings", error);
     }
   };
 
@@ -104,7 +105,7 @@ export function StoreSettings() {
       await refreshSettings();
       toast.success("Store settings updated successfully");
     } catch (error) {
-      console.error("Error updating store settings:", error);
+      logger.error("Error updating store settings", error);
       toast.error("Failed to update store settings");
     } finally {
       setSaving(false);
@@ -122,7 +123,7 @@ export function StoreSettings() {
       if (error) throw error;
       setTaxRates(data || []);
     } catch (error) {
-      console.error("Error fetching tax rates:", error);
+      logger.error("Error fetching tax rates", error);
     } finally {
       setLoading(false);
     }
@@ -150,7 +151,7 @@ export function StoreSettings() {
       setNewTaxRate({ name: "", rate: 0, country: "US", state: "" });
       fetchTaxRates();
     } catch (error) {
-      console.error("Error adding tax rate:", error);
+      logger.error("Error adding tax rate", error);
       toast.error("Failed to add tax rate");
     } finally {
       setSaving(false);

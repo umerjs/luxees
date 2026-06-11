@@ -144,73 +144,77 @@ export const sessionStorage = new SafeStorage("session");
 export const STORAGE_KEYS = APP_STORAGE_KEYS;
 
 // ─── SUPABASE STORAGE UTILITIES ──────────────────────────────────────────────
-import { supabase } from "@/shared/lib/supabase/client"
+import { supabase } from "@/shared/lib/supabase/client";
 
 // CONSTANTS - Verified against actual DB
 export const STORAGE_BUCKETS = {
-  products: 'product-images',
-  avatars: 'avatars',
-  blog: 'blog-images',
-} as const
+  products: "product-images",
+  avatars: "avatars",
+  blog: "blog-images",
+} as const;
 
-export type StorageBucket = keyof typeof STORAGE_BUCKETS
+export type StorageBucket = keyof typeof STORAGE_BUCKETS;
 
 export function getPublicUrl(bucket: StorageBucket, path: string): string {
   const { data } = supabase.storage
     .from(STORAGE_BUCKETS[bucket])
-    .getPublicUrl(path)
-  return data.publicUrl
+    .getPublicUrl(path);
+  return data.publicUrl;
 }
 
 export function getImageUrl(
   bucket: StorageBucket,
   path: string,
-  transform?: { width?: number; height?: number; quality?: number }
+  transform?: { width?: number; height?: number; quality?: number },
 ): string {
   const { data } = supabase.storage
     .from(STORAGE_BUCKETS[bucket])
-    .getPublicUrl(path, transform ? { transform } : undefined)
-  return data.publicUrl
+    .getPublicUrl(path, transform ? { transform } : undefined);
+  return data.publicUrl;
 }
 
 export async function uploadFile(
   bucket: StorageBucket,
   path: string,
-  file: File
+  file: File,
 ): Promise<{ url: string | null; path: string | null; error: Error | null }> {
   const { data, error } = await supabase.storage
     .from(STORAGE_BUCKETS[bucket])
-    .upload(path, file, { upsert: true })
+    .upload(path, file, { upsert: true });
 
-  if (error) return { url: null, path: null, error }
+  if (error) return { url: null, path: null, error };
 
-  const url = getPublicUrl(bucket, data.path)
-  return { url, path: data.path, error: null }
+  const url = getPublicUrl(bucket, data.path);
+  return { url, path: data.path, error: null };
 }
 
 export async function deleteFile(
   bucket: StorageBucket,
-  paths: string[]
+  paths: string[],
 ): Promise<{ error: Error | null }> {
   const { error } = await supabase.storage
     .from(STORAGE_BUCKETS[bucket])
-    .remove(paths)
-  return { error: error ?? null }
+    .remove(paths);
+  return { error: error ?? null };
 }
 
 export function getProductImageUrl(
   imagePath: string | null | undefined,
-  width = 800
+  width = 800,
 ): string {
-  if (!imagePath) return '/placeholder.svg'
-  if (imagePath.startsWith('http')) return imagePath
-  return getImageUrl('products', imagePath, { width, quality: 80 })
+  if (!imagePath) return "/placeholder.svg";
+  if (imagePath.startsWith("http")) return imagePath;
+  return getImageUrl("products", imagePath, { width, quality: 80 });
 }
 
-export function getProductThumbnailUrl(imagePath: string | null | undefined): string {
-  return getProductImageUrl(imagePath, 200)
+export function getProductThumbnailUrl(
+  imagePath: string | null | undefined,
+): string {
+  return getProductImageUrl(imagePath, 200);
 }
 
-export function getProductCardUrl(imagePath: string | null | undefined): string {
-  return getProductImageUrl(imagePath, 400)
+export function getProductCardUrl(
+  imagePath: string | null | undefined,
+): string {
+  return getProductImageUrl(imagePath, 400);
 }

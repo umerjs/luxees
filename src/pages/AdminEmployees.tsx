@@ -198,6 +198,9 @@ export default function AdminEmployees() {
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
       toast("Note Deleted");
     },
+    onError: (error: Error) => {
+      toast.error("Error", { description: error.message });
+    },
   });
 
   const filteredEmployees = useMemo(() => {

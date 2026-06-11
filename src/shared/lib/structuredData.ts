@@ -56,7 +56,9 @@ interface BreadcrumbSchema {
   }>;
 }
 
-export const generateOrganizationSchema = (settings?: any): OrganizationSchema => {
+export const generateOrganizationSchema = (
+  settings?: any,
+): OrganizationSchema => {
   const baseUrl = window.location.origin;
   const storeName = settings?.store_name || "LUXE Premium Fashion";
   const storeEmail = settings?.support_email || "contact@luxefashion.com";
@@ -68,19 +70,21 @@ export const generateOrganizationSchema = (settings?: any): OrganizationSchema =
     name: storeName,
     url: baseUrl,
     logo: `${baseUrl}/og-image.jpg`, // Adjust this if logo is dynamic
-    description: settings?.footer_description || "Discover timeless pieces that define modern elegance.",
+    description:
+      settings?.footer_description ||
+      "Discover timeless pieces that define modern elegance.",
     contactPoint: {
       "@type": "ContactPoint",
       telephone: storePhone,
       contactType: "Customer Service",
       email: storeEmail,
-      availableLanguage: ["English"]
+      availableLanguage: ["English"],
     },
     sameAs: [
       settings?.social_facebook || "#",
       settings?.social_instagram || "#",
-      settings?.social_x || "#"
-    ].filter(link => link && link !== "#")
+      settings?.social_x || "#",
+    ].filter((link) => link && link !== "#"),
   };
 };
 
@@ -94,7 +98,7 @@ export const generateProductSchema = (
     stock: number;
   },
   additionalImages: string[] = [],
-  aggregateRating?: { rating: number; count: number }
+  aggregateRating?: { rating: number; count: number },
 ): ProductSchema => {
   const baseUrl = "https://luxurious-store.vercel.app";
   const productUrl = `${baseUrl}/products/${product.id}`;
@@ -102,13 +106,14 @@ export const generateProductSchema = (
   // Prepare images array
   const images = [
     product.image_url || `${baseUrl}/placeholder.svg`,
-    ...additionalImages
+    ...additionalImages,
   ].filter(Boolean);
 
   // Determine availability based on stock
-  const availability = product.stock > 0
-    ? "https://schema.org/InStock"
-    : "https://schema.org/OutOfStock";
+  const availability =
+    product.stock > 0
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock";
 
   // Price valid for 1 year from now
   const priceValidUntil = new Date();
@@ -123,7 +128,7 @@ export const generateProductSchema = (
     sku: product.id,
     brand: {
       "@type": "Brand",
-      name: "LUXEE"
+      name: "LUXEE",
     },
     offers: {
       "@type": "Offer",
@@ -131,8 +136,8 @@ export const generateProductSchema = (
       priceCurrency: "PKR",
       price: product.price.toFixed(2),
       availability,
-      priceValidUntil: priceValidUntil.toISOString().split('T')[0]
-    }
+      priceValidUntil: priceValidUntil.toISOString().split("T")[0],
+    },
   };
 
   // Add aggregate rating if available
@@ -140,7 +145,7 @@ export const generateProductSchema = (
     schema.aggregateRating = {
       "@type": "AggregateRating",
       ratingValue: aggregateRating.rating.toFixed(1),
-      reviewCount: aggregateRating.count.toString()
+      reviewCount: aggregateRating.count.toString(),
     };
   }
 
@@ -148,7 +153,7 @@ export const generateProductSchema = (
 };
 
 export const generateBreadcrumbSchema = (
-  items: Array<{ name: string; url?: string }>
+  items: Array<{ name: string; url?: string }>,
 ): BreadcrumbSchema => {
   return {
     "@context": "https://schema.org",
@@ -157,8 +162,8 @@ export const generateBreadcrumbSchema = (
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      ...(item.url && { item: item.url })
-    }))
+      ...(item.url && { item: item.url }),
+    })),
   };
 };
 
@@ -166,7 +171,10 @@ export const generateBreadcrumbSchema = (
  * Helper to create structured data script element
  * Use this in useEffect or component render
  */
-export const createStructuredDataScript = (data: any, id: string): HTMLScriptElement => {
+export const createStructuredDataScript = (
+  data: any,
+  id: string,
+): HTMLScriptElement => {
   const script = document.createElement("script");
   script.type = "application/ld+json";
   script.text = JSON.stringify(data);

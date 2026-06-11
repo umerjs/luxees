@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { format } from "date-fns";
+import { formatCurrency } from "@/shared/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +27,7 @@ import {
 } from "@/shared/ui/dialog";
 import { OrderChat } from "@/features/orders/components/OrderChat";
 import { useAuth } from "@/app/providers/AuthContext";
+import { logger } from "@/shared/lib/logger";
 
 interface OrderItem {
   id: string;
@@ -169,7 +172,7 @@ const TrackOrder = () => {
       });
 
       if (error) {
-        console.error("Error tracking order:", error);
+        logger.error("Error tracking order", error);
         toast.error("Error", {
           description: "Failed to track order. Please try again.",
         });
@@ -205,7 +208,7 @@ const TrackOrder = () => {
 
       setTrackedOrderId(order.id);
     } catch (error) {
-      console.error("Error tracking order:", error);
+      logger.error("Error tracking order", error);
       toast.error("Error", {
         description: "Failed to track order. Please try again.",
       });
@@ -573,14 +576,14 @@ const TrackOrder = () => {
                           </p>
                         </div>
                         <p className="font-semibold">
-                          ${(item.price * item.quantity).toFixed(2)}
+                          {formatCurrency(item.price * item.quantity)}
                         </p>
                       </div>
                     ))}
                     <div className="flex justify-between items-center pt-4 border-t font-semibold">
                       <span>Total Amount</span>
                       <span className="text-lg">
-                        ${orderData.total_amount.toFixed(2)}
+                        {formatCurrency(orderData.total_amount)}
                       </span>
                     </div>
                   </div>

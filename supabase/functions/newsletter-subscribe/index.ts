@@ -1,6 +1,9 @@
 import { serve } from "std/http/server.ts";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("newsletter-subscribe");
 
 // Constants
 const NEWSLETTER_RATE_LIMIT = 5;

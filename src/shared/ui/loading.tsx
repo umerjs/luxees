@@ -208,11 +208,14 @@ export const TableSkeleton = memo(({ rows = 10 }: { rows?: number }) => (
       <table className="w-full">
         <thead className="bg-muted/30">
           <tr>
-            {[24, 20, 16, 16, 20].map((width, i) => (
+            {[24, 20, 16, 16, 20].map((width, i) => {
+              const wClass = width === 24 ? "w-24" : width === 20 ? "w-20" : "w-16";
+              return (
               <th key={i} className="text-left py-4 px-4">
-                <SkeletonShimmer className={`h-4 w-${width} rounded`} />
+                <SkeletonShimmer className={`h-4 ${wClass} rounded`} />
               </th>
-            ))}
+              );
+            })}
           </tr>
         </thead>
         <tbody>

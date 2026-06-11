@@ -6,6 +6,7 @@ import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { Loader2, Upload, X } from "lucide-react";
 import { z } from "zod";
 
@@ -188,7 +189,7 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
       resetForm();
       onOpenChange(false);
     } catch (error: unknown) {
-      console.error('Application submission error:', error);
+      logger.error("Application submission error", error);
       toast.error(error instanceof Error ? error.message : "Failed to submit application. Please try again.");
     } finally {
       setIsSubmitting(false);

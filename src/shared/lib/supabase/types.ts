@@ -2061,6 +2061,28 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      reserve_product_stock_safe: {
+        Args: { p_product_id: string; p_quantity: number };
+        Returns: boolean;
+      };
+      reserve_variant_stock_safe: {
+        Args: { p_variant_id: string; p_quantity: number };
+        Returns: boolean;
+      };
+      ship_order_stock: {
+        Args: { p_order_id: string };
+        Returns: {
+          success: boolean;
+          error_message: string;
+        }[];
+      };
+      cancel_order_stock: {
+        Args: { p_order_id: string };
+        Returns: {
+          success: boolean;
+          error_message: string;
+        }[];
+      };
     };
     Enums: {
       app_role:

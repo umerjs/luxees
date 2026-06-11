@@ -1,6 +1,7 @@
 import { Badge } from "@/shared/ui/badge";
 import { Flame, Sparkles, Tag, Zap, TrendingUp } from "lucide-react";
 import { useMemo } from "react";
+import { logger } from "@/shared/lib/logger";
 
 interface ProductBadgeProps {
   type: "new" | "sale" | "bestseller" | "limited";
@@ -24,7 +25,7 @@ export const ProductBadge = ({
     
     const numDiscount = Number(discount);
     if (isNaN(numDiscount) || numDiscount <= 0 || numDiscount > 100) {
-      console.warn(`Invalid discount value: ${discount}. Must be between 1-100.`);
+      logger.warn(`Invalid discount value: ${discount}. Must be between 1-100.`);
       return null;
     }
     
@@ -90,13 +91,13 @@ export const ProductBadge = ({
   const badge = badges[type];
   
   if (!badge) {
-    console.error(`Invalid badge type: ${type}. Must be one of: new, sale, bestseller, limited`);
+    logger.error(`Invalid badge type: ${type}. Must be one of: new, sale, bestseller, limited`);
     return null;
   }
 
   // Warning for discount on non-sale badge
   if (discount !== undefined && type !== "sale") {
-    console.warn(`Discount prop (${discount}) provided for non-sale badge type (${type}). This will be ignored.`);
+    logger.warn(`Discount prop (${discount}) provided for non-sale badge type (${type}). This will be ignored.`);
   }
 
   return (

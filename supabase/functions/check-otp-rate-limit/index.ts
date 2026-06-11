@@ -1,6 +1,9 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("check-otp-rate-limit");
 
 // Generate device fingerprint from multiple request attributes
 async function generateFingerprint(req: Request, ipAddress: string): Promise<string> {

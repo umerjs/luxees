@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
+import { logger } from "@/shared/lib/logger";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { Separator } from "@/shared/ui/separator";
@@ -208,7 +209,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
         });
 
         if (emailError) {
-          console.error("Email send error:", emailError);
+          logger.error("Email send error", emailError);
           const errorDetail = emailError.message || emailError.context?.message || "Unknown error";
           toast.error("Status updated — email failed", {
             description: `Order status updated to ${newStatus}, but email notification failed: ${errorDetail}`,
@@ -234,7 +235,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
       queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
 
     } catch (error) {
-      console.error("Update error:", error);
+      logger.error("Update error", error);
       toast.error("Error", {
         description: error instanceof Error ? error.message : "Failed to update order status.",
       });

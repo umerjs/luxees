@@ -24,6 +24,7 @@ import {
 } from "@/shared/ui/command";
 import { supabase } from "@/shared/lib/supabase/client";
 import { cn } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 
 export function AdminCommandPalette() {
   const [open, setOpen] = React.useState(false);
@@ -88,7 +89,7 @@ export function AdminCommandPalette() {
           customers: customersRes.data || [],
         });
       } catch (error) {
-        console.error("Search error:", error);
+        logger.error("Search error", error);
       } finally {
         setIsLoading(false);
       }
@@ -206,7 +207,7 @@ export function AdminCommandPalette() {
               {results.products.map((p) => (
                 <CommandItem
                   key={p.id}
-                  onSelect={() => runCommand(() => navigate(`/admin/products/${p.id}`))}
+                  onSelect={() => runCommand(() => navigate(`/admin/products`))}
                   className={cn(
                     "rounded-xl transition-all duration-200 flex items-center gap-3 px-4 py-3 cursor-pointer group",
                     "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",
@@ -238,7 +239,7 @@ export function AdminCommandPalette() {
               {results.orders.map((o) => (
                 <CommandItem
                   key={o.id}
-                  onSelect={() => runCommand(() => navigate(`/admin/orders/${o.id}`))}
+                  onSelect={() => runCommand(() => navigate(`/admin/orders`))}
                   className={cn(
                     "rounded-xl transition-all duration-200 flex items-center gap-3 px-4 py-3 cursor-pointer group",
                     "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",
@@ -274,7 +275,7 @@ export function AdminCommandPalette() {
               {results.customers.map((c) => (
                 <CommandItem
                   key={c.id}
-                  onSelect={() => runCommand(() => navigate(`/admin/customers/${c.id}`))}
+                  onSelect={() => runCommand(() => navigate(`/admin/customers`))}
                   className={cn(
                     "rounded-xl transition-all duration-200 flex items-center gap-3 px-4 py-3 cursor-pointer group",
                     "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",

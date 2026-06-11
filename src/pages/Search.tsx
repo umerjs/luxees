@@ -79,7 +79,7 @@ const Search = () => {
 
         setSuggestions(combinedSuggestions);
       } catch (err) {
-        console.error("Autocomplete error:", err);
+        logger.error("Autocomplete error", err);
       } finally {
         setIsTyping(false);
       }

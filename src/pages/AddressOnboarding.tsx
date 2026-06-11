@@ -18,7 +18,9 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
 import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { z } from "zod";
+import { logger } from "@/shared/lib/logger";
 
 const addressSchema = z.object({
   fullName: z.string().min(2, "Full name is required"),
@@ -210,7 +212,7 @@ export default function AddressOnboarding() {
       toast.success("Address saved successfully! Welcome to LUXEE!");
       navigate("/", { replace: true });
     } catch (error) {
-      console.error("Error saving address:", error);
+      logger.error("Error saving address", error);
       toast.error("Failed to save address. Please try again.");
     } finally {
       setSaving(false);

@@ -1,4 +1,7 @@
 import { getCorsHeaders } from "./cors.ts";
+import { createLogger } from "./logger.ts";
+
+const log = createLogger("with-validation");
 
 type SafeParseResult<T> = {
   success: boolean;
@@ -109,7 +112,7 @@ export function withValidation<T = any>(
 
       return await handler(req, validatedData, corsHeaders);
     } catch (error) {
-      console.error(`[Edge Function Error]:`, error);
+      log.error("Edge Function Error", error);
       return new Response(JSON.stringify({ error: "Internal Server Error" }), {
         status: 500,
         headers: {

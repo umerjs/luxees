@@ -1,18 +1,5 @@
-/**
- * Security Headers Configuration
- *
- * This module provides security headers for the application.
- * These headers help protect against various attacks including XSS,
- * clickjacking, and MIME type sniffing.
- */
+import { logger } from "@/shared/lib/logger";
 
-/**
- * Content Security Policy Configuration
- *
- * Note: This is for reference and documentation purposes.
- * The actual CSP headers should be set by the hosting platform
- * (Vercel, Netlify, etc.) or by a server-side middleware.
- */
 export const CONTENT_SECURITY_POLICY = {
   "default-src": ["'self'"],
   "script-src": [
@@ -180,16 +167,5 @@ export function logSecurityEvent(
   event: string,
   details: Record<string, unknown>,
 ): void {
-  if (isDevelopment()) {
-    console.warn(`[Security] ${event}:`, details);
-  } else {
-    // In production, send to monitoring service
-    // This could be Sentry, LogRocket, or a custom endpoint
-    if (typeof window !== "undefined" && (window as any).Sentry) {
-      (window as any).Sentry.captureMessage(`Security Event: ${event}`, {
-        level: "warning",
-        extra: details,
-      });
-    }
-  }
+  logger.warn(`[Security] ${event}`, details);
 }

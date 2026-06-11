@@ -8,6 +8,9 @@ import {
 } from "../_shared/rateLimit.ts";
 import { withValidation } from "../_shared/withValidation.ts";
 import { uuidSchema } from "../_shared/schemas.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("checkout");
 
 // Validation schemas
 const CheckoutItemSchema = z.object({
@@ -155,7 +158,7 @@ const handler = async (
       RATE_LIMITS.CHECKOUT,
     );
     if (!rateLimitResult.allowed) {
-      console.log("[CHECKOUT] Rate limit exceeded");
+      log.info("Rate limit exceeded");
       return rateLimitExceededResponse(
         rateLimitResult,
         corsObj,
@@ -475,7 +478,7 @@ const handler = async (
       .single();
 
     if (orderError) {
-      console.error("Order creation error:", orderError);
+      log.error("Order creation error", orderError);
       throw new Error("Unable to create order");
     }
 
@@ -495,7 +498,7 @@ const handler = async (
       .insert(orderItems);
 
     if (itemsError) {
-      console.error("Order items error:", itemsError);
+      log.error("Order items error", itemsError);
       throw new Error("Unable to create order items");
     }
 
@@ -560,7 +563,7 @@ const handler = async (
     );
   } catch (error: any) {
     const errorId = crypto.randomUUID();
-    console.error("Checkout error:", error);
+    log.error("Checkout error", error);
 
     return new Response(
       JSON.stringify({

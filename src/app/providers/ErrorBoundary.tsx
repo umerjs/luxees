@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/react";
 import { Component, ErrorInfo, ReactNode } from "react";
+import { logger } from "@/shared/lib/logger";
 import { Button } from "@/shared/ui/button";
 import { AlertCircle, RefreshCw } from "lucide-react";
 
@@ -60,9 +61,7 @@ class ErrorBoundary extends Component<Props, State> {
       },
     });
 
-    if (import.meta.env.DEV) {
-      console.error("Error caught by boundary:", error, errorInfo);
-    }
+    logger.error("Error caught by boundary", error, { componentStack: errorInfo.componentStack });
   }
 
   handleReset = () => {

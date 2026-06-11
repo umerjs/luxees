@@ -18,6 +18,7 @@ import { format } from "date-fns";
 import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 import { toast } from "sonner";
 import { useDebounce } from "@/shared/hooks/useDebounce";
+import { logger } from "@/shared/lib/logger";
 
 interface StockProduct {
   id: string;
@@ -75,7 +76,7 @@ const WarehouseDashboard = () => {
       setLowStockCount(lowStockRes.count || 0);
       setShippedToday(shippedRes.count || 0);
     } catch (error) {
-      console.error("Error fetching warehouse data:", getErrorMessage(error));
+      logger.error("Error fetching warehouse data", getErrorMessage(error));
       toast.error("Failed to load warehouse data");
     } finally {
       setLoading(false);
@@ -102,7 +103,7 @@ const WarehouseDashboard = () => {
       setPendingOrders(ordersRes.data || []);
       setShippedToday(shippedRes.count || 0);
     } catch (error) {
-      console.error("Error refreshing orders:", getErrorMessage(error));
+      logger.error("Error refreshing orders", getErrorMessage(error));
     }
   }, []);
 
@@ -115,7 +116,7 @@ const WarehouseDashboard = () => {
       if (lowStockRes.error) throw lowStockRes.error;
       setLowStockCount(lowStockRes.count || 0);
     } catch (error) {
-      console.error("Error refreshing products:", getErrorMessage(error));
+      logger.error("Error refreshing products", getErrorMessage(error));
     }
   }, []);
 

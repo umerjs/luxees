@@ -19,6 +19,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { Label } from "@/shared/ui/label";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { Loader2, Truck, UserCheck } from "lucide-react";
 
 interface DeliveryUser {
@@ -97,7 +98,7 @@ export function DeliveryAssignmentDialog({
           }
         }
       } catch (err) {
-        console.error("Error fetching delivery users:", err);
+        logger.error("Error fetching delivery users", err);
       } finally {
         setFetching(false);
       }

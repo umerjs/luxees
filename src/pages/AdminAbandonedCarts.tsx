@@ -7,6 +7,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Button } from "@/shared/ui/button";
 import { Mail, Clock, ShoppingCart, TrendingUp } from "lucide-react";
 import { format } from "date-fns";
+import { formatCurrency } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import {
   Breadcrumb,
@@ -41,7 +42,7 @@ const AdminAbandonedCarts = () => {
       if (error) throw error;
 
       const userIds = [...new Set(data.map((cart) => cart.user_id).filter(Boolean))];
-      let profileMap = new Map<string, { email: string; full_name: string }>();
+      let profileMap = new Map<string, { id: string; email: string; full_name: string | null }>();
       if (userIds.length > 0) {
         const { data: profiles } = await supabase
           .from("profiles")
@@ -137,7 +138,7 @@ const AdminAbandonedCarts = () => {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${stats.totalValue.toFixed(2)}</div>
+              <div className="text-2xl font-bold">{formatCurrency(stats.totalValue)}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 In abandoned carts
               </p>
@@ -160,7 +161,7 @@ const AdminAbandonedCarts = () => {
             ) : abandonedCarts && abandonedCarts.length > 0 ? (
               <div className="space-y-4">
                 {abandonedCarts.map((cart) => {
-                  const items = (cart.cart_items_snapshot as CartSnapshotItem[]) || [];
+                  const items = (cart.cart_items_snapshot as unknown as CartSnapshotItem[]) || [];
                   const totalValue = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
                   return (
@@ -184,7 +185,7 @@ const AdminAbandonedCarts = () => {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-lg">${totalValue.toFixed(2)}</p>
+                          <p className="font-semibold text-lg">{formatCurrency(totalValue)}</p>
                           <p className="text-xs text-muted-foreground">Cart Value</p>
                         </div>
                       </div>
@@ -200,7 +201,7 @@ const AdminAbandonedCarts = () => {
                                 {item.color && ` - ${item.color}`}
                               </span>
                               <span>
-                                {item.quantity} × ${item.price.toFixed(2)}
+                                {item.quantity} × {formatCurrency(item.price)}
                               </span>
                             </div>
                           ))}

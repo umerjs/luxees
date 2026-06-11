@@ -4,6 +4,9 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { getSenderInfo } from '../_shared/templates.ts';
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("send-lockout-notification");
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
@@ -33,7 +36,7 @@ serve(async (req: Request) => {
 
     const { email, reason, blockedUntil, ipAddress, attemptCount } = validatedData;
 
-    console.log(`Sending lockout notification to ${email} for reason: ${reason}`);
+    log.info(`Sending lockout notification`, { email, reason });
 
     const blockedDate = new Date(blockedUntil);
     const minutesBlocked = Math.ceil((blockedDate.getTime() - Date.now()) / 60000);
@@ -184,11 +187,11 @@ serve(async (req: Request) => {
     });
 
     if (error) {
-      console.error('Resend error:', error);
+      log.error('Resend error', error);
       throw error;
     }
 
-    console.log('Lockout notification sent successfully:', data);
+    log.info('Lockout notification sent successfully', data);
 
     return new Response(
       JSON.stringify({ success: true, emailId: data?.id }),
@@ -199,7 +202,7 @@ serve(async (req: Request) => {
     );
 
   } catch (error: any) {
-    console.error('Error sending lockout notification:', error);
+    log.error('Error sending lockout notification', error);
 
     if (error instanceof z.ZodError) {
       return new Response(

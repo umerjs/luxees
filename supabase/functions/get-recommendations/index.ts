@@ -7,6 +7,9 @@ import {
   addRateLimitHeaders,
   RATE_LIMITS
 } from "../_shared/rateLimit.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("get-recommendations");
 
 interface RecommendationRequest {
   user_id?: string;

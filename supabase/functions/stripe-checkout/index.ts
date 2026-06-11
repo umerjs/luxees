@@ -7,6 +7,9 @@ import {
   rateLimitExceededResponse,
   RATE_LIMITS
 } from "../_shared/rateLimit.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("stripe-checkout");
 
 interface CartItem {
   id: string;

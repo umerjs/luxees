@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from "@/shared/lib/supabase/client";
+import { formatCurrency } from "@/shared/lib/utils";
 import { toast } from "sonner";
 import { useEffect } from 'react';
 
@@ -51,7 +52,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
         (payload) => {
           const newOrder = payload.new as Record<string, unknown>;
           toast('🛒 New Order Received', {
-            description: `Order ${newOrder.order_number} - $${(Number(newOrder.total_amount) || 0).toFixed(2)}`,
+            description: `Order ${newOrder.order_number} - ${formatCurrency(Number(newOrder.total_amount) || 0)}`,
           });
           queryClient.invalidateQueries({ queryKey: ["admin-order-tracking"] });
         },

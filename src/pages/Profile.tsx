@@ -38,6 +38,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/app/providers/AuthContext";
 import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 interface ProfileData {
@@ -84,20 +85,25 @@ export default function Profile() {
   }, []);
 
   const checkAuth = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
-    if (!session) {
-      navigate("/auth");
-      return;
+      if (!session) {
+        navigate("/auth");
+        return;
+      }
+
+      setUser(session.user);
+      await Promise.all([
+        fetchProfile(session.user.id, session.user.email),
+        fetchOrders(session.user.id),
+      ]);
+    } catch (err) {
+      logger.error("Failed to load profile", err);
+      toast.error("Failed to load profile. Please refresh.");
     }
-
-    setUser(session.user);
-    await Promise.all([
-      fetchProfile(session.user.id, session.user.email),
-      fetchOrders(session.user.id),
-    ]);
     setLoading(false);
   };
 
@@ -110,7 +116,7 @@ export default function Profile() {
 
     if (error && error.code === "PGRST116") {
       if (attempt >= 3) {
-        console.error("Profile not found after 3 attempts");
+        logger.error("Profile not found after 3 attempts");
         toast.error("Could not load profile. Please refresh.");
         return;
       }
@@ -125,7 +131,7 @@ export default function Profile() {
       }
       setTimeout(() => fetchProfile(userId, email, attempt + 1), 300);
     } else if (error) {
-      console.error("Error fetching profile:", error);
+      logger.error("Error fetching profile", error);
       toast.error("Failed to load profile details");
     } else {
       setProfile(data);
@@ -155,7 +161,7 @@ export default function Profile() {
       .limit(50);
 
     if (error) {
-      console.error("Error fetching orders:", error);
+      logger.error("Error fetching orders", error);
     } else {
       setOrders(data || []);
     }
@@ -245,7 +251,7 @@ export default function Profile() {
       setEditingSection(null);
       return true;
     } catch (error: unknown) {
-      console.error("Error updating profile:", error);
+      logger.error("Error updating profile", error);
       toast.error(error instanceof Error ? error.message : "Failed to save changes");
       return false;
     } finally {

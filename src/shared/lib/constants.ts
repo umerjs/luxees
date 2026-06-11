@@ -1,9 +1,3 @@
-/**
- * Application-wide constants
- * Centralized location for all magic numbers and strings
- */
-
-// API Configuration
 export const API_CONFIG = {
   MAX_RETRIES: 3,
   BASE_DELAY_MS: 1000,
@@ -28,11 +22,11 @@ export const CART = {
 
 // Storage Keys
 export const STORAGE_KEYS = {
-  GUEST_CART: 'guest-cart',
-  RECENTLY_VIEWED: 'recently-viewed',
-  SESSION_ID: 'session_id',
-  POPUP_SHOWN: 'newsletter-popup-shown',
-  THEME: 'theme',
+  GUEST_CART: "guest-cart",
+  RECENTLY_VIEWED: "recently-viewed",
+  SESSION_ID: "session_id",
+  POPUP_SHOWN: "newsletter-popup-shown",
+  THEME: "theme",
 } as const;
 
 // Shipping
@@ -44,20 +38,20 @@ export const SHIPPING = {
 
 // Order Status
 export const ORDER_STATUS = {
-  PENDING: 'pending',
-  PROCESSING: 'processing',
-  SHIPPED: 'shipped',
-  DELIVERED: 'delivered',
-  CANCELLED: 'cancelled',
-  REFUNDED: 'refunded',
+  PENDING: "pending",
+  PROCESSING: "processing",
+  SHIPPED: "shipped",
+  DELIVERED: "delivered",
+  CANCELLED: "cancelled",
+  REFUNDED: "refunded",
 } as const;
 
 // Return Status
 export const RETURN_STATUS = {
-  PENDING: 'pending',
-  APPROVED: 'approved',
-  REJECTED: 'rejected',
-  COMPLETED: 'completed',
+  PENDING: "pending",
+  APPROVED: "approved",
+  REJECTED: "rejected",
+  COMPLETED: "completed",
 } as const;
 
 // Review
@@ -94,10 +88,10 @@ export const RATE_LIMIT = {
 // Image Upload
 export const IMAGE_UPLOAD = {
   MAX_SIZE_MB: 5,
-  ALLOWED_TYPES: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+  ALLOWED_TYPES: ["image/jpeg", "image/png", "image/webp", "image/gif"],
   MAX_DIMENSIONS: { width: 4096, height: 4096 },
 } as const;
 
 // Type exports
-export type OrderStatus = typeof ORDER_STATUS[keyof typeof ORDER_STATUS];
-export type ReturnStatus = typeof RETURN_STATUS[keyof typeof RETURN_STATUS];
+export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
+export type ReturnStatus = (typeof RETURN_STATUS)[keyof typeof RETURN_STATUS];

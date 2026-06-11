@@ -12,6 +12,7 @@ import {
 } from "@/shared/ui/card";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { Mail, Send, Loader2 } from "lucide-react";
 
 export const BulkEmailTool = () => {
@@ -32,7 +33,7 @@ export const BulkEmailTool = () => {
       if (error) throw error;
       setSubscriberCount(count || 0);
     } catch (error) {
-      console.error("Error fetching subscriber count:", error);
+      logger.error("Error fetching subscriber count", error);
       toast.error("Failed to fetch subscriber count");
     } finally {
       setIsLoadingCount(false);
@@ -67,7 +68,7 @@ export const BulkEmailTool = () => {
       setMessage("");
       setSubscriberCount(null);
     } catch (error) {
-      console.error("Error sending bulk email:", error);
+      logger.error("Error sending bulk email", error);
       toast.error(
         error instanceof Error ? error.message : "Failed to send campaign",
       );

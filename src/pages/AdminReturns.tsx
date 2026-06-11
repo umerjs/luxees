@@ -7,6 +7,8 @@ import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
+import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import { Eye, Check, X, RefreshCw } from "lucide-react";
 import {
   Dialog,
@@ -16,6 +18,7 @@ import {
 } from "@/shared/ui/dialog";
 import { Textarea } from "@/shared/ui/textarea";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import {
   Select,
   SelectContent,
@@ -154,7 +157,7 @@ const AdminReturns = () => {
             },
           });
         } catch {
-          console.warn("Failed to send return notification email");
+          logger.warn("Failed to send return notification email");
         }
       }
     },
@@ -166,7 +169,7 @@ const AdminReturns = () => {
       setRefundAmount("");
     },
     onError: (error) => {
-      console.error("Error updating return:", error);
+      logger.error("Error updating return", error);
       toast.error("Failed to update return request");
     },
   });
@@ -210,7 +213,7 @@ const AdminReturns = () => {
           type: "return_completed",
           order_id: orderId,
           refundAmount: refund
-            ? `$${parseFloat(refund).toFixed(2)}`
+            ? formatCurrency(parseFloat(refund))
             : undefined,
         },
       });
@@ -221,7 +224,7 @@ const AdminReturns = () => {
       setReturnDialogOpen(false);
     },
     onError: (error) => {
-      console.error("Error completing return:", error);
+      logger.error("Error completing return", error);
       toast.error("Failed to complete return");
     },
   });
@@ -415,7 +418,7 @@ const AdminReturns = () => {
                         </p>
                         {returnRequest.refund_amount && (
                           <p className="font-semibold">
-                            Refund: ${returnRequest.refund_amount.toFixed(2)}
+                            Refund: {formatCurrency(returnRequest.refund_amount)}
                           </p>
                         )}
                       </div>
@@ -467,9 +470,7 @@ const AdminReturns = () => {
                         Order Total
                       </p>
                       <p className="font-medium">
-                        $
-                        {selectedReturn.order?.total_amount?.toFixed(2) ||
-                          "0.00"}
+                        {formatCurrency(selectedReturn.order?.total_amount || 0)}
                       </p>
                     </div>
                   </CardContent>

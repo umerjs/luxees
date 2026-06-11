@@ -14,7 +14,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Plus, Pencil, Trash2, Zap, Gift, Percent, Sparkles, Clock, Tag, Eye, EyeOff, CreditCard } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
 
 type SaleSettings = {
@@ -57,13 +59,23 @@ const iconOptions = [
 ];
 
 const gradientOptions = [
-  { value: "from-red-500 via-orange-500 to-amber-500", label: "Fire", preview: "bg-gradient-to-r from-red-500 via-orange-500 to-amber-500" },
-  { value: "from-slate-900 via-slate-800 to-slate-700", label: "Dark", preview: "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700" },
-  { value: "from-pink-500 via-purple-500 to-amber-500", label: "Purple Dream", preview: "bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500" },
-  { value: "from-emerald-500 via-teal-500 to-cyan-500", label: "Ocean", preview: "bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" },
-  { value: "from-yellow-400 via-orange-500 to-red-500", label: "Sunset", preview: "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500" },
-  { value: "from-blue-600 via-blue-500 to-cyan-400", label: "Sky", preview: "bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400" },
+  { value: "from-red-500 via-orange-500 to-amber-500", label: "Fire", preview: "bg-gradient-to-r from-red-500 via-orange-500 to-amber-500", style: "linear-gradient(to right, #ef4444, #f97316, #f59e0b)" },
+  { value: "from-slate-900 via-slate-800 to-slate-700", label: "Dark", preview: "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700", style: "linear-gradient(to right, #0f172a, #1e293b, #334155)" },
+  { value: "from-pink-500 via-purple-500 to-amber-500", label: "Purple Dream", preview: "bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500", style: "linear-gradient(to right, #ec4899, #a855f7, #f59e0b)" },
+  { value: "from-emerald-500 via-teal-500 to-cyan-500", label: "Ocean", preview: "bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500", style: "linear-gradient(to right, #10b981, #14b8a6, #06b6d4)" },
+  { value: "from-yellow-400 via-orange-500 to-red-500", label: "Sunset", preview: "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500", style: "linear-gradient(to right, #facc15, #f97316, #ef4444)" },
+  { value: "from-blue-600 via-blue-500 to-cyan-400", label: "Sky", preview: "bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400", style: "linear-gradient(to right, #2563eb, #3b82f6, #22d3ee)" },
 ];
+
+const gradientStyleMap: Record<string, string> = {};
+for (const opt of gradientOptions) {
+  gradientStyleMap[opt.value] = opt.style;
+}
+const defaultGradient = gradientOptions[0].style;
+
+function getGradientStyle(value: string | null | undefined) {
+  return { background: gradientStyleMap[value || ""] || defaultGradient };
+}
 
 const AdminSale = () => {
   const [loading, setLoading] = useState(true);
@@ -120,7 +132,7 @@ const AdminSale = () => {
 
       setProducts(productsData || []);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      logger.error("Error fetching data", error);
       toast.error("Failed to load sale data");
     } finally {
       setLoading(false);
@@ -405,7 +417,7 @@ const AdminSale = () => {
                             return (
                               <TableRow key={banner.id}>
                                 <TableCell>
-                                  <div className={`w-32 h-10 rounded bg-gradient-to-r ${banner.bg_gradient} flex items-center justify-center gap-2 text-white text-xs`}>
+                                  <div className="w-32 h-10 rounded flex items-center justify-center gap-2 text-white text-xs" style={getGradientStyle(banner.bg_gradient)}>
                                     <IconComponent className="h-4 w-4" />
                                     {banner.badge && (
                                       <span className="px-1.5 py-0.5 bg-white text-foreground rounded text-[10px] font-bold">
@@ -667,7 +679,8 @@ const AdminSale = () => {
                     key={option.value}
                     type="button"
                     onClick={() => setBannerFormData({ ...bannerFormData, bg_gradient: option.value })}
-                    className={`h-10 rounded-lg ${option.preview} border-2 transition-all ${bannerFormData.bg_gradient === option.value
+                    style={{ background: gradientStyleMap[option.value] || defaultGradient }}
+                    className={`h-10 rounded-lg border-2 transition-all ${bannerFormData.bg_gradient === option.value
                       ? "border-foreground ring-2 ring-primary"
                       : "border-transparent"
                       }`}
@@ -689,7 +702,7 @@ const AdminSale = () => {
             {/* Preview */}
             <div className="space-y-2">
               <Label>Preview</Label>
-              <div className={`rounded-lg bg-gradient-to-r ${bannerFormData.bg_gradient} p-4 text-white text-center`}>
+              <div className="rounded-lg p-4 text-white text-center" style={getGradientStyle(bannerFormData.bg_gradient)}>
                 <div className="flex items-center justify-center gap-2 mb-1">
                   {(() => {
                     const IconComp = getIconComponent(bannerFormData.icon_type);

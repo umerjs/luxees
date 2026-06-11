@@ -4,6 +4,9 @@ import { Resend } from "resend";
 import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { getSenderInfo } from '../_shared/templates.ts';
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("send-contact-email");
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;

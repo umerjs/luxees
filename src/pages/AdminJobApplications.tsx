@@ -9,8 +9,10 @@ import { Badge } from "@/shared/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
 import { SearchInput } from "@/shared/ui/SearchInput";
+import { logger } from "@/shared/lib/logger";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { format } from "date-fns";
 import {
@@ -161,7 +163,7 @@ const AdminJobApplications = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
     } catch (error: unknown) {
-      console.error("Hiring error:", error);
+      logger.error("Hiring error", error);
       toast.error("Failed to hire applicant: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setIsHiring(false);

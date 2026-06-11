@@ -6,7 +6,9 @@ import { Input } from "@/shared/ui/input";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
+import { logger } from "@/shared/lib/logger";
 import { Mail, CheckCircle } from "lucide-react";
+import { logger } from "@/shared/lib/logger";
 
 const Unsubscribe = () => {
   const [email, setEmail] = useState("");
@@ -33,7 +35,7 @@ const Unsubscribe = () => {
         data.message || "Successfully unsubscribed from newsletter.",
       );
     } catch (error: unknown) {
-      console.error("Unsubscribe error:", error);
+      logger.error("Unsubscribe error", error);
       toast.error(error instanceof Error ? error.message : "Failed to unsubscribe. Please try again.");
     } finally {
       setIsSubmitting(false);

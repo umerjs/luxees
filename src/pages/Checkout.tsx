@@ -223,7 +223,7 @@ const Checkout = () => {
               </div>
 
               <OrderSummary
-                cartItems={cartItems}
+                cartItems={cartItems as never}
                 subtotal={subtotal}
                 shipping={shipping}
                 tax={tax}

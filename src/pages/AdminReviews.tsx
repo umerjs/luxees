@@ -115,7 +115,7 @@ export default function AdminReviews() {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data as AdminReview[];
+      return data as unknown as AdminReview[];
     },
   });
 

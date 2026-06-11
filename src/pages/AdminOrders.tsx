@@ -35,6 +35,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { cn, formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import { Calendar } from "@/shared/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -189,7 +190,8 @@ const AdminOrders = () => {
 
       // Phase 7: update inventory for all affected orders
       if (newStatus === "shipped" || newStatus === "cancelled") {
-        const rpc = newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
+        const rpc =
+          newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
         await Promise.allSettled(
           selectedOrders.map((orderId: string) =>
             supabase.rpc(rpc, { p_order_id: orderId }),
@@ -201,7 +203,7 @@ const AdminOrders = () => {
       setSelectedOrders([]);
       refetch();
     } catch (error) {
-      console.error("Error updating orders:", error);
+      logger.error("Error updating orders", error);
       toast.error("Failed to update orders");
     }
   };
@@ -224,12 +226,15 @@ const AdminOrders = () => {
         const { error: shipError } = await supabase.rpc("ship_order_stock", {
           p_order_id: orderId,
         });
-        if (shipError) console.error("Ship stock error:", shipError);
+        if (shipError) logger.error("Ship stock error", shipError);
       } else if (newStatus === "cancelled") {
-        const { error: cancelError } = await supabase.rpc("cancel_order_stock", {
-          p_order_id: orderId,
-        });
-        if (cancelError) console.error("Cancel stock error:", cancelError);
+        const { error: cancelError } = await supabase.rpc(
+          "cancel_order_stock",
+          {
+            p_order_id: orderId,
+          },
+        );
+        if (cancelError) logger.error("Cancel stock error", cancelError);
       }
 
       toast.success(`Order updated to ${newStatus}`);
@@ -252,7 +257,7 @@ const AdminOrders = () => {
       );
 
       if (emailError) {
-        console.error("Email send error:", emailError);
+        logger.error("Email send error", emailError);
         toast.error(`Status updated, but email failed: ${emailError.message}`);
       } else {
         toast.success("Email notification sent");
@@ -260,7 +265,7 @@ const AdminOrders = () => {
 
       refetch();
     } catch (error) {
-      console.error("Error updating order:", error);
+      logger.error("Error updating order", error);
       toast.error("Failed to update order");
     }
   };
@@ -460,8 +465,12 @@ const AdminOrders = () => {
         <Card className="border-none shadow-xl shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
           {isError ? (
             <CardContent className="flex flex-col items-center justify-center py-12">
-              <p className="text-destructive font-medium mb-4">Failed to load orders</p>
-              <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+              <p className="text-destructive font-medium mb-4">
+                Failed to load orders
+              </p>
+              <Button variant="outline" onClick={() => refetch()}>
+                Retry
+              </Button>
             </CardContent>
           ) : isLoading ? (
             <div className="p-12 space-y-6">

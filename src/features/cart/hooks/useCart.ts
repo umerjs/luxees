@@ -140,6 +140,9 @@ export const useCart = () => {
         : Promise.resolve<{ data: { id: string; size: string | null; color: string | null; price_adjustment: number | null }[]; error: null }>({ data: [], error: null }),
     ]);
 
+    if (productsResult.error) throw productsResult.error;
+    if (variantsResult.error) throw variantsResult.error;
+
     const products = productsResult.data || [];
     const variants = variantsResult.data || [];
 

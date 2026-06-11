@@ -1,4 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import { createLogger } from "./logger.ts";
+
+const log = createLogger("templates");
 
 // Default email wrapper template with a modern luxury touch
 const defaultWrapper = (content: string, year: number, storeName: string) => `
@@ -267,7 +270,7 @@ export async function renderEmail(
   templateName: string,
   variables: Record<string, string | number | undefined>,
 ): Promise<{ subject: string; html: string }> {
-  console.log(`Rendering elevated email for template: ${templateName}`);
+  log.debug(`Rendering elevated email for template: ${templateName}`);
 
   const { data: template, error: templateError } = await supabaseClient
     .from("email_templates")
