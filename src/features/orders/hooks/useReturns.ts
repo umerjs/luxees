@@ -68,6 +68,11 @@ export const useReturns = () => {
                 throw new Error("Order not found");
             }
 
+            // Verify order belongs to the authenticated user
+            if (!user || orderData.user_id !== user.id) {
+                throw new Error("You can only submit returns for your own orders");
+            }
+
             // 2. Create return request
             const { data: request, error: requestError } = await supabase
                 .from('return_requests')
@@ -105,7 +110,7 @@ export const useReturns = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [user]);
 
     return {
         loading,
