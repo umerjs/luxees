@@ -72,9 +72,21 @@ export const useAdminDashboardStats = () => {
                 supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", todayISO),
             ]);
 
-            if (allOrdersRes.error) throw allOrdersRes.error;
+            const errors: string[] = [];
+            if (allOrdersRes.error) errors.push(`orders: ${allOrdersRes.error.message}`);
+            if (totalProductsRes.error) errors.push(`products: ${totalProductsRes.error.message}`);
+            if (totalUsersRes.error) errors.push(`users: ${totalUsersRes.error.message}`);
+            if (lowStockRes.error) errors.push(`low_stock: ${lowStockRes.error.message}`);
+            if (pendingOrdersRes.error) errors.push(`pending_orders: ${pendingOrdersRes.error.message}`);
+            if (recentOrdersRes.error) errors.push(`recent_orders: ${recentOrdersRes.error.message}`);
+            if (topProductsRes.error) errors.push(`top_products: ${topProductsRes.error.message}`);
+            if (categoryProductsRes.error) errors.push(`categories: ${categoryProductsRes.error.message}`);
+            if (newCustomersRes.error) errors.push(`new_customers: ${newCustomersRes.error.message}`);
+            if (errors.length > 0) throw new Error("Dashboard query errors: " + errors.join("; "));
 
-            const validOrders = allOrdersRes.data || [];
+            const validOrders = (allOrdersRes.data || []).filter(
+                o => o.status !== "cancelled" && o.status !== "refunded"
+            );
             const totalOrders = validOrders.length;
             let totalRevenue = 0;
             let todayRevenue = 0;
@@ -83,11 +95,9 @@ export const useAdminDashboardStats = () => {
             validOrders.forEach(o => {
                 const amount = Number(o.total_amount || 0);
                 totalRevenue += amount;
-                if (o.status !== "cancelled" && o.status !== "refunded") {
-                    if (new Date(o.created_at) >= today) {
-                        todayRevenue += amount;
-                        todayOrdersCount++;
-                    }
+                if (new Date(o.created_at) >= today) {
+                    todayRevenue += amount;
+                    todayOrdersCount++;
                 }
             });
 
@@ -127,7 +137,8 @@ export const useAdminDashboardStats = () => {
                 const nextDate = new Date(date);
                 nextDate.setDate(nextDate.getDate() + 1);
 
-                const dayOrders = validOrders.filter(o => {
+                const dayOrders = (allOrdersRes.data || []).filter(o => {
+                    if (o.status === "cancelled" || o.status === "refunded") return false;
                     const orderDate = new Date(o.created_at);
                     return orderDate >= date && orderDate < nextDate;
                 });

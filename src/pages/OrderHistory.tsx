@@ -60,17 +60,16 @@ const OrderHistory = () => {
   const {
     data: orders,
     isLoading,
+    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ["user-orders", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!userId) throw new Error("Not authenticated");
 
-      const { data, error } = await supabase
+      const { data, error: queryError } = await supabase
         .from("orders")
         .select(
           `
@@ -78,10 +77,10 @@ const OrderHistory = () => {
           order_items(*)
         `,
         )
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
+      if (queryError) throw queryError;
       return data as Order[];
     },
   });
@@ -203,6 +202,22 @@ const OrderHistory = () => {
                 Synced with server...
               </p>
             </div>
+          ) : isError ? (
+            <Card className="glass-card border-destructive/30">
+              <CardContent className="py-16 text-center">
+                <div className="w-20 h-20 mx-auto bg-destructive/5 rounded-full flex items-center justify-center mb-6">
+                  <Package className="h-10 w-10 text-destructive/50" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">
+                  Failed to load orders
+                </h3>
+                <p className="text-muted-foreground mb-8 text-lg max-w-md mx-auto">
+                  {error instanceof Error
+                    ? error.message
+                    : "An unexpected error occurred"}
+                </p>
+              </CardContent>
+            </Card>
           ) : !orders || orders.length === 0 ? (
             <Card className="glass-card border-dashed border-2 overflow-hidden">
               <CardContent className="py-16 text-center">

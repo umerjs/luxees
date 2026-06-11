@@ -3,7 +3,7 @@ import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Button } from "@/shared/ui/button";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ShieldCheck, Lock, CreditCard, Truck } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Lock, CreditCard, Truck, ShoppingBag } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCheckout } from "@/features/checkout/hooks/useCheckout";
 import { CheckoutSkeleton } from "@/entities/product/ui/ProductSkeleton";
@@ -65,6 +65,29 @@ const Checkout = () => {
       <div className="min-h-screen bg-muted dark:bg-card">
         <Navigation />
         <CheckoutSkeleton />
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!cartItems.length) {
+    return (
+      <div className="min-h-screen flex flex-col bg-muted dark:bg-card">
+        <Navigation />
+        <main className="container mx-auto px-4 py-20 flex-1 flex flex-col items-center justify-center text-center">
+          <ShoppingBag className="h-16 w-16 text-muted-foreground mb-6" />
+          <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
+          <p className="text-muted-foreground mb-8 max-w-md">
+            Add some items to your cart before checking out.
+          </p>
+          <Button
+            size="lg"
+            className="rounded-2xl"
+            onClick={() => navigate("/products")}
+          >
+            Continue Shopping
+          </Button>
+        </main>
         <Footer />
       </div>
     );
@@ -200,7 +223,7 @@ const Checkout = () => {
               </div>
 
               <OrderSummary
-                cartItems={cartItems}
+                cartItems={cartItems as any}
                 subtotal={subtotal}
                 shipping={shipping}
                 tax={tax}

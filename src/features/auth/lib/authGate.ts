@@ -8,13 +8,14 @@ export type AuthGateStatus =
   | "error";
 
 const GATE_REDIRECT: Record<
-  Exclude<AuthGateStatus, "none" | "loading" | "error">,
+  Exclude<AuthGateStatus, "none" | "loading">,
   string
 > = {
   email_verify: "/auth?step=verify",
   two_factor: "/auth?step=2fa",
   complete: "/complete-profile",
   admin_verify: "/admin/auth",
+  error: "/auth?error=gate_failure",
 };
 
 export function gateBlocks(gate: AuthGateStatus): boolean {
@@ -22,7 +23,7 @@ export function gateBlocks(gate: AuthGateStatus): boolean {
 }
 
 export function gateRedirectPath(gate: AuthGateStatus): string | null {
-  if (gate === "none" || gate === "loading" || gate === "error") {
+  if (gate === "none" || gate === "loading") {
     return null;
   }
   return GATE_REDIRECT[gate] ?? "/auth";
@@ -36,6 +37,7 @@ export function isOnAuthGateScreen(
 ): boolean {
   if (gate === "complete") return pathname === "/complete-profile";
   if (gate === "admin_verify") return pathname.startsWith("/admin/auth");
+  if (gate === "error") return pathname === "/auth" && search.includes("error=gate_failure");
   if (pathname !== "/auth") return false;
   const step = new URLSearchParams(search).get("step");
   if (gate === "two_factor") return step === "2fa";

@@ -32,7 +32,7 @@ const AdminAnalytics = () => {
   });
 
   // Fetch analytics data
-  const { data: analytics, isLoading } = useQuery({
+  const { data: analytics, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-analytics", date],
     queryFn: async () => {
       const startDate = date?.from
@@ -270,7 +270,16 @@ const AdminAnalytics = () => {
 
         {/* Filters and Date Range - Integrated above */}
 
-        {isLoading ? (
+        {isError ? (
+          <Card className="mb-8 border-red-500">
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <p className="text-destructive font-medium mb-4">Failed to load analytics data</p>
+              <Button variant="outline" onClick={() => refetch()}>
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
+        ) : isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-32 w-full" />

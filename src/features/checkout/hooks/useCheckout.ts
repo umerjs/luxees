@@ -5,16 +5,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
-import { checkoutSchema, CheckoutFormData } from "@/shared/lib/validation/checkout";
-import { normalizePhoneNumber, getOperatorFromNumber, type Operator } from "@/shared/lib/phone";
+import {
+  checkoutSchema,
+  CheckoutFormData,
+} from "@/shared/lib/validation/checkout";
+import {
+  normalizePhoneNumber,
+  getOperatorFromNumber,
+  type Operator,
+} from "@/shared/lib/phone";
 import {
   trackBeginCheckout,
   formatProduct,
   trackAddShippingInfo,
   trackAddPaymentInfo,
 } from "@/shared/lib/analytics";
+
+const TAX_RATE = 0.17; // Pakistan GST — update via store settings in future
 
 export interface CustomerAddress {
   id: string;
@@ -44,13 +53,16 @@ export const useCheckout = () => {
   const navigate = useNavigate();
   const { cartItems, loading: cartLoading } = useCart();
   const [processing, setProcessing] = useState(false);
-  const [appliedDiscount, setAppliedDiscount] = useState<{
-    code: string;
-    amount: number;
-    id?: string;
-    type?: string;
-    value?: number;
-  } | undefined>();
+  const [appliedDiscount, setAppliedDiscount] = useState<
+    | {
+        code: string;
+        amount: number;
+        id?: string;
+        type?: string;
+        value?: number;
+      }
+    | undefined
+  >();
   const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("cod");
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [selectedShippingMethod, setSelectedShippingMethod] =
@@ -62,8 +74,12 @@ export const useCheckout = () => {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileEmail, setProfileEmail] = useState("");
   const [profilePhone, setProfilePhone] = useState("");
-  const [detectedOperator, setDetectedOperator] = useState<Operator | null>(null);
-  const [selectedOperator, setSelectedOperator] = useState<Operator | null>(null);
+  const [detectedOperator, setDetectedOperator] = useState<Operator | null>(
+    null,
+  );
+  const [selectedOperator, setSelectedOperator] = useState<Operator | null>(
+    null,
+  );
   const [operatorVerified, setOperatorVerified] = useState(false);
   const [operatorError, setOperatorError] = useState<string | null>(null);
 
@@ -106,14 +122,31 @@ export const useCheckout = () => {
     }
   }, [phoneValue]);
 
-  const handleOperatorSelect = (op: Operator) => {
+  const handleOperatorSelect = async (op: Operator) => {
     setSelectedOperator(op);
     setOperatorError(null);
-    if (op === detectedOperator) {
-      setOperatorVerified(true);
-    } else {
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "verify-operator",
+        {
+          body: { phone: phoneValue, operator: op },
+        },
+      );
+
+      if (error) throw error;
+
+      if (data?.valid) {
+        setOperatorVerified(true);
+      } else {
+        setOperatorVerified(false);
+        setOperatorError(
+          "Verification failed. Please select the correct network for this number.",
+        );
+      }
+    } catch {
       setOperatorVerified(false);
-      setOperatorError("Verification failed. Please select the correct network for this number.");
+      setOperatorError("Unable to verify operator. Please try again.");
     }
   };
 
@@ -313,11 +346,33 @@ export const useCheckout = () => {
 
   const shipping = selectedShippingMethod?.base_cost ?? 0;
   const discountAmount = appliedDiscount?.amount ?? 0;
-  const tax = (subtotal - discountAmount) * 0; // Tax often included or handled differently in PKR market
+  const tax = (subtotal - discountAmount) * TAX_RATE;
   const total = subtotal - discountAmount + shipping + tax;
 
   const handleStripeCheckout = async () => {
     setProcessing(true);
+
+    let isValid = false;
+    await handleSubmit(
+      () => {
+        isValid = true;
+      },
+      () => {
+        isValid = false;
+      },
+    )();
+    if (!isValid) {
+      setProcessing(false);
+      return;
+    }
+
+    if (!operatorVerified) {
+      toast.error(
+        "Please verify your phone number's network operator before proceeding.",
+      );
+      setProcessing(false);
+      return;
+    }
 
     const items = cartItems.map((item, index) =>
       formatProduct(
@@ -337,26 +392,6 @@ export const useCheckout = () => {
       selectedShippingMethod?.name || "Standard",
       items,
     );
-
-    let isValid = false;
-    await handleSubmit(
-      () => {
-        isValid = true;
-      },
-      () => {
-        isValid = false;
-      },
-    )();
-    if (!isValid) {
-      setProcessing(false);
-      return;
-    }
-
-    if (!operatorVerified) {
-      toast.error("Please verify your phone number's network operator before proceeding.");
-      setProcessing(false);
-      return;
-    }
 
     const formData = getValues();
 
@@ -389,7 +424,10 @@ export const useCheckout = () => {
       toast.error("Payment session could not be started. Please try again.");
     } catch (err: unknown) {
       const message =
-        err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
+        err &&
+        typeof err === "object" &&
+        "message" in err &&
+        typeof (err as { message: unknown }).message === "string"
           ? (err as { message: string }).message
           : "Stripe checkout failed. Please try again.";
       toast.error(message);
@@ -400,6 +438,28 @@ export const useCheckout = () => {
 
   const handlePlaceOrder = async () => {
     setProcessing(true);
+
+    let isValid = false;
+    await handleSubmit(
+      () => {
+        isValid = true;
+      },
+      () => {
+        isValid = false;
+      },
+    )();
+    if (!isValid) {
+      setProcessing(false);
+      return;
+    }
+
+    if (!operatorVerified) {
+      toast.error(
+        "Please verify your phone number's network operator before proceeding.",
+      );
+      setProcessing(false);
+      return;
+    }
 
     const items = cartItems.map((item, index) =>
       formatProduct(
@@ -419,26 +479,6 @@ export const useCheckout = () => {
       selectedShippingMethod?.name || "Standard",
       items,
     );
-
-    let isValid = false;
-    await handleSubmit(
-      () => {
-        isValid = true;
-      },
-      () => {
-        isValid = false;
-      },
-    )();
-    if (!isValid) {
-      setProcessing(false);
-      return;
-    }
-
-    if (!operatorVerified) {
-      toast.error("Please verify your phone number's network operator before proceeding.");
-      setProcessing(false);
-      return;
-    }
 
     const formData = getValues();
 
@@ -482,7 +522,9 @@ export const useCheckout = () => {
       if (error) throw error;
       const orderNum = data?.order_number;
       if (!orderNum) {
-        toast.error("Order was created but confirmation could not be loaded. Check your orders.");
+        toast.error(
+          "Order was created but confirmation could not be loaded. Check your orders.",
+        );
         setProcessing(false);
         return;
       }
@@ -492,7 +534,10 @@ export const useCheckout = () => {
       navigate(`/order-success?order=${orderNum}`);
     } catch (err: unknown) {
       const message =
-        err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
+        err &&
+        typeof err === "object" &&
+        "message" in err &&
+        typeof (err as { message: unknown }).message === "string"
           ? (err as { message: string }).message
           : "Checkout failed. Please try again.";
       toast.error(message);

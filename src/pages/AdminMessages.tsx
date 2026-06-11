@@ -29,7 +29,7 @@ import {
 import { Textarea } from "@/shared/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
@@ -58,8 +58,7 @@ interface ContactMessage {
   created_at: string;
 }
 
-export default function AdminMessages() {
-  const { toast } = useToast();
+export default function AdminMessages() {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -99,10 +98,10 @@ export default function AdminMessages() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-contact-messages"] });
-      toast({ title: "Updated", description: "Message status updated." });
+      toast("Updated", { description: "Message status updated." });
     },
     onError: (error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -110,7 +109,7 @@ export default function AdminMessages() {
     setSelectedMessage(message);
     setAdminNotes(message.admin_notes || "");
     setDialogOpen(true);
-    // Mark as read if unread
+    // Mark as read if unread (silent — no toast for side effects)
     if (message.status === "unread") {
       updateStatusMutation.mutate({ id: message.id, status: "read" });
     }

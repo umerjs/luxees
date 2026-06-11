@@ -17,7 +17,7 @@ import {
   UserCheck, Pen, Clock, Eye, ChevronRight,
 } from "lucide-react";
 import { SearchInput } from "@/shared/ui/SearchInput";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -103,8 +103,7 @@ export default function AdminEmployees() {
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState("delivery");
   const [noteText, setNoteText] = useState("");
-  const [noteType, setNoteType] = useState("general");
-  const { toast } = useToast();
+  const [noteType, setNoteType] = useState("general");
   const queryClient = useQueryClient();
 
   const { data: employees = [], isLoading } = useQuery({
@@ -141,10 +140,10 @@ export default function AdminEmployees() {
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
       setIsAddDialogOpen(false);
       setNewEmail("");
-      toast({ title: "Success", description: "Employee role updated." });
+      toast("Success", { description: "Employee role updated." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -158,8 +157,7 @@ export default function AdminEmployees() {
     },
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
-      toast({
-        title: vars.active ? "Employee Activated" : "Employee Deactivated",
+      toast(vars.active ? "Employee Activated" : "Employee Deactivated", {
         description: vars.active ? "Employee access restored." : "Employee access suspended.",
       });
       if (selectedEmployee) {
@@ -167,7 +165,7 @@ export default function AdminEmployees() {
       }
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -184,10 +182,10 @@ export default function AdminEmployees() {
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
       setNoteText("");
       setNoteType("general");
-      toast({ title: "Note Added", description: "Employee note saved." });
+      toast("Note Added", { description: "Employee note saved." });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -198,7 +196,7 @@ export default function AdminEmployees() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
-      toast({ title: "Note Deleted" });
+      toast("Note Deleted");
     },
   });
 

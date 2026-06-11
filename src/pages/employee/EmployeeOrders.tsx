@@ -35,10 +35,13 @@ import { useState, useEffect } from "react";
 
 const STATUS_OPTIONS = [
   "pending",
+  "paid",
   "processing",
   "shipped",
+  "out_for_delivery",
   "delivered",
   "cancelled",
+  "refunded",
 ] as const;
 
 const EmployeeOrders = () => {

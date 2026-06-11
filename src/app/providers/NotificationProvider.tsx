@@ -1,28 +1,31 @@
-import { useEffect, useRef } from "react";
-import { useOrderNotifications, requestNotificationPermission } from "@/features/orders/hooks/useOrderNotifications";
+import { useEffect, useState, useRef } from "react";
+import {
+  useOrderNotifications,
+  requestNotificationPermission,
+} from "@/features/orders/hooks/useOrderNotifications";
 import { useAuth } from "@/app/providers/AuthContext";
 import { Bell, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
+export function NotificationProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   useOrderNotifications();
 
   return <>{children}</>;
 }
 
-function isNotificationPermission(value: unknown): value is NotificationPermission {
-  return value === "granted" || value === "denied" || value === "default";
-}
-
 export function NotificationPermissionBanner() {
   const { isAuthenticated } = useAuth();
-  const showBannerRef = useRef(false);
+  const [showBanner, setShowBanner] = useState(false);
   const permissionStateRef = useRef<NotificationPermission | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      showBannerRef.current = false;
+      setShowBanner(false);
       return;
     }
 
@@ -33,12 +36,21 @@ export function NotificationPermissionBanner() {
     permissionStateRef.current = currentPermission;
 
     const dismissed = localStorage.getItem("notification-banner-dismissed");
-    const previouslyGranted = localStorage.getItem("notification-permission-granted");
-    const shownThisSession = sessionStorage.getItem("notification-banner-shown");
+    const previouslyGranted = localStorage.getItem(
+      "notification-permission-granted",
+    );
+    const shownThisSession = sessionStorage.getItem(
+      "notification-banner-shown",
+    );
 
-    if (currentPermission === "default" && !dismissed && !previouslyGranted && !shownThisSession) {
+    if (
+      currentPermission === "default" &&
+      !dismissed &&
+      !previouslyGranted &&
+      !shownThisSession
+    ) {
       const timer = setTimeout(() => {
-        showBannerRef.current = true;
+        setShowBanner(true);
       }, 3000);
       return () => clearTimeout(timer);
     }
@@ -47,7 +59,7 @@ export function NotificationPermissionBanner() {
   const handleEnable = async () => {
     const granted = await requestNotificationPermission();
     if (granted) {
-      showBannerRef.current = false;
+      setShowBanner(false);
       permissionStateRef.current = "granted";
       localStorage.setItem("notification-permission-granted", "true");
     } else {
@@ -57,13 +69,13 @@ export function NotificationPermissionBanner() {
   };
 
   const handleDismiss = () => {
-    showBannerRef.current = false;
+    setShowBanner(false);
     localStorage.setItem("notification-banner-dismissed", "true");
   };
 
   return (
     <AnimatePresence>
-      {showBannerRef.current && (
+      {showBanner && (
         <motion.div
           key="notification-banner"
           initial={{ opacity: 0, y: -20 }}
@@ -83,7 +95,8 @@ export function NotificationPermissionBanner() {
                   Enable Order Notifications
                 </h4>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Get instant updates when your order status changes - payment confirmed, shipped, delivered!
+                  Get instant updates when your order status changes - payment
+                  confirmed, shipped, delivered!
                 </p>
                 <div className="flex gap-2 mt-3">
                   <Button

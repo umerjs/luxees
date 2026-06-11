@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -8,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/shared/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Plus, Pencil, Trash2, Upload, Image as ImageIcon, Eye, Calendar, Link as LinkIcon } from "lucide-react";
 import { format } from "date-fns";
@@ -26,10 +27,8 @@ interface Advertisement {
   created_at: string | null;
 }
 
-const AdminAdvertisements = () => {
-  const { toast } = useToast();
-  const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
-  const [loading, setLoading] = useState(true);
+const AdminAdvertisements = () => {
+  const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingAd, setEditingAd] = useState<Advertisement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -48,30 +47,82 @@ const AdminAdvertisements = () => {
     display_frequency: "once_per_session",
   });
 
-  useEffect(() => {
-    fetchAdvertisements();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const fetchAdvertisements = async () => {
-    try {
+  const { data: advertisements = [], isLoading } = useQuery({
+    queryKey: ["admin-advertisements"],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("advertisements")
         .select("*")
         .order("priority", { ascending: false });
-
       if (error) throw error;
-      setAdvertisements(data || []);
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (data || []) as Advertisement[];
+    },
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      if (!formData.title || !formData.image_url) {
+        throw new Error("Title and image are required");
+      }
+      const payload = {
+        title: formData.title,
+        image_url: formData.image_url,
+        link_url: formData.link_url || null,
+        active: formData.active,
+        priority: formData.priority,
+        start_date: formData.start_date ? new Date(formData.start_date).toISOString() : null,
+        end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
+        display_frequency: formData.display_frequency,
+      };
+      if (editingAd) {
+        const { error } = await supabase
+          .from("advertisements")
+          .update(payload)
+          .eq("id", editingAd.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("advertisements")
+          .insert(payload);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-advertisements"] });
+      toast("Success", { description: editingAd ? "Advertisement updated" : "Advertisement created" });
+      setDialogOpen(false);
+    },
+    onError: (error: any) => {
+      toast.error("Error", { description: error.message });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("advertisements").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-advertisements"] });
+      toast("Success", { description: "Advertisement deleted" });
+    },
+    onError: (error: any) => {
+      toast.error("Error", { description: error.message });
+    },
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { error } = await supabase.from("advertisements").update({ active }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-advertisements"] });
+    },
+    onError: (error: any) => {
+      toast.error("Error", { description: error.message });
+    },
+  });
 
   const handleFileUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -79,19 +130,15 @@ const AdminAdvertisements = () => {
     const file = files[0];
 
     if (!file.type.startsWith('image/')) {
-      toast({
-        title: "Invalid file",
+      toast.error("Invalid file", {
         description: "Please upload an image file",
-        variant: "destructive",
       });
       return;
     }
 
     if (file.size > 10485760) {
-      toast({
-        title: "File too large",
+      toast.error("File too large", {
         description: "Image must be less than 10MB",
-        variant: "destructive",
       });
       return;
     }
@@ -115,15 +162,12 @@ const AdminAdvertisements = () => {
 
       setFormData({ ...formData, image_url: publicUrl });
 
-      toast({
-        title: "Success",
+      toast("Success", {
         description: "Image uploaded successfully",
       });
     } catch (error: any) {
-      toast({
-        title: "Upload failed",
+      toast.error("Upload failed", {
         description: error.message,
-        variant: "destructive",
       });
     } finally {
       setUploading(false);
@@ -162,93 +206,13 @@ const AdminAdvertisements = () => {
     setDialogOpen(true);
   };
 
-  const handleSave = async () => {
-    if (!formData.title || !formData.image_url) {
-      toast({
-        title: "Validation Error",
-        description: "Title and image are required",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      const payload = {
-        title: formData.title,
-        image_url: formData.image_url,
-        link_url: formData.link_url || null,
-        active: formData.active,
-        priority: formData.priority,
-        start_date: formData.start_date ? new Date(formData.start_date).toISOString() : null,
-        end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
-        display_frequency: formData.display_frequency,
-      };
-
-      if (editingAd) {
-        const { error } = await supabase
-          .from("advertisements")
-          .update(payload)
-          .eq("id", editingAd.id);
-
-        if (error) throw error;
-        toast({ title: "Success", description: "Advertisement updated" });
-      } else {
-        const { error } = await supabase
-          .from("advertisements")
-          .insert(payload);
-
-        if (error) throw error;
-        toast({ title: "Success", description: "Advertisement created" });
-      }
-
-      setDialogOpen(false);
-      fetchAdvertisements();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (!confirm("Are you sure you want to delete this advertisement?")) return;
-
-    try {
-      const { error } = await supabase
-        .from("advertisements")
-        .delete()
-        .eq("id", id);
-
-      if (error) throw error;
-      toast({ title: "Success", description: "Advertisement deleted" });
-      fetchAdvertisements();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
+    deleteMutation.mutate(id);
   };
 
-  const handleToggleActive = async (id: string, active: boolean) => {
-    try {
-      const { error } = await supabase
-        .from("advertisements")
-        .update({ active })
-        .eq("id", id);
-
-      if (error) throw error;
-      fetchAdvertisements();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
+  const handleToggleActive = (id: string, active: boolean) => {
+    toggleMutation.mutate({ id, active });
   };
 
   return (
@@ -274,7 +238,7 @@ const AdminAdvertisements = () => {
             <CardTitle>All Advertisements</CardTitle>
           </CardHeader>
           <CardContent>
-            {loading ? (
+            {isLoading ? (
               <div className="text-center py-8">Loading...</div>
             ) : advertisements.length === 0 ? (
               <div className="text-center py-12">
@@ -341,6 +305,7 @@ const AdminAdvertisements = () => {
                       <TableCell>
                         <Switch
                           checked={!!ad.active}
+                          disabled={toggleMutation.isPending}
                           onCheckedChange={(checked) => handleToggleActive(ad.id, checked)}
                         />
                       </TableCell>
@@ -520,8 +485,8 @@ const AdminAdvertisements = () => {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSave}>
-              {editingAd ? "Save Changes" : "Create Advertisement"}
+            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
+              {saveMutation.isPending ? "Saving..." : editingAd ? "Save Changes" : "Create Advertisement"}
             </Button>
           </DialogFooter>
         </DialogContent>

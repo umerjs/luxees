@@ -11,7 +11,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { useState, useEffect } from "react";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { formatCurrency } from "@/shared/lib/utils";
 
@@ -21,8 +21,7 @@ interface OrderDetailsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetailsDialogProps) => {
-  const { toast } = useToast();
+export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetailsDialogProps) => {
   const queryClient = useQueryClient();
   const [newStatus, setNewStatus] = useState<string>("");
   const [trackingNumber, setTrackingNumber] = useState("");
@@ -123,10 +122,8 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
 
     // Validate tracking info for shipped status
     if (newStatus === "shipped" && !trackingNumber) {
-      toast({
-        title: "Tracking number required",
+      toast.error("Tracking number required", {
         description: "Please enter a tracking number for shipped orders.",
-        variant: "destructive",
       });
       return;
     }
@@ -176,8 +173,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
         );
 
         if (!shouldSendEmail) {
-          toast({
-            title: "Status updated",
+          toast("Status updated", {
             description: `Order status updated to ${newStatus}. Customer has disabled email notifications for this update.`,
           });
 
@@ -214,20 +210,16 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
         if (emailError) {
           console.error("Email send error:", emailError);
           const errorDetail = emailError.message || emailError.context?.message || "Unknown error";
-          toast({
-            title: "Status updated — email failed",
+          toast.error("Status updated — email failed", {
             description: `Order status updated to ${newStatus}, but email notification failed: ${errorDetail}`,
-            variant: "destructive",
           });
         } else {
-          toast({
-            title: "Success",
+          toast("Success", {
             description: `Order marked as ${newStatus} and customer notified via email.`,
           });
         }
       } else {
-        toast({
-          title: "Status updated",
+        toast("Status updated", {
           description: `Order status updated to ${newStatus}.`,
         });
       }
@@ -243,10 +235,8 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
 
     } catch (error) {
       console.error("Update error:", error);
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: error instanceof Error ? error.message : "Failed to update order status.",
-        variant: "destructive",
       });
     } finally {
       setIsSending(false);

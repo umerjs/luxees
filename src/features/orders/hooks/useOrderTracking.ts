@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from "@/shared/lib/supabase/client";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 
 interface OrderUpdate {
   id: string;
@@ -16,8 +16,7 @@ interface OrderRow {
 }
 
 export const useOrderTracking = (userId: string | undefined) => {
-  const [orderUpdates, setOrderUpdates] = useState<OrderUpdate[]>([]);
-  const { toast } = useToast();
+  const [orderUpdates, setOrderUpdates] = useState<OrderUpdate[]>([]);
 
   useEffect(() => {
     if (!userId) return;
@@ -81,8 +80,7 @@ export const useOrderTracking = (userId: string | undefined) => {
               description: `Order ${newOrder.order_number} status: ${newOrder.status}`
             };
 
-            toast({
-              title: message.title,
+            toast(message.title, {
               description: message.description,
             });
           }
@@ -94,7 +92,7 @@ export const useOrderTracking = (userId: string | undefined) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, toast]);
+  }, [userId]);
 
   return { orderUpdates };
 };

@@ -1,12 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
 import { Switch } from "@/shared/ui/switch";
 import { Label } from "@/shared/ui/label";
 import { Button } from "@/shared/ui/button";
 import { toast } from "sonner";
-import { Bell, Mail, Package, Truck, CheckCircle, BellRing, Settings2, Sparkles, Loader2, Monitor } from "lucide-react";
+import {
+  Bell,
+  Mail,
+  Package,
+  Truck,
+  CheckCircle,
+  BellRing,
+  Settings2,
+  Sparkles,
+  Loader2,
+  Monitor,
+} from "lucide-react";
 import { Spinner } from "@/shared/ui/loading";
 import { Separator } from "@/shared/ui/separator";
 import { requestNotificationPermission } from "@/features/orders/hooks/useOrderNotifications";
@@ -28,15 +45,19 @@ export const NotificationPreferences = () => {
     order_delivered: true,
     marketing_emails: true,
   });
-  const [browserNotificationsEnabled, setBrowserNotificationsEnabled] = useState(
-    typeof Notification !== "undefined" && Notification.permission === "granted"
-  );
+  const [browserNotificationsEnabled, setBrowserNotificationsEnabled] =
+    useState(
+      typeof Notification !== "undefined" &&
+        Notification.permission === "granted",
+    );
 
   // Fetch current preferences
-  const { isLoading } = useQuery({
+  const { data: fetchedPrefs, isLoading } = useQuery({
     queryKey: ["notification-preferences"],
     queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
       const { data, error } = await supabase
@@ -61,19 +82,26 @@ export const NotificationPreferences = () => {
           .single();
 
         if (insertError) throw insertError;
-        setPreferences(newPrefs);
         return newPrefs;
       }
 
-      setPreferences(data);
       return data;
     },
   });
 
+  // Sync fetched preferences into local form state without calling setState inside queryFn
+  useEffect(() => {
+    if (fetchedPrefs) {
+      setPreferences(fetchedPrefs);
+    }
+  }, [fetchedPrefs]);
+
   // Update preferences mutation
   const updateMutation = useMutation({
     mutationFn: async (newPrefs: Partial<NotificationPrefs>) => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
       const { error } = await supabase
@@ -88,12 +116,14 @@ export const NotificationPreferences = () => {
       toast.success("Preferences updated successfully");
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Failed to update preferences");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update preferences",
+      );
     },
   });
 
   const handleToggle = (key: keyof NotificationPrefs, value: boolean) => {
-    setPreferences(prev => ({ ...prev, [key]: value }));
+    setPreferences((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleBrowserNotificationToggle = async (enabled: boolean) => {
@@ -101,12 +131,18 @@ export const NotificationPreferences = () => {
       const granted = await requestNotificationPermission();
       setBrowserNotificationsEnabled(granted);
       if (granted) {
-        toast.success("Browser notifications enabled! You'll receive real-time updates.");
+        toast.success(
+          "Browser notifications enabled! You'll receive real-time updates.",
+        );
       } else {
-        toast.error("Permission denied. Please enable notifications in your browser settings.");
+        toast.error(
+          "Permission denied. Please enable notifications in your browser settings.",
+        );
       }
     } else {
-      toast.info("Browser notifications disabled. You'll still receive email updates.");
+      toast.info(
+        "Browser notifications disabled. You'll still receive email updates.",
+      );
       setBrowserNotificationsEnabled(false);
     }
   };
@@ -133,8 +169,12 @@ export const NotificationPreferences = () => {
             <BellRing className="h-6 w-6" />
           </div>
           <div>
-            <CardTitle className="text-xl font-display font-bold text-foreground">Communication Preferences</CardTitle>
-            <CardDescription className="text-muted-foreground">Control how we keep you updated</CardDescription>
+            <CardTitle className="text-xl font-display font-bold text-foreground">
+              Communication Preferences
+            </CardTitle>
+            <CardDescription className="text-muted-foreground">
+              Control how we keep you updated
+            </CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -143,8 +183,12 @@ export const NotificationPreferences = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">Order Lifecycle</h4>
-              <p className="text-xs text-muted-foreground mt-1">Real-time alerts for your purchases</p>
+              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">
+                Order Lifecycle
+              </h4>
+              <p className="text-xs text-muted-foreground mt-1">
+                Real-time alerts for your purchases
+              </p>
             </div>
             <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Transactional
@@ -158,7 +202,9 @@ export const NotificationPreferences = () => {
               label="Order Confirmation"
               description="Immediate receipt of your order placement"
               checked={preferences.order_confirmation || false}
-              onCheckedChange={(checked) => handleToggle("order_confirmation", checked)}
+              onCheckedChange={(checked) =>
+                handleToggle("order_confirmation", checked)
+              }
             />
             <PreferenceItem
               id="order-shipped"
@@ -166,7 +212,9 @@ export const NotificationPreferences = () => {
               label="Shipping Updates"
               description="Live tracking details when your order leaves"
               checked={preferences.order_shipped || false}
-              onCheckedChange={(checked) => handleToggle("order_shipped", checked)}
+              onCheckedChange={(checked) =>
+                handleToggle("order_shipped", checked)
+              }
             />
             <PreferenceItem
               id="order-delivered"
@@ -174,7 +222,9 @@ export const NotificationPreferences = () => {
               label="Delivery Confirmation"
               description="Final notification once your style arrives"
               checked={preferences.order_delivered || false}
-              onCheckedChange={(checked) => handleToggle("order_delivered", checked)}
+              onCheckedChange={(checked) =>
+                handleToggle("order_delivered", checked)
+              }
             />
           </div>
         </div>
@@ -185,8 +235,12 @@ export const NotificationPreferences = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">Desktop Alerts</h4>
-              <p className="text-xs text-muted-foreground mt-1">Real-time browser notifications</p>
+              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">
+                Desktop Alerts
+              </h4>
+              <p className="text-xs text-muted-foreground mt-1">
+                Real-time browser notifications
+              </p>
             </div>
             <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Browser
@@ -209,8 +263,12 @@ export const NotificationPreferences = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">Inspiration & Offers</h4>
-              <p className="text-xs text-muted-foreground mt-1">Updates on sales and new collections</p>
+              <h4 className="text-sm font-bold text-foreground uppercase tracking-tight">
+                Inspiration & Offers
+              </h4>
+              <p className="text-xs text-muted-foreground mt-1">
+                Updates on sales and new collections
+              </p>
             </div>
             <div className="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-100 dark:border-amber-800">
               Optional
@@ -223,7 +281,9 @@ export const NotificationPreferences = () => {
             label="Promotional Content"
             description="Excluisve sales, early access, and style news"
             checked={preferences.marketing_emails || false}
-            onCheckedChange={(checked) => handleToggle("marketing_emails", checked)}
+            onCheckedChange={(checked) =>
+              handleToggle("marketing_emails", checked)
+            }
           />
         </div>
 
@@ -260,17 +320,31 @@ interface PreferenceItemProps {
   onCheckedChange: (checked: boolean) => void;
 }
 
-const PreferenceItem = ({ id, icon, label, description, checked, onCheckedChange }: PreferenceItemProps) => (
+const PreferenceItem = ({
+  id,
+  icon,
+  label,
+  description,
+  checked,
+  onCheckedChange,
+}: PreferenceItemProps) => (
   <div className="flex items-center justify-between p-4 bg-muted/50 dark:bg-card/30 rounded-2xl border border-border dark:border-border group hover:border-amber-100 dark:hover:border-amber-900/50 transition-all duration-300">
     <div className="flex items-center gap-4">
-      <div className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-background text-amber-600 shadow-sm border border-border dark:border-border" : "bg-secondary text-muted-foreground"}`}>
+      <div
+        className={`p-2.5 rounded-xl transition-colors ${checked ? "bg-background text-amber-600 shadow-sm border border-border dark:border-border" : "bg-secondary text-muted-foreground"}`}
+      >
         {icon}
       </div>
       <div>
-        <Label htmlFor={id} className="text-sm font-bold text-foreground cursor-pointer group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+        <Label
+          htmlFor={id}
+          className="text-sm font-bold text-foreground cursor-pointer group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors"
+        >
           {label}
         </Label>
-        <p className="text-[11px] text-muted-foreground font-medium">{description}</p>
+        <p className="text-[11px] text-muted-foreground font-medium">
+          {description}
+        </p>
       </div>
     </div>
     <Switch

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/shared/ui/button";
 import { ArrowRight, Sparkles, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -41,7 +41,34 @@ const Index = () => {
     e: React.FormEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
-    toast.success("Welcome to the cozy club! ✨");
+    const form = e.currentTarget;
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
+    const email = emailInput?.value;
+    if (!email) return;
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("newsletter_subscribers")
+        .insert({ email });
+      if (error) {
+        if (error.code === "23505") {
+          toast.success("You're already subscribed!");
+        } else {
+          throw error;
+        }
+      } else {
+        toast.success("Welcome to the club!");
+      }
+      emailInput.value = "";
+    } catch {
+      toast.error("Failed to subscribe. Please try again.");
+    }
   };
 
   const { data: featuredProducts = [], isLoading } = useQuery({
@@ -77,6 +104,17 @@ const Index = () => {
     hidden: { opacity: 0, y: 16 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
   };
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("unauthorized") === "true") {
+      toast.error("You don't have permission to access that page");
+      const url = new URL(window.location.href);
+      url.searchParams.delete("unauthorized");
+      window.history.replaceState({}, "", url.pathname + url.search);
+    }
+  }, [searchParams]);
 
   const { settings } = useStoreSettings();
 

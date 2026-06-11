@@ -56,7 +56,9 @@ const ProductManagerDashboard = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "low" | "out" | "featured">("all");
+  const [filter, setFilter] = useState<"all" | "low" | "out" | "featured">(
+    "all",
+  );
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editPrice, setEditPrice] = useState("");
   const [editSalePrice, setEditSalePrice] = useState("");
@@ -68,11 +70,18 @@ const ProductManagerDashboard = () => {
     try {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, category, price, sale_price, stock, image_url, is_featured")
+        .select(
+          "id, name, category, price, sale_price, stock, image_url, is_featured",
+        )
         .order("name");
 
       if (error) throw error;
-      setProducts((data || []).map(p => ({ ...p, is_featured: p.is_featured || false })));
+      setProducts(
+        (data || []).map((p) => ({
+          ...p,
+          is_featured: p.is_featured || false,
+        })),
+      );
 
       const catMap: Record<string, number> = {};
       for (const p of data || []) {
@@ -81,7 +90,7 @@ const ProductManagerDashboard = () => {
       setCategories(
         Object.entries(catMap)
           .map(([category, count]) => ({ category, count }))
-          .sort((a, b) => b.count - a.count)
+          .sort((a, b) => b.count - a.count),
       );
     } catch (error) {
       toast.error("Failed to load products: " + getErrorMessage(error));
@@ -95,10 +104,16 @@ const ProductManagerDashboard = () => {
 
     const channel = supabase
       .channel("pm_products")
-      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, fetchProducts)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        fetchProducts,
+      )
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [fetchProducts]);
 
   const openEditor = (product: Product) => {
@@ -114,10 +129,16 @@ const ProductManagerDashboard = () => {
     try {
       const price = parseFloat(editPrice);
       const salePrice = editSalePrice ? parseFloat(editSalePrice) : null;
-      const stock = parseInt(editStock) || 0;
+      const parsedStock = parseInt(editStock, 10);
+      if (isNaN(parsedStock) || parsedStock < 0) {
+        toast.error("Enter a valid stock number");
+        return;
+      }
+      const stock = parsedStock;
 
       if (isNaN(price) || price < 0) throw new Error("Invalid price");
-      if (salePrice !== null && (isNaN(salePrice) || salePrice < 0)) throw new Error("Invalid sale price");
+      if (salePrice !== null && (isNaN(salePrice) || salePrice < 0))
+        throw new Error("Invalid sale price");
 
       const { error } = await supabase
         .from("products")
@@ -144,7 +165,7 @@ const ProductManagerDashboard = () => {
 
       if (error) throw error;
       toast.success(
-        product.is_featured ? "Removed from featured" : "Added to featured"
+        product.is_featured ? "Removed from featured" : "Added to featured",
       );
       fetchProducts();
     } catch (error) {
@@ -153,10 +174,14 @@ const ProductManagerDashboard = () => {
   };
 
   const totalProducts = products.length;
-  const lowStockCount = products.filter((p) => p.stock > 0 && p.stock < 10).length;
+  const lowStockCount = products.filter(
+    (p) => p.stock > 0 && p.stock < 10,
+  ).length;
   const outOfStockCount = products.filter((p) => p.stock === 0).length;
   const featuredCount = products.filter((p) => p.is_featured).length;
-  const onSaleCount = products.filter((p) => p.sale_price && p.sale_price < p.price).length;
+  const onSaleCount = products.filter(
+    (p) => p.sale_price && p.sale_price < p.price,
+  ).length;
 
   const filteredProducts = products.filter((p) => {
     const matchSearch =
@@ -179,7 +204,9 @@ const ProductManagerDashboard = () => {
           <Skeleton className="h-4 w-48" />
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-24 rounded-xl" />
+          ))}
         </div>
         <Skeleton className="h-96 rounded-xl" />
       </div>
@@ -199,7 +226,12 @@ const ProductManagerDashboard = () => {
             Manage pricing, stock, and featured listings
           </p>
         </div>
-        <Button variant="outline" size="icon" onClick={fetchProducts} className="rounded-xl">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={fetchProducts}
+          className="rounded-xl"
+        >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
@@ -208,28 +240,48 @@ const ProductManagerDashboard = () => {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
           {
-            label: "Total Products", value: totalProducts, icon: Package,
-            color: "text-foreground", bg: "bg-muted", active: filter === "all",
+            label: "Total Products",
+            value: totalProducts,
+            icon: Package,
+            color: "text-foreground",
+            bg: "bg-muted",
+            active: filter === "all",
             onClick: () => setFilter("all"),
           },
           {
-            label: "Low Stock", value: lowStockCount, icon: AlertTriangle,
-            color: "text-amber-700", bg: "bg-amber-50", active: filter === "low",
+            label: "Low Stock",
+            value: lowStockCount,
+            icon: AlertTriangle,
+            color: "text-amber-700",
+            bg: "bg-amber-50",
+            active: filter === "low",
             onClick: () => setFilter("low"),
           },
           {
-            label: "Out of Stock", value: outOfStockCount, icon: AlertTriangle,
-            color: "text-rose-700", bg: "bg-rose-50", active: filter === "out",
+            label: "Out of Stock",
+            value: outOfStockCount,
+            icon: AlertTriangle,
+            color: "text-rose-700",
+            bg: "bg-rose-50",
+            active: filter === "out",
             onClick: () => setFilter("out"),
           },
           {
-            label: "Featured", value: featuredCount, icon: TrendingUp,
-            color: "text-amber-700", bg: "bg-amber-50", active: filter === "featured",
+            label: "Featured",
+            value: featuredCount,
+            icon: TrendingUp,
+            color: "text-amber-700",
+            bg: "bg-amber-50",
+            active: filter === "featured",
             onClick: () => setFilter("featured"),
           },
           {
-            label: "On Sale", value: onSaleCount, icon: Tag,
-            color: "text-emerald-700", bg: "bg-emerald-50", active: false,
+            label: "On Sale",
+            value: onSaleCount,
+            icon: Tag,
+            color: "text-emerald-700",
+            bg: "bg-emerald-50",
+            active: false,
             onClick: () => {},
           },
         ].map((stat) => (
@@ -241,11 +293,15 @@ const ProductManagerDashboard = () => {
             onClick={stat.onClick}
           >
             <CardContent className="p-4">
-              <div className={`w-9 h-9 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
+              <div
+                className={`w-9 h-9 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}
+              >
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </div>
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{stat.label}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {stat.label}
+              </p>
             </CardContent>
           </Card>
         ))}
@@ -263,12 +319,18 @@ const ProductManagerDashboard = () => {
           <CardContent className="space-y-2">
             {categories.map(({ category, count }) => (
               <div key={category} className="flex items-center justify-between">
-                <span className="text-sm capitalize text-muted-foreground">{category}</span>
-                <Badge variant="secondary" className="text-xs">{count}</Badge>
+                <span className="text-sm capitalize text-muted-foreground">
+                  {category}
+                </span>
+                <Badge variant="secondary" className="text-xs">
+                  {count}
+                </Badge>
               </div>
             ))}
             {categories.length === 0 && (
-              <p className="text-xs text-muted-foreground text-center py-4">No categories</p>
+              <p className="text-xs text-muted-foreground text-center py-4">
+                No categories
+              </p>
             )}
           </CardContent>
         </Card>
@@ -315,8 +377,12 @@ const ProductManagerDashboard = () => {
                                 </div>
                               )}
                               <div>
-                                <p className="font-medium text-sm leading-tight">{product.name}</p>
-                                <p className="text-xs text-muted-foreground capitalize">{product.category}</p>
+                                <p className="font-medium text-sm leading-tight">
+                                  {product.name}
+                                </p>
+                                <p className="text-xs text-muted-foreground capitalize">
+                                  {product.category}
+                                </p>
                               </div>
                             </div>
                           </TableCell>
@@ -329,18 +395,24 @@ const ProductManagerDashboard = () => {
                                 {formatCurrency(product.sale_price)}
                               </span>
                             ) : (
-                              <span className="text-muted-foreground text-sm">—</span>
+                              <span className="text-muted-foreground text-sm">
+                                —
+                              </span>
                             )}
                           </TableCell>
                           <TableCell>
                             {product.stock === 0 ? (
-                              <Badge variant="destructive" className="text-xs">Out</Badge>
+                              <Badge variant="destructive" className="text-xs">
+                                Out
+                              </Badge>
                             ) : product.stock < 10 ? (
                               <Badge className="text-xs bg-amber-100 text-amber-700 hover:bg-amber-100 border-0">
                                 {product.stock} left
                               </Badge>
                             ) : (
-                              <span className="text-sm font-medium">{product.stock}</span>
+                              <span className="text-sm font-medium">
+                                {product.stock}
+                              </span>
                             )}
                           </TableCell>
                           <TableCell>
@@ -351,7 +423,10 @@ const ProductManagerDashboard = () => {
                               onClick={() => toggleFeatured(product)}
                             >
                               {product.is_featured ? (
-                                <><CheckCircle className="h-3.5 w-3.5 mr-1" /> Featured</>
+                                <>
+                                  <CheckCircle className="h-3.5 w-3.5 mr-1" />{" "}
+                                  Featured
+                                </>
                               ) : (
                                 "+ Feature"
                               )}
@@ -372,7 +447,10 @@ const ProductManagerDashboard = () => {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                        <TableCell
+                          colSpan={6}
+                          className="text-center py-12 text-muted-foreground"
+                        >
                           <Package className="h-10 w-10 mx-auto mb-2 opacity-20" />
                           No products found
                         </TableCell>
@@ -387,14 +465,19 @@ const ProductManagerDashboard = () => {
       </div>
 
       {/* Edit Dialog */}
-      <Dialog open={!!editingProduct} onOpenChange={() => setEditingProduct(null)}>
+      <Dialog
+        open={!!editingProduct}
+        onOpenChange={() => setEditingProduct(null)}
+      >
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Edit Product</DialogTitle>
           </DialogHeader>
           {editingProduct && (
             <div className="space-y-4">
-              <p className="text-sm font-medium text-muted-foreground">{editingProduct.name}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {editingProduct.name}
+              </p>
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label>Price (PKR)</Label>

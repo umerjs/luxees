@@ -158,6 +158,7 @@ const AdminJobApplications = () => {
       toast.success(`Successfully hired ${selectedApplication.full_name} as ${selectedRole}`);
       setHireDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
     } catch (error: any) {
       console.error("Hiring error:", error);
       toast.error("Failed to hire applicant: " + error.message);

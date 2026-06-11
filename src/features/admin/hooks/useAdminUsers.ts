@@ -34,13 +34,33 @@ export function useAdminUsers(
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
 
+      let userIds: string[] | null = null;
+
+      if (filters.search) {
+        const { data: searchResult, error: searchError } = await supabase
+          .rpc("search_users_by_email" as any, { search_term: filters.search });
+        if (searchError) throw searchError;
+        userIds = ((searchResult || []) as { id: string }[]).map(r => r.id);
+        if (userIds.length === 0) {
+          return {
+            items: [] as AdminUser[],
+            total: 0,
+            page,
+            pageSize,
+            totalPages: 0,
+          };
+        }
+      }
+
       let query = supabase
         .from("profiles")
         .select("*", { count: "exact" })
         .range(from, to)
         .order("created_at", { ascending: false });
 
-      if (filters.search) {
+      if (userIds) {
+        query = query.in("id", userIds);
+      } else if (filters.search) {
         query = query.or(
           `full_name.ilike.%${filters.search}%,email.ilike.%${filters.search}%`
         );

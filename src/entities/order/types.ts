@@ -24,14 +24,14 @@ export interface Order {
   delivered_at: string | null;
 }
 
-export type OrderStatus = 
-  | 'pending' 
-  | 'paid' 
-  | 'processing' 
-  | 'shipped' 
-  | 'delivered' 
-  | 'cancelled' 
-  | 'refunded';
+export type OrderStatus =
+  | "pending"
+  | "paid"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "refunded";
 
 export interface OrderItem {
   id: string;
@@ -61,11 +61,7 @@ export interface ReturnRequest {
   updated_at: string | null;
 }
 
-export type ReturnStatus = 
-  | 'pending' 
-  | 'approved' 
-  | 'rejected' 
-  | 'completed';
+export type ReturnStatus = "pending" | "approved" | "rejected" | "completed";
 
 export interface ReturnItem {
   id: string;

@@ -48,7 +48,8 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         const { data: variantData, error: variantError } = await supabase
           .from("product_variants")
           .select("product_id")
-          .in("size", selectedSizes);
+          .in("size", selectedSizes)
+          .limit(5000);
 
         if (variantError) throw variantError;
 
@@ -70,7 +71,8 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
         const { data: reviewData, error: reviewError } = await supabase
           .from("reviews")
           .select("product_id, rating")
-          .gte("rating", minRating);
+          .gte("rating", minRating)
+          .limit(5000);
 
         if (reviewError) throw reviewError;
 

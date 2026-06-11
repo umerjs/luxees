@@ -21,7 +21,7 @@ import {
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { useState, useEffect } from "react";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -161,14 +161,12 @@ export const Footer = ({ className = "" }: FooterProps) => {
   const { settings } = useStoreSettings();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-  const { toast } = useToast();
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    toast({
-      title: "You're subscribed!",
+    toast("You're subscribed!", {
       description: "Thank you for joining our newsletter.",
     });
     setSubmitted(true);

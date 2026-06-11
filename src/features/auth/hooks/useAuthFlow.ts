@@ -113,13 +113,13 @@ export const useAuthFlow = (redirectTo?: string) => {
         },
       );
       if (error) {
-        logger.error("Lockout RPC error — failing closed", error);
-        return true;
+        logger.error("Lockout RPC error — failing open", error);
+        return false;
       }
       return isLocked === true;
     } catch (err) {
-      logger.error("Lockout RPC exception — failing closed", err);
-      return true;
+      logger.error("Lockout RPC exception — failing open", err);
+      return false;
     }
   }, []);
 
@@ -284,6 +284,12 @@ export const useAuthFlow = (redirectTo?: string) => {
         clearTransientOAuthParams();
         toast.success("Signed in with Google.");
         trackLogin("google");
+
+        const email = session.user.email;
+        if (email) {
+          await recordLoginAttempt(email, true);
+        }
+
         completePostAuthRedirect();
       } catch (error) {
         logger.error("OAuth callback verification failed", error);

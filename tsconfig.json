@@ -16,7 +16,7 @@
       "@shared/*": ["./src/shared/*"]
     },
     "skipLibCheck": true,
-    "strictNullChecks": false,
+    "strictNullChecks": true,
     "target": "ES2020"
   },
   "files": [],

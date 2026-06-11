@@ -48,7 +48,7 @@ import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -206,8 +206,7 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
   );
 }
 
-const AdminBlog = () => {
-  const { toast } = useToast();
+const AdminBlog = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -321,16 +320,13 @@ const AdminBlog = () => {
       const { error } = await supabase.from("blog_posts").delete().eq("id", postToDelete);
       if (error) throw error;
 
-      toast({
-        title: "Post deleted",
+      toast("Post deleted", {
         description: "The blog post has been removed.",
       });
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
     } catch (error: any) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: error.message || "Failed to delete post",
-        variant: "destructive",
       });
     } finally {
       setDeleteDialogOpen(false);
@@ -343,19 +339,15 @@ const AdminBlog = () => {
     const file = files[0];
 
     if (!file.type.startsWith("image/")) {
-      toast({
-        title: "Invalid file",
+      toast.error("Invalid file", {
         description: "Please upload an image file",
-        variant: "destructive",
       });
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "File too large",
+      toast.error("File too large", {
         description: "Image must be less than 10MB",
-        variant: "destructive",
       });
       return;
     }
@@ -375,15 +367,12 @@ const AdminBlog = () => {
 
       form.setValue("image_url", publicUrl, { shouldValidate: true });
 
-      toast({
-        title: "Image uploaded",
+      toast("Image uploaded", {
         description: "Featured image has been uploaded successfully.",
       });
     } catch (error: any) {
-      toast({
-        title: "Upload failed",
+      toast.error("Upload failed", {
         description: error.message || "Could not upload image",
-        variant: "destructive",
       });
     } finally {
       setUploadingImage(false);
@@ -434,15 +423,13 @@ const AdminBlog = () => {
         };
         const { error } = await supabase.from("blog_posts").insert([insertPayload]);
         if (error) throw error;
-        toast({
-          title: "Post created",
+        toast("Post created", {
           description: "The blog post has been created successfully.",
         });
       } else {
         const { error } = await supabase.from("blog_posts").update(payload).eq("id", values.id);
         if (error) throw error;
-        toast({
-          title: "Post updated",
+        toast("Post updated", {
           description: "The blog post has been updated successfully.",
         });
       }
@@ -451,10 +438,8 @@ const AdminBlog = () => {
       setDialogOpen(false);
       setInitialFormValues(null);
     } catch (error: any) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: error.message || "Failed to save post",
-        variant: "destructive",
       });
     }
   };

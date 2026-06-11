@@ -136,7 +136,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const realtimeChannelRef = useRef<RealtimeChannel | null>(null);
   const isMountedRef = useRef(true);
-  const operationTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const operationTimeoutsRef = useRef<
+    Map<string, ReturnType<typeof setTimeout>>
+  >(new Map());
 
   // Keep refs in sync with the latest state values.
   useEffect(() => {
@@ -151,7 +153,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Pending-operations helpers (work with state, not a plain ref)
   // ---------------------------------------------------------------------------
   const addPendingOperation = useCallback((op: PendingOperation) => {
-    setPendingOperations((prev: Map<string, PendingOperation>) => new Map(prev).set(op.id, op));
+    setPendingOperations((prev: Map<string, PendingOperation>) =>
+      new Map(prev).set(op.id, op),
+    );
   }, []);
 
   const removePendingOperation = useCallback((operationId: string) => {
@@ -206,22 +210,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
 
       if (isMountedRef.current) {
-        const transformedData = (data || []).map((item: Record<string, any>) => ({
-          ...item,
-          product: item.product
-            ? {
-              ...item.product,
-              image_url: item.product.image_url ?? "",
-            }
-            : undefined,
-          variant: item.variant
-            ? {
-              ...item.variant,
-              size: item.variant.size ?? undefined,
-              price_adjustment: item.variant.price_adjustment ?? undefined,
-            }
-            : undefined,
-        }));
+        const transformedData = (data || []).map(
+          (item: Record<string, any>) => ({
+            ...item,
+            product: item.product
+              ? {
+                  ...item.product,
+                  image_url: item.product.image_url ?? "",
+                }
+              : undefined,
+            variant: item.variant
+              ? {
+                  ...item.variant,
+                  size: item.variant.size ?? undefined,
+                  price_adjustment: item.variant.price_adjustment ?? undefined,
+                }
+              : undefined,
+          }),
+        );
         setCartItems(transformedData as CartItem[]);
       }
     } catch (err) {
@@ -258,19 +264,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Enrich guest items with product data
+      // Enrich guest items with product data and stable UUIDs
       const enrichedItems = items.map((item) => {
         const product = products.find((p) => p.id === item.product_id);
         return {
           ...item,
+          id:
+            item.id && /^[0-9a-f-]{36}$/.test(item.id)
+              ? item.id
+              : crypto.randomUUID(),
           product: product
             ? {
-              ...product,
-              image_url: product.image_url ?? "",
-            }
+                ...product,
+                image_url: product.image_url ?? "",
+              }
             : undefined,
         };
       });
+
+      // Re-save to migrate old temp IDs to UUIDs
+      saveGuestCart(enrichedItems);
 
       if (isMountedRef.current) {
         setCartItems(enrichedItems);
@@ -330,7 +343,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // FIX 4: addToCart is referenced inside the auth listener. Declare a stable ref
   // so the listener always calls the latest version without needing it in deps.
-  const addToCartRef = useRef<CartContextType["addToCart"] | null>(null);
+  const addToCartRef = useRef<CartContextType["addToCart"]>(async () => false);
 
   // Track previous user ID to detect sign-in / sign-out transitions
   const prevAuthUserIdRef = useRef<string | null | undefined>(undefined);
@@ -361,17 +374,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (currentUserId) {
           // User just signed in — check if we need to migrate guest cart
           if (prevUserId === null && cartItemsRef.current.length > 0) {
-            logger.info("User signed in with existing guest cart, migrating items");
-            for (const item of cartItemsRef.current) {
-              if (addToCartRef.current) {
-                await addToCartRef.current(
+            logger.info(
+              "User signed in with existing guest cart, migrating items",
+            );
+            const guestItems = [...cartItemsRef.current];
+            const results = await Promise.allSettled(
+              guestItems.map((item) =>
+                addToCartRef.current(
                   item.product_id,
                   item.variant_id,
                   item.quantity,
-                );
-              }
+                ),
+              ),
+            );
+            const failures = results.filter((r) => r.status === "rejected");
+            if (failures.length === 0) {
+              clearGuestCart();
+            } else {
+              logger.error(
+                `${failures.length} guest cart item(s) failed to migrate`,
+                failures,
+              );
+              toast.error(
+                "Some items from your guest cart couldn't be added. Please check your cart.",
+              );
             }
-            clearGuestCart();
           }
 
           await fetchCartItems(currentUserId);
@@ -441,7 +468,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       // FIX 1: declare operationId here so try AND finally share the same value.
       const operationId = `add_${productId}_${variantId ?? "null"}_${Date.now()}`;
-      const temporaryId = `temp_${operationId}`;
+      const temporaryId = crypto.randomUUID();
 
       // Capture a snapshot of cart state for potential rollback.
       // FIX 5: use the ref so we don't need cartItems in the dep array.
@@ -606,7 +633,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         // stale closure value of cartItems.
         setCartItems(snapshotBeforeAdd);
 
-        toast.error(err instanceof Error ? err.message : "Failed to add item to cart");
+        toast.error(
+          err instanceof Error ? err.message : "Failed to add item to cart",
+        );
         return false;
       } finally {
         // FIX 1: operationId is the same value declared above — cleanup always works.
@@ -658,12 +687,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         );
 
         // 2. Guest user
-        if (!userIdRef.current && cartItemId.startsWith("guest_")) {
+        if (!userIdRef.current) {
           const guestCart = getGuestCart();
-          const index = parseInt(cartItemId.replace("guest_", ""), 10);
-
-          if (index >= 0 && index < guestCart.length) {
-            guestCart[index].quantity = quantity;
+          const item = guestCart.find((i: CartItem) => i.id === cartItemId);
+          if (item) {
+            item.quantity = quantity;
             saveGuestCart(guestCart);
             toast.success("Quantity updated");
           }
@@ -724,15 +752,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       try {
         // 1. Optimistic remove
-        setCartItems((prev: CartItem[]) => prev.filter((item: CartItem) => item.id !== cartItemId));
+        setCartItems((prev: CartItem[]) =>
+          prev.filter((item: CartItem) => item.id !== cartItemId),
+        );
 
         // 2. Guest user
-        if (!userIdRef.current && cartItemId.startsWith("guest_")) {
+        if (!userIdRef.current) {
           const guestCart = getGuestCart();
-          const index = parseInt(cartItemId.replace("guest_", ""), 10);
-
-          if (index >= 0 && index < guestCart.length) {
-            guestCart.splice(index, 1);
+          const idx = guestCart.findIndex((i: CartItem) => i.id === cartItemId);
+          if (idx >= 0) {
+            guestCart.splice(idx, 1);
             saveGuestCart(guestCart);
             toast.success("Item removed");
           }
@@ -815,7 +844,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Computed values
   // ---------------------------------------------------------------------------
 
-  const cartCount = cartItems.reduce((sum: number, item: CartItem) => sum + item.quantity, 0);
+  const cartCount = cartItems.reduce(
+    (sum: number, item: CartItem) => sum + item.quantity,
+    0,
+  );
   const cartTotal = cartItems.reduce((sum: number, item: CartItem) => {
     const price = item.product?.price || 0;
     const adjustment = item.variant?.price_adjustment || 0;

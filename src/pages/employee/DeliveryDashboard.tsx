@@ -252,6 +252,7 @@ const DeliveryDashboard = () => {
   }, [fetchDeliveries]);
 
   const handleStatusUpdate = useCallback(async (orderId: string, newStatus: string) => {
+    if (!user?.id) return;
     try {
       setUpdatingId(orderId);
       const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
@@ -275,7 +276,8 @@ const DeliveryDashboard = () => {
           ...(newStatus === "out_for_delivery" ? { picked_up_at: new Date().toISOString() } : {}),
           updated_at: new Date().toISOString(),
         })
-        .eq("order_id", orderId);
+        .eq("order_id", orderId)
+        .eq("delivery_user_id", user.id);
 
       toast.success(`Order marked as ${STATUS_LABELS[newStatus] ?? newStatus}`);
       setDeliveries((prev) =>
@@ -289,7 +291,7 @@ const DeliveryDashboard = () => {
     } finally {
       setUpdatingId(null);
     }
-  }, []);
+  }, [user?.id]);
 
   const openMap = useCallback((address: string) => {
     window.open(

@@ -29,7 +29,7 @@ export function useAdminOrders(
   } = {}
 ) {
   return useQuery({
-    queryKey: ["admin", "orders", { page, pageSize, ...filters }],
+    queryKey: ["admin", "orders", page, pageSize, JSON.stringify(filters)],
     queryFn: async () => {
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;

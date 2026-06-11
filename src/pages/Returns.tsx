@@ -70,13 +70,19 @@ const Returns = () => {
 
   const handleValidateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    const order = await findOrderByCredentials(
-      loginData.orderNumber,
-      loginData.email,
-    );
-    if (order) {
-      setFoundOrder(order);
-      setFormStep(2);
+    try {
+      const order = await findOrderByCredentials(
+        loginData.orderNumber,
+        loginData.email,
+      );
+      if (order) {
+        setFoundOrder(order);
+        setFormStep(2);
+      }
+    } catch {
+      toast.error(
+        "Failed to validate order. Please check your details and try again.",
+      );
     }
   };
 

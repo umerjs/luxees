@@ -90,29 +90,6 @@ const OrderSuccess = () => {
 
           if (error) throw error;
           setOrderDetails(data ?? null);
-
-          if (data && !purchaseTracked) {
-            const items = (data.order_items ?? []).map(
-              (item: OrderItemRow, index: number) =>
-                formatProduct(
-                  {
-                    id: item.product_id ?? "unknown",
-                    name: item.product_name,
-                    price: item.price,
-                  },
-                  item.quantity,
-                  index,
-                ),
-            );
-            trackPurchase(
-              data.order_number,
-              data.total_amount,
-              items,
-              data.tax_amount ?? undefined,
-              data.shipping_cost ?? undefined,
-            );
-            setPurchaseTracked(true);
-          }
         } catch {
           setFetchError(true);
         }
@@ -121,11 +98,33 @@ const OrderSuccess = () => {
     };
 
     verifyAndFetchOrder();
-  }, [orderNumber, sessionId, purchaseTracked]);
+  }, [orderNumber, sessionId]);
 
+  useEffect(() => {
+    if (!orderDetails || purchaseTracked) return;
 
+    const items = (orderDetails.order_items ?? []).map(
+      (item: OrderItemRow, index: number) =>
+        formatProduct(
+          {
+            id: item.product_id ?? "unknown",
+            name: item.product_name,
+            price: item.price,
+          },
+          item.quantity,
+          index,
+        ),
+    );
+    trackPurchase(
+      orderDetails.order_number,
+      orderDetails.total_amount,
+      items,
+      orderDetails.tax_amount ?? undefined,
+      orderDetails.shipping_cost ?? undefined,
+    );
+    setPurchaseTracked(true);
+  }, [orderDetails, purchaseTracked]);
 
-  
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-muted dark:bg-card">
@@ -190,7 +189,11 @@ const OrderSuccess = () => {
                       <span className="text-sm text-muted-foreground">
                         Payment Method
                       </span>
-                      <p className="font-semibold">{paymentMethod === "stripe" ? "Stripe" : "Cash on Delivery"}</p>
+                      <p className="font-semibold">
+                        {paymentMethod === "stripe"
+                          ? "Stripe"
+                          : "Cash on Delivery"}
+                      </p>
                     </div>
                   </div>
                 </CardContent>

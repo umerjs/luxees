@@ -33,13 +33,12 @@ export default tseslint.config(
   },
   {
     files: [
-      "src/components/ui/**/*.tsx",
-      "src/contexts/**/*.tsx",
-      "src/components/LazyLoad.tsx",
-      "src/components/PageLoader.tsx",
-      "src/components/ProductBadge.tsx",
-      "src/components/RecentlyViewed.tsx",
-      "src/components/SEOHead.tsx",
+      "src/shared/ui/**/*.tsx",
+      "src/entities/**/ui/*.tsx",
+      "src/app/providers/**/*.tsx",
+      "src/app/components/**/*.tsx",
+      "src/shared/ui/LazyLoad.tsx",
+      "src/shared/ui/SEOHead.tsx",
     ],
     rules: {
       "react-refresh/only-export-components": "off",

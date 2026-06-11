@@ -10,7 +10,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog";
 import { Mail, Plus, Edit, Trash2, FileText } from "lucide-react";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Label } from "@/shared/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Eye, Send, Info } from "lucide-react";
@@ -48,8 +48,7 @@ export default function AdminEmailTemplates() {
     subject: "",
     body: "",
     category: "",
-  });
-  const { toast } = useToast();
+  });
   const queryClient = useQueryClient();
 
   const { data: templates, isLoading } = useQuery({
@@ -107,11 +106,11 @@ export default function AdminEmailTemplates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
-      toast({ title: "Success", description: "Template created successfully" });
+      toast("Success", { description: "Template created successfully" });
       resetForm();
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to create template", variant: "destructive" });
+      toast.error("Error", { description: "Failed to create template" });
     },
   });
 
@@ -130,11 +129,11 @@ export default function AdminEmailTemplates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
-      toast({ title: "Success", description: "Template updated successfully" });
+      toast("Success", { description: "Template updated successfully" });
       resetForm();
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to update template", variant: "destructive" });
+      toast.error("Error", { description: "Failed to update template" });
     },
   });
 
@@ -145,10 +144,10 @@ export default function AdminEmailTemplates() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
-      toast({ title: "Success", description: "Template deleted successfully" });
+      toast("Success", { description: "Template deleted successfully" });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to delete template", variant: "destructive" });
+      toast.error("Error", { description: "Failed to delete template" });
     },
   });
 
@@ -165,10 +164,10 @@ export default function AdminEmailTemplates() {
       return data;
     },
     onSuccess: () => {
-      toast({ title: "Test Sent", description: "Verification email sent to your inbox!" });
+      toast("Test Sent", { description: "Verification email sent to your inbox!" });
     },
     onError: (error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast.error("Error", { description: error.message });
     }
   });
 

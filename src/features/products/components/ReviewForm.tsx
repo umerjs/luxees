@@ -3,7 +3,7 @@ import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import { StarRating } from "@/shared/ui/StarRating";
 import { supabase } from "@/shared/lib/supabase/client";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Loader2, ShoppingBag } from "lucide-react";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -28,8 +28,7 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
   const [reviewText, setReviewText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPurchased, setHasPurchased] = useState<boolean | null>(null);
-  const [isCheckingPurchase, setIsCheckingPurchase] = useState(true);
-  const { toast } = useToast();
+  const [isCheckingPurchase, setIsCheckingPurchase] = useState(true);
 
   useEffect(() => {
     const checkPurchaseStatus = async () => {
@@ -70,10 +69,8 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
 
     if (!validation.success) {
       const firstError = validation.error.issues[0];
-      toast({
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description: firstError.message,
-        variant: "destructive",
       });
       return;
     }
@@ -84,10 +81,8 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
       const { data: { user } } = await supabase.auth.getUser();
 
       if (!user) {
-        toast({
-          title: "Authentication required",
+        toast.error("Authentication required", {
           description: "Please log in to submit a review",
-          variant: "destructive",
         });
         return;
       }
@@ -103,18 +98,15 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
 
       if (error) {
         if (error.message.includes("violates row-level security")) {
-          toast({
-            title: "Purchase Required",
+          toast.error("Purchase Required", {
             description: "You can only review products you've purchased and received.",
-            variant: "destructive",
           });
           return;
         }
         throw error;
       }
 
-      toast({
-        title: "Review submitted",
+      toast("Review submitted", {
         description: "Thank you for your feedback!",
       });
 
@@ -123,10 +115,8 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
       onReviewSubmitted();
     } catch (error) {
       logger.error("Error submitting review", error);
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to submit review. Please try again.",
-        variant: "destructive",
       });
     } finally {
       setIsSubmitting(false);

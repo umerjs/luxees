@@ -5,7 +5,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { Checkbox } from "@/shared/ui/checkbox";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
 import { LuxurySelect } from "@/shared/ui/LuxurySelect";
 import { ImageUploadManager, type UploadedImage } from "@/features/admin/components/ImageUploadManager";
@@ -41,8 +41,7 @@ function slugify(text: string): string {
     .substring(0, 255);
 }
 
-export function ProductDialog({ open, onOpenChange, product, onSuccess }: ProductDialogProps) {
-  const { toast } = useToast();
+export function ProductDialog({ open, onOpenChange, product, onSuccess }: ProductDialogProps) {
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
 
@@ -171,10 +170,8 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       });
       setFieldErrors(errors);
 
-      toast({
-        title: "Validation Error",
+      toast.error("Validation Error", {
         description: validationResult.error.issues[0]?.message || "Please check your inputs",
-        variant: "destructive",
       });
       submittingRef.current = false;
       return;
@@ -182,10 +179,8 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
     const hasUploadingFiles = productImages.some((img) => img.file);
     if (hasUploadingFiles) {
-      toast({
-        title: "Upload in Progress",
+      toast.error("Upload in Progress", {
         description: "Please wait for all images to finish uploading",
-        variant: "destructive",
       });
       submittingRef.current = false;
       return;
@@ -193,10 +188,8 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
 
     const failedUploads = productImages.filter((img) => img.uploadError);
     if (failedUploads.length > 0) {
-      toast({
-        title: "Upload Errors",
+      toast.error("Upload Errors", {
         description: `${failedUploads.length} image(s) failed. Retry or remove them first.`,
-        variant: "destructive",
       });
       submittingRef.current = false;
       return;
@@ -242,8 +235,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
           if (imgError) throw imgError;
         }
 
-        toast({
-          title: "Success",
+        toast("Success", {
           description: "Product updated successfully",
         });
       } else {
@@ -264,8 +256,7 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
           if (imgError) throw imgError;
         }
 
-        toast({
-          title: "Success",
+        toast("Success", {
           description: "Product created successfully",
         });
       }
@@ -274,10 +265,8 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       onOpenChange(false);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to save product";
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: message,
-        variant: "destructive",
       });
     } finally {
       setLoading(false);

@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react";
 import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth, UserRole } from "@/app/providers/AuthContext";
+import { InlineLoader } from "@/shared/ui/loading";
 
 interface RouteGuardProps {
   children?: ReactNode;
@@ -18,14 +19,45 @@ export function RouteGuard({
   const { isLoading, isAuthenticated, role, gateStatus } = useAuth();
   const location = useLocation();
 
-  // Show nothing (or a skeleton) while auth OR gate resolves
   if (isLoading || gateStatus === "loading") {
-    return <>{fallback ?? <div className="min-h-screen" />}</>;
+    return (
+      <>
+        {fallback ?? (
+          <div
+            className="min-h-screen flex items-center justify-center"
+            aria-live="polite"
+          >
+            <InlineLoader text="Loading..." />
+          </div>
+        )}
+      </>
+    );
   }
 
-  // Check gate status if not allowed
-  if (gateStatus === "email_verify" || gateStatus === "two_factor") {
+  const normalizedRequiredRoles: UserRole[] =
+    requiredRole === undefined
+      ? []
+      : Array.isArray(requiredRole)
+        ? requiredRole
+        : [requiredRole];
+
+  const isBlockingGate =
+    gateStatus === "email_verify" ||
+    gateStatus === "two_factor" ||
+    gateStatus === "error" ||
+    gateStatus === "admin_verify";
+
+  if (isBlockingGate && gateStatus !== "admin_verify") {
     if (location.pathname !== "/auth") {
+      if (gateStatus === "error") {
+        return (
+          <Navigate
+            to={`/auth?error=gate_failure&redirect=${encodeURIComponent(location.pathname)}`}
+            state={{ redirect: location.pathname }}
+            replace
+          />
+        );
+      }
       const step = gateStatus === "two_factor" ? "2fa" : "verify";
       return (
         <Navigate
@@ -37,7 +69,13 @@ export function RouteGuard({
     }
   }
 
-  // Not logged in at all
+  if (
+    gateStatus === "admin_verify" &&
+    !location.pathname.startsWith("/admin/auth")
+  ) {
+    return <Navigate to="/admin/auth" replace />;
+  }
+
   if (!isAuthenticated) {
     const loginPath = redirectTo ?? "/auth";
     if (location.pathname !== loginPath) {
@@ -51,15 +89,15 @@ export function RouteGuard({
     }
   }
 
-  // Role check
-  if (requiredRole && isAuthenticated) {
-    const allowed = Array.isArray(requiredRole)
-      ? requiredRole.includes(role as UserRole)
-      : role === requiredRole ||
-        (requiredRole === "employee" && role === "admin");
+  if (normalizedRequiredRoles.length > 0 && isAuthenticated) {
+    const allowed =
+      role !== null &&
+      normalizedRequiredRoles.some(
+        (r) => role === r || (r === "employee" && role === "admin"),
+      );
 
     if (!allowed) {
-      return <Navigate to="/" replace />;
+      return <Navigate to="/?unauthorized=true" replace />;
     }
   }
 

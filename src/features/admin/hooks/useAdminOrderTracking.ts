@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from "@/shared/lib/supabase/client";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useEffect, useRef } from 'react';
 
 export interface AdminOrderUpdate {
@@ -14,8 +14,7 @@ export interface AdminOrderUpdate {
 }
 
 export const useAdminOrderTracking = (isAdmin: boolean) => {
-  const { toast } = useToast();
-  const previousDataRef = useRef<AdminOrderUpdate[]>([]);
+  const seenIdsRef = useRef<Set<string>>(new Set());
 
   const query = useQuery({
     queryKey: ['admin-order-tracking'],
@@ -41,23 +40,16 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
   useEffect(() => {
     if (!query.data || query.data.length === 0) return;
     
-    // Compare new data with previous to trigger toasts for new/updated orders
-    if (previousDataRef.current.length > 0) {
-      const prevIds = new Set(previousDataRef.current.map(o => o.id));
-      const prevStatuses = new Map(previousDataRef.current.map(o => [o.id, o.status]));
-      
-      query.data.forEach(order => {
-        if (!prevIds.has(order.id)) {
-          toast({
-            title: '🛒 New Order Received',
-            description: `Order ${order.order_number} - $${(order.total_amount || 0).toFixed(2)}`,
-          });
-        }
-      });
-    }
-    
-    previousDataRef.current = query.data;
-  }, [query.data, toast]);
+    // Compare new data with all previously seen IDs to trigger toasts
+    query.data.forEach(order => {
+      if (!seenIdsRef.current.has(order.id)) {
+        seenIdsRef.current.add(order.id);
+        toast('🛒 New Order Received', {
+          description: `Order ${order.order_number} - $${(order.total_amount || 0).toFixed(2)}`,
+        });
+      }
+    });
+  }, [query.data]);
 
   return { recentOrders: query.data || [] };
 };

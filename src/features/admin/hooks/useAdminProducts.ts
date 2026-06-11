@@ -188,35 +188,11 @@ export function useSetMainImage() {
       productId: string;
       imageId: string;
     }) => {
-      const { data: image, error: fetchError } = await supabase
-        .from("product_images")
-        .select("image_url, storage_path")
-        .eq("id", imageId)
-        .single();
-
-      if (fetchError) throw fetchError;
-
-      const { error: unsetError } = await supabase
-        .from("product_images")
-        .update({ is_main: false })
-        .eq("product_id", productId)
-        .eq("is_main", true);
-
-      if (unsetError) throw unsetError;
-
-      const { error: setError } = await supabase
-        .from("product_images")
-        .update({ is_main: true })
-        .eq("id", imageId);
-
-      if (setError) throw setError;
-
-      const { error: productError } = await supabase
-        .from("products")
-        .update({ main_image: image.image_url })
-        .eq("id", productId);
-
-      if (productError) throw productError;
+      const { error } = await supabase.rpc("set_main_product_image" as any, {
+        p_product_id: productId,
+        p_image_id: imageId,
+      });
+      if (error) throw error;
     },
     onSuccess: (_data, { productId }) => {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });

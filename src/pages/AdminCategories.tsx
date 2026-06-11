@@ -1,30 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/shared/lib/supabase/client";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { Plus, Pencil, Trash2 } from "lucide-react";
-import { SearchInput } from "@/shared/ui/SearchInput";
-import { supabase } from "@/shared/lib/supabase/client";
-import { toast } from "sonner";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-import { Badge } from "@/shared/ui/badge";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/shared/ui/alert-dialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/shared/ui/dialog";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/shared/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/shared/ui/alert-dialog";
+import { SearchInput } from "@/shared/ui/SearchInput";
 import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import type { Database } from "@/shared/lib/supabase/types";
 
-type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  created_at: string;
-};
+type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 const AdminCategories = () => {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -35,26 +29,60 @@ const AdminCategories = () => {
     description: "",
   });
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
-    try {
+  const { data: categories = [], isLoading } = useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("categories")
         .select("*")
         .order("name", { ascending: true });
-
       if (error) throw error;
-      setCategories(data || []);
-    } catch (error: any) {
-      toast.error("Failed to load categories");
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (data || []) as Category[];
+    },
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const payload = {
+        name: formData.name,
+        slug: formData.slug,
+        description: formData.description || null,
+      };
+      if (selectedCategory) {
+        const { error } = await supabase
+          .from("categories")
+          .update(payload)
+          .eq("id", selectedCategory.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("categories").insert(payload);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      toast(selectedCategory ? "Category updated" : "Category created");
+      setShowDialog(false);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to save category");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("categories").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      toast("Category deleted");
+      setShowDeleteDialog(false);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to delete category");
+    },
+  });
 
   const handleAdd = () => {
     setSelectedCategory(null);
@@ -77,53 +105,9 @@ const AdminCategories = () => {
     setShowDeleteDialog(true);
   };
 
-  const handleDeleteConfirm = async () => {
-    if (!selectedCategory) return;
-
-    try {
-      const { error } = await supabase
-        .from("categories")
-        .delete()
-        .eq("id", selectedCategory.id);
-
-      if (error) throw error;
-
-      toast.success("Category deleted successfully");
-      fetchCategories();
-      setShowDeleteDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete category");
-      console.error(error);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    try {
-      if (selectedCategory) {
-        const { error } = await supabase
-          .from("categories")
-          .update(formData)
-          .eq("id", selectedCategory.id);
-
-        if (error) throw error;
-        toast.success("Category updated successfully");
-      } else {
-        const { error } = await supabase
-          .from("categories")
-          .insert([formData]);
-
-        if (error) throw error;
-        toast.success("Category created successfully");
-      }
-
-      fetchCategories();
-      setShowDialog(false);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save category");
-      console.error(error);
-    }
+    saveMutation.mutate();
   };
 
   const generateSlug = (name: string) => {
@@ -170,7 +154,7 @@ const AdminCategories = () => {
         </div>
 
         <div className="bg-card rounded-lg shadow-lg border overflow-hidden">
-          {loading ? (
+          {isLoading ? (
             <TableSkeleton />
           ) : (
             <Table>
@@ -228,7 +212,6 @@ const AdminCategories = () => {
         </div>
       </div>
 
-
       {/* Category Dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent>
@@ -274,14 +257,12 @@ const AdminCategories = () => {
               />
             </div>
 
-
-
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>
                 Cancel
               </Button>
-              <Button type="submit">
-                {selectedCategory ? "Update" : "Create"}
+              <Button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? "Saving..." : selectedCategory ? "Update" : "Create"}
               </Button>
             </DialogFooter>
           </form>
@@ -299,8 +280,12 @@ const AdminCategories = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Delete
+            <AlertDialogAction
+              onClick={() => selectedCategory && deleteMutation.mutate(selectedCategory.id)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

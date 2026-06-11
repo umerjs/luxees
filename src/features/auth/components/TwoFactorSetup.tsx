@@ -4,12 +4,11 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Shield, Smartphone, Key } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 
-export function TwoFactorSetup() {
-  const { toast } = useToast();
+export function TwoFactorSetup() {
   const [loading, setLoading] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [qrCode, setQrCode] = useState<string>("");
@@ -54,17 +53,14 @@ export function TwoFactorSetup() {
         setSecret(data.totp.secret);
         setFactorId(data.id);
         
-        toast({
-          title: "2FA Setup Started",
+        toast("2FA Setup Started", {
           description: "Scan the QR code with your authenticator app.",
         });
       }
     } catch (error) {
       console.error('Error enabling 2FA:', error);
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to enable 2FA. Please try again.",
-        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -73,10 +69,8 @@ export function TwoFactorSetup() {
 
   const handleVerifyAndEnable = async () => {
     if (!verifyCode || verifyCode.length !== 6) {
-      toast({
-        title: "Invalid code",
+      toast.error("Invalid code", {
         description: "Please enter a 6-digit verification code.",
-        variant: "destructive",
       });
       return;
     }
@@ -97,16 +91,13 @@ export function TwoFactorSetup() {
       setSecret("");
       setVerifyCode("");
 
-      toast({
-        title: "2FA Enabled!",
+      toast("2FA Enabled!", {
         description: "Two-factor authentication has been successfully enabled.",
       });
     } catch (error) {
       console.error('Error verifying 2FA:', error);
-      toast({
-        title: "Verification failed",
+      toast.error("Verification failed", {
         description: error instanceof Error ? error.message : "Invalid verification code. Please try again.",
-        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -126,16 +117,13 @@ export function TwoFactorSetup() {
       setIs2FAEnabled(false);
       setFactorId("");
 
-      toast({
-        title: "2FA Disabled",
+      toast("2FA Disabled", {
         description: "Two-factor authentication has been disabled.",
       });
     } catch (error) {
       console.error('Error disabling 2FA:', error);
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to disable 2FA. Please try again.",
-        variant: "destructive",
       });
     } finally {
       setLoading(false);

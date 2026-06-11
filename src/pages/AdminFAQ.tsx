@@ -56,7 +56,7 @@ import {
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Switch } from "@/shared/ui/switch";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -117,7 +117,6 @@ type CategoryFormValues = z.infer<typeof categorySchema>;
 type FAQItemFormValues = z.infer<typeof faqItemSchema>;
 
 export default function AdminFAQ() {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
@@ -186,16 +185,14 @@ export default function AdminFAQ() {
           .eq("id", values.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from("faq_categories")
-          .insert([
-            {
-              name: values.name,
-              description: values.description,
-              sort_order: values.sort_order,
-              active: values.active,
-            },
-          ]);
+        const { error } = await supabase.from("faq_categories").insert([
+          {
+            name: values.name,
+            description: values.description,
+            sort_order: values.sort_order,
+            active: values.active,
+          },
+        ]);
         if (error) throw error;
       }
     },
@@ -203,14 +200,10 @@ export default function AdminFAQ() {
       queryClient.invalidateQueries({ queryKey: ["admin-faq-categories"] });
       setCategoryDialogOpen(false);
       categoryForm.reset();
-      toast({ title: "Success", description: "Category saved successfully." });
+      toast("Success", { description: "Category saved successfully." });
     },
     onError: (error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -219,7 +212,8 @@ export default function AdminFAQ() {
       const payload = {
         question: values.question,
         answer: values.answer,
-        category_id: values.category_id === "__none__" ? null : values.category_id,
+        category_id:
+          values.category_id === "__none__" ? null : values.category_id,
         sort_order: values.sort_order,
         active: values.active,
       };
@@ -238,14 +232,10 @@ export default function AdminFAQ() {
       queryClient.invalidateQueries({ queryKey: ["admin-faq-items"] });
       setItemDialogOpen(false);
       itemForm.reset();
-      toast({ title: "Success", description: "FAQ item saved successfully." });
+      toast("Success", { description: "FAQ item saved successfully." });
     },
     onError: (error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -269,17 +259,12 @@ export default function AdminFAQ() {
       queryClient.invalidateQueries({ queryKey: ["admin-faq-categories"] });
       queryClient.invalidateQueries({ queryKey: ["admin-faq-items"] });
       setDeleteDialogOpen(false);
-      toast({
-        title: "Deleted",
+      toast("Deleted", {
         description: `${deleteType === "category" ? "Category" : "FAQ item"} deleted.`,
       });
     },
     onError: (error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      toast.error("Error", { description: error.message });
     },
   });
 
@@ -773,7 +758,9 @@ export default function AdminFAQ() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="__none__">Uncategorized</SelectItem>
+                          <SelectItem value="__none__">
+                            Uncategorized
+                          </SelectItem>
                           {categories.map((cat) => (
                             <SelectItem key={cat.id} value={cat.id}>
                               {cat.name}

@@ -142,7 +142,7 @@ export const OrderSummary = ({
                     </div>
 
                     <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground font-medium">Estimated Tax</span>
+                        <span className="text-muted-foreground font-medium">GST (17%)</span>
                         <span className="font-bold text-foreground">{formatCurrency(tax)}</span>
                     </div>
                 </div>

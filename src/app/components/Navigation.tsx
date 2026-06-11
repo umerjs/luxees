@@ -15,7 +15,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/shared/ui/button";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useCart } from "@/features/cart/hooks/useCart";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { motion, AnimatePresence } from "framer-motion";
@@ -60,19 +60,21 @@ const NavItem = ({
   >
     <Link
       to={link.to}
-      className={`relative text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 py-2 group ${link.highlight
+      className={`relative text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 py-2 group ${
+        link.highlight
           ? "text-primary font-semibold"
           : isActive
             ? "text-foreground"
             : "text-muted-foreground hover:text-foreground"
-        }`}
+      }`}
     >
       {link.label}
 
       {/* Animated underline */}
       <span
-        className={`absolute -bottom-0.5 left-0 h-[1.5px] bg-gradient-to-r from-primary to-accent transition-all duration-300 ease-out ${isActive ? "w-full" : "w-0 group-hover:w-full"
-          }`}
+        className={`absolute -bottom-0.5 left-0 h-[1.5px] bg-gradient-to-r from-primary to-accent transition-all duration-300 ease-out ${
+          isActive ? "w-full" : "w-0 group-hover:w-full"
+        }`}
       />
 
       {/* Sale ping dot */}
@@ -160,14 +162,19 @@ const MobileLink = ({
     <Link
       to={to}
       onClick={onClick}
-      className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${highlight
+      className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
+        highlight
           ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
           : "text-foreground hover:bg-muted/60"
-        }`}
+      }`}
     >
       <span className="flex items-center gap-3">
         {icon && (
-          <span className={highlight ? "text-primary-foreground/80" : "text-muted-foreground"}>
+          <span
+            className={
+              highlight ? "text-primary-foreground/80" : "text-muted-foreground"
+            }
+          >
             {icon}
           </span>
         )}
@@ -189,7 +196,7 @@ const MobileLink = ({
 
 export const Navigation = () => {
   const { settings } = useStoreSettings();
-  const { toast } = useToast();
+
   const { cartCount } = useCart();
   const { favoriteCount } = useFavorites();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -234,12 +241,11 @@ export const Navigation = () => {
 
   const handleLogout = useCallback(async () => {
     await signOut();
-    toast({
-      title: "Logged out",
+    toast("Logged out", {
       description: "You have been successfully logged out",
     });
     navigate("/");
-  }, [signOut, toast, navigate]);
+  }, [signOut, navigate]);
 
   const handleCloseSearch = useCallback(() => {
     setSearchOpen(false);
@@ -256,7 +262,7 @@ export const Navigation = () => {
       { to: "/products?category=men", label: "Men" },
       { to: "/products?category=women", label: "Women" },
       { to: "/sale", label: "Sale", highlight: true },
-      { to: "/new-arrivals", label: "New Arrivals"},
+      { to: "/new-arrivals", label: "New Arrivals" },
     ],
     [],
   );
@@ -278,10 +284,11 @@ export const Navigation = () => {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`smart-nav sticky top-0 z-50 w-full transition-all duration-500 ${scrolled
+        className={`smart-nav sticky top-0 z-50 w-full transition-all duration-500 ${
+          scrolled
             ? "bg-background/80 backdrop-blur-2xl border-b border-border/40 shadow-sm"
             : "bg-background/60 backdrop-blur-md border-b border-transparent"
-          }`}
+        }`}
       >
         <div className="container mx-auto px-4 lg:px-6">
           <div className="flex h-16 lg:h-[72px] items-center justify-between">
@@ -352,7 +359,10 @@ export const Navigation = () => {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <div>
-                      <IconAction ariaLabel="User menu" className="hidden md:flex">
+                      <IconAction
+                        ariaLabel="User menu"
+                        className="hidden md:flex"
+                      >
                         <User className="h-[18px] w-[18px]" />
                       </IconAction>
                     </div>
@@ -362,7 +372,9 @@ export const Navigation = () => {
                     className="w-56 bg-background/95 backdrop-blur-xl border border-border/60 shadow-lg rounded-xl p-1"
                   >
                     <div className="px-3 py-2.5 mb-1">
-                      <p className="text-xs text-muted-foreground">Signed in as</p>
+                      <p className="text-xs text-muted-foreground">
+                        Signed in as
+                      </p>
                       <p className="text-sm font-medium truncate mt-0.5">
                         {user.email}
                       </p>
@@ -472,13 +484,21 @@ export const Navigation = () => {
           {/* ── Search Bar (desktop drop-down) ── */}
           <AnimatePresence>
             {searchOpen && !isMobile && (
-              <SearchBar isOpen={searchOpen} onClose={handleCloseSearch} isMobile={false} />
+              <SearchBar
+                isOpen={searchOpen}
+                onClose={handleCloseSearch}
+                isMobile={false}
+              />
             )}
           </AnimatePresence>
 
           {/* ── Search Bar (mobile full-screen overlay, rendered outside nav flow) ── */}
           {isMobile && (
-            <SearchBar isOpen={searchOpen} onClose={handleCloseSearch} isMobile={true} />
+            <SearchBar
+              isOpen={searchOpen}
+              onClose={handleCloseSearch}
+              isMobile={true}
+            />
           )}
         </div>
       </motion.nav>
@@ -516,7 +536,11 @@ export const Navigation = () => {
 
                   <div className="relative flex items-start justify-between">
                     <div className="flex-1">
-                      <Link to="/" onClick={closeMobile} className="flex items-center gap-2.5 mb-3">
+                      <Link
+                        to="/"
+                        onClick={closeMobile}
+                        className="flex items-center gap-2.5 mb-3"
+                      >
                         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/30">
                           <Sparkles className="h-4.5 w-4.5 text-white" />
                         </div>
@@ -532,8 +556,12 @@ export const Navigation = () => {
                             </span>
                           </div>
                           <div>
-                            <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-widest">Signed in</p>
-                            <p className="text-sm font-bold text-foreground truncate max-w-[180px]">{user.email}</p>
+                            <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-widest">
+                              Signed in
+                            </p>
+                            <p className="text-sm font-bold text-foreground truncate max-w-[180px]">
+                              {user.email}
+                            </p>
                           </div>
                         </div>
                       ) : (
@@ -562,15 +590,22 @@ export const Navigation = () => {
                         className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/10 to-primary/5 border border-primary/15 active:scale-[0.95] transition-all"
                       >
                         <Search className="h-5 w-5 text-primary" />
-                        <span className="text-[11px] font-bold text-foreground">Search</span>
+                        <span className="text-[11px] font-bold text-foreground">
+                          Search
+                        </span>
                       </Link>
                       <button
-                        onClick={() => { toggleTheme(); closeMobile(); }}
+                        onClick={() => {
+                          toggleTheme();
+                          closeMobile();
+                        }}
                         className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-muted/80 to-muted/40 border border-border/40 active:scale-[0.95] transition-all"
                         aria-label="Toggle theme"
                       >
                         <Sparkles className="h-5 w-5 text-primary" />
-                        <span className="text-[11px] font-bold text-foreground">Theme</span>
+                        <span className="text-[11px] font-bold text-foreground">
+                          Theme
+                        </span>
                       </button>
                       <Link
                         to="/wishlist"
@@ -578,7 +613,9 @@ export const Navigation = () => {
                         className="relative flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-rose-500/10 to-rose-500/5 border border-rose-500/15 active:scale-[0.95] transition-all"
                       >
                         <Heart className="h-5 w-5 text-rose-500" />
-                        <span className="text-[11px] font-bold text-foreground">Saved</span>
+                        <span className="text-[11px] font-bold text-foreground">
+                          Saved
+                        </span>
                         {favoriteCount > 0 && (
                           <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white px-1 shadow">
                             {favoriteCount}
@@ -642,7 +679,10 @@ export const Navigation = () => {
                           transition={{ delay: 0.2, duration: 0.3 }}
                         >
                           <button
-                            onClick={() => { handleLogout(); closeMobile(); }}
+                            onClick={() => {
+                              handleLogout();
+                              closeMobile();
+                            }}
                             className="flex items-center gap-3 w-full px-4 py-3.5 rounded-2xl text-[15px] font-bold text-destructive hover:bg-destructive/10 transition-all active:scale-[0.97] mt-2"
                           >
                             <div className="w-8 h-8 rounded-xl bg-destructive/10 flex items-center justify-center">
@@ -657,14 +697,20 @@ export const Navigation = () => {
                         <Button
                           variant="outline"
                           className="w-full h-13 text-[15px] font-bold rounded-2xl border-2 border-border/60"
-                          onClick={() => { navigate("/auth"); closeMobile(); }}
+                          onClick={() => {
+                            navigate("/auth");
+                            closeMobile();
+                          }}
                         >
                           <User className="mr-2 h-4 w-4" />
                           Sign In
                         </Button>
                         <Button
                           className="w-full h-13 text-[15px] font-black rounded-2xl bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-white shadow-lg shadow-primary/30 border-0"
-                          onClick={() => { navigate("/auth?tab=signup"); closeMobile(); }}
+                          onClick={() => {
+                            navigate("/auth?tab=signup");
+                            closeMobile();
+                          }}
                         >
                           <Sparkles className="mr-2 h-4 w-4" />
                           Join Luxee

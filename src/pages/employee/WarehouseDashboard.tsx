@@ -81,24 +81,60 @@ const WarehouseDashboard = () => {
     }
   }, []);
 
+  const fetchOrdersOnly = useCallback(async () => {
+    try {
+      const [ordersRes, shippedRes] = await Promise.all([
+        supabase
+          .from("orders")
+          .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
+          .in("status", ["paid", "processing"])
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("orders")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "shipped")
+          .gte("updated_at", new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
+      ]);
+      if (ordersRes.error) throw ordersRes.error;
+      if (shippedRes.error) throw shippedRes.error;
+      setPendingOrders(ordersRes.data || []);
+      setShippedToday(shippedRes.count || 0);
+    } catch (error) {
+      console.error("Error refreshing orders:", getErrorMessage(error));
+    }
+  }, []);
+
+  const fetchProductsOnly = useCallback(async () => {
+    try {
+      const lowStockRes = await supabase
+        .from("products")
+        .select("*", { count: "exact", head: true })
+        .lt("stock", 10);
+      if (lowStockRes.error) throw lowStockRes.error;
+      setLowStockCount(lowStockRes.count || 0);
+    } catch (error) {
+      console.error("Error refreshing products:", getErrorMessage(error));
+    }
+  }, []);
+
   useEffect(() => {
     fetchData();
 
     const ordersChannel = supabase
       .channel("warehouse_orders")
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, fetchData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, fetchOrdersOnly)
       .subscribe();
 
     const productsChannel = supabase
       .channel("warehouse_products")
-      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, fetchData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, fetchProductsOnly)
       .subscribe();
 
     return () => {
       supabase.removeChannel(ordersChannel);
       supabase.removeChannel(productsChannel);
     };
-  }, [fetchData]);
+  }, [fetchData, fetchOrdersOnly, fetchProductsOnly]);
 
   useEffect(() => {
     if (!debouncedSearch || debouncedSearch.length < 2) {
@@ -130,13 +166,31 @@ const WarehouseDashboard = () => {
 
   const handleMarkShipped = async (orderId: string) => {
     try {
-      const { error } = await supabase
+      const { error: orderError } = await supabase
         .from("orders")
         .update({ status: "shipped", shipped_at: new Date().toISOString() })
         .eq("id", orderId);
 
-      if (error) throw error;
-      toast.success("Order marked as Shipped");
+      if (orderError) throw orderError;
+
+      const { error: assignError } = await supabase
+        .from("delivery_assignments")
+        .insert({
+          order_id: orderId,
+          assigned_at: new Date().toISOString(),
+          status: "pending_pickup",
+          delivery_user_id: "",
+        } as any);
+
+      if (assignError) {
+        await supabase
+          .from("orders")
+          .update({ status: "paid", shipped_at: null })
+          .eq("id", orderId);
+        throw assignError;
+      }
+
+      toast.success("Order marked as Shipped and assigned for delivery");
       fetchData();
     } catch (error) {
       toast.error("Failed to update order: " + getErrorMessage(error));

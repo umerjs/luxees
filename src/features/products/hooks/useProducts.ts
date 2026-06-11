@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
+import type { Database } from "@/shared/lib/supabase/types";
 
 export interface ProductFiltersState {
   searchQuery?: string;
@@ -34,8 +35,9 @@ export const useProducts = (
       let query = supabase.from("products").select("*", { count: "exact" });
 
       if (filters.searchQuery) {
+        const sanitized = filters.searchQuery.replace(/[%_]/g, "\\$&");
         query = query.or(
-          `name.ilike.%${filters.searchQuery}%,category.ilike.%${filters.searchQuery}%`,
+          `name.ilike.%${sanitized}%,category.ilike.%${sanitized}%`,
         );
       }
 
@@ -62,8 +64,7 @@ export const useProducts = (
 
       // Size filter - filter products that contain any of the selected sizes
       if (filters.selectedSizes && filters.selectedSizes.length > 0) {
-        // Use a JSON contains filter for array column
-        query = query.contains("sizes", filters.selectedSizes);
+        query = query.overlaps("sizes", filters.selectedSizes);
       }
 
       query = query
@@ -94,7 +95,7 @@ export const useProducts = (
       if (error) throw error;
 
       return {
-        products: (data || []).map((p: any) => ({
+        products: (data || []).map((p: Database["public"]["Tables"]["products"]["Row"]) => ({
           ...p,
           price: Number(p.price),
         })) as Product[],

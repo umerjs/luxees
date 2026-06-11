@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import AdminLayout from "@/app/layouts/AdminLayout";
+import { RouteGuard } from "@/app/router/RouteGuard";
 import { EmailTwoFactorSetup } from "@/features/auth/components/EmailTwoFactorSetup";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -7,7 +9,7 @@ import { StoreSettings } from "@/features/admin/components/settings/StoreSetting
 import { PaymentSettings } from "@/features/admin/components/settings/PaymentSettings";
 import { ShippingSettings } from "@/features/admin/components/settings/ShippingSettings";
 
-export default function AdminAccountSettings() {
+function AdminAccountSettingsPage() {
   return (
     <AdminLayout>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -64,9 +66,9 @@ export default function AdminAccountSettings() {
                 <div className="max-w-md space-y-2">
                   <h3 className="text-lg font-semibold">Manage Team Members</h3>
                   <p className="text-muted-foreground">User and role management is available in the Customers section.</p>
-                  <a href="/admin/customers" className="inline-flex items-center justify-center px-4 py-2 mt-4 text-sm font-medium text-white transition-colors bg-primary rounded-md hover:bg-primary/90">
+                  <Link to="/admin/customers" className="inline-flex items-center justify-center px-4 py-2 mt-4 text-sm font-medium text-white transition-colors bg-primary rounded-md hover:bg-primary/90">
                     Go to Users
-                  </a>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
@@ -91,5 +93,13 @@ export default function AdminAccountSettings() {
         </Tabs>
       </main>
     </AdminLayout>
+  );
+}
+
+export default function AdminAccountSettings() {
+  return (
+    <RouteGuard requiredRole="admin">
+      <AdminAccountSettingsPage />
+    </RouteGuard>
   );
 }

@@ -58,13 +58,17 @@ export default function Sale() {
   const [activeDiscounts, setActiveDiscounts] = useState<ActiveDiscount[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
   const { addToCart } = useCart();
+  const [saleEndDate, setSaleEndDate] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
-    hours: 23,
-    minutes: 59,
-    seconds: 59,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
   });
+  const [saleEnded, setSaleEnded] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -81,25 +85,33 @@ export default function Sale() {
 
   useEffect(() => {
     fetchSaleData();
+  }, []);
+
+  useEffect(() => {
+    if (!saleEndDate) return;
 
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) {
-          return { ...prev, seconds: prev.seconds - 1 };
-        } else if (prev.minutes > 0) {
-          return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-        } else if (prev.hours > 0) {
-          return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        } else if (prev.days > 0) {
-          return { days: prev.days - 1, hours: 23, minutes: 59, seconds: 59 };
-        } else {
-          return { days: 0, hours: 23, minutes: 59, seconds: 59 };
-        }
+      const endDate = new Date(saleEndDate);
+      const now = new Date();
+      const diff = endDate.getTime() - now.getTime();
+
+      if (diff <= 0) {
+        setSaleEnded(true);
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        clearInterval(timer);
+        return;
+      }
+
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((diff % (1000 * 60)) / 1000),
       });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [saleEndDate]);
 
   const fetchSaleData = async () => {
     try {
@@ -137,6 +149,7 @@ export default function Sale() {
       if (onSale && onSale.length > 0) {
         const firstSaleEnd = onSale.find((p) => p.sale_ends_at)?.sale_ends_at;
         if (firstSaleEnd) {
+          setSaleEndDate(firstSaleEnd);
           const endDate = new Date(firstSaleEnd);
           const now = new Date();
           const diff = endDate.getTime() - now.getTime();
@@ -172,6 +185,33 @@ export default function Sale() {
     setCopiedCode(code);
     toast.success(`Copied ${code} to clipboard!`);
     setTimeout(() => setCopiedCode(null), 2000);
+  };
+
+  const handleNewsletterSubmit = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
+    e.preventDefault();
+    if (!newsletterEmail) return;
+    setNewsletterSubmitting(true);
+    try {
+      const { error } = await supabase
+        .from("newsletter_subscribers")
+        .insert({ email: newsletterEmail });
+      if (error) {
+        if (error.code === "23505") {
+          toast.success("You're already subscribed!");
+        } else {
+          throw error;
+        }
+      } else {
+        toast.success("Subscribed successfully!");
+      }
+      setNewsletterEmail("");
+    } catch (err) {
+      toast.error("Failed to subscribe. Please try again.");
+    } finally {
+      setNewsletterSubmitting(false);
+    }
   };
 
   const TimeBlock = ({ value, label }: { value: number; label: string }) => (
@@ -224,10 +264,8 @@ export default function Sale() {
       <Navigation />
 
       <main className="bg-background text-foreground overflow-x-hidden">
-
         {/* ─── Hero Banner ─── */}
         <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-background to-black min-h-[520px] sm:min-h-[600px] flex items-center py-20 md:py-32">
-
           {/* Grain texture overlay */}
           <div
             aria-hidden="true"
@@ -238,15 +276,30 @@ export default function Sale() {
           />
 
           {/* Ambient glow orbs */}
-          <div aria-hidden="true" className="absolute top-16 left-12 w-56 h-56 sm:w-72 sm:h-72 bg-primary/20 rounded-full blur-3xl animate-float-slow pointer-events-none" />
-          <div aria-hidden="true" className="absolute bottom-16 right-8 w-72 h-72 sm:w-96 sm:h-96 bg-destructive/12 rounded-full blur-3xl animate-float pointer-events-none" />
-          <div aria-hidden="true" className="absolute top-1/2 left-1/3 w-48 h-48 sm:w-64 sm:h-64 bg-primary/8 rounded-full blur-3xl animate-float-slow pointer-events-none" />
+          <div
+            aria-hidden="true"
+            className="absolute top-16 left-12 w-56 h-56 sm:w-72 sm:h-72 bg-primary/20 rounded-full blur-3xl animate-float-slow pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute bottom-16 right-8 w-72 h-72 sm:w-96 sm:h-96 bg-destructive/12 rounded-full blur-3xl animate-float pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute top-1/2 left-1/3 w-48 h-48 sm:w-64 sm:h-64 bg-primary/8 rounded-full blur-3xl animate-float-slow pointer-events-none"
+          />
 
           {/* Decorative corner icons */}
-          <div aria-hidden="true" className="absolute top-6 left-6 sm:top-8 sm:left-8 opacity-[0.07] pointer-events-none">
+          <div
+            aria-hidden="true"
+            className="absolute top-6 left-6 sm:top-8 sm:left-8 opacity-[0.07] pointer-events-none"
+          >
             <Percent className="h-16 w-16 sm:h-24 sm:w-24 text-foreground animate-pulse" />
           </div>
-          <div aria-hidden="true" className="absolute bottom-6 right-6 sm:bottom-8 sm:right-8 opacity-[0.07] pointer-events-none">
+          <div
+            aria-hidden="true"
+            className="absolute bottom-6 right-6 sm:bottom-8 sm:right-8 opacity-[0.07] pointer-events-none"
+          >
             <Gift className="h-20 w-20 sm:h-28 sm:w-28 text-foreground animate-bounce" />
           </div>
 
@@ -283,29 +336,37 @@ export default function Sale() {
 
               {/* Headline */}
               <h1 className="font-display text-[clamp(3.5rem,12vw,9rem)] font-black tracking-tight leading-[0.88] mb-5 sm:mb-6">
-                MEGA{" "}
-                <span className="text-gradient">SALE</span>
+                MEGA <span className="text-gradient">SALE</span>
               </h1>
 
               <p className="text-base sm:text-lg md:text-xl mb-12 sm:mb-14 max-w-xl sm:max-w-2xl mx-auto font-light tracking-wide text-muted-foreground leading-relaxed">
                 Exceptional savings on luxury fashion.{" "}
-                <span className="text-foreground/70">Real discounts. Real style. Real value.</span>
+                <span className="text-foreground/70">
+                  Real discounts. Real style. Real value.
+                </span>
               </p>
 
               {/* Countdown Timer */}
-              <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 flex-wrap">
-                {timeLeft.days > 0 && (
-                  <>
-                    <TimeBlock value={timeLeft.days} label="Days" />
-                    <TimeSeparator />
-                  </>
-                )}
-                <TimeBlock value={timeLeft.hours} label="Hours" />
-                <TimeSeparator />
-                <TimeBlock value={timeLeft.minutes} label="Mins" />
-                <TimeSeparator />
-                <TimeBlock value={timeLeft.seconds} label="Secs" />
-              </div>
+              {saleEndDate && !saleEnded && (
+                <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 flex-wrap">
+                  {timeLeft.days > 0 && (
+                    <>
+                      <TimeBlock value={timeLeft.days} label="Days" />
+                      <TimeSeparator />
+                    </>
+                  )}
+                  <TimeBlock value={timeLeft.hours} label="Hours" />
+                  <TimeSeparator />
+                  <TimeBlock value={timeLeft.minutes} label="Mins" />
+                  <TimeSeparator />
+                  <TimeBlock value={timeLeft.seconds} label="Secs" />
+                </div>
+              )}
+              {saleEnded && (
+                <p className="text-lg font-semibold text-muted-foreground">
+                  Sale ended
+                </p>
+              )}
             </motion.div>
           </div>
         </section>
@@ -366,9 +427,11 @@ export default function Sale() {
 
         {/* ─── Active Promo Codes ─── */}
         {activeDiscounts.length > 0 && (
-          <section className="relative py-16 sm:py-20 md:py-28 bg-background" aria-label="Active promo codes">
+          <section
+            className="relative py-16 sm:py-20 md:py-28 bg-background"
+            aria-label="Active promo codes"
+          >
             <div className="container mx-auto px-4 sm:px-6">
-
               {/* Section header */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -386,8 +449,7 @@ export default function Sale() {
                   <div className="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent via-primary/50 to-transparent" />
                 </div>
                 <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-black mb-3 leading-tight">
-                  Exclusive{" "}
-                  <span className="text-gradient">Savings</span>
+                  Exclusive <span className="text-gradient">Savings</span>
                 </h2>
                 <p className="text-sm sm:text-base max-w-md sm:max-w-xl mx-auto text-muted-foreground leading-relaxed">
                   Copy a code and unlock extra savings at checkout
@@ -494,9 +556,11 @@ export default function Sale() {
         )}
 
         {/* ─── On Sale Products ─── */}
-        <section className="py-16 sm:py-20 md:py-32 bg-background border-t border-border/40" aria-label="Products on sale">
+        <section
+          className="py-16 sm:py-20 md:py-32 bg-background border-t border-border/40"
+          aria-label="Products on sale"
+        >
           <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
-
             {/* Section header */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -515,12 +579,13 @@ export default function Sale() {
               </div>
 
               <h2 className="font-display text-[clamp(2.8rem,8vw,6.5rem)] font-black mb-3 sm:mb-4 leading-[0.92] tracking-tight">
-                ON SALE{" "}
-                <span className="text-gradient">NOW</span>
+                ON SALE <span className="text-gradient">NOW</span>
               </h2>
               <p className="text-sm sm:text-base md:text-lg max-w-xl sm:max-w-2xl mx-auto text-muted-foreground font-light leading-relaxed">
                 Discover our most coveted pieces with exceptional discounts.{" "}
-                <span className="text-foreground/60">Limited quantities available.</span>
+                <span className="text-foreground/60">
+                  Limited quantities available.
+                </span>
               </p>
             </motion.div>
 
@@ -595,21 +660,42 @@ export default function Sale() {
             aria-label="Featured items"
           >
             {/* Ambient background animation */}
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none overflow-hidden"
+            >
               <motion.div
-                animate={{ scale: [1, 1.3, 1], opacity: [0.07, 0.12, 0.07], x: [0, 80, 0], y: [0, -50, 0] }}
-                transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+                animate={{
+                  scale: [1, 1.3, 1],
+                  opacity: [0.07, 0.12, 0.07],
+                  x: [0, 80, 0],
+                  y: [0, -50, 0],
+                }}
+                transition={{
+                  duration: 12,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="absolute -top-40 -left-40 w-80 h-80 sm:w-96 sm:h-96 rounded-full blur-3xl bg-primary/25"
               />
               <motion.div
-                animate={{ scale: [1, 1.2, 1], opacity: [0.04, 0.09, 0.04], x: [0, -60, 0], y: [0, 80, 0] }}
-                transition={{ duration: 14, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                animate={{
+                  scale: [1, 1.2, 1],
+                  opacity: [0.04, 0.09, 0.04],
+                  x: [0, -60, 0],
+                  y: [0, 80, 0],
+                }}
+                transition={{
+                  duration: 14,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: 1,
+                }}
                 className="absolute -bottom-60 -right-60 w-[400px] h-[400px] sm:w-[500px] sm:h-[500px] rounded-full blur-3xl bg-destructive/15"
               />
             </div>
 
             <div className="container mx-auto px-4 sm:px-6 max-w-7xl relative z-10">
-
               {/* Section header + nav buttons */}
               <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 sm:mb-14 md:mb-16 gap-5 sm:gap-6">
                 <motion.div
@@ -623,11 +709,11 @@ export default function Sale() {
                     Curated Selection
                   </div>
                   <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.92]">
-                    FEATURED{" "}
-                    <span className="text-gradient">ITEMS</span>
+                    FEATURED <span className="text-gradient">ITEMS</span>
                   </h2>
                   <p className="text-sm sm:text-base md:text-lg max-w-lg text-muted-foreground font-light leading-relaxed">
-                    Hand-picked pieces for exceptional quality and timeless style.
+                    Hand-picked pieces for exceptional quality and timeless
+                    style.
                   </p>
                 </motion.div>
 
@@ -657,8 +743,14 @@ export default function Sale() {
               {/* Carousel */}
               <div className="relative">
                 {/* Edge fade masks */}
-                <div aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-gradient-to-r from-background/80 to-transparent z-10 pointer-events-none" />
-                <div aria-hidden="true" className="absolute right-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-gradient-to-l from-background/80 to-transparent z-10 pointer-events-none" />
+                <div
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-gradient-to-r from-background/80 to-transparent z-10 pointer-events-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute right-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-gradient-to-l from-background/80 to-transparent z-10 pointer-events-none"
+                />
 
                 <div
                   ref={scrollRef}
@@ -678,16 +770,18 @@ export default function Sale() {
                     >
                       <div className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-border/30 bg-card/40 backdrop-blur-md transition-all duration-400 hover:border-primary/35 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1.5 h-full flex flex-col">
                         <div className="p-2.5 sm:p-3 md:p-4 flex-1 flex flex-col">
-
                           {/* Image container */}
                           <div className="relative aspect-[3/4] rounded-xl md:rounded-2xl overflow-hidden mb-2.5 sm:mb-3 md:mb-4 bg-gradient-to-br from-slate-800 via-slate-900 to-black ring-1 ring-white/5 flex-1">
-
                             {/* Discount / Featured badge */}
                             <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-20">
                               {product.sale_price ? (
                                 <Badge className="shadow-md font-bold text-[10px] sm:text-xs px-2 py-1 sm:px-3 sm:py-1.5 bg-destructive text-destructive-foreground backdrop-blur-sm">
                                   <TrendingDown className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-1" />
-                                  {calculateDiscount(product.price, product.sale_price)}%
+                                  {calculateDiscount(
+                                    product.price,
+                                    product.sale_price,
+                                  )}
+                                  %
                                 </Badge>
                               ) : (
                                 <Badge className="shadow-md font-bold text-[10px] sm:text-xs px-2 py-1 sm:px-3 sm:py-1.5 bg-primary text-primary-foreground backdrop-blur-sm">
@@ -717,7 +811,10 @@ export default function Sale() {
                             </div>
 
                             {/* Subtle shine */}
-                            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-600 pointer-events-none" />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-600 pointer-events-none"
+                            />
                           </div>
 
                           {/* Product info */}
@@ -729,7 +826,10 @@ export default function Sale() {
                             {/* Price */}
                             <div className="flex items-baseline gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-border/25">
                               <span className="text-base sm:text-xl md:text-2xl font-display font-black text-primary leading-none">
-                                ${(product.sale_price || product.price).toFixed(2)}
+                                $
+                                {(product.sale_price || product.price).toFixed(
+                                  2,
+                                )}
                               </span>
                               {product.sale_price && (
                                 <span className="text-[10px] sm:text-xs md:text-sm font-medium line-through text-muted-foreground/60">
@@ -771,7 +871,10 @@ export default function Sale() {
         )}
 
         {/* ─── Newsletter CTA ─── */}
-        <section className="py-20 sm:py-24 md:py-36 bg-background border-t border-border/40" aria-label="Newsletter signup">
+        <section
+          className="py-20 sm:py-24 md:py-36 bg-background border-t border-border/40"
+          aria-label="Newsletter signup"
+        >
           <div className="container mx-auto px-4 sm:px-6">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -780,7 +883,10 @@ export default function Sale() {
               className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-20 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/8 via-background to-destructive/[0.04]"
             >
               {/* Decorative blobs */}
-              <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 overflow-hidden pointer-events-none"
+              >
                 <motion.div
                   animate={{ opacity: [0.08, 0.18, 0.08] }}
                   transition={{ duration: 4, repeat: Infinity }}
@@ -805,20 +911,27 @@ export default function Sale() {
                 </p>
 
                 {/* Email form */}
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+                <form
+                  onSubmit={handleNewsletterSubmit}
+                  className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"
+                >
                   <input
                     type="email"
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Enter your email address"
                     aria-label="Email address for newsletter"
                     className="flex-1 min-w-0 px-5 sm:px-6 py-3.5 sm:py-4 rounded-xl text-sm sm:text-base font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/35 focus:border-primary bg-card/60 backdrop-blur-sm border border-border/50 text-foreground placeholder:text-muted-foreground h-12 sm:h-14"
+                    required
                   />
                   <button
                     type="submit"
-                    className="shrink-0 px-7 sm:px-10 rounded-xl font-semibold text-sm sm:text-base bg-primary text-primary-foreground transition-all duration-200 hover:shadow-lg hover:shadow-primary/35 hover:-translate-y-0.5 h-12 sm:h-14 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:scale-[0.98]"
+                    disabled={newsletterSubmitting}
+                    className="shrink-0 px-7 sm:px-10 rounded-xl font-semibold text-sm sm:text-base bg-primary text-primary-foreground transition-all duration-200 hover:shadow-lg hover:shadow-primary/35 hover:-translate-y-0.5 h-12 sm:h-14 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:scale-[0.98] disabled:opacity-50"
                   >
-                    Subscribe
+                    {newsletterSubmitting ? "Subscribing..." : "Subscribe"}
                   </button>
-                </div>
+                </form>
               </div>
             </motion.div>
           </div>

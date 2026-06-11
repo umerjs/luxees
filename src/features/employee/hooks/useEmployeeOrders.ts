@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import type { Database } from "@/shared/lib/supabase/types";
 
 interface Order {
     id: string;
@@ -67,13 +68,13 @@ export const useEmployeeOrders = () => {
 
     const updateOrderStatus = useMutation({
         mutationFn: async ({ orderId, newStatus }: { orderId: string; newStatus: string }) => {
-            const updateData: Record<string, string> = { status: newStatus };
+            const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
             if (newStatus === "shipped") updateData.shipped_at = new Date().toISOString();
             if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
 
             const { error } = await supabase
                 .from("orders")
-                .update(updateData as any)
+                .update(updateData)
                 .eq("id", orderId);
 
             if (error) throw error;

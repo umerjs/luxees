@@ -38,6 +38,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/app/providers/AuthContext";
 import { formatCurrency } from "@/shared/lib/utils";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 interface ProfileData {
   full_name?: string | null;
@@ -65,7 +66,7 @@ interface Order {
 }
 
 export default function Profile() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,13 +95,13 @@ export default function Profile() {
 
     setUser(session.user);
     await Promise.all([
-      fetchProfile(session.user.id),
+      fetchProfile(session.user.id, session.user.email),
       fetchOrders(session.user.id),
     ]);
     setLoading(false);
   };
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = async (userId: string, email?: string, attempt: number = 1) => {
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
@@ -108,7 +109,21 @@ export default function Profile() {
       .single();
 
     if (error && error.code === "PGRST116") {
-      setTimeout(() => fetchProfile(userId), 500);
+      if (attempt >= 3) {
+        console.error("Profile not found after 3 attempts");
+        toast.error("Could not load profile. Please refresh.");
+        return;
+      }
+      const { error: insertError } = await supabase
+        .from("profiles")
+        .insert({ id: userId, email: email || "" })
+        .select()
+        .single();
+      if (insertError) {
+        setTimeout(() => fetchProfile(userId, email, attempt + 1), 500);
+        return;
+      }
+      setTimeout(() => fetchProfile(userId, email, attempt + 1), 300);
     } else if (error) {
       console.error("Error fetching profile:", error);
       toast.error("Failed to load profile details");

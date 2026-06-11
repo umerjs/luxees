@@ -26,7 +26,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SearchInput } from "@/shared/ui/SearchInput";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { StarRating } from "@/shared/ui/StarRating";
 import {
   AlertDialog,
@@ -79,8 +79,7 @@ export default function AdminReviews() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
-  const [reviewToReject, setReviewToReject] = useState<string | null>(null);
-  const { toast } = useToast();
+  const [reviewToReject, setReviewToReject] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const { data: reviews, isLoading } = useQuery({
@@ -115,7 +114,7 @@ export default function AdminReviews() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
-      toast({ title: "Review approved" });
+      toast("Review approved");
     },
   });
 
@@ -135,7 +134,7 @@ export default function AdminReviews() {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
       setRejectDialogOpen(false);
       setRejectReason("");
-      toast({ title: "Review rejected" });
+      toast("Review rejected");
     },
   });
 
@@ -153,7 +152,7 @@ export default function AdminReviews() {
     },
     onSuccess: (_, { isFeatured }) => {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
-      toast({ title: isFeatured ? "Review featured" : "Review unfeatured" });
+      toast(isFeatured ? "Review featured" : "Review unfeatured");
     },
   });
 
@@ -166,7 +165,7 @@ export default function AdminReviews() {
     onSuccess: (_, ids) => {
       queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
       setSelectedIds([]);
-      toast({ title: `${ids.length} reviews approved` });
+      toast(`${ids.length} reviews approved`);
     },
   });
 
@@ -181,7 +180,7 @@ export default function AdminReviews() {
       setSelectedIds([]);
       setRejectDialogOpen(false);
       setRejectReason("");
-      toast({ title: `${ids.length} reviews rejected` });
+      toast(`${ids.length} reviews rejected`);
     },
   });
 

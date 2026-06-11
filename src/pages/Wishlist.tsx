@@ -5,7 +5,7 @@ import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
 import { supabase } from "@/shared/lib/supabase/client";
-import { useToast } from "@/shared/hooks/use-toast";
+import { toast } from "sonner";
 import { useCart } from "@/features/cart/hooks/useCart";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { useAuth } from "@/app/providers/AuthContext";
@@ -40,9 +40,14 @@ interface FavoriteWithProduct {
 
 export default function Wishlist() {
   const navigate = useNavigate();
-  const { toast } = useToast();
+
   const { addToCart } = useCart();
-  const { favorites, loading, removeFavorite } = useFavorites();
+  const {
+    favorites,
+    loading,
+    removeFavorite,
+    refetch: refetchFavorites,
+  } = useFavorites();
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [products, setProducts] = useState<Record<string, Product>>({});
   const [productsLoading, setProductsLoading] = useState(true);
@@ -69,6 +74,12 @@ export default function Wishlist() {
           .map((fav) => fav.product_id)
           .filter((id): id is string => id !== null);
 
+        if (productIds.length === 0) {
+          setProducts({});
+          setProductsLoading(false);
+          return;
+        }
+
         const { data, error } = await supabase
           .from("products")
           .select("id, name, price, image_url, category, stock")
@@ -86,10 +97,8 @@ export default function Wishlist() {
 
         setProducts(productsMap);
       } catch (error) {
-        toast({
-          title: "Error",
+        toast.error("Error", {
           description: "Failed to load product details",
-          variant: "destructive",
         });
       } finally {
         setProductsLoading(false);
@@ -97,7 +106,7 @@ export default function Wishlist() {
     };
 
     fetchProducts();
-  }, [favorites, toast]);
+  }, [favorites]);
 
   const handleMoveToCart = async (productId: string, productName: string) => {
     setActionLoading(`cart-${productId}`);
@@ -105,16 +114,13 @@ export default function Wishlist() {
       const success = await addToCart(productId, null, 1);
       if (success) {
         await removeFavorite(productId);
-        toast({
-          title: "Moved to cart",
+        toast("Moved to cart", {
           description: `${productName} has been added to your cart`,
         });
       }
     } catch (error) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to move item to cart",
-        variant: "destructive",
       });
     } finally {
       setActionLoading(null);
@@ -125,15 +131,12 @@ export default function Wishlist() {
     setActionLoading(`remove-${productId}`);
     try {
       await removeFavorite(productId);
-      toast({
-        title: "Removed",
+      toast("Removed", {
         description: "Item removed from wishlist",
       });
     } catch (error) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to remove item from wishlist",
-        variant: "destructive",
       });
     } finally {
       setActionLoading(null);
@@ -154,15 +157,15 @@ export default function Wishlist() {
 
       if (error) throw error;
 
-      toast({
-        title: "Wishlist cleared",
+      refetchFavorites();
+      setProducts({});
+
+      toast("Wishlist cleared", {
         description: "All items removed from your wishlist",
       });
     } catch (error) {
-      toast({
-        title: "Error",
+      toast.error("Error", {
         description: "Failed to clear wishlist",
-        variant: "destructive",
       });
     }
   };

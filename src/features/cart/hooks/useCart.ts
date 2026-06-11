@@ -1,3 +1,4 @@
+// DEPRECATED — use CartContext (`@/app/providers/CartContext`) for cart state
 import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -47,14 +48,12 @@ const clearGuestCart = (): void => {
   localStorage.removeItem(STORAGE_KEYS.GUEST_CART);
 };
 
-const activeCartChannels = new Map<string, { channel: RealtimeChannel; refCount: number }>();
-let cartChannelSeq = 0;
-
 export const useCart = () => {
   const queryClient = useQueryClient();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const userId = isAuthenticated && user ? user.id : null;
   const lastCartOp = useRef<Promise<void>>(Promise.resolve());
+  const cartChannelRef = useRef<RealtimeChannel | null>(null);
 
   const serializedCartOp = useCallback(
     async <T>(fn: () => Promise<T>): Promise<T> => {
@@ -166,19 +165,12 @@ export const useCart = () => {
     staleTime: 0,
   });
 
-  // Realtime subscription for auth user cart (ref-counted singleton per userId)
+  // Realtime subscription for auth user cart (per-instance, cleaned up on unmount)
   useEffect(() => {
     if (!userId) return;
 
-    const entry = activeCartChannels.get(userId);
-    if (entry) {
-      entry.refCount++;
-      return;
-    }
-
-    const channelName = `cart-changes-${userId}-${++cartChannelSeq}`;
     const channel = supabase
-      .channel(channelName)
+      .channel(`cart-changes-${userId}-${Date.now()}`)
       .on(
         "postgres_changes",
         {
@@ -193,15 +185,11 @@ export const useCart = () => {
       )
       .subscribe();
 
-    activeCartChannels.set(userId, { channel, refCount: 1 });
+    cartChannelRef.current = channel;
 
     return () => {
-      const cur = activeCartChannels.get(userId);
-      if (!cur) return;
-      cur.refCount--;
-      if (cur.refCount > 0) return;
-      supabase.removeChannel(cur.channel);
-      activeCartChannels.delete(userId);
+      supabase.removeChannel(channel);
+      cartChannelRef.current = null;
     };
   }, [userId, queryClient]);
 

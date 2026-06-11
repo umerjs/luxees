@@ -10,15 +10,27 @@ import React, {
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/shared/lib/supabase/client";
 import { logger } from "@/shared/lib/logger";
-import { invalidateAllQueries, clearQueryCache } from "@/shared/lib/queryClient";
+import {
+  invalidateAllQueries,
+  clearQueryCache,
+} from "@/shared/lib/queryClient";
 import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
 import {
   gateBlocks,
   parseGateStatus,
   type AuthGateStatus,
 } from "@/features/auth/lib/authGate";
+import { toast } from "sonner";
 
 export type UserRole = "admin" | "employee" | "customer" | null;
+
+const VALID_ROLES: ReadonlySet<string> = new Set([
+  "admin",
+  "employee",
+  "customer",
+]);
+
+const VISIBILITY_THROTTLE_MS = 5 * 60 * 1000;
 
 interface AuthState {
   user: User | null;
@@ -36,7 +48,7 @@ interface AuthContextType extends AuthState {
   refreshSession: () => Promise<void>;
   refreshRole: () => Promise<void>;
   refreshGate: () => Promise<void>;
-  isGateLoading: boolean; // Alias for Auth.tsx
+  isGateLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -56,18 +68,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const emailVerifyHandled = useRef(false);
   const hasInitialized = useRef(false);
   const resolvingToken = useRef<string | null>(null);
+  const lastVisibilityRefresh = useRef(0);
+  const mountedRef = useRef(true);
+  const initialSessionResolved = useRef(false);
 
   const fetchRole = async (userId: string): Promise<UserRole> => {
-    try {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .maybeSingle();
-      return (data?.role as UserRole) ?? "customer";
-    } catch {
-      return "customer";
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (error) {
+      logger.error("fetchRole: query failed", error);
+      toast.error("Could not verify account permissions. Please refresh.");
+      throw new Error(`Failed to fetch user role: ${error.message}`);
     }
+
+    const rawRole = data?.role;
+    if (rawRole && VALID_ROLES.has(rawRole)) {
+      return rawRole as UserRole;
+    }
+
+    if (rawRole) {
+      logger.warn(
+        `fetchRole: unrecognized role "${rawRole}" — falling back to "customer"`,
+      );
+    }
+
+    return "customer";
   };
 
   const resolveGate = async (
@@ -86,30 +115,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (errorMessage) throw new Error(errorMessage);
       return parseGateStatus(data?.gate);
     } catch (err) {
-      logger.warn("resolve-auth-gate failed", err);
-      return "email_verify"; // Fail closed on error
+      logger.error("resolve-auth-gate failed", err);
+      toast.error("Service temporarily unavailable. Please try again.");
+      return "error";
     }
   };
 
   const refreshRole = useCallback(async () => {
     if (!state.user) return;
-    const role = await fetchRole(state.user.id);
-    setState((prev) => ({
-      ...prev,
-      role,
-      isAdmin: role === "admin",
-      isEmployee: role === "employee" || role === "admin",
-    }));
+    try {
+      const role = await fetchRole(state.user.id);
+      setState((prev) => ({
+        ...prev,
+        role,
+        isAdmin: role === "admin",
+        isEmployee: role === "employee" || role === "admin",
+      }));
+    } catch {
+      // Error already toasted in fetchRole
+    }
   }, [state.user]);
 
   const refreshGate = useCallback(async () => {
     if (!state.session) return;
     setState((prev) => ({ ...prev, isLoading: true }));
-    const gateStatus = await resolveGate(state.session);
-    setState((prev) => ({ ...prev, gateStatus, isLoading: false }));
+    try {
+      const gateStatus = await resolveGate(state.session);
+      if (mountedRef.current) {
+        setState((prev) => ({ ...prev, gateStatus, isLoading: false }));
+      }
+    } catch {
+      if (mountedRef.current) {
+        setState((prev) => ({ ...prev, isLoading: false }));
+      }
+    }
   }, [state.session]);
 
-  const handleAuthState = useCallback(async function handleAuthState(currentSession: Session | null) {
+  const handleAuthState = useCallback(async function handleAuthState(
+    currentSession: Session | null,
+  ) {
     if (!currentSession?.user) {
       setState({
         user: null,
@@ -128,7 +172,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const token = currentSession.access_token;
     resolvingToken.current = token;
 
-    // Always keep isLoading=true until gate resolves so RouteGuard doesn't redirect early
     setState((prev) => ({
       ...prev,
       user: currentSession.user,
@@ -136,12 +179,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: true,
     }));
 
-    const [role, gateStatus] = await Promise.all([
-      fetchRole(currentSession.user.id),
-      resolveGate(currentSession),
-    ]);
+    let role: UserRole;
+    let gateStatus: AuthGateStatus;
 
-    // Handle side-effects for email_verify
+    try {
+      const controller = new AbortController();
+      const results = await Promise.all([
+        fetchRole(currentSession.user.id),
+        resolveGate(currentSession),
+      ]);
+      if (!mountedRef.current || controller.signal.aborted) return;
+      role = results[0];
+      gateStatus = results[1];
+    } catch {
+      if (!mountedRef.current) return;
+      role = "customer";
+      gateStatus = "error";
+    }
+
+    if (!mountedRef.current) return;
+
     if (gateStatus === "email_verify" && !emailVerifyHandled.current) {
       emailVerifyHandled.current = true;
       const email = currentSession.user.email;
@@ -149,11 +206,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sessionStorage.setItem("luxees:pending-verify-email", email);
         supabase.functions
           .invoke("send-email-verification", { body: { email } })
-          .catch((err) =>
-            logger.warn("send-email-verification failed", err),
-          );
+          .catch((err) => logger.warn("send-email-verification failed", err));
       }
-      await supabase.auth.signOut();
+      try {
+        await supabase.auth.signOut();
+      } catch (err) {
+        logger.error("signOut during email_verify failed", err);
+      } finally {
+        if (mountedRef.current) {
+          setState((prev) => ({
+            ...prev,
+            isLoading: false,
+          }));
+        }
+      }
       return;
     }
 
@@ -209,17 +275,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     if (hasInitialized.current) return;
     hasInitialized.current = true;
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      handleAuthState(session);
-    });
+    const pendingGetSession = supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!initialSessionResolved.current) {
+          initialSessionResolved.current = true;
+          handleAuthState(session);
+        }
+      });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, currentSession) => {
       logger.info(`Auth state change: ${event}`);
+
+      if (event === "INITIAL_SESSION") {
+        initialSessionResolved.current = true;
+        handleAuthState(currentSession);
+        return;
+      }
 
       if (event === "SIGNED_OUT") {
         clearQueryCache();
@@ -237,20 +315,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (event === "SIGNED_IN") {
         invalidateAllQueries();
         handleAuthState(currentSession);
-      } else if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
-        handleAuthState(currentSession);
-      } else if (event === "USER_UPDATED") {
+      } else if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
         handleAuthState(currentSession);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mountedRef.current = false;
+      subscription.unsubscribe();
+    };
   }, [handleAuthState]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        void refreshSession();
+        const now = Date.now();
+        if (now - lastVisibilityRefresh.current >= VISIBILITY_THROTTLE_MS) {
+          lastVisibilityRefresh.current = now;
+          void refreshSession();
+        }
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
