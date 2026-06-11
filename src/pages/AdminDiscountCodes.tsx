@@ -48,6 +48,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { logger } from "@/shared/lib/logger";
 import { motion } from "framer-motion";
+import { formatCurrency } from "@/shared/lib/utils";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 // Match the actual database schema
@@ -128,7 +129,8 @@ const AdminDiscountCodes = () => {
       const { data, error } = await supabase
         .from("discount_codes")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       const codes = (data || []) as DiscountCode[];
@@ -495,12 +497,12 @@ const AdminDiscountCodes = () => {
                           <Badge variant="outline" className="font-semibold">
                             {code.discount_type === "percentage"
                               ? `${code.discount_value}%`
-                              : `$${code.discount_value.toFixed(2)}`}
+                              : formatCurrency(code.discount_value)}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           {code.minimum_purchase
-                            ? `$${code.minimum_purchase.toFixed(2)}`
+                            ? formatCurrency(code.minimum_purchase)
                             : "None"}
                         </TableCell>
                         <TableCell>

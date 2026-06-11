@@ -79,7 +79,7 @@ const Search = () => {
 
         setSuggestions(combinedSuggestions);
       } catch (err) {
-        console.error("Autocomplete error:", err);
+        logger.error("Autocomplete error", err);
       } finally {
         setIsTyping(false);
       }
@@ -110,7 +110,8 @@ const Search = () => {
         .select("*")
         .or(
           `name.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%`,
-        );
+        )
+        .limit(100);
 
       if (error) throw error;
       if (products) {

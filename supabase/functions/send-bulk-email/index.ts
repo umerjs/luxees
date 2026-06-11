@@ -5,6 +5,9 @@ import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { renderSimpleEmail } from '../_shared/templates.ts';
 import { uuidSchema } from "../_shared/schemas.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("send-bulk-email");
 
 // Environment Variables
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -72,7 +75,7 @@ serve(async (req: Request) => {
     const body = await req.json();
     const validatedData = BulkEmailRequestSchema.parse(body);
 
-    console.log('Processing bulk email campaign:', validatedData.subject);
+    log.info('Processing bulk email campaign', { subject: validatedData.subject });
 
     // Fetch all subscribed newsletter subscribers
     const { data: subscribers, error: subscribersError } = await supabaseClient
@@ -81,7 +84,7 @@ serve(async (req: Request) => {
       .eq('subscribed', true);
 
     if (subscribersError) {
-      console.error('Error fetching subscribers:', subscribersError);
+      log.error('Error fetching subscribers', subscribersError);
       throw new Error('Failed to fetch subscribers');
     }
 
@@ -107,12 +110,12 @@ serve(async (req: Request) => {
       .single();
 
     if (campaignError) {
-      console.error('Error creating campaign:', campaignError);
+      log.error('Error creating campaign', campaignError);
     } else {
       campaignId = campaign.id;
     }
 
-    console.log(`Sending campaign to ${subscribers.length} subscribers`);
+    log.info(`Sending campaign to ${subscribers.length} subscribers`);
 
     // Fetch store name for sender
     const { data: storeSettings } = await supabaseClient
@@ -153,15 +156,15 @@ serve(async (req: Request) => {
         });
 
         if (emailResponse.error) {
-          console.error('Batch send error:', emailResponse.error);
+          log.error('Batch send error', emailResponse.error);
           errors.push(JSON.stringify(emailResponse.error));
           failedCount += batch.length;
         } else {
           sentCount += batch.length;
-          console.log(`Batch sent successfully to ${batch.length} recipients`);
+          log.info(`Batch sent successfully to ${batch.length} recipients`);
         }
       } catch (error) {
-        console.error('Error sending batch:', error);
+        log.error('Error sending batch', error);
         errors.push(error instanceof Error ? error.message : 'Unknown error');
         failedCount += batch.length;
       }
@@ -180,7 +183,7 @@ serve(async (req: Request) => {
         .eq('id', campaignId);
     }
 
-    console.log(`Campaign completed: ${sentCount}/${emailList.length} emails sent`);
+    log.info(`Campaign completed: ${sentCount}/${emailList.length} emails sent`);
 
     return new Response(
       JSON.stringify({
@@ -195,7 +198,7 @@ serve(async (req: Request) => {
     );
 
   } catch (error: unknown) {
-    console.error('Bulk email error:', error);
+    log.error('Bulk email error', error);
 
     // Update campaign as failed if it was created
     if (campaignId) {

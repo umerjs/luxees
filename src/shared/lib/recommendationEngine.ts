@@ -1,9 +1,3 @@
-/**
- * Smart product recommendation scoring engine.
- * Scores products based on category match, price similarity,
- * popularity, and user browsing history.
- */
-
 import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
 
 interface ScoringProduct {
@@ -51,7 +45,10 @@ function scoreProduct(
   let score = 0;
 
   // +5 same category as current product
-  if (context.currentProduct && candidate.category === context.currentProduct.category) {
+  if (
+    context.currentProduct &&
+    candidate.category === context.currentProduct.category
+  ) {
     score += WEIGHTS.SAME_CATEGORY;
   }
 
@@ -115,7 +112,9 @@ export interface RecentlyViewedItem {
   viewedAt: number;
 }
 
-export function addRecentlyViewedProduct(product: Omit<RecentlyViewedItem, "viewedAt">): void {
+export function addRecentlyViewedProduct(
+  product: Omit<RecentlyViewedItem, "viewedAt">,
+): void {
   const existing = getRecentlyViewedProducts();
   const filtered = existing.filter((p) => p.id !== product.id);
   const updated: RecentlyViewedItem[] = [

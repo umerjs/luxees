@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
-import { toTitleCase } from "@/shared/lib/utils";
+import { formatCurrency, toTitleCase } from "@/shared/lib/utils";
 
 interface ActiveFilterTagsProps {
   categories: string[];
@@ -53,8 +53,8 @@ export const ActiveFilterTags = ({
           variant="outline"
           className="flex items-center gap-1.5 rounded-full border-yellow-500 text-yellow-400 hover:bg-yellow-500/10 whitespace-nowrap"
         >
-          PKR {priceRange[0].toLocaleString()} -{" "}
-          {priceRange[1].toLocaleString()}
+          {formatCurrency(priceRange[0])} -{" "}
+          {formatCurrency(priceRange[1])}
           <button
             onClick={onRemovePriceRange}
             className="hover:text-yellow-300 transition-colors"

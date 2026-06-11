@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Zap, Gift, Percent, Clock, Sparkles, Tag } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 
 interface PromoBanner {
   id: string;
@@ -93,7 +94,7 @@ export const PromoBannerSlider = () => {
           setPromos(bannersData as PromoBanner[]);
         }
       } catch (error) {
-        console.error("Error fetching promo data:", error);
+        logger.error("Error fetching promo data", error);
       } finally {
         setLoading(false);
       }

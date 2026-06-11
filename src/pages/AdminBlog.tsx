@@ -222,7 +222,8 @@ const AdminBlog = () => {
       const { data, error } = await supabase
         .from("blog_posts")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
       return data || [];
@@ -324,9 +325,9 @@ const AdminBlog = () => {
         description: "The blog post has been removed.",
       });
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Error", {
-        description: error.message || "Failed to delete post",
+        description: error instanceof Error ? error.message : "Failed to delete post",
       });
     } finally {
       setDeleteDialogOpen(false);
@@ -370,9 +371,9 @@ const AdminBlog = () => {
       toast("Image uploaded", {
         description: "Featured image has been uploaded successfully.",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Upload failed", {
-        description: error.message || "Could not upload image",
+        description: error instanceof Error ? error.message : "Could not upload image",
       });
     } finally {
       setUploadingImage(false);
@@ -437,9 +438,9 @@ const AdminBlog = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
       setDialogOpen(false);
       setInitialFormValues(null);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Error", {
-        description: error.message || "Failed to save post",
+        description: error instanceof Error ? error.message : "Failed to save post",
       });
     }
   };

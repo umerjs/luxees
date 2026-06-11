@@ -2,6 +2,9 @@ import { serve } from "std/http/server.ts";
 import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
 import { renderEmail, getSenderInfo } from "../_shared/templates.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("send-welcome-email");
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 

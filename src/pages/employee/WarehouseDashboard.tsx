@@ -18,6 +18,7 @@ import { format } from "date-fns";
 import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 import { toast } from "sonner";
 import { useDebounce } from "@/shared/hooks/useDebounce";
+import { logger } from "@/shared/lib/logger";
 
 interface StockProduct {
   id: string;
@@ -54,7 +55,8 @@ const WarehouseDashboard = () => {
           .from("orders")
           .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
           .in("status", ["paid", "processing"])
-          .order("created_at", { ascending: true }),
+          .order("created_at", { ascending: true })
+          .limit(500),
         supabase
           .from("products")
           .select("*", { count: "exact", head: true })
@@ -74,7 +76,7 @@ const WarehouseDashboard = () => {
       setLowStockCount(lowStockRes.count || 0);
       setShippedToday(shippedRes.count || 0);
     } catch (error) {
-      console.error("Error fetching warehouse data:", getErrorMessage(error));
+      logger.error("Error fetching warehouse data", getErrorMessage(error));
       toast.error("Failed to load warehouse data");
     } finally {
       setLoading(false);
@@ -88,7 +90,8 @@ const WarehouseDashboard = () => {
           .from("orders")
           .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
           .in("status", ["paid", "processing"])
-          .order("created_at", { ascending: true }),
+          .order("created_at", { ascending: true })
+          .limit(500),
         supabase
           .from("orders")
           .select("*", { count: "exact", head: true })
@@ -100,7 +103,7 @@ const WarehouseDashboard = () => {
       setPendingOrders(ordersRes.data || []);
       setShippedToday(shippedRes.count || 0);
     } catch (error) {
-      console.error("Error refreshing orders:", getErrorMessage(error));
+      logger.error("Error refreshing orders", getErrorMessage(error));
     }
   }, []);
 
@@ -113,7 +116,7 @@ const WarehouseDashboard = () => {
       if (lowStockRes.error) throw lowStockRes.error;
       setLowStockCount(lowStockRes.count || 0);
     } catch (error) {
-      console.error("Error refreshing products:", getErrorMessage(error));
+      logger.error("Error refreshing products", getErrorMessage(error));
     }
   }, []);
 
@@ -173,6 +176,9 @@ const WarehouseDashboard = () => {
 
       if (orderError) throw orderError;
 
+      // Phase 7: deduct reserved stock on shipment
+      await supabase.rpc("ship_order_stock", { p_order_id: orderId });
+
       const { error: assignError } = await supabase
         .from("delivery_assignments")
         .insert({
@@ -180,7 +186,7 @@ const WarehouseDashboard = () => {
           assigned_at: new Date().toISOString(),
           status: "pending_pickup",
           delivery_user_id: "",
-        } as any);
+        });
 
       if (assignError) {
         await supabase

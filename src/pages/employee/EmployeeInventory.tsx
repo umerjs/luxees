@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
@@ -34,54 +35,47 @@ interface Product {
 }
 
 const EmployeeInventory = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "low" | "out">("all");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [newStock, setNewStock] = useState(0);
-  const [updating, setUpdating] = useState(false);
 
-  const fetchProducts = useCallback(async () => {
-    try {
+  const { data: products = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["employee", "inventory"],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
         .select("id, name, category, price, stock, image_url")
         .order("name");
 
       if (error) throw error;
-      setProducts(data || []);
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unknown error";
-      toast.error("Failed to load inventory: " + message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return (data || []) as Product[];
+    },
+  });
 
-  useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
-
-  const handleUpdateStock = async () => {
-    if (!editingProduct) return;
-    setUpdating(true);
-    try {
+  const updateStockMutation = useMutation({
+    mutationFn: async ({ id, stock }: { id: string; stock: number }) => {
       const { error } = await supabase
         .from("products")
-        .update({ stock: newStock })
-        .eq("id", editingProduct.id);
+        .update({ stock })
+        .eq("id", id);
 
       if (error) throw error;
-      toast.success(`Stock updated for ${editingProduct.name}`);
+    },
+    onSuccess: (_data, variables) => {
+      toast.success("Stock updated successfully");
       setEditingProduct(null);
-      fetchProducts();
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unknown error";
-      toast.error("Failed to update stock: " + message);
-    } finally {
-      setUpdating(false);
-    }
+      queryClient.invalidateQueries({ queryKey: ["employee", "inventory"] });
+    },
+    onError: (error: Error) => {
+      toast.error("Failed to update stock: " + error.message);
+    },
+  });
+
+  const handleUpdateStock = () => {
+    if (!editingProduct) return;
+    updateStockMutation.mutate({ id: editingProduct.id, stock: newStock });
   };
 
   const openStockEditor = (product: Product) => {
@@ -102,7 +96,16 @@ const EmployeeInventory = () => {
     return matchesSearch;
   });
 
-  if (loading) {
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center p-16 text-center">
+        <p className="text-destructive font-medium mb-4">Failed to load inventory</p>
+        <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+      </div>
+    );
+  }
+
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center p-16">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -267,8 +270,8 @@ const EmployeeInventory = () => {
             <Button variant="outline" onClick={() => setEditingProduct(null)}>
               Cancel
             </Button>
-            <Button onClick={handleUpdateStock} disabled={updating}>
-              {updating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            <Button onClick={handleUpdateStock} disabled={updateStockMutation.isPending}>
+              {updateStockMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Save
             </Button>
           </DialogFooter>

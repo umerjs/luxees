@@ -9,6 +9,7 @@ import { Badge } from "@/shared/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { FileText, Mail, Phone, Download, Eye, User } from "lucide-react";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -60,7 +61,8 @@ const AdminJobApplications = () => {
           *,
           job_posting:job_postings(title, department)
         `)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
       return (data || []) as unknown as JobApplication[];
@@ -102,8 +104,8 @@ const AdminJobApplications = () => {
       URL.revokeObjectURL(url);
 
       toast.success("Resume downloaded");
-    } catch (error: any) {
-      toast.error("Failed to download resume: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to download resume: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 
@@ -159,9 +161,9 @@ const AdminJobApplications = () => {
       setHireDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
-    } catch (error: any) {
-      console.error("Hiring error:", error);
-      toast.error("Failed to hire applicant: " + error.message);
+    } catch (error: unknown) {
+      logger.error("Hiring error", error);
+      toast.error("Failed to hire applicant: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setIsHiring(false);
     }

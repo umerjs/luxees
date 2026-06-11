@@ -1,46 +1,47 @@
-/**
- * Centralized validation schemas using Zod.
- * All input validation should use these schemas for consistency.
- */
+import { z } from "zod";
 
-import { z } from 'zod';
-
-// Common validation patterns
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PASSWORD_MIN_LENGTH = 8;
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+const PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
 
 // Primitive validators
-export const uuidSchema = z.string().regex(UUID_REGEX, { error: 'Invalid UUID format' });
-export const positiveIntSchema = z.number().int().positive({ error: 'Must be a positive integer' });
-export const emailSchema = z.email('Invalid email address').max(255);
+export const uuidSchema = z
+  .string()
+  .regex(UUID_REGEX, { error: "Invalid UUID format" });
+export const positiveIntSchema = z
+  .number()
+  .int()
+  .positive({ error: "Must be a positive integer" });
+export const emailSchema = z.string().email("Invalid email address").max(255);
 export const phoneSchema = z.string().min(10).max(20).optional();
 
 // Password validation with strength requirements
-export const passwordSchema = z.string()
-  .min(PASSWORD_MIN_LENGTH, { error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` })
-  .max(128, { error: 'Password too long' })
-  .refine(
-    (val) => /[a-z]/.test(val),
-    { error: 'Password must contain at least one lowercase letter' }
-  )
-  .refine(
-    (val) => /[A-Z]/.test(val),
-    { error: 'Password must contain at least one uppercase letter' }
-  )
-  .refine(
-    (val) => /\d/.test(val),
-    { error: 'Password must contain at least one number' }
-  )
-  .refine(
-    (val) => /[@$!%*?&#^()_+=\-[]{};:,.<>]/.test(val),
-    { error: 'Password must contain at least one special character' }
-  );
+export const passwordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, {
+    error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+  })
+  .max(128, { error: "Password too long" })
+  .refine((val) => /[a-z]/.test(val), {
+    error: "Password must contain at least one lowercase letter",
+  })
+  .refine((val) => /[A-Z]/.test(val), {
+    error: "Password must contain at least one uppercase letter",
+  })
+  .refine((val) => /\d/.test(val), {
+    error: "Password must contain at least one number",
+  })
+  .refine((val) => /[@$!%*?&#^()_+=\-[]{};:,.<>]/.test(val), {
+    error: "Password must contain at least one special character",
+  });
 
 // Simple password for login (no strength check)
-export const loginPasswordSchema = z.string()
-  .min(1, { error: 'Password is required' })
-  .max(128, { error: 'Password too long' });
+export const loginPasswordSchema = z
+  .string()
+  .min(1, { error: "Password is required" })
+  .max(128, { error: "Password too long" });
 
 // OTP verification code schema — 6 numeric digits, no whitespace
 export const otpSchema = z.object({
@@ -48,7 +49,9 @@ export const otpSchema = z.object({
     .string()
     .trim()
     .length(6, { message: "Verification code must contain exactly 6 digits." })
-    .regex(/^\d{6}$/, { message: "Verification code must contain exactly 6 digits." }),
+    .regex(/^\d{6}$/, {
+      message: "Verification code must contain exactly 6 digits.",
+    }),
 });
 
 export type OTPInput = z.infer<typeof otpSchema>;
@@ -57,8 +60,16 @@ export type OTPInput = z.infer<typeof otpSchema>;
 export const signUpSchema = z.object({
   email: emailSchema.trim().toLowerCase(),
   password: passwordSchema,
-  fullName: z.string().min(2, { error: 'Name must be at least 2 characters' }).max(100, { error: 'Name too long' }).trim(),
-  phone: z.string().min(10, { error: 'Phone number must be at least 10 characters' }).max(20, { error: 'Phone number too long' }).trim(),
+  fullName: z
+    .string()
+    .min(2, { error: "Name must be at least 2 characters" })
+    .max(100, { error: "Name too long" })
+    .trim(),
+  phone: z
+    .string()
+    .min(10, { error: "Phone number must be at least 10 characters" })
+    .max(20, { error: "Phone number too long" })
+    .trim(),
 });
 
 export const signInSchema = z.object({
@@ -79,25 +90,55 @@ export const adminSignInSchema = z.object({
 export const cartItemSchema = z.object({
   productId: uuidSchema,
   variantId: uuidSchema.nullable().optional(),
-  quantity: positiveIntSchema.max(99, { error: 'Maximum quantity is 99' }),
+  quantity: positiveIntSchema.max(99, { error: "Maximum quantity is 99" }),
 });
 
 export const addressSchema = z.object({
-  fullName: z.string().min(2, { error: 'Name too short' }).max(100, { error: 'Name too long' }),
-  addressLine1: z.string().min(5, { error: 'Address too short' }).max(200, { error: 'Address too long' }),
+  fullName: z
+    .string()
+    .min(2, { error: "Name too short" })
+    .max(100, { error: "Name too long" }),
+  addressLine1: z
+    .string()
+    .min(5, { error: "Address too short" })
+    .max(200, { error: "Address too long" }),
   addressLine2: z.string().max(200).optional().nullable(),
-  city: z.string().min(2, { error: 'City too short' }).max(100, { error: 'City too long' }),
-  state: z.string().min(2, { error: 'State too short' }).max(100, { error: 'State too long' }),
-  postalCode: z.string().min(3, { error: 'Postal code too short' }).max(20, { error: 'Postal code too long' }),
-  country: z.string().min(2, { error: 'Country too short' }).max(100, { error: 'Country too long' }),
+  city: z
+    .string()
+    .min(2, { error: "City too short" })
+    .max(100, { error: "City too long" }),
+  state: z
+    .string()
+    .min(2, { error: "State too short" })
+    .max(100, { error: "State too long" }),
+  postalCode: z
+    .string()
+    .min(3, { error: "Postal code too short" })
+    .max(20, { error: "Postal code too long" }),
+  country: z
+    .string()
+    .min(2, { error: "Country too short" })
+    .max(100, { error: "Country too long" }),
   phone: phoneSchema,
 });
 
 export const contactFormSchema = z.object({
-  name: z.string().min(2, { error: 'Name too short' }).max(100, { error: 'Name too long' }).trim(),
+  name: z
+    .string()
+    .min(2, { error: "Name too short" })
+    .max(100, { error: "Name too long" })
+    .trim(),
   email: emailSchema.trim(),
-  subject: z.string().min(5, { error: 'Subject too short' }).max(200, { error: 'Subject too long' }).trim(),
-  message: z.string().min(10, { error: 'Message too short' }).max(2000, { error: 'Message too long' }).trim(),
+  subject: z
+    .string()
+    .min(5, { error: "Subject too short" })
+    .max(200, { error: "Subject too long" })
+    .trim(),
+  message: z
+    .string()
+    .min(10, { error: "Message too short" })
+    .max(2000, { error: "Message too long" })
+    .trim(),
 });
 
 export const profileSchema = z.object({
@@ -114,8 +155,16 @@ export const profileSchema = z.object({
 
 export const reviewSchema = z.object({
   productId: uuidSchema,
-  rating: z.number().int().min(1, { error: 'Minimum rating is 1' }).max(5, { error: 'Maximum rating is 5' }),
-  reviewText: z.string().max(2000, { error: 'Review too long' }).optional().nullable(),
+  rating: z
+    .number()
+    .int()
+    .min(1, { error: "Minimum rating is 1" })
+    .max(5, { error: "Maximum rating is 5" }),
+  reviewText: z
+    .string()
+    .max(2000, { error: "Review too long" })
+    .optional()
+    .nullable(),
 });
 
 export const newsletterSchema = z.object({
@@ -123,11 +172,14 @@ export const newsletterSchema = z.object({
 });
 
 export const discountCodeSchema = z.object({
-  code: z.string()
-    .min(3, { error: 'Code too short' })
-    .max(50, { error: 'Code too long' })
-    .regex(/^[A-Za-z0-9_-]+$/, { error: 'Code can only contain letters, numbers, hyphens, and underscores' })
-    .transform(val => val.toUpperCase()),
+  code: z
+    .string()
+    .min(3, { error: "Code too short" })
+    .max(50, { error: "Code too long" })
+    .regex(/^[A-Za-z0-9_-]+$/, {
+      error: "Code can only contain letters, numbers, hyphens, and underscores",
+    })
+    .transform((val) => val.toUpperCase()),
 });
 
 // Type exports
@@ -143,7 +195,10 @@ export type SignInInput = z.infer<typeof signInSchema>;
 export type AdminSignInInput = z.infer<typeof adminSignInSchema>;
 
 // Validation helper
-export function validateInput<T>(schema: z.ZodSchema<T>, data: unknown): {
+export function validateInput<T>(
+  schema: z.ZodSchema<T>,
+  data: unknown,
+): {
   success: boolean;
   data?: T;
   errors?: string[];
@@ -154,6 +209,7 @@ export function validateInput<T>(schema: z.ZodSchema<T>, data: unknown): {
     return { success: true, data: result.data };
   }
 
-  const errors = result.error.issues.map(issue => issue.message);
+  const errors = result.error.issues.map((issue) => issue.message);
   return { success: false, errors };
 }
+export * from "./checkout";

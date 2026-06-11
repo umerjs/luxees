@@ -57,7 +57,8 @@ export default function AdminEmailTemplates() {
       const { data, error } = await supabase
         .from("email_templates")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(200);
       if (error) throw error;
       return data as EmailTemplate[];
     },

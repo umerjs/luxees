@@ -20,6 +20,8 @@ import { ReviewForm } from "@/features/products/components/ReviewForm";
 import { useOrderTracking } from "@/features/orders/hooks/useOrderTracking";
 import { OrderTrackingBadge } from "@/entities/order/ui/OrderTrackingBadge";
 import { RealtimeIndicator } from "@/app/components/RealtimeIndicator";
+import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 
 interface OrderItem {
   id: string;
@@ -51,6 +53,8 @@ const OrderHistory = () => {
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUserId(user?.id);
+    }).catch((err) => {
+      logger.error("Failed to get user", err);
     });
   }, []);
 
@@ -78,7 +82,8 @@ const OrderHistory = () => {
         `,
         )
         .eq("user_id", userId)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (queryError) throw queryError;
       return data as Order[];
@@ -307,7 +312,7 @@ const OrderHistory = () => {
 
                             <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto mt-2 sm:mt-0 pl-14 sm:pl-0">
                               <span className="font-bold text-sm">
-                                ${(item.price * item.quantity).toFixed(2)}
+                                {formatCurrency(item.price * item.quantity)}
                               </span>
                               {canReview(order.status) && (
                                 <Dialog
@@ -363,7 +368,7 @@ const OrderHistory = () => {
                             Total Amount
                           </p>
                           <p className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/80">
-                            ${order.total_amount.toFixed(2)}
+                            {formatCurrency(order.total_amount)}
                           </p>
                         </div>
                         <div className="flex gap-3 w-full sm:w-auto">

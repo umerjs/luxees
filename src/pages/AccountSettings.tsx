@@ -1,20 +1,42 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/shared/ui/card";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
 import { EmailTwoFactorSetup } from "@/features/auth/components/EmailTwoFactorSetup";
 import { NotificationPreferences } from "@/app/providers/NotificationPreferences";
 import {
-  Mail, Phone, ShieldCheck, Lock, Bell, Trash2, CheckCircle2, AlertCircle,
-  ArrowLeft, Settings, Eye, EyeOff, User, Loader2, ChevronRight, Shield, RefreshCw
+  Mail,
+  Phone,
+  ShieldCheck,
+  Lock,
+  Bell,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  ArrowLeft,
+  Settings,
+  Eye,
+  EyeOff,
+  User,
+  Loader2,
+  ChevronRight,
+  Shield,
+  RefreshCw,
 } from "lucide-react";
 import { PageLoader, Spinner } from "@/shared/ui/loading";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
@@ -22,10 +44,11 @@ import { Switch } from "@/shared/ui/switch";
 import { Tabs, TabsContent } from "@/shared/ui/tabs";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 
 const AccountSettings = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("identity");
 
@@ -47,7 +70,9 @@ const AccountSettings = () => {
   const [phoneResendCooldown, setPhoneResendCooldown] = useState(0);
 
   // Newsletter
-  const [isSubscribedToNewsletter, setIsSubscribedToNewsletter] = useState<boolean | null>(null);
+  const [isSubscribedToNewsletter, setIsSubscribedToNewsletter] = useState<
+    boolean | null
+  >(null);
   const [checkingSubscription, setCheckingSubscription] = useState(true);
 
   // Loading states
@@ -57,16 +82,23 @@ const AccountSettings = () => {
 
   useEffect(() => {
     const checkUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        navigate("/auth");
-      } else {
-        setUser(user);
-        setNewEmail(user.email || "");
-        setNewPhone(user.user_metadata?.phone || "");
-        await checkNewsletterStatus(user.email || "");
-        setLoading(false);
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) {
+          navigate("/auth");
+        } else {
+          setUser(user);
+          setNewEmail(user.email || "");
+          setNewPhone(user.user_metadata?.phone || "");
+          await checkNewsletterStatus(user.email || "");
+        }
+      } catch (err) {
+        logger.error("Failed to check user", err);
+        toast.error("Failed to load account settings. Please refresh.");
       }
+      setLoading(false);
     };
     checkUser();
   }, [navigate]);
@@ -74,14 +106,20 @@ const AccountSettings = () => {
   // Cooldown timers
   useEffect(() => {
     if (emailResendCooldown > 0) {
-      const timer = setTimeout(() => setEmailResendCooldown(prev => prev - 1), 1000);
+      const timer = setTimeout(
+        () => setEmailResendCooldown((prev) => prev - 1),
+        1000,
+      );
       return () => clearTimeout(timer);
     }
   }, [emailResendCooldown]);
 
   useEffect(() => {
     if (phoneResendCooldown > 0) {
-      const timer = setTimeout(() => setPhoneResendCooldown(prev => prev - 1), 1000);
+      const timer = setTimeout(
+        () => setPhoneResendCooldown((prev) => prev - 1),
+        1000,
+      );
       return () => clearTimeout(timer);
     }
   }, [phoneResendCooldown]);
@@ -111,17 +149,27 @@ const AccountSettings = () => {
 
   const handleEmailChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newEmail === user.email) {
+    if (newEmail === user!.email) {
       toast.info("This is already your current email address");
       return;
     }
     setSavingEmail(true);
     try {
-      const { data: rateLimitCheck } = await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: newEmail, otp_type: 'email_change', action: 'check' }
-      });
+      const { data: rateLimitCheck } = await supabase.functions.invoke(
+        "check-otp-rate-limit",
+        {
+          body: {
+            identifier: newEmail,
+            otp_type: "email_change",
+            action: "check",
+          },
+        },
+      );
       if (rateLimitCheck && !rateLimitCheck.allowed) {
-        toast.error(rateLimitCheck.message || "Too many attempts. Please try again later.");
+        toast.error(
+          rateLimitCheck.message ||
+            "Too many attempts. Please try again later.",
+        );
         setSavingEmail(false);
         return;
       }
@@ -129,15 +177,25 @@ const AccountSettings = () => {
       const { error } = await supabase.auth.updateUser({ email: newEmail });
       if (error) throw error;
 
-      await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: newEmail, otp_type: 'email_change', action: 'record' }
-      }).catch((err) => console.warn("Rate limit record failed", err));
+      await supabase.functions
+        .invoke("check-otp-rate-limit", {
+          body: {
+            identifier: newEmail,
+            otp_type: "email_change",
+            action: "record",
+          },
+        })
+        .catch((err) => logger.warn("Rate limit record failed", err));
 
       setPendingEmail(newEmail);
       setNeedsEmailVerification(true);
-      toast.success("A verification code has been dispatched to your new email");
-    } catch (error: any) {
-      toast.error(error.message);
+      toast.success(
+        "A verification code has been dispatched to your new email",
+      );
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update email",
+      );
     }
     setSavingEmail(false);
   };
@@ -152,22 +210,32 @@ const AccountSettings = () => {
       const { error } = await supabase.auth.verifyOtp({
         email: pendingEmail,
         token: emailOtp,
-        type: 'email_change',
+        type: "email_change",
       });
       if (error) throw error;
 
-      await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: newEmail, otp_type: 'email_change', action: 'reset' }
-      }).catch((err) => console.warn("Rate limit reset failed", err));
+      await supabase.functions
+        .invoke("check-otp-rate-limit", {
+          body: {
+            identifier: newEmail,
+            otp_type: "email_change",
+            action: "reset",
+          },
+        })
+        .catch((err) => logger.warn("Rate limit reset failed", err));
 
       toast.success("Identity verified: Your email has been updated");
       setNeedsEmailVerification(false);
       setEmailOtp("");
       setPendingEmail("");
-      const { data: { user: updatedUser } } = await supabase.auth.getUser();
+      const {
+        data: { user: updatedUser },
+      } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
-    } catch (error: any) {
-      toast.error("Invalid verification code. Please request a new one if needed.");
+    } catch (error: unknown) {
+      toast.error(
+        "Invalid verification code. Please request a new one if needed.",
+      );
     }
   };
 
@@ -175,11 +243,21 @@ const AccountSettings = () => {
     e.preventDefault();
     setSavingPhone(true);
     try {
-      const { data: rateLimitCheck } = await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: newPhone, otp_type: 'phone_change', action: 'check' }
-      });
+      const { data: rateLimitCheck } = await supabase.functions.invoke(
+        "check-otp-rate-limit",
+        {
+          body: {
+            identifier: newPhone,
+            otp_type: "phone_change",
+            action: "check",
+          },
+        },
+      );
       if (rateLimitCheck && !rateLimitCheck.allowed) {
-        toast.error(rateLimitCheck.message || "Security limit reached. Please try again later.");
+        toast.error(
+          rateLimitCheck.message ||
+            "Security limit reached. Please try again later.",
+        );
         setSavingPhone(false);
         return;
       }
@@ -187,15 +265,23 @@ const AccountSettings = () => {
       const { error } = await supabase.auth.updateUser({ phone: newPhone });
       if (error) throw error;
 
-      await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: newPhone, otp_type: 'phone_change', action: 'record' }
-      }).catch((err) => console.warn("Rate limit record failed", err));
+      await supabase.functions
+        .invoke("check-otp-rate-limit", {
+          body: {
+            identifier: newPhone,
+            otp_type: "phone_change",
+            action: "record",
+          },
+        })
+        .catch((err) => logger.warn("Rate limit record failed", err));
 
       setPendingPhone(newPhone);
       setNeedsPhoneVerification(true);
       toast.success("SMS verification code has been sent");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update phone",
+      );
     }
     setSavingPhone(false);
   };
@@ -210,29 +296,35 @@ const AccountSettings = () => {
       const { error } = await supabase.auth.verifyOtp({
         phone: pendingPhone,
         token: phoneOtp,
-        type: 'phone_change',
+        type: "phone_change",
       });
       if (error) throw error;
 
-      await supabase.functions.invoke('check-otp-rate-limit', {
-        body: { identifier: pendingPhone, otp_type: 'phone_change', action: 'reset' }
+      await supabase.functions.invoke("check-otp-rate-limit", {
+        body: {
+          identifier: pendingPhone,
+          otp_type: "phone_change",
+          action: "reset",
+        },
       });
 
       // Sync phone to profiles table
       const { error: profileError } = await supabase
         .from("profiles")
         .update({ phone: pendingPhone })
-        .eq("id", user.id);
+        .eq("id", user!.id);
 
-      if (profileError) console.error("Profile sync error:", profileError);
+      if (profileError) logger.error("Profile sync error", profileError);
 
       toast.success("Communication update: Phone number verified");
       setNeedsPhoneVerification(false);
       setPhoneOtp("");
       setPendingPhone("");
-      const { data: { user: updatedUser } } = await supabase.auth.getUser();
+      const {
+        data: { user: updatedUser },
+      } = await supabase.auth.getUser();
       if (updatedUser) setUser(updatedUser);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Verification failed. Please check the code and try again.");
     }
   };
@@ -240,24 +332,34 @@ const AccountSettings = () => {
   const handleResendEmailOtp = async () => {
     if (emailResendCooldown > 0) return;
     try {
-      const { error } = await supabase.auth.resend({ type: 'email_change', email: pendingEmail });
+      const { error } = await supabase.auth.resend({
+        type: "email_change",
+        email: pendingEmail,
+      });
       if (error) throw error;
       toast.success("A fresh verification code has been sent");
       setEmailResendCooldown(60);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to resend code",
+      );
     }
   };
 
   const handleResendPhoneOtp = async () => {
     if (phoneResendCooldown > 0) return;
     try {
-      const { error } = await supabase.auth.resend({ type: 'phone_change', phone: pendingPhone });
+      const { error } = await supabase.auth.resend({
+        type: "phone_change",
+        phone: pendingPhone,
+      });
       if (error) throw error;
       toast.success("A new SMS code has been dispatched");
       setPhoneResendCooldown(60);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to resend SMS",
+      );
     }
   };
 
@@ -265,18 +367,18 @@ const AccountSettings = () => {
     try {
       setCheckingSubscription(true);
       const { data, error } = await supabase
-        .from('newsletter_subscribers')
-        .select('subscribed')
-        .eq('email', email)
+        .from("newsletter_subscribers")
+        .select("subscribed")
+        .eq("email", email)
         .maybeSingle();
 
       if (error) {
-        console.error("Newsletter check error:", error);
+        logger.error("Newsletter check error", error);
         return;
       }
       setIsSubscribedToNewsletter(data?.subscribed ?? false);
     } catch (error) {
-      console.error("Newsletter catch error:", error);
+      logger.error("Newsletter catch error", error);
     } finally {
       setCheckingSubscription(false);
     }
@@ -284,13 +386,23 @@ const AccountSettings = () => {
 
   const handleNewsletterToggle = async (subscribe: boolean) => {
     try {
-      const fn = subscribe ? 'newsletter-subscribe' : 'newsletter-unsubscribe';
-      const { error } = await supabase.functions.invoke(fn, { body: { email: user.email } });
+      const fn = subscribe ? "newsletter-subscribe" : "newsletter-unsubscribe";
+      const { error } = await supabase.functions.invoke(fn, {
+        body: { email: user!.email },
+      });
       if (error) throw error;
       setIsSubscribedToNewsletter(subscribe);
-      toast.success(subscribe ? "Subscription activated! Welcome to Luxee news" : "You have been unsubscribed from our newsletter");
-    } catch (error: any) {
-      toast.error(error.message);
+      toast.success(
+        subscribe
+          ? "Subscription activated! Welcome to Luxee news"
+          : "You have been unsubscribed from our newsletter",
+      );
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to update subscription",
+      );
     }
   };
 
@@ -298,22 +410,33 @@ const AccountSettings = () => {
     const toastId = toast(
       <div className="flex flex-col gap-3">
         <p className="font-bold text-foreground">Confirm Account Deletion</p>
-        <p className="text-sm text-muted-foreground">This action is permanent and cannot be undone.</p>
+        <p className="text-sm text-muted-foreground">
+          This action is permanent and cannot be undone.
+        </p>
         <div className="flex gap-2">
           <Button
             variant="destructive"
             size="sm"
             onClick={() => {
               toast.dismiss(toastId);
-              toast.info("Please contact support@luxee.pk for manual account verification and deletion.");
+              toast.info(
+                "Please contact support@luxee.pk for manual account verification and deletion.",
+              );
             }}
           >
             Confirm Delete
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.dismiss(toastId)}>Cancel</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => toast.dismiss(toastId)}
+          >
+            Cancel
+          </Button>
         </div>
-      </div>
-      , { duration: 10000 });
+      </div>,
+      { duration: 10000 },
+    );
   };
 
   if (loading) return <PageLoader />;
@@ -327,41 +450,87 @@ const AccountSettings = () => {
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
         <main className="flex-grow container mx-auto px-4 py-16 flex items-center justify-center relative z-10">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="w-full max-w-md"
+          >
             <Card className="bg-slate-900/50 border border-slate-700/60 shadow-2xl rounded-2xl overflow-hidden">
               <CardHeader className="text-center pb-6 border-b border-slate-700/50">
                 <div className="w-16 h-16 bg-gradient-to-br from-primary to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
-                  {isEmail ? <Mail className="h-8 w-8 text-primary-foreground" /> : <Phone className="h-8 w-8 text-primary-foreground" />}
+                  {isEmail ? (
+                    <Mail className="h-8 w-8 text-primary-foreground" />
+                  ) : (
+                    <Phone className="h-8 w-8 text-primary-foreground" />
+                  )}
                 </div>
-                <CardTitle className="text-2xl font-display font-bold text-foreground">Verify {isEmail ? "Email" : "Phone"}</CardTitle>
+                <CardTitle className="text-2xl font-display font-bold text-foreground">
+                  Verify {isEmail ? "Email" : "Phone"}
+                </CardTitle>
                 <CardDescription className="text-sm mt-3 text-muted-foreground">
-                  Enter the code sent to <span className="font-semibold text-primary">{pendingVal}</span>
+                  Enter the code sent to{" "}
+                  <span className="font-semibold text-primary">
+                    {pendingVal}
+                  </span>
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-8 space-y-8 text-center">
-                <form onSubmit={isEmail ? handleVerifyEmail : handleVerifyPhone} className="space-y-8">
+                <form
+                  onSubmit={isEmail ? handleVerifyEmail : handleVerifyPhone}
+                  className="space-y-8"
+                >
                   <div className="flex justify-center">
-                    <InputOTP maxLength={6} value={isEmail ? emailOtp : phoneOtp} onChange={isEmail ? setEmailOtp : setPhoneOtp}>
+                    <InputOTP
+                      maxLength={6}
+                      value={isEmail ? emailOtp : phoneOtp}
+                      onChange={isEmail ? setEmailOtp : setPhoneOtp}
+                    >
                       <InputOTPGroup className="gap-2">
                         {[0, 1, 2, 3, 4, 5].map((i) => (
-                          <InputOTPSlot key={i} index={i} className="h-14 w-12 text-2xl font-display font-bold bg-slate-800/60 border-slate-700 text-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary" />
+                          <InputOTPSlot
+                            key={i}
+                            index={i}
+                            className="h-14 w-12 text-2xl font-display font-bold bg-slate-800/60 border-slate-700 text-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary"
+                          />
                         ))}
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <Button type="submit" className="h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all">
+                    <Button
+                      type="submit"
+                      className="h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all"
+                    >
                       <CheckCircle2 className="mr-2 h-5 w-5" />
                       Verify Code
                     </Button>
-                    <Button type="button" variant="ghost" onClick={() => isEmail ? setNeedsEmailVerification(false) : setNeedsPhoneVerification(false)} className="h-11 rounded-lg text-slate-400 font-semibold hover:text-foreground hover:bg-slate-800/50">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() =>
+                        isEmail
+                          ? setNeedsEmailVerification(false)
+                          : setNeedsPhoneVerification(false)
+                      }
+                      className="h-11 rounded-lg text-slate-400 font-semibold hover:text-foreground hover:bg-slate-800/50"
+                    >
                       <ArrowLeft className="mr-2 h-4 w-4" />
                       Back
                     </Button>
                   </div>
 
-                  <Button type="button" variant="ghost" onClick={isEmail ? handleResendEmailOtp : handleResendPhoneOtp} disabled={(isEmail ? emailResendCooldown : phoneResendCooldown) > 0} className="w-full text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary/10">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={
+                      isEmail ? handleResendEmailOtp : handleResendPhoneOtp
+                    }
+                    disabled={
+                      (isEmail ? emailResendCooldown : phoneResendCooldown) > 0
+                    }
+                    className="w-full text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary/10"
+                  >
                     {(isEmail ? emailResendCooldown : phoneResendCooldown) > 0
                       ? `Resend in ${isEmail ? emailResendCooldown : phoneResendCooldown}s`
                       : "Resend Code"}
@@ -372,6 +541,19 @@ const AccountSettings = () => {
           </motion.div>
         </main>
         <Footer />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navigation />
+        <main className="flex-grow container mx-auto px-4 py-12 relative z-10">
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        </main>
       </div>
     );
   }
@@ -389,8 +571,15 @@ const AccountSettings = () => {
       <main className="flex-grow container mx-auto px-4 py-12 relative z-10">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-            <Link to="/profile" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 font-medium text-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-12"
+          >
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 font-medium text-sm"
+            >
               <ArrowLeft className="h-4 w-4" />
               Return to Profile
             </Link>
@@ -399,8 +588,12 @@ const AccountSettings = () => {
                 <Settings className="h-7 w-7 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground">Account Control</h1>
-                <p className="text-muted-foreground mt-1 font-light">Manage your security and preferences</p>
+                <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground">
+                  Account Control
+                </h1>
+                <p className="text-muted-foreground mt-1 font-light">
+                  Manage your security and preferences
+                </p>
               </div>
             </div>
           </motion.div>
@@ -417,16 +610,24 @@ const AccountSettings = () => {
                       {user.email?.charAt(0).toUpperCase()}
                     </span>
                   </div>
-                  <p className="font-semibold text-foreground truncate">{user.email}</p>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Member since {new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                  <p className="font-semibold text-foreground truncate">
+                    {user.email}
                   </p>
-                  <Badge className={cn(
-                    "mt-4 inline-block",
-                    user.email_confirmed_at 
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" 
-                      : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                  )}>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Member since{" "}
+                    {new Date(user.created_at).toLocaleDateString("en-US", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                  <Badge
+                    className={cn(
+                      "mt-4 inline-block",
+                      user.email_confirmed_at
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                        : "bg-amber-500/20 text-amber-300 border border-amber-500/30",
+                    )}
+                  >
                     {user.email_confirmed_at ? "✓ Verified" : "⏳ Pending"}
                   </Badge>
                 </CardContent>
@@ -447,7 +648,7 @@ const AccountSettings = () => {
                         "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200",
                         activeTab === tab.id
                           ? "bg-primary/20 text-primary border border-primary/30 shadow-lg shadow-primary/10"
-                          : "text-muted-foreground hover:text-foreground hover:bg-slate-700/30 border border-transparent"
+                          : "text-muted-foreground hover:text-foreground hover:bg-slate-700/30 border border-transparent",
                       )}
                     >
                       <tab.icon className="h-4 w-4 flex-shrink-0" />
@@ -457,7 +658,7 @@ const AccountSettings = () => {
                 </nav>
               </Card>
             </aside>
-            
+
             {/* RIGHT MAIN CONTENT */}
             <div className="space-y-8">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -474,29 +675,66 @@ const AccountSettings = () => {
                                 <Mail className="h-5 w-5" />
                               </div>
                               <div className="min-w-0">
-                                <CardTitle className="text-lg font-display font-bold text-foreground">Email Address</CardTitle>
-                                <CardDescription className="text-xs text-muted-foreground mt-1">Your primary account identifier</CardDescription>
+                                <CardTitle className="text-lg font-display font-bold text-foreground">
+                                  Email Address
+                                </CardTitle>
+                                <CardDescription className="text-xs text-muted-foreground mt-1">
+                                  Your primary account identifier
+                                </CardDescription>
                               </div>
                             </div>
                             {user.email_confirmed_at ? (
-                              <span className="text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/30 flex-shrink-0">✓ Verified</span>
+                              <span className="text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/30 flex-shrink-0">
+                                ✓ Verified
+                              </span>
                             ) : (
-                              <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 px-3 py-1.5 rounded-full border border-amber-500/30 flex-shrink-0">⏳ Pending</span>
+                              <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 px-3 py-1.5 rounded-full border border-amber-500/30 flex-shrink-0">
+                                ⏳ Pending
+                              </span>
                             )}
                           </div>
                         </CardHeader>
                         <CardContent className="pt-6">
-                          <form onSubmit={handleEmailChange} className="space-y-5">
+                          <form
+                            onSubmit={handleEmailChange}
+                            className="space-y-5"
+                          >
                             <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
-                              <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Currently Active</Label>
-                              <p className="font-semibold text-foreground mt-2">{user.email}</p>
+                              <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">
+                                Currently Active
+                              </Label>
+                              <p className="font-semibold text-foreground mt-2">
+                                {user.email}
+                              </p>
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="newEmail" className="text-xs uppercase tracking-wider font-semibold text-slate-400">New Email Address</Label>
-                              <Input id="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="name@example.com" className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors" />
+                              <Label
+                                htmlFor="newEmail"
+                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                              >
+                                New Email Address
+                              </Label>
+                              <Input
+                                id="newEmail"
+                                value={newEmail}
+                                onChange={(e) => setNewEmail(e.target.value)}
+                                placeholder="name@example.com"
+                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                              />
                             </div>
-                            <Button type="submit" disabled={savingEmail || newEmail === user.email} className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                              {savingEmail ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Updating...</> : "Update Email"}
+                            <Button
+                              type="submit"
+                              disabled={savingEmail || newEmail === user.email}
+                              className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {savingEmail ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                  Updating...
+                                </>
+                              ) : (
+                                "Update Email"
+                              )}
                             </Button>
                           </form>
                         </CardContent>
@@ -510,23 +748,56 @@ const AccountSettings = () => {
                               <Phone className="h-5 w-5" />
                             </div>
                             <div>
-                              <CardTitle className="text-lg font-display font-bold text-foreground">Phone Number</CardTitle>
-                              <CardDescription className="text-xs text-muted-foreground mt-1">For SMS alerts & delivery updates</CardDescription>
+                              <CardTitle className="text-lg font-display font-bold text-foreground">
+                                Phone Number
+                              </CardTitle>
+                              <CardDescription className="text-xs text-muted-foreground mt-1">
+                                For SMS alerts & delivery updates
+                              </CardDescription>
                             </div>
                           </div>
                         </CardHeader>
                         <CardContent className="pt-6">
-                          <form onSubmit={handlePhoneChange} className="space-y-5">
+                          <form
+                            onSubmit={handlePhoneChange}
+                            className="space-y-5"
+                          >
                             <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
-                              <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Current Number</Label>
-                              <p className="font-semibold text-foreground mt-2">{user.user_metadata?.phone || "Not set"}</p>
+                              <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">
+                                Current Number
+                              </Label>
+                              <p className="font-semibold text-foreground mt-2">
+                                {user.user_metadata?.phone || "Not set"}
+                              </p>
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="newPhone" className="text-xs uppercase tracking-wider font-semibold text-slate-400">New Phone Number</Label>
-                              <Input id="newPhone" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="+1 (555) 000-0000" className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors" />
+                              <Label
+                                htmlFor="newPhone"
+                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                              >
+                                New Phone Number
+                              </Label>
+                              <Input
+                                id="newPhone"
+                                value={newPhone}
+                                onChange={(e) => setNewPhone(e.target.value)}
+                                placeholder="+1 (555) 000-0000"
+                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                              />
                             </div>
-                            <Button type="submit" disabled={savingPhone} className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                              {savingPhone ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Updating...</> : "Update Phone"}
+                            <Button
+                              type="submit"
+                              disabled={savingPhone}
+                              className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {savingPhone ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                  Updating...
+                                </>
+                              ) : (
+                                "Update Phone"
+                              )}
                             </Button>
                           </form>
                         </CardContent>
@@ -550,26 +821,82 @@ const AccountSettings = () => {
                               <Lock className="h-5 w-5" />
                             </div>
                             <div>
-                              <CardTitle className="text-lg font-display font-bold text-foreground">Change Password</CardTitle>
-                              <CardDescription className="text-xs text-muted-foreground mt-1">Update your account password</CardDescription>
+                              <CardTitle className="text-lg font-display font-bold text-foreground">
+                                Change Password
+                              </CardTitle>
+                              <CardDescription className="text-xs text-muted-foreground mt-1">
+                                Update your account password
+                              </CardDescription>
                             </div>
                           </div>
                         </CardHeader>
                         <CardContent className="pt-6">
-                          <form onSubmit={handlePasswordChange} className="space-y-5">
+                          <form
+                            onSubmit={handlePasswordChange}
+                            className="space-y-5"
+                          >
                             <div className="space-y-2 relative">
-                              <Label htmlFor="newPassword" className="text-xs uppercase tracking-wider font-semibold text-slate-400">New Password</Label>
-                              <Input id="newPassword" type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg pr-10 focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors" />
-                              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[40px] text-slate-400 hover:text-slate-300 transition-colors">
-                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              <Label
+                                htmlFor="newPassword"
+                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                              >
+                                New Password
+                              </Label>
+                              <Input
+                                id="newPassword"
+                                type={showPassword ? "text" : "password"}
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                                placeholder="••••••••"
+                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg pr-10 focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-[40px] text-slate-400 hover:text-slate-300 transition-colors"
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4" />
+                                ) : (
+                                  <Eye className="h-4 w-4" />
+                                )}
                               </button>
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="confirmPassword" className="text-xs uppercase tracking-wider font-semibold text-slate-400">Confirm Password</Label>
-                              <Input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors" />
+                              <Label
+                                htmlFor="confirmPassword"
+                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                              >
+                                Confirm Password
+                              </Label>
+                              <Input
+                                id="confirmPassword"
+                                type={showPassword ? "text" : "password"}
+                                value={confirmPassword}
+                                onChange={(e) =>
+                                  setConfirmPassword(e.target.value)
+                                }
+                                placeholder="••••••••"
+                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                              />
                             </div>
-                            <Button type="submit" disabled={savingPassword || !newPassword || !confirmPassword} className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-                              {savingPassword ? <><Loader2 className="h-4 w-4 animate-spin mr-2" />Updating...</> : "Change Password"}
+                            <Button
+                              type="submit"
+                              disabled={
+                                savingPassword ||
+                                !newPassword ||
+                                !confirmPassword
+                              }
+                              className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {savingPassword ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                  Updating...
+                                </>
+                              ) : (
+                                "Change Password"
+                              )}
                             </Button>
                           </form>
                         </CardContent>
@@ -593,8 +920,12 @@ const AccountSettings = () => {
                               <Bell className="h-5 w-5" />
                             </div>
                             <div>
-                              <CardTitle className="text-lg font-display font-bold text-foreground">Luxee Insiders</CardTitle>
-                              <CardDescription className="text-xs text-muted-foreground mt-1">Exclusive deals & new drops</CardDescription>
+                              <CardTitle className="text-lg font-display font-bold text-foreground">
+                                Luxee Insiders
+                              </CardTitle>
+                              <CardDescription className="text-xs text-muted-foreground mt-1">
+                                Exclusive deals & new drops
+                              </CardDescription>
                             </div>
                           </div>
                         </CardHeader>
@@ -602,14 +933,20 @@ const AccountSettings = () => {
                           {checkingSubscription ? (
                             <div className="flex items-center justify-center py-8 gap-3 text-muted-foreground">
                               <RefreshCw className="h-5 w-5 animate-spin" />
-                              <span className="font-semibold text-sm">Loading...</span>
+                              <span className="font-semibold text-sm">
+                                Loading...
+                              </span>
                             </div>
                           ) : (
                             <div className="space-y-6">
                               <div className="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border border-slate-700/50">
                                 <div className="flex-1">
-                                  <p className="font-semibold text-foreground text-sm">Newsletter Subscription</p>
-                                  <p className="text-xs text-muted-foreground mt-1">Get exclusive flash sales & collection drops</p>
+                                  <p className="font-semibold text-foreground text-sm">
+                                    Newsletter Subscription
+                                  </p>
+                                  <p className="text-xs text-muted-foreground mt-1">
+                                    Get exclusive flash sales & collection drops
+                                  </p>
                                 </div>
                                 <Switch
                                   checked={isSubscribedToNewsletter || false}
@@ -635,11 +972,20 @@ const AccountSettings = () => {
                         <AlertCircle className="h-6 w-6" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-display font-bold text-destructive">Delete Account</h3>
-                        <p className="text-destructive/80 text-sm mt-2 max-w-md font-medium">Once initiated, your account and all associated data will be permanently deleted with no recovery option.</p>
+                        <h3 className="text-lg font-display font-bold text-destructive">
+                          Delete Account
+                        </h3>
+                        <p className="text-destructive/80 text-sm mt-2 max-w-md font-medium">
+                          Once initiated, your account and all associated data
+                          will be permanently deleted with no recovery option.
+                        </p>
                       </div>
                     </div>
-                    <Button variant="destructive" onClick={handleDeleteAccount} className="h-11 px-6 bg-destructive/80 hover:bg-destructive text-destructive-foreground font-bold rounded-lg shadow-lg shadow-destructive/20 transition-all active:scale-95 flex-shrink-0">
+                    <Button
+                      variant="destructive"
+                      onClick={handleDeleteAccount}
+                      className="h-11 px-6 bg-destructive/80 hover:bg-destructive text-destructive-foreground font-bold rounded-lg shadow-lg shadow-destructive/20 transition-all active:scale-95 flex-shrink-0"
+                    >
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete Account
                     </Button>

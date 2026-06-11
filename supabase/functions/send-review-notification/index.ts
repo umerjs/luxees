@@ -1,6 +1,9 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("send-review-notification");
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -146,7 +149,7 @@ serve(async (req: Request) => {
       });
 
       if (!emailResponse.ok) {
-        console.error("Failed to send email:", await emailResponse.text());
+        log.error("Failed to send email", await emailResponse.text());
       }
     }
 
@@ -154,7 +157,7 @@ serve(async (req: Request) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    console.error("Error:", error);
+    log.error("Error", error);
     const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
     return new Response(JSON.stringify({ error: errorMessage }), {
       status: 500,

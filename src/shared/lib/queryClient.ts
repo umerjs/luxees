@@ -9,10 +9,11 @@ export const queryClient = new QueryClient({
       staleTime: 60_000,
       gcTime: 1000 * 60 * 60,
       retry: (failureCount, error) => {
-        const msg = error instanceof Error ? error.message : ''
-        if (error instanceof Error && error.name === "AbortError") return false
-        if (msg.includes('JWT') || msg.includes('401') || msg.includes('403')) return false
-        return failureCount < 2
+        const msg = error instanceof Error ? error.message : "";
+        if (error instanceof Error && error.name === "AbortError") return false;
+        if (msg.includes("JWT") || msg.includes("401") || msg.includes("403"))
+          return false;
+        return failureCount < 2;
       },
       refetchOnWindowFocus: false,
       refetchOnMount: "always",
@@ -23,8 +24,8 @@ export const queryClient = new QueryClient({
       retry: false,
       networkMode: "online",
       onError: (error) => {
-        logger.error("Mutation error", error)
-        toast.error(getErrorMessage(error))
+        logger.error("Mutation error", error);
+        toast.error(getErrorMessage(error));
       },
     },
   },

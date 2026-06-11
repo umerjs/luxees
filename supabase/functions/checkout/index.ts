@@ -8,6 +8,9 @@ import {
 } from "../_shared/rateLimit.ts";
 import { withValidation } from "../_shared/withValidation.ts";
 import { uuidSchema } from "../_shared/schemas.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("checkout");
 
 // Validation schemas
 const CheckoutItemSchema = z.object({
@@ -155,7 +158,7 @@ const handler = async (
       RATE_LIMITS.CHECKOUT,
     );
     if (!rateLimitResult.allowed) {
-      console.log("[CHECKOUT] Rate limit exceeded");
+      log.info("Rate limit exceeded");
       return rateLimitExceededResponse(
         rateLimitResult,
         corsObj,
@@ -266,7 +269,7 @@ const handler = async (
       // Fetch actual product data from database
       const { data: product, error: productError } = await supabaseService
         .from("products")
-        .select("name, price, stock")
+        .select("name, price, stock, reserved")
         .eq("id", item.product_id)
         .single();
 
@@ -288,7 +291,7 @@ const handler = async (
       if (item.variant_id) {
         const { data: variant } = await supabaseService
           .from("product_variants")
-          .select("price_adjustment, size, color")
+          .select("price_adjustment, size, color, stock, reserved")
           .eq("id", item.variant_id)
           .single();
 
@@ -297,6 +300,30 @@ const handler = async (
           variantSize = variant.size;
           variantColor = variant.color;
         }
+
+        // Verify variant stock availability (accounting for reserved stock)
+        const availableStock = (variant?.stock ?? product.stock) - (variant?.reserved ?? product.reserved ?? 0);
+        if (availableStock < item.quantity) {
+          return new Response(
+            JSON.stringify({ error: `Insufficient stock for ${product.name}` }),
+            {
+              status: 400,
+              headers: { ...corsObj, "Content-Type": "application/json" },
+            },
+          );
+        }
+      } else {
+        // Verify product stock availability (for non-variant items)
+        const availableStock = (product.stock ?? 0) - (product.reserved ?? 0);
+        if (availableStock < item.quantity) {
+          return new Response(
+            JSON.stringify({ error: `Insufficient stock for ${product.name}` }),
+            {
+              status: 400,
+              headers: { ...corsObj, "Content-Type": "application/json" },
+            },
+          );
+        }
       }
 
       if (Math.abs(item.price - expectedPrice) > 0.01) {
@@ -304,17 +331,6 @@ const handler = async (
           JSON.stringify({
             error: "Price mismatch detected. Please refresh and try again.",
           }),
-          {
-            status: 400,
-            headers: { ...corsObj, "Content-Type": "application/json" },
-          },
-        );
-      }
-
-      // Verify stock availability
-      if (product.stock < item.quantity) {
-        return new Response(
-          JSON.stringify({ error: `Insufficient stock for ${product.name}` }),
           {
             status: 400,
             headers: { ...corsObj, "Content-Type": "application/json" },
@@ -399,6 +415,41 @@ const handler = async (
       );
     }
 
+    // Reserve stock atomically before creating the order
+    // Phase 7: reserve instead of deduct — prevents overselling and enables cancel/refund restoration
+    for (const item of validatedItems) {
+      let reserved = false;
+      if (item.variant_id) {
+        const { data: reserveResult } = await supabaseService.rpc(
+          "reserve_variant_stock_safe",
+          {
+            p_variant_id: item.variant_id,
+            p_quantity: item.quantity,
+          },
+        );
+        reserved = reserveResult === true;
+      } else {
+        const { data: reserveResult } = await supabaseService.rpc(
+          "reserve_product_stock_safe",
+          {
+            p_product_id: item.product_id,
+            p_quantity: item.quantity,
+          },
+        );
+        reserved = reserveResult === true;
+      }
+
+      if (!reserved) {
+        return new Response(
+          JSON.stringify({ error: "Insufficient stock to complete order" }),
+          {
+            status: 409,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          },
+        );
+      }
+    }
+
     // Create order in database
     const { data: orderData, error: orderError } = await supabaseService
       .from("orders")
@@ -427,7 +478,7 @@ const handler = async (
       .single();
 
     if (orderError) {
-      console.error("Order creation error:", orderError);
+      log.error("Order creation error", orderError);
       throw new Error("Unable to create order");
     }
 
@@ -447,23 +498,8 @@ const handler = async (
       .insert(orderItems);
 
     if (itemsError) {
-      console.error("Order items error:", itemsError);
+      log.error("Order items error", itemsError);
       throw new Error("Unable to create order items");
-    }
-
-    // Update stock atomically
-    for (const item of validatedItems) {
-      if (item.variant_id) {
-        await supabaseService.rpc("increment_variant_stock", {
-          p_variant_id: item.variant_id,
-          p_quantity_change: -item.quantity,
-        });
-      } else {
-        await supabaseService.rpc("increment_product_stock", {
-          p_product_id: item.product_id,
-          p_quantity_change: -item.quantity,
-        });
-      }
     }
 
     // Clear cart only for authenticated checkouts.
@@ -527,7 +563,7 @@ const handler = async (
     );
   } catch (error: any) {
     const errorId = crypto.randomUUID();
-    console.error("Checkout error:", error);
+    log.error("Checkout error", error);
 
     return new Response(
       JSON.stringify({

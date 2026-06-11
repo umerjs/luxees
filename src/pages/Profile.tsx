@@ -38,6 +38,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { format } from "date-fns";
 import { useAuth } from "@/app/providers/AuthContext";
 import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 interface ProfileData {
@@ -84,20 +85,25 @@ export default function Profile() {
   }, []);
 
   const checkAuth = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
-    if (!session) {
-      navigate("/auth");
-      return;
+      if (!session) {
+        navigate("/auth");
+        return;
+      }
+
+      setUser(session.user);
+      await Promise.all([
+        fetchProfile(session.user.id, session.user.email),
+        fetchOrders(session.user.id),
+      ]);
+    } catch (err) {
+      logger.error("Failed to load profile", err);
+      toast.error("Failed to load profile. Please refresh.");
     }
-
-    setUser(session.user);
-    await Promise.all([
-      fetchProfile(session.user.id, session.user.email),
-      fetchOrders(session.user.id),
-    ]);
     setLoading(false);
   };
 
@@ -110,7 +116,7 @@ export default function Profile() {
 
     if (error && error.code === "PGRST116") {
       if (attempt >= 3) {
-        console.error("Profile not found after 3 attempts");
+        logger.error("Profile not found after 3 attempts");
         toast.error("Could not load profile. Please refresh.");
         return;
       }
@@ -125,7 +131,7 @@ export default function Profile() {
       }
       setTimeout(() => fetchProfile(userId, email, attempt + 1), 300);
     } else if (error) {
-      console.error("Error fetching profile:", error);
+      logger.error("Error fetching profile", error);
       toast.error("Failed to load profile details");
     } else {
       setProfile(data);
@@ -151,10 +157,11 @@ export default function Profile() {
       `,
       )
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(50);
 
     if (error) {
-      console.error("Error fetching orders:", error);
+      logger.error("Error fetching orders", error);
     } else {
       setOrders(data || []);
     }
@@ -243,9 +250,9 @@ export default function Profile() {
       toast.success("Profile updated successfully");
       setEditingSection(null);
       return true;
-    } catch (error: any) {
-      console.error("Error updating profile:", error);
-      toast.error(error.message || "Failed to save changes");
+    } catch (error: unknown) {
+      logger.error("Error updating profile", error);
+      toast.error(error instanceof Error ? error.message : "Failed to save changes");
       return false;
     } finally {
       setSaving(false);
@@ -267,10 +274,10 @@ export default function Profile() {
     await updateProfile({
       address_line1: formData.get("address_line1") as string,
       address_line2: formData.get("address_line2") as string,
-      city: formData.get("city") as string,
-      state: formData.get("state") as string,
+      city: "Karachi",
+      state: "Sindh",
       postal_code: formData.get("postal_code") as string,
-      country: (formData.get("country") as string) || "Pakistan",
+      country: "Pakistan",
     });
   };
 
@@ -796,14 +803,9 @@ export default function Profile() {
                             >
                               City
                             </Label>
-                            <Input
-                              id="city"
-                              name="city"
-                              defaultValue={profile?.city || ""}
-                              placeholder="Lahore"
-                              required
-                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
-                            />
+                            <div className="h-12 flex items-center px-4 bg-muted border border-border rounded-xl font-semibold text-foreground">
+                              Karachi
+                            </div>
                           </div>
                           <div className="space-y-2">
                             <Label
@@ -812,14 +814,9 @@ export default function Profile() {
                             >
                               State / Province
                             </Label>
-                            <Input
-                              id="state"
-                              name="state"
-                              defaultValue={profile?.state || ""}
-                              placeholder="Punjab"
-                              required
-                              className="h-12 bg-muted border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
-                            />
+                            <div className="h-12 flex items-center px-4 bg-muted border border-border rounded-xl font-semibold text-foreground">
+                              Sindh
+                            </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4 md:col-span-2">
                             <div className="space-y-2">
@@ -844,13 +841,9 @@ export default function Profile() {
                               >
                                 Country
                               </Label>
-                              <Input
-                                id="country"
-                                name="country"
-                                defaultValue={profile?.country || "Pakistan"}
-                                disabled
-                                className="h-12 bg-muted border-border rounded-xl font-bold text-muted-foreground"
-                              />
+                              <div className="h-12 flex items-center px-4 bg-muted border border-border rounded-xl font-semibold text-foreground">
+                                Pakistan
+                              </div>
                             </div>
                           </div>
                         </div>

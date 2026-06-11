@@ -1476,6 +1476,8 @@ export type Database = {
           full_name: string | null;
           id: string;
           last_email_verified_at: string | null;
+          last_known_lat: number | null;
+          last_known_lng: number | null;
           phone: string | null;
           postal_code: string | null;
           skip_onboarding: boolean | null;
@@ -1492,6 +1494,8 @@ export type Database = {
           full_name?: string | null;
           id: string;
           last_email_verified_at?: string | null;
+          last_known_lat?: number | null;
+          last_known_lng?: number | null;
           phone?: string | null;
           postal_code?: string | null;
           skip_onboarding?: boolean | null;
@@ -1508,6 +1512,8 @@ export type Database = {
           full_name?: string | null;
           id?: string;
           last_email_verified_at?: string | null;
+          last_known_lat?: number | null;
+          last_known_lng?: number | null;
           phone?: string | null;
           postal_code?: string | null;
           skip_onboarding?: boolean | null;
@@ -2059,6 +2065,28 @@ export type Database = {
           total_amount: number;
           tracking_number: string;
           updated_at: string;
+        }[];
+      };
+      reserve_product_stock_safe: {
+        Args: { p_product_id: string; p_quantity: number };
+        Returns: boolean;
+      };
+      reserve_variant_stock_safe: {
+        Args: { p_variant_id: string; p_quantity: number };
+        Returns: boolean;
+      };
+      ship_order_stock: {
+        Args: { p_order_id: string };
+        Returns: {
+          success: boolean;
+          error_message: string;
+        }[];
+      };
+      cancel_order_stock: {
+        Args: { p_order_id: string };
+        Returns: {
+          success: boolean;
+          error_message: string;
         }[];
       };
     };

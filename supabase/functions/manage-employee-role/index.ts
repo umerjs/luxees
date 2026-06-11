@@ -1,5 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("manage-employee-role");
 
 Deno.serve(async (req: Request) => {
     const origin = req.headers.get('origin');
@@ -148,7 +151,7 @@ Deno.serve(async (req: Request) => {
         );
 
     } catch (error: any) {
-        console.error('Error in manage-employee-role:', error);
+        log.error('Error in manage-employee-role', error);
         const origin = req.headers.get('origin');
         const corsHeaders = getCorsHeaders(origin);
         return new Response(

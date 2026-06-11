@@ -3,6 +3,9 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withValidation } from "../_shared/withValidation.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("admin-products");
 
 const PRODUCT_IMAGES_BUCKET = "product-images";
 
@@ -139,7 +142,7 @@ async function deleteStorageFiles(supabase: SupabaseClient, paths: string[]) {
     .from(PRODUCT_IMAGES_BUCKET)
     .remove(paths);
   if (error) {
-    console.error("Failed to delete storage files:", error.message);
+    log.error("Failed to delete storage files", error);
   }
 }
 

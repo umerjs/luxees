@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/shared/ui/badge";
 import { Switch } from "@/shared/ui/switch";
 import { supabase } from "@/shared/lib/supabase/client";
+import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import { toast } from "sonner";
 import { Truck, Plus, Trash2, Edit, Package } from "lucide-react";
 
@@ -48,7 +50,7 @@ export function ShippingSettings() {
       if (error) throw error;
       setMethods(data || []);
     } catch (error) {
-      console.error("Error fetching shipping methods:", error);
+      logger.error("Error fetching shipping methods", error);
       toast.error("Failed to load shipping methods");
     } finally {
       setLoading(false);
@@ -95,7 +97,7 @@ export function ShippingSettings() {
       fetchMethods();
       setEditingMethod({ name: "", description: "", base_cost: 0, estimated_days_min: 3, estimated_days_max: 7, active: true });
     } catch (error) {
-      console.error("Error saving shipping method:", error);
+      logger.error("Error saving shipping method", error);
       toast.error("Failed to save shipping method");
     }
   };
@@ -228,7 +230,7 @@ export function ShippingSettings() {
                   <div className="flex items-center gap-2">
                     <h4 className="font-semibold text-sm">{method.name}</h4>
                     <Badge variant={method.active ? "default" : "secondary"}>
-                      PKR {method.base_cost.toLocaleString()}
+                      {formatCurrency(method.base_cost)}
                     </Badge>
                     {!method.active && (
                       <Badge variant="outline" className="text-xs">Disabled</Badge>

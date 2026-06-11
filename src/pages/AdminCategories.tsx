@@ -35,7 +35,8 @@ const AdminCategories = () => {
       const { data, error } = await supabase
         .from("categories")
         .select("*")
-        .order("name", { ascending: true });
+        .order("name", { ascending: true })
+        .limit(200);
       if (error) throw error;
       return (data || []) as Category[];
     },

@@ -184,7 +184,8 @@ const DeliveryDashboard = () => {
           profiles:user_id (full_name, phone)`
         )
         .in("id", orderIds)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
 

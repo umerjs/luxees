@@ -103,9 +103,9 @@ export const useReturns = () => {
 
             toast.success("Return request submitted successfully!");
             return true;
-        } catch (error: any) {
-            console.error("Error submitting return:", error);
-            toast.error(error.message || "Failed to submit return request");
+    } catch (error: unknown) {
+      console.error("Error submitting return:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to submit return request");
             return false;
         } finally {
             setLoading(false);

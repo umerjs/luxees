@@ -278,21 +278,21 @@ async function handleCheckoutCompleted(
 
   await supabase.from("order_items").insert(orderItems);
 
-  // Update stock atomically
-  // Security: MED-008 fix — Use safe decrement functions to prevent negative stock (TOCTOU race condition)
+  // Reserve stock atomically
+  // Phase 7: reserve instead of deduct — enables cancel/refund stock restoration
   for (const item of cartItems as any[]) {
     const variantId = item.variant?.id;
     const productId = item.product?.id;
 
     if (variantId) {
-      await supabase.rpc("decrement_variant_stock_safe", {
+      await supabase.rpc("reserve_variant_stock_safe", {
         p_variant_id: variantId,
-        p_quantity_change: item.quantity,
+        p_quantity: item.quantity,
       });
     } else if (productId) {
-      await supabase.rpc("decrement_product_stock_safe", {
+      await supabase.rpc("reserve_product_stock_safe", {
         p_product_id: productId,
-        p_quantity_change: item.quantity,
+        p_quantity: item.quantity,
       });
     }
   }

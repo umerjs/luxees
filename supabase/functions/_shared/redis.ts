@@ -1,4 +1,7 @@
 import { Redis } from "@upstash/redis";
+import { createLogger } from "./logger.ts";
+
+const log = createLogger("redis");
 
 let redis: Redis | null = null;
 
@@ -7,7 +10,7 @@ export const getRedis = (): Redis | null => {
   const token = Deno.env.get("UPSTASH_REDIS_REST_TOKEN");
 
   if (!url || !token) {
-    console.warn("Redis credentials not configured, caching disabled");
+    log.warn("Redis credentials not configured, caching disabled");
     return null;
   }
 
@@ -37,12 +40,12 @@ export const withCache = async <T>(
     // Try to get from cache
     const cached = await redis.get<T>(key);
     if (cached) {
-      console.log(`Cache hit for key: ${key}`);
+      log.debug(`Cache hit for key: ${key}`);
       return cached;
     }
 
     // Cache miss, fetch fresh data
-    console.log(`Cache miss for key: ${key}`);
+    log.debug(`Cache miss for key: ${key}`);
     const data = await fetcher();
 
     // Store in cache
@@ -50,7 +53,7 @@ export const withCache = async <T>(
 
     return data;
   } catch (error) {
-    console.error("Redis error, falling back to direct fetch:", error);
+    log.error("Redis error, falling back to direct fetch", error);
     return await fetcher();
   }
 };
@@ -63,9 +66,9 @@ export const invalidateCache = async (pattern: string): Promise<void> => {
     const keys = await redis.keys(pattern);
     if (keys.length > 0) {
       await redis.del(...keys);
-      console.log(`Invalidated ${keys.length} cache keys matching: ${pattern}`);
+      log.info(`Invalidated ${keys.length} cache keys matching: ${pattern}`);
     }
   } catch (error) {
-    console.error("Error invalidating cache:", error);
+    log.error("Error invalidating cache", error);
   }
 };

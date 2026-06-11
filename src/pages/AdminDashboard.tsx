@@ -368,13 +368,31 @@ const AdminDashboard = () => {
   );
 };
 
-const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: any) => (
+const colorVariants: Record<string, { bg: string; iconBg: string; icon: string; darkIcon: string }> = {
+  amber: { bg: "bg-amber-500/5", iconBg: "bg-amber-500/10", icon: "text-amber-600", darkIcon: "dark:text-amber-400" },
+  orange: { bg: "bg-orange-500/5", iconBg: "bg-orange-500/10", icon: "text-orange-600", darkIcon: "dark:text-orange-400" },
+  emerald: { bg: "bg-emerald-500/5", iconBg: "bg-emerald-500/10", icon: "text-emerald-600", darkIcon: "dark:text-emerald-400" },
+  slate: { bg: "bg-slate-500/5", iconBg: "bg-slate-500/10", icon: "text-slate-600", darkIcon: "dark:text-slate-400" },
+};
+
+interface StatCardProps {
+  title: string;
+  value: string;
+  icon: React.ElementType;
+  trend: string;
+  trendUp: boolean;
+  color: keyof typeof colorVariants;
+}
+
+const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: StatCardProps) => {
+  const v = colorVariants[color] || colorVariants.amber;
+  return (
   <Card className="border-none bg-background shadow-xl shadow-sm dark:shadow-none overflow-hidden rounded-[2.5rem] group hover:scale-[1.02] transition-all duration-300">
     <CardContent className="p-8 relative">
-      <div className={`absolute -right-4 -top-4 w-24 h-24 bg-${color}-500/5 rounded-full group-hover:scale-150 transition-transform duration-700`} />
+      <div className={`absolute -right-4 -top-4 w-24 h-24 ${v.bg} rounded-full group-hover:scale-150 transition-transform duration-700`} />
       <div className="flex justify-between items-start relative z-10">
-        <div className={`p-4 bg-${color}-500/10 rounded-3xl group-hover:rotate-12 transition-transform duration-500`}>
-          <Icon className={`h-8 w-8 text-${color}-600 dark:text-${color}-400`} />
+        <div className={`p-4 ${v.iconBg} rounded-3xl group-hover:rotate-12 transition-transform duration-500`}>
+          <Icon className={`h-8 w-8 ${v.icon} ${v.darkIcon}`} />
         </div>
         <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider ${trendUp ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
           {trendUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
@@ -389,6 +407,7 @@ const StatCard = ({ title, value, icon: Icon, trend, trendUp, color }: any) => (
       </div>
     </CardContent>
   </Card>
-);
+  );
+};
 
 export default AdminDashboard;

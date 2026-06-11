@@ -1,6 +1,9 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from "../_shared/cors.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("admin-inventory");
 
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {

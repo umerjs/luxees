@@ -4,7 +4,6 @@ import { Footer } from "@/app/components/Footer";
 import { supabase } from "@/shared/lib/supabase/client";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
 import { useCart } from "@/features/cart/hooks/useCart";
-import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { motion } from "framer-motion";
 import {
@@ -28,6 +27,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
 import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 
 interface SaleProduct {
   id: string;
@@ -166,7 +166,7 @@ export default function Sale() {
         }
       }
     } catch (error) {
-      console.error("Error fetching sale data:", error);
+      logger.error("Error fetching sale data", error);
     } finally {
       setLoading(false);
     }
@@ -826,14 +826,11 @@ export default function Sale() {
                             {/* Price */}
                             <div className="flex items-baseline gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-border/25">
                               <span className="text-base sm:text-xl md:text-2xl font-display font-black text-primary leading-none">
-                                $
-                                {(product.sale_price || product.price).toFixed(
-                                  2,
-                                )}
+                                {formatCurrency(product.sale_price || product.price)}
                               </span>
                               {product.sale_price && (
                                 <span className="text-[10px] sm:text-xs md:text-sm font-medium line-through text-muted-foreground/60">
-                                  ${product.price.toFixed(2)}
+                                  {formatCurrency(product.price)}
                                 </span>
                               )}
                             </div>

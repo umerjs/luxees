@@ -3,10 +3,11 @@ import AdminLayout from "@/app/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/shared/lib/supabase/client";
+import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { format } from "date-fns";
+import { formatCurrency } from "@/shared/lib/utils";
 import { Eye, Check, X, RefreshCw } from "lucide-react";
 import {
   Dialog,
@@ -16,14 +17,9 @@ import {
 } from "@/shared/ui/dialog";
 import { Textarea } from "@/shared/ui/textarea";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { logger } from "@/shared/lib/logger";
+
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -81,7 +77,8 @@ const AdminReturns = () => {
           )
         `,
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
 
@@ -153,7 +150,7 @@ const AdminReturns = () => {
             },
           });
         } catch {
-          console.warn("Failed to send return notification email");
+          logger.warn("Failed to send return notification email");
         }
       }
     },
@@ -165,7 +162,7 @@ const AdminReturns = () => {
       setRefundAmount("");
     },
     onError: (error) => {
-      console.error("Error updating return:", error);
+      logger.error("Error updating return", error);
       toast.error("Failed to update return request");
     },
   });
@@ -195,7 +192,7 @@ const AdminReturns = () => {
 
       // Atomically complete return and restock inventory
       const { error: rpcError } = await supabase.rpc(
-        "complete_return_and_restock" as any,
+        "complete_return_and_restock",
         {
           p_return_id: returnId,
           p_admin_id: userData.user.id,
@@ -209,7 +206,7 @@ const AdminReturns = () => {
           type: "return_completed",
           order_id: orderId,
           refundAmount: refund
-            ? `$${parseFloat(refund).toFixed(2)}`
+            ? formatCurrency(parseFloat(refund))
             : undefined,
         },
       });
@@ -220,7 +217,7 @@ const AdminReturns = () => {
       setReturnDialogOpen(false);
     },
     onError: (error) => {
-      console.error("Error completing return:", error);
+      logger.error("Error completing return", error);
       toast.error("Failed to complete return");
     },
   });
@@ -414,7 +411,7 @@ const AdminReturns = () => {
                         </p>
                         {returnRequest.refund_amount && (
                           <p className="font-semibold">
-                            Refund: ${returnRequest.refund_amount.toFixed(2)}
+                            Refund: {formatCurrency(returnRequest.refund_amount)}
                           </p>
                         )}
                       </div>
@@ -466,9 +463,7 @@ const AdminReturns = () => {
                         Order Total
                       </p>
                       <p className="font-medium">
-                        $
-                        {selectedReturn.order?.total_amount?.toFixed(2) ||
-                          "0.00"}
+                        {formatCurrency(selectedReturn.order?.total_amount || 0)}
                       </p>
                     </div>
                   </CardContent>

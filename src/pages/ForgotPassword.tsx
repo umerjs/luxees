@@ -177,7 +177,7 @@ export default function ForgotPassword() {
       toast.success("Verification token refreshed");
       setCountdown(60);
       setCode("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Failed to resend code");
     } finally {
       setResending(false);
@@ -203,7 +203,7 @@ export default function ForgotPassword() {
         return;
       }
       setStep("password");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Failed to verify code");
     } finally {
       setLoading(false);
@@ -230,11 +230,12 @@ export default function ForgotPassword() {
         );
       toast.success("Access restored: Password reset complete");
       setStep("success");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to reset password");
       if (
-        error.message.includes("expired") ||
-        error.message.includes("Invalid")
+        error instanceof Error &&
+        (error.message.includes("expired") ||
+        error.message.includes("Invalid"))
       ) {
         setStep("code");
         setCode("");

@@ -19,23 +19,29 @@ export const useProductDetails = (id: string | undefined) => {
             if (!product) throw new Error("Product not found");
 
             // Fetch Images
-            const { data: images } = await supabase
+            const { data: images, error: imagesError } = await supabase
                 .from("product_images")
                 .select("image_url")
                 .eq("product_id", id)
                 .order("sort_order", { ascending: true });
 
+            if (imagesError) throw imagesError;
+
             // Fetch Variants
-            const { data: variants } = await supabase
+            const { data: variants, error: variantsError } = await supabase
                 .from("product_variants")
                 .select("*")
                 .eq("product_id", id);
 
+            if (variantsError) throw variantsError;
+
             // Fetch Average Rating
-            const { data: reviews } = await supabase
+            const { data: reviews, error: reviewsError } = await supabase
                 .from("reviews")
                 .select("rating")
                 .eq("product_id", id);
+
+            if (reviewsError) throw reviewsError;
 
             const ratingCount = reviews?.length || 0;
             const avgRating = ratingCount

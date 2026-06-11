@@ -53,7 +53,8 @@ const AdminAdvertisements = () => {
       const { data, error } = await supabase
         .from("advertisements")
         .select("*")
-        .order("priority", { ascending: false });
+        .order("priority", { ascending: false })
+        .limit(200);
       if (error) throw error;
       return (data || []) as Advertisement[];
     },
@@ -165,9 +166,9 @@ const AdminAdvertisements = () => {
       toast("Success", {
         description: "Image uploaded successfully",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error("Upload failed", {
-        description: error.message,
+        description: error instanceof Error ? error.message : "Could not upload image",
       });
     } finally {
       setUploading(false);

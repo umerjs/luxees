@@ -7,6 +7,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Button } from "@/shared/ui/button";
 import { Mail, Clock, ShoppingCart, TrendingUp } from "lucide-react";
 import { format } from "date-fns";
+import { formatCurrency } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import {
   Breadcrumb,
@@ -18,6 +19,14 @@ import {
 } from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
 
+interface CartSnapshotItem {
+  price: number;
+  quantity: number;
+  product_name?: string;
+  size?: string;
+  color?: string;
+}
+
 const AdminAbandonedCarts = () => {
   const navigate = useNavigate();
   // Fetch abandoned cart emails
@@ -27,24 +36,25 @@ const AdminAbandonedCarts = () => {
       const { data, error } = await supabase
         .from("abandoned_cart_emails")
         .select("*")
-        .order("email_sent_at", { ascending: false });
+        .order("email_sent_at", { ascending: false })
+        .limit(200);
 
       if (error) throw error;
 
-      // Fetch profiles for each abandoned cart
-      const enrichedData = await Promise.all(
-        data.map(async (cart) => {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("email, full_name")
-            .eq("id", cart.user_id)
-            .single();
+      const userIds = [...new Set(data.map((cart) => cart.user_id).filter(Boolean))];
+      let profileMap = new Map<string, { id: string; email: string; full_name: string | null }>();
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, email, full_name")
+          .in("id", userIds);
+        profileMap = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+      }
 
-          return { ...cart, profile };
-        })
-      );
-
-      return enrichedData;
+      return data.map((cart) => ({
+        ...cart,
+        profile: cart.user_id ? profileMap.get(cart.user_id) : undefined,
+      }));
     },
   });
 
@@ -128,7 +138,7 @@ const AdminAbandonedCarts = () => {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${stats.totalValue.toFixed(2)}</div>
+              <div className="text-2xl font-bold">{formatCurrency(stats.totalValue)}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 In abandoned carts
               </p>
@@ -151,7 +161,7 @@ const AdminAbandonedCarts = () => {
             ) : abandonedCarts && abandonedCarts.length > 0 ? (
               <div className="space-y-4">
                 {abandonedCarts.map((cart) => {
-                  const items = (cart.cart_items_snapshot as any[]) || [];
+                  const items = (cart.cart_items_snapshot as unknown as CartSnapshotItem[]) || [];
                   const totalValue = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
                   return (
@@ -175,7 +185,7 @@ const AdminAbandonedCarts = () => {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-lg">${totalValue.toFixed(2)}</p>
+                          <p className="font-semibold text-lg">{formatCurrency(totalValue)}</p>
                           <p className="text-xs text-muted-foreground">Cart Value</p>
                         </div>
                       </div>
@@ -191,7 +201,7 @@ const AdminAbandonedCarts = () => {
                                 {item.color && ` - ${item.color}`}
                               </span>
                               <span>
-                                {item.quantity} × ${item.price.toFixed(2)}
+                                {item.quantity} × {formatCurrency(item.price)}
                               </span>
                             </div>
                           ))}

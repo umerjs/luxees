@@ -8,6 +8,9 @@ import {
   rateLimitExceededResponse,
   RATE_LIMITS
 } from "../_shared/rateLimit.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("verify-stripe-payment");
 
 // Validation schema
 const VerifyPaymentSchema = z.object({

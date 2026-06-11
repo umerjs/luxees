@@ -2,6 +2,9 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("newsletter-unsubscribe");
 
 // Validation schema for newsletter unsubscription
 const unsubscribeSchema = z.object({

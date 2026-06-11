@@ -6,6 +6,9 @@ import { renderEmail } from "../_shared/templates.ts";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { validateAuth, checkAdminRole } from '../_shared/authHelper.ts';
 import { uuidSchema } from "../_shared/schemas.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("send-order-confirmation");
 
 // Environment Variables
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -80,7 +83,7 @@ serve(async (req: Request) => {
     const body = await req.json();
     const validatedData = EmailRequestSchema.parse(body);
 
-    console.log('Processing email:', validatedData);
+    log.info('Processing email', validatedData);
 
     // Fetch store settings for sender info
     const { data: storeSettings } = await supabaseClient
@@ -297,7 +300,7 @@ serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: 'Unsupported request' }), { status: 400, headers: corsHeaders });
 
   } catch (error: any) {
-    console.error('Email error:', error);
+    log.error('Email error', error);
     return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
   }
 });

@@ -1,5 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { corsHeaders } from '../_shared/cors.ts';
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("remove-admin-role");
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/shared/lib/supabase/client";
+import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import type { Product, ProductImage } from "@/entities/product/types";
 
 const PRODUCTS_KEY = ["admin-products"];
@@ -188,7 +188,7 @@ export function useSetMainImage() {
       productId: string;
       imageId: string;
     }) => {
-      const { error } = await supabase.rpc("set_main_product_image" as any, {
+      const { error } = await supabase.rpc("set_main_product_image", {
         p_product_id: productId,
         p_image_id: imageId,
       });

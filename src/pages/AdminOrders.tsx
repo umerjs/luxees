@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { format } from "date-fns";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { OrderDetailsDialog } from "@/features/admin/components/OrderDetailsDialog";
 import { useAdminOrderTracking } from "@/features/admin/hooks/useAdminOrderTracking";
 import { useAuth } from "@/app/providers/AuthContext";
@@ -35,12 +35,9 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { cn, formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 import { Calendar } from "@/shared/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/shared/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Checkbox } from "@/shared/ui/checkbox";
 import {
   DropdownMenu,
@@ -74,14 +71,38 @@ const AdminOrders = () => {
   const {
     data: ordersData = [],
     isLoading,
+    isError,
     refetch,
   } = useQuery({
-    queryKey: ["admin-orders"],
+    queryKey: [
+      "admin-orders",
+      {
+        status: statusFilter,
+        search: searchQuery,
+        date: date?.from
+          ? {
+              from: date.from.toISOString(),
+              to: date.to?.toISOString() ?? null,
+            }
+          : null,
+      },
+    ],
     queryFn: async () => {
-      const { data: ordersData, error: ordersError } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
+      let query = supabase.from("orders").select("*");
+
+      if (statusFilter !== "all") {
+        query = query.eq("status", statusFilter);
+      }
+      if (date?.from) {
+        query = query.gte("created_at", date.from.toISOString());
+        if (date.to) {
+          query = query.lte("created_at", date.to.toISOString());
+        }
+      }
+
+      query = query.order("created_at", { ascending: false });
+
+      const { data: ordersData, error: ordersError } = await query;
 
       if (ordersError) throw ordersError;
 
@@ -116,29 +137,6 @@ const AdminOrders = () => {
       }));
     },
   });
-
-  useEffect(() => {
-    if (!isAdmin) return;
-
-    const channel = supabase
-      .channel("admin-order-refetch")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "orders",
-        },
-        () => {
-          refetch();
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [isAdmin, refetch]);
 
   const filteredOrders = ordersData.filter((order) => {
     const matchesSearch =
@@ -190,11 +188,22 @@ const AdminOrders = () => {
 
       if (error) throw error;
 
+      // Phase 7: update inventory for all affected orders
+      if (newStatus === "shipped" || newStatus === "cancelled") {
+        const rpc =
+          newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
+        await Promise.allSettled(
+          selectedOrders.map((orderId: string) =>
+            supabase.rpc(rpc, { p_order_id: orderId }),
+          ),
+        );
+      }
+
       toast.success(`Updated ${selectedOrders.length} orders to ${newStatus}`);
       setSelectedOrders([]);
       refetch();
     } catch (error) {
-      console.error("Error updating orders:", error);
+      logger.error("Error updating orders", error);
       toast.error("Failed to update orders");
     }
   };
@@ -211,6 +220,22 @@ const AdminOrders = () => {
         .eq("id", orderId);
 
       if (error) throw error;
+
+      // Phase 7: update inventory for ship/cancelled transitions
+      if (newStatus === "shipped") {
+        const { error: shipError } = await supabase.rpc("ship_order_stock", {
+          p_order_id: orderId,
+        });
+        if (shipError) logger.error("Ship stock error", shipError);
+      } else if (newStatus === "cancelled") {
+        const { error: cancelError } = await supabase.rpc(
+          "cancel_order_stock",
+          {
+            p_order_id: orderId,
+          },
+        );
+        if (cancelError) logger.error("Cancel stock error", cancelError);
+      }
 
       toast.success(`Order updated to ${newStatus}`);
 
@@ -232,7 +257,7 @@ const AdminOrders = () => {
       );
 
       if (emailError) {
-        console.error("Email send error:", emailError);
+        logger.error("Email send error", emailError);
         toast.error(`Status updated, but email failed: ${emailError.message}`);
       } else {
         toast.success("Email notification sent");
@@ -240,7 +265,7 @@ const AdminOrders = () => {
 
       refetch();
     } catch (error) {
-      console.error("Error updating order:", error);
+      logger.error("Error updating order", error);
       toast.error("Failed to update order");
     }
   };
@@ -438,7 +463,16 @@ const AdminOrders = () => {
 
         {/* Orders Table */}
         <Card className="border-none shadow-xl shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
-          {isLoading ? (
+          {isError ? (
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <p className="text-destructive font-medium mb-4">
+                Failed to load orders
+              </p>
+              <Button variant="outline" onClick={() => refetch()}>
+                Retry
+              </Button>
+            </CardContent>
+          ) : isLoading ? (
             <div className="p-12 space-y-6">
               <Skeleton className="h-16 w-full rounded-2xl" />
               {[1, 2, 3, 4, 5].map((i) => (

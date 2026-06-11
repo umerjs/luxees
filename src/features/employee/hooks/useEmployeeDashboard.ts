@@ -42,7 +42,7 @@ export const useEmployeeDashboard = () => {
         recentOrdersRes,
         topProductsRes,
       ] = await Promise.all([
-        supabase.from("orders").select("total_amount, created_at, status"),
+        supabase.from("orders").select("total_amount, created_at, status").limit(5000),
         supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("products").select("id, name, stock, category").lte("stock", 10).limit(5),
         supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),

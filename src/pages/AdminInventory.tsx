@@ -59,7 +59,7 @@ const AdminInventory = () => {
         q = q.eq("stock", 0);
       }
 
-      q = q.order("stock", { ascending: true });
+      q = q.order("stock", { ascending: true }).limit(500);
 
       const { data, error } = await q;
       if (error) throw error;

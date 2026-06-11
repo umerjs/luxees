@@ -14,9 +14,12 @@ export type CSVProduct = {
 
 export const parseCSV = (text: string): CSVProduct[] => {
   const lines = text.split("\n").filter((l) => l.trim());
-  if (lines.length < 2) throw new Error("CSV must have headers and at least one row");
+  if (lines.length < 2)
+    throw new Error("CSV must have headers and at least one row");
 
-  const headers = lines[0].split(",").map((h) => h.replace(/"/g, "").trim().toLowerCase());
+  const headers = lines[0]
+    .split(",")
+    .map((h) => h.replace(/"/g, "").trim().toLowerCase());
 
   const requiredHeaders = ["name", "description", "category", "price", "stock"];
   const missingHeaders = requiredHeaders.filter((h) => !headers.includes(h));
@@ -60,15 +63,20 @@ export const parseCSV = (text: string): CSVProduct[] => {
     }
 
     if (row.is_featured) {
-      product.is_featured = row.is_featured.toLowerCase() === "yes" || row.is_featured === "true";
+      product.is_featured =
+        row.is_featured.toLowerCase() === "yes" || row.is_featured === "true";
     }
 
     if (row.is_new_arrival) {
-      product.is_new_arrival = row.is_new_arrival.toLowerCase() === "yes" || row.is_new_arrival === "true";
+      product.is_new_arrival =
+        row.is_new_arrival.toLowerCase() === "yes" ||
+        row.is_new_arrival === "true";
     }
 
     if (row.stripe_enabled) {
-      product.stripe_enabled = row.stripe_enabled.toLowerCase() === "yes" || row.stripe_enabled === "true";
+      product.stripe_enabled =
+        row.stripe_enabled.toLowerCase() === "yes" ||
+        row.stripe_enabled === "true";
     }
 
     products.push(product);
@@ -77,20 +85,25 @@ export const parseCSV = (text: string): CSVProduct[] => {
   return products;
 };
 
-export const importProducts = async (products: CSVProduct[]): Promise<{ success: number; failed: number }> => {
+export const importProducts = async (
+  products: CSVProduct[],
+): Promise<{ success: number; failed: number }> => {
   let successCount = 0;
   let failedCount = 0;
 
   for (const product of products) {
     try {
-      const { data, error } = await supabase.functions.invoke('admin-products', {
-        body: {
-          action: 'create',
-          ...product,
-          image_url: null,
-          images: [],
+      const { data, error } = await supabase.functions.invoke(
+        "admin-products",
+        {
+          body: {
+            action: "create",
+            ...product,
+            image_url: null,
+            images: [],
+          },
         },
-      });
+      );
 
       if (error || !data?.success) {
         failedCount++;

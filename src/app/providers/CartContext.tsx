@@ -33,6 +33,7 @@ export interface CartItem {
   variant?: {
     id: string;
     size?: string;
+    color?: string;
     price_adjustment?: number;
     stock: number;
   };

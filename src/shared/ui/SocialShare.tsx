@@ -3,6 +3,7 @@ import { Mail, Link as LinkIcon, Check } from "lucide-react";
 import { FacebookIcon, WhatsAppIcon, XIcon } from "@/shared/ui/SocialIcons";
 import { toast } from "sonner";
 import { useState, useCallback, useMemo } from "react";
+import { logger } from "@/shared/lib/logger";
 
 export interface SocialShareProps {
   productName: string;
@@ -52,7 +53,7 @@ export const SocialShare = ({ productName, productUrl, className = "" }: SocialS
         toast.error("Please allow popups to share");
       }
     } catch (error) {
-      console.error(`Error sharing to ${platform}:`, error);
+      logger.error(`Error sharing to ${platform}`, error);
       toast.error(`Failed to share on ${SHARE_PLATFORMS[platform].name}`);
     }
   }, [encodedUrl, encodedTitle]);
@@ -63,7 +64,7 @@ export const SocialShare = ({ productName, productUrl, className = "" }: SocialS
       const body = encodeURIComponent(`Check out this product: ${fullUrl}`);
       window.location.href = `mailto:?subject=${subject}&body=${body}`;
     } catch (error) {
-      console.error("Error opening email:", error);
+      logger.error("Error opening email", error);
       toast.error("Failed to open email client");
     }
   }, [encodedTitle, fullUrl]);
@@ -88,7 +89,7 @@ export const SocialShare = ({ productName, productUrl, className = "" }: SocialS
       toast.success("Link copied to clipboard!");
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      console.error("Error copying to clipboard:", error);
+      logger.error("Error copying to clipboard", error);
       toast.error("Failed to copy link");
     }
   }, [fullUrl]);

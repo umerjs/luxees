@@ -90,7 +90,8 @@ const SupportDashboard = () => {
       const { data, error } = await supabase
         .from("return_requests")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
 
       if (error) throw error;
       setTickets(data || []);

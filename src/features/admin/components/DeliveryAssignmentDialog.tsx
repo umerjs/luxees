@@ -19,6 +19,7 @@ import { Textarea } from "@/shared/ui/textarea";
 import { Label } from "@/shared/ui/label";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 import { Loader2, Truck, UserCheck } from "lucide-react";
 
 interface DeliveryUser {
@@ -97,7 +98,7 @@ export function DeliveryAssignmentDialog({
           }
         }
       } catch (err) {
-        console.error("Error fetching delivery users:", err);
+        logger.error("Error fetching delivery users", err);
       } finally {
         setFetching(false);
       }
@@ -150,6 +151,9 @@ export function DeliveryAssignmentDialog({
           .from("orders")
           .update({ status: "shipped", shipped_at: new Date().toISOString() })
           .eq("id", orderId);
+
+        // Phase 7: deduct reserved stock on shipment
+        await supabase.rpc("ship_order_stock", { p_order_id: orderId });
       }
 
       toast.success(

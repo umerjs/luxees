@@ -90,7 +90,7 @@ export default function AdminEmails() {
 
       const { data, error } = await query.order("created_at", {
         ascending: false,
-      });
+      }).limit(500);
       if (error) throw error;
       return (data || []).map((sub) => ({
         id: sub.id,
@@ -108,7 +108,8 @@ export default function AdminEmails() {
       const { data, error } = await supabase
         .from("email_templates")
         .select("*")
-        .order("name", { ascending: true });
+        .order("name", { ascending: true })
+        .limit(200);
       if (error) throw error;
       return data;
     },

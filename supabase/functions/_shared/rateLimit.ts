@@ -1,5 +1,8 @@
 import { Redis } from "@upstash/redis";
 import { createClient } from "@supabase/supabase-js";
+import { createLogger } from "./logger.ts";
+
+const log = createLogger("rate-limit");
 
 interface RateLimitConfig {
   requests: number; // Max requests allowed
@@ -62,8 +65,8 @@ async function checkRateLimitDB(
     const client = getSupabaseServiceClient();
     if (!client) {
       // If we can't reach the DB either, block the request for safety
-      console.error(
-        "[RateLimit] DB fallback unavailable — blocking request for safety",
+      log.error(
+        "DB fallback unavailable — blocking request for safety",
       );
       return {
         allowed: false,
@@ -94,7 +97,7 @@ async function checkRateLimitDB(
     };
   } catch (err) {
     // DB also failed — fail CLOSED (block) for auth-sensitive endpoints
-    console.error("[RateLimit] DB fallback error:", err);
+    log.error("DB fallback error", err);
     return {
       allowed: false,
       remaining: 0,
@@ -110,8 +113,8 @@ function getRedis(): Redis | null {
   const token = Deno.env.get("UPSTASH_REDIS_REST_TOKEN");
 
   if (!url || !token) {
-    console.warn(
-      "[RateLimit] Redis credentials not configured, rate limiting disabled",
+    log.warn(
+      "Redis credentials not configured, rate limiting disabled",
     );
     return null;
   }
@@ -133,8 +136,8 @@ function isRedisCircuitOpen(): boolean {
 function recordRedisFailure(): void {
   redisFailureCount++;
   lastRedisFailure = Date.now();
-  console.warn(
-    `[RateLimit] Redis failure recorded (${redisFailureCount}/${REDIS_FAILURE_THRESHOLD})`,
+  log.warn(
+    `Redis failure recorded (${redisFailureCount}/${REDIS_FAILURE_THRESHOLD})`,
   );
 }
 
@@ -187,14 +190,14 @@ export async function checkRateLimit(
 
   // If Redis is not configured, fall back to database rate limiting (HIGH-001 fix)
   if (!redis) {
-    console.warn("[RateLimit] Redis not available, using database fallback");
+    log.warn("Redis not available, using database fallback");
     return checkRateLimitDB(identifier, endpoint, config);
   }
 
   // If Redis circuit is open (multiple failures), fall back to database
   if (isRedisCircuitOpen()) {
-    console.warn(
-      "[RateLimit] Redis circuit breaker open, using database fallback",
+    log.warn(
+      "Redis circuit breaker open, using database fallback",
     );
     return checkRateLimitDB(identifier, endpoint, config);
   }
@@ -220,8 +223,8 @@ export async function checkRateLimit(
           ? Math.ceil(oldest[0].score + config.windowSeconds)
           : now + config.windowSeconds;
 
-      console.log(
-        `[RateLimit] BLOCKED: ${endpoint} | ${identifier} | ${currentCount}/${config.requests}`,
+      log.info(
+        `BLOCKED: ${endpoint} | ${identifier} | ${currentCount}/${config.requests}`,
       );
 
       return {
@@ -241,8 +244,8 @@ export async function checkRateLimit(
 
     const remaining = config.requests - currentCount - 1;
 
-    console.log(
-      `[RateLimit] ALLOWED: ${endpoint} | ${identifier} | ${remaining} remaining`,
+    log.info(
+      `ALLOWED: ${endpoint} | ${identifier} | ${remaining} remaining`,
     );
 
     return {
@@ -251,11 +254,11 @@ export async function checkRateLimit(
       resetAt: now + config.windowSeconds,
     };
   } catch (error) {
-    console.error("[RateLimit] Redis error:", error);
+    log.error("Redis error", error);
     // Record failure for circuit breaker
     recordRedisFailure();
     // HIGH-001 fix: Fail over to DB rate limiter instead of failing open
-    console.warn("[RateLimit] Falling back to database rate limiting");
+    log.warn("Falling back to database rate limiting");
     return checkRateLimitDB(identifier, endpoint, config);
   }
 }

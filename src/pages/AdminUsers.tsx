@@ -74,13 +74,38 @@ const AdminUsers = () => {
   const [date, setDate] = useState<DateRange | undefined>(undefined);
 
   // Fetch all users/profiles
-  const { data: users, isLoading } = useQuery({
-    queryKey: ["admin-users"],
+  const {
+    data: users,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: [
+      "admin-users",
+      {
+        search: searchQuery,
+        date: date?.from
+          ? {
+              from: date.from.toISOString(),
+              to: date.to?.toISOString() ?? null,
+            }
+          : null,
+      },
+    ],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("profiles")
         .select("*")
         .order("created_at", { ascending: false });
+
+      if (date?.from) {
+        query = query.gte("created_at", date.from.toISOString());
+        if (date.to) {
+          query = query.lte("created_at", date.to.toISOString());
+        }
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
       return data;
@@ -184,7 +209,8 @@ const AdminUsers = () => {
         .map((f) => f.product_id)
         .filter((id) => id !== null);
 
-      if (productIds.length === 0) return favorites.map((f) => ({ ...f, products: null }));
+      if (productIds.length === 0)
+        return favorites.map((f) => ({ ...f, products: null }));
 
       const { data: products, error: prodError } = await supabase
         .from("products")
@@ -353,7 +379,12 @@ const AdminUsers = () => {
               <CardTitle>All Users ({filteredUsers?.length || 0})</CardTitle>
             </CardHeader>
             <CardContent>
-              {isLoading ? (
+              {isError ? (
+                <div className="flex flex-col items-center justify-center py-12">
+                  <p className="text-destructive font-medium mb-4">Failed to load users</p>
+                  <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+                </div>
+              ) : isLoading ? (
                 <div className="space-y-4">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Skeleton key={i} className="h-24 w-full rounded-xl" />
@@ -697,7 +728,8 @@ const AdminUsers = () => {
                                   <div className="text-right">
                                     <p className="font-black text-primary">
                                       {formatCurrency(
-                                        (item.products?.price ?? 0) * item.quantity,
+                                        (item.products?.price ?? 0) *
+                                          item.quantity,
                                       )}
                                     </p>
                                     <p className="text-[10px] text-muted-foreground">
@@ -718,7 +750,8 @@ const AdminUsers = () => {
                                     userCart.reduce(
                                       (sum: number, item) =>
                                         sum +
-                                        (item.products?.price ?? 0) * item.quantity,
+                                        (item.products?.price ?? 0) *
+                                          item.quantity,
                                       0,
                                     ),
                                   )}
