@@ -4,7 +4,7 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_REGEX =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
 // Primitive validators
 export const uuidSchema = z
@@ -17,24 +17,32 @@ export const positiveIntSchema = z
 export const emailSchema = z.string().email("Invalid email address").max(255);
 export const phoneSchema = z.string().min(10).max(20).optional();
 
+// Pakistani mobile number — normalizes to +92XXXXXXXXX
+export const pkPhoneSchema = z
+  .string()
+  .min(1, "Phone number is required")
+  .regex(
+    /^(\+92|0092|0)?[3][0-9]{9}$/,
+    "Enter a valid Pakistani mobile number (e.g. 0312 3456789)",
+  )
+  .transform((val) => {
+    const digits = val.replace(/\D/g, "");
+    if (digits.startsWith("92")) return `+${digits}`;
+    if (digits.startsWith("0")) return `+92${digits.slice(1)}`;
+    return `+92${digits}`;
+  });
+
 // Password validation with strength requirements
 export const passwordSchema = z
   .string()
+  .trim()
   .min(PASSWORD_MIN_LENGTH, {
     error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
   })
   .max(128, { error: "Password too long" })
-  .refine((val) => /[a-z]/.test(val), {
-    error: "Password must contain at least one lowercase letter",
-  })
-  .refine((val) => /[A-Z]/.test(val), {
-    error: "Password must contain at least one uppercase letter",
-  })
-  .refine((val) => /\d/.test(val), {
-    error: "Password must contain at least one number",
-  })
-  .refine((val) => /[@$!%*?&#^()_+=\-[]{};:,.<>]/.test(val), {
-    error: "Password must contain at least one special character",
+  .regex(PASSWORD_REGEX, {
+    error:
+      "Password must include uppercase, lowercase, number, and special character (@$!%*?&)",
   });
 
 // Simple password for login (no strength check)
@@ -57,20 +65,22 @@ export const otpSchema = z.object({
 export type OTPInput = z.infer<typeof otpSchema>;
 
 // Auth schemas
-export const signUpSchema = z.object({
-  email: emailSchema.trim().toLowerCase(),
-  password: passwordSchema,
-  fullName: z
-    .string()
-    .min(2, { error: "Name must be at least 2 characters" })
-    .max(100, { error: "Name too long" })
-    .trim(),
-  phone: z
-    .string()
-    .min(10, { error: "Phone number must be at least 10 characters" })
-    .max(20, { error: "Phone number too long" })
-    .trim(),
-});
+export const signUpSchema = z
+  .object({
+    email: emailSchema.trim().toLowerCase(),
+    password: passwordSchema,
+    confirmPassword: z.string().trim(),
+    fullName: z
+      .string()
+      .min(2, { error: "Name must be at least 2 characters" })
+      .max(100, { error: "Name too long" })
+      .trim(),
+    phone: pkPhoneSchema,
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    error: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
 
 export const signInSchema = z.object({
   email: emailSchema.trim().toLowerCase(),
@@ -212,4 +222,3 @@ export function validateInput<T>(
   const errors = result.error.issues.map((issue) => issue.message);
   return { success: false, errors };
 }
-export * from "./checkout";

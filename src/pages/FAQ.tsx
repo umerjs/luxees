@@ -110,7 +110,7 @@ const FAQ = () => {
     <div className="min-h-screen flex flex-col">
       <SEOHead
         title="FAQ - Frequently Asked Questions | LUXE"
-        description="Find answers to common questions about LUXE orders, shipping, returns, sizing, and more. Get help with your fashion shopping experience."
+        description="Find answers to common questions about Luxee orders, shipping, returns, sizing, and more. Get help with your fashion shopping experience."
         keywords="faq, frequently asked questions, shipping info, return policy, sizing help, customer support"
         canonicalUrl="/faq"
         structuredData={faqStructuredData}

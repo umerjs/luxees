@@ -159,10 +159,7 @@ const handler = async (
     );
     if (!rateLimitResult.allowed) {
       log.info("Rate limit exceeded");
-      return rateLimitExceededResponse(
-        rateLimitResult,
-        corsObj,
-      );
+      return rateLimitExceededResponse(rateLimitResult, corsObj);
     }
 
     if (!validatedData) throw new Error("Missing validated data");
@@ -302,7 +299,9 @@ const handler = async (
         }
 
         // Verify variant stock availability (accounting for reserved stock)
-        const availableStock = (variant?.stock ?? product.stock) - (variant?.reserved ?? product.reserved ?? 0);
+        const availableStock =
+          (variant?.stock ?? product.stock) -
+          (variant?.reserved ?? product.reserved ?? 0);
         if (availableStock < item.quantity) {
           return new Response(
             JSON.stringify({ error: `Insufficient stock for ${product.name}` }),
@@ -411,7 +410,10 @@ const handler = async (
     if (!userId) {
       return new Response(
         JSON.stringify({ error: "Unable to resolve customer identity." }),
-        { status: 400, headers: { ...corsObj, "Content-Type": "application/json" } },
+        {
+          status: 400,
+          headers: { ...corsObj, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -527,7 +529,7 @@ const handler = async (
         .select("user_id")
         .eq("role", "admin");
 
-      if (adminRoles && adminRoles.length> 0) {
+      if (adminRoles && adminRoles.length > 0) {
         const userIds = adminRoles.map((r: { user_id: string }) => r.user_id);
         const { data: adminProfiles } = await supabaseService
           .from("profiles")
@@ -541,7 +543,9 @@ const handler = async (
               orderNumber: order_number,
               orderAmount: total_amount,
               customerEmail: shippingAddress.email || "Guest",
-              adminEmails: adminProfiles.map((p: { email: string }) => p.email).filter(Boolean),
+              adminEmails: adminProfiles
+                .map((p: { email: string }) => p.email)
+                .filter(Boolean),
             },
           });
         }

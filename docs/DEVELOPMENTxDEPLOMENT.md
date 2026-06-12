@@ -4,7 +4,7 @@
 > **When to read:** when setting up locally, building, or deploying
 > **Read time:** 10-15 minutes
 
-Everything you need to run, build, and deploy the LUXE store.
+Everything you need to run, build, and deploy the Luxee store.
 
 ---
 
@@ -31,12 +31,12 @@ The app runs at `http://localhost:5000`. On Replit it is accessible via the prev
 
 The following frontend variables must be set in Vercel (and pulled to local `.env.local`):
 
-| Variable                        | Description                                      |
-| ------------------------------- | ------------------------------------------------ |
-| `VITE_SUPABASE_URL`             | Supabase project URL                             |
-| `VITE_SUPABASE_ANON_KEY`        | Supabase anon/public key                         |
-| `VITE_SUPABASE_PROJECT_ID`      | Supabase project ID (used in edge function URLs) |
-| `VITE_SENTRY_DSN`               | Frontend Sentry DSN (optional)                   |
+| Variable                   | Description                                      |
+| -------------------------- | ------------------------------------------------ |
+| `VITE_SUPABASE_URL`        | Supabase project URL                             |
+| `VITE_SUPABASE_ANON_KEY`   | Supabase anon/public key                         |
+| `VITE_SUPABASE_PROJECT_ID` | Supabase project ID (used in edge function URLs) |
+| `VITE_SENTRY_DSN`          | Frontend Sentry DSN (optional)                   |
 
 These are prefixed with `VITE_` so they are injected into the browser bundle by Vite at build time.
 
@@ -101,16 +101,16 @@ Supabase-managed reserved vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_S
 
 ## Available Scripts
 
-| Command                 | Purpose                              |
-| ----------------------- | ------------------------------------ |
-| `npm run dev`           | Start Vite dev server on port 5000   |
-| `npm run build`         | Production build (output to `dist/`) |
-| `npm run build:dev`     | Development-mode build               |
-| `npm run preview`       | Preview the production build locally |
-| `npm run lint`          | Run ESLint                           |
-| `npm run env:sync`      | Sync env from Vercel (one-step)      |
-| `npm run env:pull`      | Pull dev env vars to `.env.local`    |
-| `npm run vercel:link`   | Link project to Vercel               |
+| Command               | Purpose                              |
+| --------------------- | ------------------------------------ |
+| `npm run dev`         | Start Vite dev server on port 5000   |
+| `npm run build`       | Production build (output to `dist/`) |
+| `npm run build:dev`   | Development-mode build               |
+| `npm run preview`     | Preview the production build locally |
+| `npm run lint`        | Run ESLint                           |
+| `npm run env:sync`    | Sync env from Vercel (one-step)      |
+| `npm run env:pull`    | Pull dev env vars to `.env.local`    |
+| `npm run vercel:link` | Link project to Vercel               |
 
 ---
 
@@ -189,48 +189,48 @@ supabase functions serve  # Serve functions locally
 
 ### Key Functions
 
-| Function                  | Trigger                   |
-| ------------------------- | ------------------------- |
-| `stripe-checkout`         | POST from checkout page   |
-| `stripe-webhook`          | Stripe webhook events     |
-| `verify-stripe-payment`  | Verify payment            |
-| `send-2fa-code`           | 2FA email OTP request     |
-| `verify-2fa-code`         | 2FA code verification     |
-| `check-2fa-status`        | Check 2FA enrollment      |
-| `toggle-2fa`              | Enable/disable 2FA        |
-| `send-order-confirmation` | New order placed          |
-| `send-welcome-email`      | New user signup           |
-| `send-password-reset`     | Password reset request    |
-| `send-email-verification` | Email verification        |
-| `verify-email-code`       | Verify email code         |
-| `send-contact-email`      | Contact form submission   |
-| `send-review-notification`| New review submitted      |
-| `send-lockout-notification`| Account lockout alert    |
-| `newsletter-subscribe`    | Newsletter form submit    |
-| `newsletter-unsubscribe`  | Unsubscribe from list     |
-| `get-recommendations`     | Product detail page       |
-| `get-products-cached`     | Cached product listing    |
-| `get-dashboard-stats`     | Admin dashboard load      |
-| `get-admin-users`         | Admin user list           |
-| `send-bulk-email`         | Admin email campaign      |
-| `manage-employee-role`    | Admin employee management |
-| `remove-admin-role`       | Revoke admin access       |
-| `verify-admin`            | Verify admin privileges   |
-| `hire-applicant`          | Process job hire          |
-| `submit-job-application`  | Job application form      |
-| `admin-products`          | Admin product operations  |
-| `admin-inventory`         | Inventory management      |
-| `checkout`                | Process order checkout    |
-| `resolve-auth-gate`       | Resolve auth gate checks  |
-| `check-rate-limit`        | General rate limiter      |
-| `check-otp-rate-limit`    | OTP rate limiting         |
-| `abandoned-cart-reminder` | Scheduled email job       |
+| Function                    | Trigger                   |
+| --------------------------- | ------------------------- |
+| `stripe-checkout`           | POST from checkout page   |
+| `stripe-webhook`            | Stripe webhook events     |
+| `verify-stripe-payment`     | Verify payment            |
+| `send-2fa-code`             | 2FA email OTP request     |
+| `verify-2fa-code`           | 2FA code verification     |
+| `check-2fa-status`          | Check 2FA enrollment      |
+| `toggle-2fa`                | Enable/disable 2FA        |
+| `send-order-confirmation`   | New order placed          |
+| `send-welcome-email`        | New user signup           |
+| `send-password-reset`       | Password reset request    |
+| `send-email-verification`   | Email verification        |
+| `verify-email-code`         | Verify email code         |
+| `send-contact-email`        | Contact form submission   |
+| `send-review-notification`  | New review submitted      |
+| `send-lockout-notification` | Account lockout alert     |
+| `newsletter-subscribe`      | Newsletter form submit    |
+| `newsletter-unsubscribe`    | Unsubscribe from list     |
+| `get-recommendations`       | Product detail page       |
+| `get-products-cached`       | Cached product listing    |
+| `get-dashboard-stats`       | Admin dashboard load      |
+| `get-admin-users`           | Admin user list           |
+| `send-bulk-email`           | Admin email campaign      |
+| `manage-employee-role`      | Admin employee management |
+| `remove-admin-role`         | Revoke admin access       |
+| `verify-admin`              | Verify admin privileges   |
+| `hire-applicant`            | Process job hire          |
+| `submit-job-application`    | Job application form      |
+| `admin-products`            | Admin product operations  |
+| `admin-inventory`           | Inventory management      |
+| `checkout`                  | Process order checkout    |
+| `resolve-auth-gate`         | Resolve auth gate checks  |
+| `check-rate-limit`          | General rate limiter      |
+| `check-otp-rate-limit`      | OTP rate limiting         |
+| `abandoned-cart-reminder`   | Scheduled email job       |
 
 ---
 
 ## Database
 
-LUXE uses **Supabase PostgreSQL**.
+Luxee uses **Supabase PostgreSQL**.
 
 ### Key Tables
 
@@ -293,18 +293,42 @@ The full `vercel.json` includes SPA rewrites, OG image social sharing, security 
 {
   "rewrites": [
     { "source": "/admin/(.*)", "destination": "/index.html" },
-    { "source": "/products/:id", "destination": "/api/og/product?id=:id", "condition": "social bots" },
+    {
+      "source": "/products/:id",
+      "destination": "/api/og/product?id=:id",
+      "condition": "social bots"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-      { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
-      { "key": "Content-Security-Policy", "value": "default-src 'self'; ..." },
-      { "key": "Permissions-Policy", "value": "accelerometer=(), camera=(), ..." }
-    ]}
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; ..."
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "accelerometer=(), camera=(), ..."
+        }
+      ]
+    }
   ]
 }
 ```

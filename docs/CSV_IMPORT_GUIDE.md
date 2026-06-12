@@ -1,11 +1,11 @@
-# CSV Import/Export Guide for LUXE Admin
+# CSV Import/Export Guide for Luxee Admin
 
 > **When to read:** before importing or exporting products in Admin
 > **Read time:** 5-10 minutes
 
 ## Overview
 
-The CSV import/export feature allows bulk management of products in the LUXE admin dashboard.
+The CSV import/export feature allows bulk management of products in the Luxee admin dashboard.
 
 ---
 

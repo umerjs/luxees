@@ -13,7 +13,7 @@ serve(async (req: Request) => {
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // Verify admin auth
@@ -26,7 +26,10 @@ serve(async (req: Request) => {
     }
 
     const token = authHeader.replace("Bearer ", "");
-    const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
+    const {
+      data: { user },
+      error: authError,
+    } = await supabaseClient.auth.getUser(token);
 
     if (authError || !user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -42,7 +45,9 @@ serve(async (req: Request) => {
       .eq("user_id", user.id)
       .eq("active", true);
 
-    const isAdmin = roles?.some((role: { role: string }) => role.role === "admin");
+    const isAdmin = roles?.some(
+      (role: { role: string }) => role.role === "admin",
+    );
     if (!isAdmin) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,
@@ -53,17 +58,23 @@ serve(async (req: Request) => {
     const { productId, change, reason } = await req.json();
 
     if (!productId || typeof change !== "number" || !reason) {
-      return new Response(JSON.stringify({ error: "Missing required fields" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: "Missing required fields" }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
     }
 
     // Atomic stock update using SQL
-    const { data: product, error: updateError } = await supabaseClient.rpc("update_product_stock", {
-      p_product_id: productId,
-      p_change: change,
-    });
+    const { data: product, error: updateError } = await supabaseClient.rpc(
+      "update_product_stock",
+      {
+        p_product_id: productId,
+        p_change: change,
+      },
+    );
 
     if (updateError) {
       // Fallback: manual atomic update
@@ -105,19 +116,33 @@ serve(async (req: Request) => {
       .eq("id", productId)
       .single();
 
-    if (updatedProduct && updatedProduct.stock <= 20 && updatedProduct.stock > 0) {
-      console.log(`[Low Stock Alert] ${updatedProduct.name} - ${updatedProduct.stock} remaining`);
+    if (
+      updatedProduct &&
+      updatedProduct.stock <= 20 &&
+      updatedProduct.stock > 0
+    ) {
+      log.warn(
+        `[Low Stock Alert] ${updatedProduct.name} - ${updatedProduct.stock} remaining`,
+      );
       // Optional: trigger notification here
     }
 
-    return new Response(JSON.stringify({ success: true, product: updatedProduct }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ success: true, product: updatedProduct }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   } catch (error) {
-    console.error("Error:", error);
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    log.error("Error:", error);
+    return new Response(
+      JSON.stringify({
+        error: error instanceof Error ? error.message : "Unknown error",
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   }
 });

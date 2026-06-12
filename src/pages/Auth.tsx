@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/shared/ui/input";
@@ -41,6 +41,11 @@ import {
 import { useAuth } from "@/app/providers/AuthContext";
 import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
 import { logger } from "@/shared/lib/logger";
+import { usePhoneOtp } from "@/features/auth/hooks/usePhoneOtp";
+import { PhoneOtpModal } from "@/features/auth/components/PhoneOtpModal";
+import { signUpSchema } from "@/shared/lib/validation/schemas";
+import { useCarrierDetect } from "@/features/auth/hooks/useCarrierDetect";
+import { CarrierBadge } from "@/features/auth/components/CarrierBadge";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -425,17 +430,25 @@ export default function Auth() {
     searchParams.get("tab") === "signup",
   );
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Input states
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+
+  const { carrier, isChecking } = useCarrierDetect(phone);
 
   const {
     step,
     loading,
     errors,
+    setErrors,
     handleSignIn,
     handleGoogleSignIn,
     handleOAuthCallback,
@@ -450,6 +463,136 @@ export default function Auth() {
     login2FAEmail,
     login2FAUserId,
   } = useAuthFlow(safeRedirectPath);
+
+  const validateSignUpField = useCallback(
+    (field: string, value?: string, allValues?: Record<string, string>) => {
+      const fieldValue = value ?? "";
+      const values = allValues ?? {
+        email,
+        password,
+        confirmPassword,
+        fullName,
+        phone,
+      };
+
+      if (field === "confirmPassword") {
+        if (fieldValue !== values.password) {
+          return "Passwords do not match.";
+        }
+        return "";
+      }
+
+      if (field === "password") {
+        if (!fieldValue) return "";
+        if (fieldValue.length < 8)
+          return "Password must be at least 8 characters";
+        if (!/[a-z]/.test(fieldValue))
+          return "Include at least one lowercase letter";
+        if (!/[A-Z]/.test(fieldValue))
+          return "Include at least one uppercase letter";
+        if (!/\d/.test(fieldValue)) return "Include at least one number";
+        if (!/[@$!%*?&]/.test(fieldValue))
+          return "Include at least one special character (@$!%*?&)";
+        return "";
+      }
+
+      return "";
+    },
+    [email, password, confirmPassword, fullName, phone],
+  );
+
+  const handleBlur = useCallback(
+    (field: string) => {
+      setTouchedFields((prev) => new Set(prev).add(field));
+      const values: Record<string, string> = {
+        email,
+        password,
+        confirmPassword,
+        fullName,
+        phone,
+      };
+      const error = validateSignUpField(field, values[field] ?? "", values);
+      setFieldErrors((prev) => ({ ...prev, [field]: error }));
+    },
+    [validateSignUpField, email, password, confirmPassword, fullName, phone],
+  );
+
+  const handleFieldChange = useCallback(
+    (field: string, value: string, setter: (v: string) => void) => {
+      setter(value);
+      if (touchedFields.has(field)) {
+        const currentValues = {
+          email: field === "email" ? value : email,
+          password: field === "password" ? value : password,
+          confirmPassword:
+            field === "confirmPassword" ? value : confirmPassword,
+          fullName,
+          phone,
+        };
+        const error = validateSignUpField(field, value, currentValues);
+        setFieldErrors((prev) => ({ ...prev, [field]: error }));
+      }
+      if (
+        field === "password" &&
+        touchedFields.has("confirmPassword") &&
+        confirmPassword
+      ) {
+        const confirmError =
+          confirmPassword !== (field === "password" ? value : password)
+            ? "Passwords do not match."
+            : "";
+        setFieldErrors((prev) => ({
+          ...prev,
+          confirmPassword: confirmError,
+        }));
+      }
+    },
+    [
+      touchedFields,
+      email,
+      password,
+      confirmPassword,
+      fullName,
+      phone,
+      validateSignUpField,
+    ],
+  );
+
+  const isSignUpFormValid = useMemo(() => {
+    if (!isSignUp) return true;
+    const result = signUpSchema.safeParse({
+      email,
+      password,
+      confirmPassword,
+      fullName,
+      phone,
+    });
+    return result.success;
+  }, [isSignUp, email, password, confirmPassword, fullName, phone]);
+
+  const handlePhoneVerified = useCallback(
+    (verifiedPhone: string) => {
+      handleSignUp(
+        { email, password, confirmPassword, fullName, phone: verifiedPhone },
+        { phoneVerified: true },
+      );
+    },
+    [email, password, confirmPassword, fullName, handleSignUp],
+  );
+
+  const {
+    isSending: isPhoneSending,
+    isVerifying: isPhoneVerifying,
+    isModalOpen: isPhoneModalOpen,
+    resendCooldown: phoneResendCooldown,
+    sendOtp,
+    verifyOtp,
+    closeModal: closePhoneModal,
+    error: phoneError,
+  } = usePhoneOtp({
+    context: "signup",
+    onVerified: handlePhoneVerified,
+  });
 
   const { settings } = useStoreSettings();
 
@@ -558,7 +701,36 @@ export default function Auth() {
 
   const onSignUpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    handleSignUp({ email, password, fullName, phone });
+
+    const allTouched = new Set<string>([
+      ...touchedFields,
+      "email",
+      "password",
+      "confirmPassword",
+      "fullName",
+      "phone",
+    ]);
+    setTouchedFields(allTouched);
+
+    const validation = signUpSchema.safeParse({
+      email,
+      password,
+      confirmPassword,
+      fullName,
+      phone,
+    });
+    if (!validation.success) {
+      const fieldErrors: Record<string, string> = {};
+      validation.error.issues.forEach((issue) => {
+        const field = issue.path[0] as string;
+        fieldErrors[field] = issue.message;
+      });
+      setErrors(fieldErrors);
+      setFieldErrors(fieldErrors);
+      return;
+    }
+
+    sendOtp(validation.data.phone);
   };
 
   if (loading && !showVerify && !show2FA) {
@@ -826,12 +998,18 @@ export default function Auth() {
                           )}
                           {isSignUp && (
                             <div className="space-y-2">
-                              <Label
-                                htmlFor="phone"
-                                className="text-sm font-semibold text-foreground pl-1"
-                              >
-                                Phone Number
-                              </Label>
+                              <div className="flex items-center gap-2 pl-1">
+                                <Label
+                                  htmlFor="phone"
+                                  className="text-sm font-semibold text-foreground"
+                                >
+                                  Phone Number
+                                </Label>
+                                <CarrierBadge
+                                  carrier={carrier}
+                                  isChecking={isChecking}
+                                />
+                              </div>
                               <div className="relative group">
                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                                 <Input
@@ -929,17 +1107,73 @@ export default function Auth() {
                             )}
                           </div>
 
+                          {isSignUp && (
+                            <div className="space-y-2">
+                              <Label
+                                htmlFor="confirmPassword"
+                                className="text-sm font-semibold text-foreground pl-1"
+                              >
+                                Confirm Password
+                              </Label>
+                              <div className="relative group">
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                                <Input
+                                  id="confirmPassword"
+                                  type={
+                                    showConfirmPassword ? "text" : "password"
+                                  }
+                                  placeholder="••••••••"
+                                  value={confirmPassword}
+                                  onChange={(e) =>
+                                    handleFieldChange(
+                                      "confirmPassword",
+                                      e.target.value,
+                                      setConfirmPassword,
+                                    )
+                                  }
+                                  onBlur={() => handleBlur("confirmPassword")}
+                                  className={`pl-11 pr-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${fieldErrors.confirmPassword ? "border-destructive ring-2 ring-destructive/10" : ""}`}
+                                  required
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setShowConfirmPassword(!showConfirmPassword)
+                                  }
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                                >
+                                  {showConfirmPassword ? (
+                                    <EyeOff className="h-5 w-5" />
+                                  ) : (
+                                    <Eye className="h-5 w-5" />
+                                  )}
+                                </button>
+                              </div>
+                              {fieldErrors.confirmPassword && (
+                                <p className="text-xs font-medium text-red-500 pl-1">
+                                  {fieldErrors.confirmPassword}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
                           <Button
                             type="submit"
-                            disabled={loading}
+                            disabled={
+                              loading ||
+                              isPhoneSending ||
+                              (isSignUp && !isSignUpFormValid)
+                            }
                             className="w-full h-12 gradient-primary text-primary-foreground font-semibold rounded-xl shadow-sm shadow-primary/20 transition-all duration-200 active:scale-[0.98] mt-2 border-0"
                           >
-                            {loading ? (
+                            {loading || isPhoneSending ? (
                               <div className="flex items-center justify-center">
                                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                {isSignUp
-                                  ? "Creating Account..."
-                                  : "Signing In..."}
+                                {isPhoneSending
+                                  ? "Sending Code..."
+                                  : isSignUp
+                                    ? "Creating Account..."
+                                    : "Signing In..."}
                               </div>
                             ) : (
                               <div className="flex items-center justify-center">
@@ -1013,6 +1247,17 @@ export default function Auth() {
                     </>
                   )}
                 </div>
+
+                <PhoneOtpModal
+                  open={isPhoneModalOpen}
+                  phone={phone}
+                  isVerifying={isPhoneVerifying}
+                  resendCooldown={phoneResendCooldown}
+                  error={phoneError}
+                  onVerify={verifyOtp}
+                  onResend={() => sendOtp(phone)}
+                  onClose={closePhoneModal}
+                />
               </motion.div>
             </div>
           </div>

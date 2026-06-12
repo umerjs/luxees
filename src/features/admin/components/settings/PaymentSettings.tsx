@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
 import { Badge } from "@/shared/ui/badge";
@@ -15,7 +21,7 @@ export function PaymentSettings() {
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState({
     stripe_enabled: true,
-    cod_enabled: true
+    cod_enabled: true,
   });
 
   useEffect(() => {
@@ -26,60 +32,63 @@ export function PaymentSettings() {
     try {
       setLoading(true);
       const { data, error } = await supabase
-        .from('store_settings')
-        .select('key, value')
-        .in('key', ['stripe_enabled', 'cod_enabled']);
+        .from("store_settings")
+        .select("key, value")
+        .in("key", ["stripe_enabled", "cod_enabled"]);
 
       if (error) throw error;
 
       if (data) {
         const mapped = data.reduce((acc: any, item: any) => {
-          acc[item.key] = item.value === 'true';
+          acc[item.key] = item.value === "true";
           return acc;
         }, {});
 
         setSettings({
           stripe_enabled: mapped.stripe_enabled || false,
-          cod_enabled: mapped.cod_enabled !== false
+          cod_enabled: mapped.cod_enabled !== false,
         });
       }
     } catch (err) {
-      console.error('Error fetching payment settings:', err);
+      logger.error("Error fetching payment settings:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  const toggleSetting = async (key: 'stripe_enabled' | 'cod_enabled', value: boolean) => {
+  const toggleSetting = async (
+    key: "stripe_enabled" | "cod_enabled",
+    value: boolean,
+  ) => {
     try {
       setSaving(true);
-      
+
       // Attempt to update first
       const { data, error: updateError } = await supabase
-        .from('store_settings')
+        .from("store_settings")
         .update({ value: String(value) })
-        .eq('key', key)
+        .eq("key", key)
         .select();
 
       // If update fails or no rows updated, try to insert
       if (updateError || !data || data.length === 0) {
-        console.log('Update failed or no rows, attempting insert for:', key);
+        logger.info("Update failed or no rows, attempting insert for:", key);
         const { error: insertError } = await supabase
-          .from('store_settings')
-          .upsert({ key, value: String(value) }, { onConflict: 'key' });
-        
+          .from("store_settings")
+          .upsert({ key, value: String(value) }, { onConflict: "key" });
+
         if (insertError) {
-          console.error('Upsert error:', insertError);
+          logger.error("Upsert error:", insertError);
           throw insertError;
         }
       }
 
-      setSettings(prev => ({ ...prev, [key]: value }));
+      setSettings((prev) => ({ ...prev, [key]: value }));
       await refreshSettings();
-      toast.success(`${key.replace('_', ' ')} updated`);
+      toast.success(`${key.replace("_", " ")} updated`);
     } catch (err) {
-      console.error('Error updating payment setting:', err);
-      toast.error('Failed to update setting');
+      logger.error("Error updating payment setting:", err);
+      toast.error("Failed to update setting");
     } finally {
       setSaving(false);
     }
@@ -104,13 +113,16 @@ export function PaymentSettings() {
               Stripe Payments
             </CardTitle>
             <div className="flex items-center gap-3">
-              <Label htmlFor="stripe-enable" className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
-                {settings.stripe_enabled ? 'Active' : 'Disabled'}
+              <Label
+                htmlFor="stripe-enable"
+                className="text-sm font-medium text-muted-foreground dark:text-muted-foreground"
+              >
+                {settings.stripe_enabled ? "Active" : "Disabled"}
               </Label>
               <Switch
                 id="stripe-enable"
                 checked={settings.stripe_enabled}
-                onCheckedChange={(val) => toggleSetting('stripe_enabled', val)}
+                onCheckedChange={(val) => toggleSetting("stripe_enabled", val)}
                 disabled={saving}
               />
             </div>
@@ -126,11 +138,19 @@ export function PaymentSettings() {
                 <CreditCard className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <p className="font-medium">Credit/Debit Cards</p>
-                  <p className="text-sm text-muted-foreground">Visa, Mastercard, Amex</p>
+                  <p className="text-sm text-muted-foreground">
+                    Visa, Mastercard, Amex
+                  </p>
                 </div>
               </div>
-              <Badge className={settings.stripe_enabled ? "bg-green-100 text-green-700" : "bg-secondary text-muted-foreground"}>
-                {settings.stripe_enabled ? 'Connected' : 'Offline'}
+              <Badge
+                className={
+                  settings.stripe_enabled
+                    ? "bg-green-100 text-green-700"
+                    : "bg-secondary text-muted-foreground"
+                }
+              >
+                {settings.stripe_enabled ? "Connected" : "Offline"}
               </Badge>
             </div>
 
@@ -153,13 +173,16 @@ export function PaymentSettings() {
               Cash on Delivery
             </CardTitle>
             <div className="flex items-center gap-3">
-              <Label htmlFor="cod-enable" className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
-                {settings.cod_enabled ? 'Available' : 'Unavailable'}
+              <Label
+                htmlFor="cod-enable"
+                className="text-sm font-medium text-muted-foreground dark:text-muted-foreground"
+              >
+                {settings.cod_enabled ? "Available" : "Unavailable"}
               </Label>
               <Switch
                 id="cod-enable"
                 checked={settings.cod_enabled}
-                onCheckedChange={(val) => toggleSetting('cod_enabled', val)}
+                onCheckedChange={(val) => toggleSetting("cod_enabled", val)}
                 disabled={saving}
               />
             </div>
@@ -170,8 +193,8 @@ export function PaymentSettings() {
         </CardHeader>
         <CardContent className="pt-6">
           <p className="text-sm text-muted-foreground">
-            Cash on delivery is available for all domestic orders.
-            No additional configuration required.
+            Cash on delivery is available for all domestic orders. No additional
+            configuration required.
           </p>
         </CardContent>
       </Card>

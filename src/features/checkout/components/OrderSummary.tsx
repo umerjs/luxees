@@ -1,13 +1,15 @@
 import { motion } from "framer-motion";
-import { Bolt, Tag } from "lucide-react";
+import { Bolt, Tag, ImageOff } from "lucide-react";
 import { PromoCodeInput } from "@/shared/ui/PromoCodeInput";
 import { formatCurrency } from "@/shared/lib/utils";
+import { getProductThumbnailUrl } from "@/shared/lib/storage";
 
 interface CartItem {
     id: string;
     product?: {
         name: string;
         price: number;
+        image_url?: string | null;
     };
     variant?: {
         size: string | null;
@@ -46,63 +48,72 @@ export const OrderSummary = ({
     appliedDiscount,
     discountAmount,
     setAppliedDiscount,
-    selectedShippingMethod
+    selectedShippingMethod,
 }: OrderSummaryProps) => {
     return (
         <div className="flex flex-col">
-            <div className="p-8 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-6">
-                    <div>
-                        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-2">
-                            <Tag className="h-3 w-3 text-primary" />
-                            <span>Order snapshot</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                            Confirm quantity, shipping, and promotions before payment.
-                        </p>
+            <div className="p-6 md:p-8 space-y-5">
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                        <Tag className="h-3 w-3 text-primary" />
+                        <span>Order ({cartItems.length} {cartItems.length === 1 ? "item" : "items"})</span>
                     </div>
-                    <span className="text-sm font-semibold text-foreground">
-                        {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
-                    </span>
+                    {selectedShippingMethod && (
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                            {selectedShippingMethod.name}
+                        </span>
+                    )}
                 </div>
 
-                {selectedShippingMethod && (
-                    <div className="rounded-2xl bg-muted p-4 border border-border text-sm text-muted-foreground">
-                        <span className="font-semibold text-foreground">Delivery plan:</span> {" "}
-                        {selectedShippingMethod.name}
-                    </div>
-                )}
+                <div className="space-y-3">
+                    {cartItems.map((item) => {
+                        const unitPrice = (item.product?.price || 0) + (item.variant?.price_adjustment || 0);
+                        const imgSrc = item.product?.image_url
+                            ? getProductThumbnailUrl(item.product.image_url)
+                            : null;
 
-                <div className="space-y-4">
-                    {cartItems.map((item) => (
-                        <div key={item.id} className="flex justify-between items-start gap-4 text-sm group">
-                            <div className="flex-1 min-w-0">
-                                <p className="font-bold text-foreground truncate uppercase tracking-tight group-hover:text-primary transition-colors">
-                                    {item.product?.name}
-                                </p>
-                                <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-xs text-muted-foreground font-bold">Qty: {item.quantity}</span>
-                                    {item.variant && (item.variant.size || item.variant.color) && (
-                                        <>
-                                            <div className="w-1 h-1 rounded-full bg-border" />
-                                            <span className="text-[10px] text-muted-foreground font-medium uppercase">
-                                                {item.variant.size} {item.variant.color}
-                                            </span>
-                                        </>
+                        return (
+                            <div key={item.id} className="flex gap-3 group">
+                                <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-muted border border-border overflow-hidden shrink-0 flex items-center justify-center">
+                                    {imgSrc ? (
+                                        <img
+                                            src={imgSrc}
+                                            alt={item.product?.name ?? ""}
+                                            className="w-full h-full object-cover"
+                                            loading="lazy"
+                                        />
+                                    ) : (
+                                        <ImageOff className="h-5 w-5 text-muted-foreground/40" />
                                     )}
                                 </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-bold text-foreground truncate uppercase tracking-tight">
+                                        {item.product?.name}
+                                    </p>
+                                    <div className="flex items-center gap-1.5 mt-0.5">
+                                        <span className="text-xs text-muted-foreground font-bold">Qty: {item.quantity}</span>
+                                        {item.variant && (item.variant.size || item.variant.color) && (
+                                            <>
+                                                <div className="w-1 h-1 rounded-full bg-border" />
+                                                <span className="text-[10px] text-muted-foreground font-medium uppercase">
+                                                    {item.variant.size} {item.variant.color}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+                                    <p className="text-sm font-bold text-foreground tabular-nums mt-0.5">
+                                        {formatCurrency(unitPrice * item.quantity)}
+                                    </p>
+                                </div>
                             </div>
-                            <span className="font-bold text-foreground tabular-nums">
-                                {formatCurrency(((item.product?.price || 0) + (item.variant?.price_adjustment || 0)) * item.quantity)}
-                            </span>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
 
                 <div className="h-px bg-border" />
 
-                <div className="space-y-4">
-                    <div className="flex items-center gap-2 mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                         <Tag className="h-3 w-3 text-primary" />
                         <span>Promotions</span>
                     </div>
@@ -114,9 +125,9 @@ export const OrderSummary = ({
                     />
                 </div>
 
-                <div className="space-y-4 pt-4">
-                    <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground font-medium">Subtotal</span>
+                <div className="space-y-3 pt-2">
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground">Subtotal</span>
                         <span className="font-bold text-foreground">{formatCurrency(subtotal)}</span>
                     </div>
 
@@ -124,9 +135,9 @@ export const OrderSummary = ({
                         <motion.div
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="flex justify-between items-center text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-2xl border border-emerald-100 dark:border-emerald-900/50"
+                            className="flex justify-between items-center text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-xl border border-emerald-100 dark:border-emerald-900/50"
                         >
-                            <span className="font-bold text-xs flex items-center gap-2">
+                            <span className="font-bold text-xs flex items-center gap-1.5">
                                 <Bolt className="h-3 w-3 fill-current" />
                                 {appliedDiscount.code}
                             </span>
@@ -134,23 +145,23 @@ export const OrderSummary = ({
                         </motion.div>
                     )}
 
-                    <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground font-medium">Delivery</span>
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground">Delivery</span>
                         <span className="font-bold text-foreground">
-                            {shipping === 0 ? <span className="text-primary">Free</span> : formatCurrency(shipping)}
+                            {shipping === 0 ? <span className="text-primary font-bold">Free</span> : formatCurrency(shipping)}
                         </span>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground font-medium">GST (17%)</span>
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground">GST (17%)</span>
                         <span className="font-bold text-foreground">{formatCurrency(tax)}</span>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-muted p-8 border-t border-border">
+            <div className="bg-muted p-6 md:p-8 border-t border-border">
                 <div className="flex justify-between items-center">
-                    <span className="font-bold text-xl tracking-tight uppercase">Total</span>
+                    <span className="font-bold text-xl tracking-tight">Total</span>
                     <span className="font-display font-bold text-3xl text-primary tabular-nums">
                         {formatCurrency(total)}
                     </span>

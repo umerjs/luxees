@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { sessionStorage, STORAGE_KEYS } from "@/shared/lib/storage";
+import { logger } from "@/shared/lib/logger";
 
 // Generate a session ID for anonymous users
 const getSessionId = () => {
@@ -18,23 +19,23 @@ export const useProductView = (productId: string | undefined) => {
 
     const trackView = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
         const sessionId = getSessionId();
 
         // Insert product view
-        const { error } = await supabase
-          .from("product_views")
-          .insert({
-            user_id: user?.id || null,
-            product_id: productId,
-            session_id: sessionId,
-          });
+        const { error } = await supabase.from("product_views").insert({
+          user_id: user?.id || null,
+          product_id: productId,
+          session_id: sessionId,
+        });
 
         if (error) {
-          console.error("Error tracking product view:", error);
+          logger.error("Error tracking product view:", error);
         }
       } catch (error) {
-        console.error("Error in useProductView:", error);
+        logger.error("Error in useProductView:", error);
       }
     };
 

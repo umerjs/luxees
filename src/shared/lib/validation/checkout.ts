@@ -1,15 +1,9 @@
 import { z } from "zod";
-
-const pakistanPhoneRegex = /^(?:\+92|92|0)(3[0-9]{9})$/;
+import { pkPhoneSchema } from "./schemas";
 
 export const checkoutSchema = z.object({
   email: z.string().email("Invalid email address"),
-  phone: z
-    .string()
-    .min(1, { message: "Phone is required for delivery updates" })
-    .regex(pakistanPhoneRegex, {
-      message: "Enter a valid Pakistan phone (e.g. 03001234567)",
-    }),
+  phone: pkPhoneSchema,
   firstName: z.string().min(1, { message: "First name is required" }),
   lastName: z.string().min(1, { message: "Last name is required" }),
   area: z.string().min(1, { message: "Area is required" }),

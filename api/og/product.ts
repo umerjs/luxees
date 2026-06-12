@@ -212,7 +212,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     return res.status(product ? 200 : 404).send(html);
   } catch (err) {
-    console.error("OG generation error:", err);
+    console.error("[OG] OG generation error:", err);
 
     // Ultra-fast error fallback
     const fallbackHtml = buildHtml({

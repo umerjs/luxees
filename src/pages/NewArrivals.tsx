@@ -70,12 +70,12 @@ const NewArrivals = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
-        title="New Arrivals | LUXE Premium Fashion"
+        title="New Arrivals | Luxee Premium Fashion"
         description="Discover the latest additions to our collection. Fresh styles, timeless elegance. Shop new arrivals in men's, women's, and accessories fashion."
         keywords="new arrivals, new fashion, latest clothing, new collection, fresh styles"
         canonicalUrl="/new-arrivals"
         structuredData={generateWebPageSchema({
-          name: "New Arrivals | LUXE Premium Fashion",
+          name: "New Arrivals | Luxee Premium Fashion",
           description:
             "Discover the latest additions to our collection. Fresh styles, timeless elegance.",
           url: "https://luxurious-store.vercel.app/new-arrivals",

@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Send, User, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { logger } from "@/shared/lib/logger";
 
 interface Message {
   id: string;
@@ -39,7 +40,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
         .order("created_at", { ascending: true });
 
       if (error) {
-        console.error("Error fetching messages:", error);
+        logger.error("Error fetching messages:", error);
         toast.error("Failed to load messages");
       } else {
         setMessages((data as unknown as Message[]) || []);
@@ -84,7 +85,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
         .neq("sender_id", currentUserId)
         .eq("is_read", false);
 
-      if (error) console.error("Error marking messages as read:", error);
+      if (error) logger.error("Error marking messages as read:", error);
     };
 
     markAsRead();
@@ -115,7 +116,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     } as never);
 
     if (error) {
-      console.error("Error sending message:", error);
+      logger.error("Error sending message:", error);
       toast.error("Failed to send message");
       setNewMessage(messageContent); // Put it back if it failed
     }

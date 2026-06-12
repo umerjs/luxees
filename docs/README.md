@@ -311,7 +311,7 @@ ENVIRONMENT=production
 
 // CSV Format Example:
 // name,price,description,category_id,stock,images
-// Premium Silk Dress,15000,"Luxe silk blend",1,50,"http://..."
+// Premium Silk Dress,15000,"Luxee silk blend",1,50,"http://..."
 // Italian Leather Shoes,8000,"Handcrafted leather",2,25,"http://..."
 
 // Files involved:

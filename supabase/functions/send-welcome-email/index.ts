@@ -10,7 +10,8 @@ const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
 };
 
 interface WelcomeEmailRequest {
@@ -52,7 +53,9 @@ serve(async (req: Request): Promise<Response> => {
         .single();
 
       if (error || !profile) {
-        throw new Error(`Failed to fetch user profile: ${error?.message || "User not found"}`);
+        throw new Error(
+          `Failed to fetch user profile: ${error?.message || "User not found"}`,
+        );
       }
 
       userEmail = profile.email;
@@ -61,7 +64,7 @@ serve(async (req: Request): Promise<Response> => {
       throw new Error("Missing required parameters: userId, email, or record");
     }
 
-    console.log(`Sending elevated welcome email to: ${userEmail}`);
+    log.info(`Sending elevated welcome email to: ${userEmail}`);
 
     const { subject, html } = await renderEmail(supabase, "Welcome Email", {
       userName,
@@ -77,23 +80,20 @@ serve(async (req: Request): Promise<Response> => {
       html,
     });
 
-    console.log("Welcome email sent successfully:", emailResponse);
+    log.info("Welcome email sent successfully", { response: emailResponse });
 
     return new Response(
       JSON.stringify({ success: true, emailId: emailResponse.data?.id }),
       {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
+      },
     );
   } catch (error: any) {
-    console.error("Error sending welcome email:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    log.error("Error sending welcome email:", error);
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
   }
 });

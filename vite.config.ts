@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt", "assets/**"],
       manifest: {
-        name: "LUXE Premium Fashion",
+        name: "Luxee Premium Fashion",
         short_name: "LUXE",
         description: "Discover timeless pieces that define modern elegance",
         theme_color: "#f97316",
