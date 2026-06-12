@@ -73,6 +73,9 @@ export function RouteGuard({
     gateStatus === "admin_verify" &&
     !location.pathname.startsWith("/admin/auth")
   ) {
+    if (!isAuthenticated) {
+      return <Navigate to="/auth" state={{ redirect: location.pathname }} replace />;
+    }
     return <Navigate to="/admin/auth" replace />;
   }
 
