@@ -25,7 +25,7 @@ import {
   Package,
 } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useCart } from "@/features/cart/hooks/useCart";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
@@ -41,7 +41,10 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "@/shared/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { useProductView } from "@/features/products/hooks/useProductView";
-import { addRecentlyViewedProduct, trackProductClick } from "@/shared/lib/recommendationEngine";
+import {
+  addRecentlyViewedProduct,
+  trackProductClick,
+} from "@/shared/lib/recommendationEngine";
 import { trackAddToCart, formatProduct } from "@/shared/lib/analytics";
 import { useProductDetails } from "@/features/products/hooks/useProductDetails";
 import { ProductDetailSkeleton } from "@/entities/product/ui/ProductSkeleton";
@@ -51,13 +54,16 @@ import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart: addToCartDb } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { settings } = useStoreSettings();
 
   const [quantity, setQuantity] = useState(1);
-  type ProductVariant = { id: string; stock: number;[key: string]: unknown };
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  type ProductVariant = { id: string; stock: number; [key: string]: unknown };
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
+    null,
+  );
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -91,19 +97,49 @@ const ProductDetail = () => {
     }
   }, [productData?.product]);
 
-  // Sync variant selection when data loads
+  // Sync variant selection when data loads (respect URL variant param)
   useEffect(() => {
     if (productData?.variants?.length) {
-      const inStock = (productData.variants as ProductVariant[]).find((v) => v.stock > 0);
-      const target = inStock || (productData.variants[0] as ProductVariant);
+      const variantParam = searchParams.get("variant");
+      let target: ProductVariant | undefined;
+
+      if (variantParam) {
+        target = (productData.variants as ProductVariant[]).find(
+          (v) => v.id === variantParam,
+        );
+      }
+
+      if (!target || target.stock <= 0) {
+        target = (productData.variants as ProductVariant[]).find(
+          (v) => v.stock > 0,
+        );
+      }
+
+      target = target || (productData.variants[0] as ProductVariant);
+
       const timer = setTimeout(() => {
-        setSelectedVariant((prev) => prev?.id === target.id ? prev : target);
+        setSelectedVariant((prev) => (prev?.id === target?.id ? prev : target));
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [productData?.variants]);
+  }, [productData?.variants, searchParams]);
 
-  // Auth state is now derived from useAuth()
+  // Sync variant selection to URL
+  useEffect(() => {
+    if (selectedVariant) {
+      const current = searchParams.get("variant");
+      if (current !== selectedVariant.id) {
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            next.set("variant", selectedVariant.id);
+            return next;
+          },
+          { replace: true },
+        );
+      }
+    }
+  }, [selectedVariant, searchParams, setSearchParams]);
 
   // Structured Data Effect
   useEffect(() => {
@@ -111,11 +147,13 @@ const ProductDetail = () => {
     const { product, images, rating } = productData;
     const baseUrl = window.location.origin;
 
+    const effectivePrice = product.sale_price || product.price;
+
     const schema = generateProductSchema({
       name: product.name,
       description: product.description || "",
-      image: images[0],
-      price: product.price,
+      image: images[0] || `${baseUrl}/placeholder.svg`,
+      price: effectivePrice,
       salePrice: product.sale_price || undefined,
       currency: "PKR",
       sku: product.id,
@@ -184,9 +222,19 @@ const ProductDetail = () => {
       return toast.error(`Only ${displayStock} available`);
 
     try {
-      const success = await addToCartDb(product.id, selectedVariant?.id || null, quantity);
+      const success = await addToCartDb(
+        product.id,
+        selectedVariant?.id || null,
+        quantity,
+      );
       if (success) {
-        trackAddToCart(formatProduct({ ...product, sale_price: product.sale_price ?? undefined }, quantity), finalPrice * quantity);
+        trackAddToCart(
+          formatProduct(
+            { ...product, sale_price: product.sale_price ?? undefined },
+            quantity,
+          ),
+          finalPrice * quantity,
+        );
         toast.success(`${quantity} item(s) added to cart!`, {
           description: "View your cart to proceed to checkout",
           action: {
@@ -265,24 +313,48 @@ const ProductDetail = () => {
                     }
                   }}
                 >
-                  {productImages.length > 0 ? productImages.map((img, idx) => (
-                    <div key={idx} className="w-full h-full flex-shrink-0 snap-center relative" onClick={() => setIsZoomOpen(true)}>
-                      <img
-                        src={img || "/placeholder.svg"}
-                        alt={`${product.name} - Image ${idx + 1}`}
-                        className="absolute inset-0 w-full h-full object-cover"
-                        loading={idx === 0 ? "eager" : "lazy"}
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          if (!target.src.includes("placeholder.svg")) {
-                            target.src = "/placeholder.svg";
-                          }
-                        }}
-                      />
-                    </div>
-                  )) : (
+                  {productImages.length > 0 ? (
+                    productImages.map((img, idx) => (
+                      <div
+                        key={idx}
+                        className="w-full h-full flex-shrink-0 snap-center relative"
+                        onClick={() => setIsZoomOpen(true)}
+                      >
+                        <img
+                          src={img || "/placeholder.svg"}
+                          alt={`${product.name} - Image ${idx + 1}`}
+                          className="absolute inset-0 w-full h-full object-cover"
+                          loading={idx === 0 ? "eager" : "lazy"}
+                          fetchPriority={idx === 0 ? "high" : "low"}
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            if (!target.src.includes("placeholder.svg")) {
+                              target.src = "/placeholder.svg";
+                            } else {
+                              target.style.display = "none";
+                              target.parentElement?.classList.add(
+                                "flex",
+                                "items-center",
+                                "justify-center",
+                                "bg-muted",
+                              );
+                              const fallback = document.createElement("span");
+                              fallback.className =
+                                "text-muted-foreground text-sm font-medium";
+                              fallback.textContent = `${product.name}`;
+                              target.parentElement?.appendChild(fallback);
+                            }
+                          }}
+                        />
+                      </div>
+                    ))
+                  ) : (
                     <div className="w-full h-full flex-shrink-0 snap-center relative">
-                      <img src="/placeholder.svg" alt="Placeholder" className="absolute inset-0 w-full h-full object-cover" />
+                      <img
+                        src="/placeholder.svg"
+                        alt="Placeholder"
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
                     </div>
                   )}
                 </div>
@@ -293,8 +365,11 @@ const ProductDetail = () => {
                     {productImages.map((_, idx) => (
                       <div
                         key={idx}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${idx === selectedImageIndex ? "w-4 bg-white shadow-sm" : "w-1.5 bg-white/50"
-                          }`}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          idx === selectedImageIndex
+                            ? "w-4 bg-white shadow-sm"
+                            : "w-1.5 bg-white/50"
+                        }`}
                       />
                     ))}
                   </div>
@@ -311,13 +386,16 @@ const ProductDetail = () => {
                     }}
                     className={`rounded-full shadow-lg backdrop-blur-md h-10 w-10 ${isFavorite(product.id) ? "bg-primary text-primary-foreground" : "bg-card/90 text-foreground"}`}
                   >
-                    <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
+                    <Heart
+                      className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`}
+                    />
                   </Button>
                 </div>
               </div>
 
               {/* Desktop Gallery */}
-              <div className="hidden lg:block relative aspect-[4/5] rounded-3xl overflow-hidden bg-card border border-border shadow-sm group cursor-zoom-in"
+              <div
+                className="hidden lg:block relative aspect-[4/5] rounded-3xl overflow-hidden bg-card border border-border shadow-sm group cursor-zoom-in"
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
                 onClick={() => setIsZoomOpen(true)}
@@ -332,6 +410,22 @@ const ProductDetail = () => {
                     const target = e.target as HTMLImageElement;
                     if (!target.src.includes("placeholder.svg")) {
                       target.src = "/placeholder.svg";
+                    } else {
+                      target.style.display = "none";
+                      const container = target.parentElement;
+                      if (container) {
+                        container.classList.add(
+                          "flex",
+                          "items-center",
+                          "justify-center",
+                          "bg-muted",
+                        );
+                        const fallback = document.createElement("span");
+                        fallback.className =
+                          "text-muted-foreground text-sm font-medium";
+                        fallback.textContent = product?.name || "Product Image";
+                        container.appendChild(fallback);
+                      }
                     }
                   }}
                 />
@@ -346,7 +440,9 @@ const ProductDetail = () => {
                     }}
                     className={`rounded-full shadow-lg backdrop-blur-md h-11 w-11 transition-colors ${isFavorite(product.id) ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-card/80 hover:bg-card"}`}
                   >
-                    <Heart className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
+                    <Heart
+                      className={`h-5 w-5 ${isFavorite(product.id) ? "fill-current" : ""}`}
+                    />
                   </Button>
                 </div>
               </div>
@@ -358,16 +454,18 @@ const ProductDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${idx === selectedImageIndex
-                        ? "border-primary ring-4 ring-primary/10"
-                        : "border-transparent opacity-60 hover:opacity-100"
-                        }`}
+                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${
+                        idx === selectedImageIndex
+                          ? "border-primary ring-4 ring-primary/10"
+                          : "border-transparent opacity-60 hover:opacity-100"
+                      }`}
                     >
                       <img
                         src={img || "/placeholder.svg"}
                         alt=""
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        fetchPriority="low"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           if (!target.src.includes("placeholder.svg")) {
@@ -456,10 +554,11 @@ const ProductDetail = () => {
                           selectedVariant?.id === v.id ? "default" : "outline"
                         }
                         size="lg"
-                        className={`min-w-[4rem] px-6 rounded-full h-12 font-bold border-2 transition-all ${selectedVariant?.id === v.id
-                          ? "bg-foreground text-background border-foreground shadow-md scale-[1.02]"
-                          : "bg-card border-border hover:border-foreground/30 text-muted-foreground"
-                          }`}
+                        className={`min-w-[4rem] px-6 rounded-full h-12 font-bold border-2 transition-all ${
+                          selectedVariant?.id === v.id
+                            ? "bg-foreground text-background border-foreground shadow-md scale-[1.02]"
+                            : "bg-card border-border hover:border-foreground/30 text-muted-foreground"
+                        }`}
                         onClick={() => setSelectedVariant(v)}
                         disabled={v.stock <= 0}
                       >
@@ -471,7 +570,10 @@ const ProductDetail = () => {
               )}
 
               {/* Controls */}
-              <div className="flex flex-col sm:flex-row gap-4 items-stretch pb-4" id="main-add-to-cart">
+              <div
+                className="flex flex-col sm:flex-row gap-4 items-stretch pb-4"
+                id="main-add-to-cart"
+              >
                 <div className="flex items-center justify-between bg-card border-2 border-border rounded-full h-14 p-1 w-full sm:w-36">
                   <Button
                     variant="ghost"

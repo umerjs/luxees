@@ -436,7 +436,7 @@ const AdminAdvertisements = () => {
                 <Input
                   type="number"
                   value={formData.priority}
-                  onChange={(e) => setFormData({ ...formData, priority: parseInt(e.target.value) || 0 })}
+                  onChange={(e) => setFormData({ ...formData, priority: parseInt(e.target.value, 10) || 0 })}
                   placeholder="Higher = shown first"
                 />
               </div>

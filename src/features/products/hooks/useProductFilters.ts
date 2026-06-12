@@ -29,11 +29,11 @@ export const useProductFilters = () => {
   const [priceRange, setPriceRange] = useState<[number, number]>(() => {
     const min = searchParams.get("minPrice");
     const max = searchParams.get("maxPrice");
-    return [min ? Number(min) : 0, max ? Number(max) : 50000];
+    return [min ? (isNaN(Number(min)) ? 0 : Number(min)) : 0, max ? (isNaN(Number(max)) ? 50000 : Number(max)) : 50000];
   });
   const [selectedRatings, setSelectedRatings] = useState<number[]>(() => {
     const ratings = searchParams.get("ratings");
-    return ratings ? ratings.split(",").map(Number) : [];
+    return ratings ? ratings.split(",").map((r) => { const n = Number(r); return isNaN(n) ? 0 : n; }) : [];
   });
   const [selectedSizes, setSelectedSizes] = useState<string[]>(() => {
     const sizes = searchParams.get("sizes");

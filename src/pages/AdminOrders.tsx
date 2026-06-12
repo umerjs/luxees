@@ -20,10 +20,8 @@ import { OrderDetailsDialog } from "@/features/admin/components/OrderDetailsDial
 import { useAdminOrderTracking } from "@/features/admin/hooks/useAdminOrderTracking";
 import { useAuth } from "@/app/providers/AuthContext";
 import { DateRange } from "react-day-picker";
-import { addDays, isSameDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
-  Filter,
   Package,
   Eye,
   CheckSquare,
@@ -64,12 +62,14 @@ const AdminOrders = () => {
   const [assignOrderNumber, setAssignOrderNumber] = useState<string | null>(
     null,
   );
+  const [ordersPage, setOrdersPage] = useState(1);
+  const ORDERS_PER_PAGE = 50;
   const { isAdmin } = useAuth();
 
   const { recentOrders } = useAdminOrderTracking(isAdmin);
 
   const {
-    data: ordersData = [],
+    data: ordersData = { orders: [], totalCount: 0 },
     isLoading,
     isError,
     refetch,
@@ -85,10 +85,11 @@ const AdminOrders = () => {
               to: date.to?.toISOString() ?? null,
             }
           : null,
+        page: ordersPage,
       },
     ],
     queryFn: async () => {
-      let query = supabase.from("orders").select("*");
+      let query = supabase.from("orders").select("*", { count: "exact" });
 
       if (statusFilter !== "all") {
         query = query.eq("status", statusFilter);
@@ -100,9 +101,36 @@ const AdminOrders = () => {
         }
       }
 
-      query = query.order("created_at", { ascending: false });
+      if (searchQuery) {
+        const sanitized = searchQuery
+          .replace(/[%_]/g, "\\$&")
+          .replace(/[,()]/g, " ");
 
-      const { data: ordersData, error: ordersError } = await query;
+        const { data: matchingProfiles } = await supabase
+          .from("profiles")
+          .select("id")
+          .or(`email.ilike.%${sanitized}%,full_name.ilike.%${sanitized}%`)
+          .limit(100);
+
+        const profileIds =
+          matchingProfiles?.map((p) => p.id).filter(Boolean) || [];
+
+        const conditions = [`order_number.ilike.%${sanitized}%`];
+        if (profileIds.length > 0) {
+          conditions.push(`user_id.in.(${profileIds.join(",")})`);
+        }
+
+        query = query.or(conditions.join(","));
+      }
+
+      query = query
+        .order("created_at", { ascending: false })
+        .range(
+          (ordersPage - 1) * ORDERS_PER_PAGE,
+          ordersPage * ORDERS_PER_PAGE - 1,
+        );
+
+      const { data: ordersData, error: ordersError, count } = await query;
 
       if (ordersError) throw ordersError;
 
@@ -118,7 +146,8 @@ const AdminOrders = () => {
       const { data: itemsData, error: itemsError } = await supabase
         .from("order_items")
         .select("order_id")
-        .in("order_id", orderIds);
+        .in("order_id", orderIds)
+        .limit(500);
 
       if (itemsError) throw itemsError;
 
@@ -130,38 +159,19 @@ const AdminOrders = () => {
         {} as Record<string, number>,
       );
 
-      return ordersData.map((order) => ({
-        ...order,
-        profile: profilesData.find((p) => p.id === order.user_id),
-        itemsCount: itemsCounts[order.id] || 0,
-      }));
+      return {
+        orders: ordersData.map((order) => ({
+          ...order,
+          profile: profilesData.find((p) => p.id === order.user_id),
+          itemsCount: itemsCounts[order.id] || 0,
+        })),
+        totalCount: count ?? 0,
+      };
     },
   });
 
-  const filteredOrders = ordersData.filter((order) => {
-    const matchesSearch =
-      order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.profile?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.profile?.full_name
-        ?.toLowerCase()
-        .includes(searchQuery.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "all" || order.status === statusFilter;
-
-    let matchesDate = true;
-    if (date?.from) {
-      const orderDate = new Date(order.created_at);
-      if (date.to) {
-        matchesDate =
-          orderDate >= date.from && orderDate <= addDays(date.to, 1);
-      } else {
-        matchesDate = isSameDay(orderDate, date.from);
-      }
-    }
-
-    return matchesSearch && matchesStatus && matchesDate;
-  });
+  const filteredOrders = ordersData?.orders || [];
+  const totalOrderCount = ordersData?.totalCount || 0;
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
@@ -181,6 +191,32 @@ const AdminOrders = () => {
 
   const handleBulkStatusChange = async (newStatus: string) => {
     try {
+      // Validate state transitions for each order
+      const invalidTransitions: string[] = [];
+      for (const orderId of selectedOrders) {
+        const order = filteredOrders.find((o) => o.id === orderId);
+        if (order) {
+          const currentStatus = order.status;
+          // Prevent invalid transitions
+          if (
+            currentStatus === "delivered" &&
+            ["pending", "processing", "shipped"].includes(newStatus)
+          ) {
+            invalidTransitions.push(order.order_number);
+          }
+          if (currentStatus === "cancelled" && newStatus !== "cancelled") {
+            invalidTransitions.push(order.order_number);
+          }
+        }
+      }
+
+      if (invalidTransitions.length > 0) {
+        toast.error(
+          `Invalid status transition for orders: ${invalidTransitions.join(", ")}`,
+        );
+        return;
+      }
+
       const { error } = await supabase
         .from("orders")
         .update({ status: newStatus })
@@ -214,6 +250,12 @@ const AdminOrders = () => {
     trackingNumber?: string,
   ) => {
     try {
+      // Validate tracking number for shipped status
+      if (newStatus === "shipped" && !trackingNumber) {
+        toast.error("Tracking number is required for shipped orders");
+        return;
+      }
+
       const { error } = await supabase
         .from("orders")
         .update({ status: newStatus })
@@ -312,7 +354,7 @@ const AdminOrders = () => {
             </h1>
             <p className="text-muted-foreground mt-2 font-medium">
               Managing fulfillment and customer satisfaction across{" "}
-              {ordersData.length} records
+              {totalOrderCount} records
             </p>
           </motion.div>
 
@@ -724,6 +766,38 @@ const AdminOrders = () => {
             </div>
           )}
         </Card>
+
+        {totalOrderCount > ORDERS_PER_PAGE && (
+          <div className="flex items-center justify-between mt-6">
+            <p className="text-sm text-muted-foreground">
+              Showing{" "}
+              {Math.min(
+                (ordersPage - 1) * ORDERS_PER_PAGE + 1,
+                totalOrderCount,
+              )}
+              -{Math.min(ordersPage * ORDERS_PER_PAGE, totalOrderCount)} of{" "}
+              {totalOrderCount}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={ordersPage <= 1}
+                onClick={() => setOrdersPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={ordersPage * ORDERS_PER_PAGE >= totalOrderCount}
+                onClick={() => setOrdersPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
 
         <OrderDetailsDialog
           orderId={selectedOrderId}

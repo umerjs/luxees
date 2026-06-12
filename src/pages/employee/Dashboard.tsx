@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useAuth } from "@/app/providers/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
@@ -29,6 +30,8 @@ const EmployeeDashboard = () => {
     refresh,
     getGreeting,
   } = useEmployeeDashboard();
+
+  const greeting = useMemo(() => getGreeting(), [getGreeting]);
 
   const container = {
     hidden: { opacity: 0 },
@@ -116,7 +119,7 @@ const EmployeeDashboard = () => {
         <div>
           <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-foreground">
             <span className="text-amber-600 dark:text-amber-400">
-              {getGreeting()}
+              {greeting}
             </span>
             , {user?.user_metadata?.full_name || user?.email?.split("@")[0]}
           </h1>

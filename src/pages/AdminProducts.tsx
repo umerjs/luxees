@@ -123,6 +123,40 @@ const AdminProducts = () => {
   });
 
   const products = queryData?.products || [];
+
+  // ISSUE 3 FIX: Apply client-side filtering for priceRange and stockLevel
+  const filteredProducts = products.filter((product) => {
+    // Price range filter
+    if (filters.priceRange !== "all") {
+      const price = product.sale_price || product.price;
+      if (filters.priceRange === "0-500" && price > 500) return false;
+      if (filters.priceRange === "500-1000" && (price < 500 || price > 1000))
+        return false;
+      if (filters.priceRange === "1000-3000" && (price < 1000 || price > 3000))
+        return false;
+      if (
+        filters.priceRange === "3000-10000" &&
+        (price < 3000 || price > 10000)
+      )
+        return false;
+      if (filters.priceRange === "10000+" && price < 10000) return false;
+    }
+
+    // Stock level filter
+    if (filters.stockLevel !== "all") {
+      if (filters.stockLevel === "in-stock" && product.stock <= 0) return false;
+      if (
+        filters.stockLevel === "low-stock" &&
+        (product.stock > 50 || product.stock <= 0)
+      )
+        return false;
+      if (filters.stockLevel === "out-of-stock" && product.stock > 0)
+        return false;
+    }
+
+    return true;
+  });
+
   const totalPages = Math.ceil((queryData?.total || 0) / itemsPerPage);
 
   useProductRealtime();
@@ -321,7 +355,7 @@ const AdminProducts = () => {
   };
 
   const handleBulkStock = () => {
-    const stock = parseInt(bulkStockValue);
+    const stock = parseInt(bulkStockValue, 10);
     if (isNaN(stock) || stock < 0) {
       toast.error("Invalid stock value");
       return;
@@ -330,7 +364,22 @@ const AdminProducts = () => {
   };
 
   const handleExportCSV = () => {
-    if (products.length === 0) return;
+    if (filteredProducts.length === 0) {
+      toast.error("No products to export");
+      return;
+    }
+
+    // ISSUE 27 FIX: Warn if exporting large dataset
+    if (filteredProducts.length > 1000) {
+      if (
+        !confirm(
+          `You are about to export ${filteredProducts.length} products. This may take a moment. Continue?`,
+        )
+      ) {
+        return;
+      }
+    }
+
     const headers = [
       "ID",
       "Name",
@@ -342,7 +391,7 @@ const AdminProducts = () => {
       "Featured",
       "New Arrival",
     ];
-    const rows = products.map((p) => [
+    const rows = filteredProducts.map((p) => [
       p.id,
       p.name,
       p.description || "",
@@ -503,7 +552,7 @@ const AdminProducts = () => {
             <Button
               variant="outline"
               onClick={handleExportCSV}
-              disabled={products.length === 0}
+              disabled={filteredProducts.length === 0}
             >
               <Download className="mr-2 h-4 w-4" /> Export CSV
             </Button>
@@ -711,7 +760,7 @@ const AdminProducts = () => {
               </Button>
             </div>
           </Card>
-        ) : products.length === 0 ? (
+        ) : filteredProducts.length === 0 ? (
           <Card className="p-12 text-center">
             <div className="flex flex-col items-center gap-4">
               <ImageIcon className="h-16 w-16 text-muted-foreground/40" />
@@ -737,14 +786,14 @@ const AdminProducts = () => {
                     <th className="w-12 p-4">
                       <Checkbox
                         checked={
-                          selectedIds.length === products.length &&
-                          products.length > 0
+                          selectedIds.length === filteredProducts.length &&
+                          filteredProducts.length > 0
                         }
                         onCheckedChange={() =>
                           setSelectedIds(
-                            selectedIds.length === products.length
+                            selectedIds.length === filteredProducts.length
                               ? []
-                              : products.map((p) => p.id),
+                              : filteredProducts.map((p) => p.id),
                           )
                         }
                       />
@@ -757,7 +806,7 @@ const AdminProducts = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => (
+                  {filteredProducts.map((product) => (
                     <tr key={product.id} className="border-t hover:bg-muted/50">
                       <td className="p-4">
                         <Checkbox
