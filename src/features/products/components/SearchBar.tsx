@@ -69,7 +69,13 @@ function useSearchLogic(isOpen: boolean, onClose: () => void) {
 
   useEffect(() => {
     const saved = localStorage.getItem("recentSearches");
-    if (saved) setRecentSearches(JSON.parse(saved).slice(0, 5));
+    if (saved) {
+      try {
+        setRecentSearches(JSON.parse(saved).slice(0, 5));
+      } catch {
+        localStorage.removeItem("recentSearches");
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -127,7 +133,7 @@ function useSearchLogic(isOpen: boolean, onClose: () => void) {
     const sanitized = sanitizeSearchQuery(searchTerm);
     if (sanitized.trim()) {
       saveRecentSearch(searchTerm.trim());
-      navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`);
+      navigate(`/products?q=${encodeURIComponent(searchTerm.trim())}`);
       setQuery("");
       onClose();
     }

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
+import { useMemo } from "react";
 
 interface RecentOrder {
   id: string;
@@ -35,32 +36,39 @@ export const useEmployeeDashboard = () => {
       today.setHours(0, 0, 0, 0);
       const todayISO = today.toISOString();
 
+      const todayISOEnd = new Date(today.getTime() + 86400000).toISOString();
+
       const [
-        ordersRes,
+        ordersCountRes,
         pendingOrdersRes,
         lowStockRes,
         recentOrdersRes,
         topProductsRes,
+        todayRevenueRes,
       ] = await Promise.all([
-        supabase.from("orders").select("total_amount, created_at, status").limit(5000),
+        supabase.from("orders").select("*", { count: "exact", head: true }).not("status", "in", '("cancelled","refunded")'),
         supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("products").select("id, name, stock, category").lte("stock", 10).limit(5),
         supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
         supabase.from("products").select("id, name, stock, price, category").order("stock", { ascending: true }).limit(5),
+        supabase.from("orders").select("total_amount").gte("created_at", todayISO).lt("created_at", todayISOEnd).not("status", "in", '("cancelled","refunded")').limit(1000),
       ]);
 
-      const validOrders = ordersRes.data || [];
-      const totalOrders = validOrders.length;
-      let totalRevenue = 0;
-      let todayOrdersCount = 0;
+      const totalOrders = ordersCountRes.count || 0;
 
-      validOrders.forEach(o => {
-        const amount = Number(o.total_amount || 0);
-        totalRevenue += amount;
-        if (new Date(o.created_at) >= today) {
-          todayOrdersCount++;
-        }
-      });
+      // Fetch all valid orders' revenue for correct avgOrderValue
+      const { data: allRevenueData } = await supabase
+        .from("orders")
+        .select("total_amount")
+        .not("status", "in", '("cancelled","refunded")');
+
+      const totalRevenue = (allRevenueData || []).reduce(
+        (sum, o) => sum + (Number(o.total_amount) || 0),
+        0,
+      );
+
+      const validTodayOrders = todayRevenueRes.data || [];
+      const todayOrdersCount = validTodayOrders.length;
 
       const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
@@ -95,12 +103,14 @@ export const useEmployeeDashboard = () => {
     staleTime: 30_000,
   });
 
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 18) return "Good Afternoon";
-    return "Good Evening";
-  };
+  const getGreeting = useMemo(() => {
+    return () => {
+      const hour = new Date().getHours();
+      if (hour < 12) return "Good Morning";
+      if (hour < 18) return "Good Afternoon";
+      return "Good Evening";
+    };
+  }, []);
 
   return {
     todayOrdersCount: query.data?.todayOrdersCount ?? 0,

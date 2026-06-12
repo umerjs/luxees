@@ -188,7 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }));
 
     let role: UserRole;
-    let rawRole: string | null = null;
+    let rawRole: string | null;
     let gateStatus: AuthGateStatus;
 
     try {

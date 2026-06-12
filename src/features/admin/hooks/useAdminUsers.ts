@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
+import { logger } from "@/shared/lib/logger";
 
 export interface AdminUser {
   id: string;
@@ -37,13 +38,18 @@ export function useAdminUsers(
       let userIds: string[] | null = null;
 
       if (filters.search) {
-        const { data: searchResult, error: searchError } = await supabase.rpc(
-          "search_users_by_email",
-          { search_term: filters.search },
-        );
-        if (searchError) throw searchError;
-        userIds = ((searchResult || []) as { id: string }[]).map((r) => r.id);
-        if (userIds.length === 0) {
+        try {
+          const { data: searchResult, error: searchError } = await supabase.rpc(
+            "search_users_by_email",
+            { search_term: filters.search },
+          );
+          if (searchError) throw searchError;
+          userIds = ((searchResult || []) as { id: string }[]).map((r) => r.id);
+        } catch (err) {
+          logger.warn("search_users_by_email RPC failed, falling back to profile search", err);
+          userIds = null;
+        }
+        if (userIds && userIds.length === 0) {
           return {
             items: [] as AdminUser[],
             total: 0,

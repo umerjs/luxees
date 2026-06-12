@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -8,8 +14,14 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
 import { LuxurySelect } from "@/shared/ui/LuxurySelect";
-import { ImageUploadManager, type UploadedImage } from "@/features/admin/components/ImageUploadManager";
-import { useCreateProduct, useUpdateProduct } from "@/features/admin/hooks/useAdminProducts";
+import {
+  ImageUploadManager,
+  type UploadedImage,
+} from "@/features/admin/components/ImageUploadManager";
+import {
+  useCreateProduct,
+  useUpdateProduct,
+} from "@/features/admin/hooks/useAdminProducts";
 import type { Product } from "@/entities/product/types";
 import { z } from "zod";
 
@@ -41,7 +53,12 @@ function slugify(text: string): string {
     .substring(0, 255);
 }
 
-export function ProductDialog({ open, onOpenChange, product, onSuccess }: ProductDialogProps) {
+export function ProductDialog({
+  open,
+  onOpenChange,
+  product,
+  onSuccess,
+}: ProductDialogProps) {
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
 
@@ -59,7 +76,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     stripe_enabled: false,
   });
   const [productImages, setProductImages] = useState<UploadedImage[]>([]);
-  const [categories, setCategories] = useState<Array<{ id: string; name: string; slug: string }>>([]);
+  const [categories, setCategories] = useState<
+    Array<{ id: string; name: string; slug: string }>
+  >([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const submittingRef = useRef(false);
 
@@ -171,7 +190,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       setFieldErrors(errors);
 
       toast.error("Validation Error", {
-        description: validationResult.error.issues[0]?.message || "Please check your inputs",
+        description:
+          validationResult.error.issues[0]?.message ||
+          "Please check your inputs",
       });
       submittingRef.current = false;
       return;
@@ -198,8 +219,26 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     setLoading(true);
 
     try {
+      // Check slug uniqueness before submitting
+      const { data: existingSlug } = await supabase
+        .from("products")
+        .select("id, slug")
+        .eq("slug", formData.slug)
+        .eq("category", formData.category)
+        .maybeSingle();
+
+      if (existingSlug && existingSlug.id !== product?.id) {
+        toast.error("Duplicate Slug", {
+          description: `The slug "${formData.slug}" is already in use by another product. Please choose a different slug.`,
+        });
+        setLoading(false);
+        submittingRef.current = false;
+        return;
+      }
+
       const mainImage = productImages.find((img) => img.is_main);
-      const mainImageUrl = mainImage?.image_url || productImages[0]?.image_url || null;
+      const mainImageUrl =
+        mainImage?.image_url || productImages[0]?.image_url || null;
 
       const imagesPayload = productImages.map((img) => ({
         image_url: img.image_url,
@@ -225,12 +264,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         if (delError) throw delError;
 
         if (imagesPayload.length > 0) {
-          const { error: imgError } = await supabase.from("product_images").insert(
-            imagesPayload.map((img) => ({
-              product_id: product.id,
-              ...img,
-            })),
-          );
+          const { error: imgError } = await supabase
+            .from("product_images")
+            .insert(
+              imagesPayload.map((img) => ({
+                product_id: product.id,
+                ...img,
+              })),
+            );
 
           if (imgError) throw imgError;
         }
@@ -246,12 +287,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
         });
 
         if (imagesPayload.length > 0 && newProduct?.id) {
-          const { error: imgError } = await supabase.from("product_images").insert(
-            imagesPayload.map((img) => ({
-              product_id: newProduct.id,
-              ...img,
-            })),
-          );
+          const { error: imgError } = await supabase
+            .from("product_images")
+            .insert(
+              imagesPayload.map((img) => ({
+                product_id: newProduct.id,
+                ...img,
+              })),
+            );
 
           if (imgError) throw imgError;
         }
@@ -264,7 +307,8 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
       onSuccess();
       onOpenChange(false);
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Failed to save product";
+      const message =
+        error instanceof Error ? error.message : "Failed to save product";
       toast.error("Error", {
         description: message,
       });
@@ -274,16 +318,19 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
     }
   };
 
-  const setField = useCallback(<K extends keyof typeof formData>(key: K, value: (typeof formData)[K]) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-    if (fieldErrors[key]) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
-    }
-  }, [fieldErrors]);
+  const setField = useCallback(
+    <K extends keyof typeof formData>(key: K, value: (typeof formData)[K]) => {
+      setFormData((prev) => ({ ...prev, [key]: value }));
+      if (fieldErrors[key]) {
+        setFieldErrors((prev) => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+      }
+    },
+    [fieldErrors],
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -292,7 +339,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
           {product ? "Edit Product" : "Add New Product"}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          {product ? "Edit the selected product details" : "Fill in the details to add a new product"}
+          {product
+            ? "Edit the selected product details"
+            : "Fill in the details to add a new product"}
         </DialogDescription>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
@@ -304,7 +353,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               placeholder="Enter product name"
               required
             />
-            {fieldErrors.name && <p className="text-xs text-destructive">{fieldErrors.name}</p>}
+            {fieldErrors.name && (
+              <p className="text-xs text-destructive">{fieldErrors.name}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -316,7 +367,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               placeholder="product-url-slug"
               required
             />
-            {fieldErrors.slug && <p className="text-xs text-destructive">{fieldErrors.slug}</p>}
+            {fieldErrors.slug && (
+              <p className="text-xs text-destructive">{fieldErrors.slug}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -344,7 +397,11 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 width="w-full"
                 placeholder="Select Category"
               />
-              {fieldErrors.category && <p className="text-xs text-destructive">{fieldErrors.category}</p>}
+              {fieldErrors.category && (
+                <p className="text-xs text-destructive">
+                  {fieldErrors.category}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="price">Original Price (PKR) *</Label>
@@ -361,7 +418,9 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 placeholder="e.g., 2500"
                 required
               />
-              {fieldErrors.price && <p className="text-xs text-destructive">{fieldErrors.price}</p>}
+              {fieldErrors.price && (
+                <p className="text-xs text-destructive">{fieldErrors.price}</p>
+              )}
             </div>
           </div>
 
@@ -376,7 +435,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 value={formData.sale_price ?? ""}
                 onChange={(e) => {
                   const val = e.target.value;
-                  setField("sale_price", val ? (isNaN(parseFloat(val)) ? null : parseFloat(val)) : null);
+                  setField(
+                    "sale_price",
+                    val
+                      ? isNaN(parseFloat(val))
+                        ? null
+                        : parseFloat(val)
+                      : null,
+                  );
                 }}
                 placeholder="Leave empty if not on sale"
               />
@@ -390,12 +456,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
                 min="0"
                 value={formData.stock || ""}
                 onChange={(e) => {
-                  const val = parseInt(e.target.value);
+                  const val = parseInt(e.target.value, 10);
                   setField("stock", isNaN(val) ? 0 : val);
                 }}
                 required
               />
-              {fieldErrors.stock && <p className="text-xs text-destructive">{fieldErrors.stock}</p>}
+              {fieldErrors.stock && (
+                <p className="text-xs text-destructive">{fieldErrors.stock}</p>
+              )}
             </div>
           </div>
 
@@ -418,9 +486,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               <Checkbox
                 id="is_featured"
                 checked={formData.is_featured}
-                onCheckedChange={(checked) => setField("is_featured", checked === true)}
+                onCheckedChange={(checked) =>
+                  setField("is_featured", checked === true)
+                }
               />
-              <Label htmlFor="is_featured" className="font-normal cursor-pointer">
+              <Label
+                htmlFor="is_featured"
+                className="font-normal cursor-pointer"
+              >
                 Featured Product
               </Label>
             </div>
@@ -428,9 +501,14 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               <Checkbox
                 id="is_new_arrival"
                 checked={formData.is_new_arrival}
-                onCheckedChange={(checked) => setField("is_new_arrival", checked === true)}
+                onCheckedChange={(checked) =>
+                  setField("is_new_arrival", checked === true)
+                }
               />
-              <Label htmlFor="is_new_arrival" className="font-normal cursor-pointer">
+              <Label
+                htmlFor="is_new_arrival"
+                className="font-normal cursor-pointer"
+              >
                 New Arrival
               </Label>
             </div>
@@ -438,16 +516,25 @@ export function ProductDialog({ open, onOpenChange, product, onSuccess }: Produc
               <Checkbox
                 id="stripe_enabled"
                 checked={formData.stripe_enabled}
-                onCheckedChange={(checked) => setField("stripe_enabled", checked === true)}
+                onCheckedChange={(checked) =>
+                  setField("stripe_enabled", checked === true)
+                }
               />
-              <Label htmlFor="stripe_enabled" className="font-normal cursor-pointer">
+              <Label
+                htmlFor="stripe_enabled"
+                className="font-normal cursor-pointer"
+              >
                 Enable Stripe Payments
               </Label>
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={loading}>
