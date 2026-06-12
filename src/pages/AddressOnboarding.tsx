@@ -258,13 +258,13 @@ export default function AddressOnboarding() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Full Name */}
                 <div className="space-y-2">
-                  <Label
+                  {/* <Label
                     htmlFor="fullName"
                     className="flex items-center gap-2 text-sm font-medium"
                   >
                     <Building2 className="h-4 w-4 text-muted-foreground" />
                     Full Name *
-                  </Label>
+                  </Label> */}
                   <Input
                     id="fullName"
                     value={formData.fullName}

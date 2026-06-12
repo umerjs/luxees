@@ -113,6 +113,13 @@ verify_jwt = true
 [functions.send-welcome-email]
 verify_jwt = false
 
+# Phone OTP - public access (users not logged in yet for signup)
+[functions.send-phone-otp]
+verify_jwt = false
+
+[functions.verify-phone-otp]
+verify_jwt = false
+
 # Stripe Webhook - public access (verified via signature)
 [functions.stripe-webhook]
 verify_jwt = false

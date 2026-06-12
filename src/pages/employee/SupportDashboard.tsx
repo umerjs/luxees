@@ -61,10 +61,25 @@ interface CustomerOrder {
   created_at: string;
 }
 
-const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  pending: { label: "Pending", icon: Clock, color: "bg-amber-100 text-amber-700" },
-  approved: { label: "Approved", icon: CheckCircle2, color: "bg-emerald-100 text-emerald-700" },
-  rejected: { label: "Rejected", icon: XCircle, color: "bg-rose-100 text-rose-700" },
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; icon: React.ElementType; color: string }
+> = {
+  pending: {
+    label: "Pending",
+    icon: Clock,
+    color: "bg-amber-100 text-amber-700",
+  },
+  approved: {
+    label: "Approved",
+    icon: CheckCircle2,
+    color: "bg-emerald-100 text-emerald-700",
+  },
+  rejected: {
+    label: "Rejected",
+    icon: XCircle,
+    color: "bg-rose-100 text-rose-700",
+  },
 };
 
 const SupportDashboard = () => {
@@ -75,7 +90,9 @@ const SupportDashboard = () => {
 
   const [userSearch, setUserSearch] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
-  const [foundCustomer, setFoundCustomer] = useState<CustomerProfile | null>(null);
+  const [foundCustomer, setFoundCustomer] = useState<CustomerProfile | null>(
+    null,
+  );
   const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
 
@@ -107,7 +124,11 @@ const SupportDashboard = () => {
 
     const channel = supabase
       .channel("support_updates")
-      .on("postgres_changes", { event: "*", schema: "public", table: "return_requests" }, fetchTickets)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "return_requests" },
+        fetchTickets,
+      )
       .subscribe();
 
     return () => {
@@ -161,11 +182,21 @@ const SupportDashboard = () => {
     }
   };
 
-  const handleUpdateTicket = async (ticketId: string, newStatus: string, adminNotes?: string) => {
+  const handleUpdateTicket = async (
+    ticketId: string,
+    newStatus: string,
+    adminNotes?: string,
+  ) => {
     try {
-      const updateData: Database["public"]["Tables"]["return_requests"]["Update"] = { status: newStatus, admin_notes: adminNotes || null };
-      if (newStatus === "resolved" || newStatus === "approved" || newStatus === "rejected") {
-        (updateData as Record<string, unknown>).resolved_at = new Date().toISOString();
+      const updateData: Database["public"]["Tables"]["return_requests"]["Update"] =
+        { status: newStatus, admin_notes: adminNotes || null };
+      if (
+        newStatus === "resolved" ||
+        newStatus === "approved" ||
+        newStatus === "rejected"
+      ) {
+        (updateData as Record<string, unknown>).resolved_at =
+          new Date().toISOString();
       }
       const { error } = await supabase
         .from("return_requests")
@@ -182,7 +213,11 @@ const SupportDashboard = () => {
 
   const handleResolveConfirm = () => {
     if (!resolveDialog) return;
-    handleUpdateTicket(resolveDialog.ticketId, resolveDialog.newStatus, resolveNotes);
+    handleUpdateTicket(
+      resolveDialog.ticketId,
+      resolveDialog.newStatus,
+      resolveNotes,
+    );
     setResolveDialog(null);
     setResolveNotes("");
   };
@@ -197,8 +232,7 @@ const SupportDashboard = () => {
   const rejectedCount = tickets.filter((t) => t.status === "rejected").length;
 
   const filteredTickets = tickets.filter((ticket) => {
-    const matchesTab =
-      activeTab === "all" || ticket.status === activeTab;
+    const matchesTab = activeTab === "all" || ticket.status === activeTab;
     const matchesSearch =
       !ticketSearch ||
       ticket.id.toLowerCase().includes(ticketSearch.toLowerCase()) ||
@@ -211,11 +245,15 @@ const SupportDashboard = () => {
       <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
         <Skeleton className="h-9 w-64" />
         <div className="grid lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24 rounded-xl" />
+          ))}
         </div>
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-3">
-            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-20 rounded-xl" />
+            ))}
           </div>
           <Skeleton className="h-64 rounded-xl" />
         </div>
@@ -228,9 +266,16 @@ const SupportDashboard = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">Customer Support</h1>
-          <p className="text-muted-foreground mt-1">Handle return requests and customer lookups</p>
+          <p className="text-muted-foreground mt-1">
+            Handle return requests and customer lookups
+          </p>
         </div>
-        <Button variant="outline" size="icon" onClick={fetchTickets} className="rounded-xl">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={fetchTickets}
+          className="rounded-xl"
+        >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
@@ -246,7 +291,9 @@ const SupportDashboard = () => {
               <Clock className="h-5 w-5 text-amber-600" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-amber-700">{pendingCount}</p>
+              <p className="text-2xl font-bold text-amber-700">
+                {pendingCount}
+              </p>
               <p className="text-xs text-muted-foreground">Pending</p>
             </div>
           </CardContent>
@@ -260,7 +307,9 @@ const SupportDashboard = () => {
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-emerald-700">{approvedCount}</p>
+              <p className="text-2xl font-bold text-emerald-700">
+                {approvedCount}
+              </p>
               <p className="text-xs text-muted-foreground">Approved</p>
             </div>
           </CardContent>
@@ -274,7 +323,9 @@ const SupportDashboard = () => {
               <XCircle className="h-5 w-5 text-rose-600" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-rose-700">{rejectedCount}</p>
+              <p className="text-2xl font-bold text-rose-700">
+                {rejectedCount}
+              </p>
               <p className="text-xs text-muted-foreground">Rejected</p>
             </div>
           </CardContent>
@@ -288,7 +339,9 @@ const SupportDashboard = () => {
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList>
                 <TabsTrigger value="all">All ({tickets.length})</TabsTrigger>
-                <TabsTrigger value="pending">Pending ({pendingCount})</TabsTrigger>
+                <TabsTrigger value="pending">
+                  Pending ({pendingCount})
+                </TabsTrigger>
                 <TabsTrigger value="approved">Approved</TabsTrigger>
                 <TabsTrigger value="rejected">Rejected</TabsTrigger>
               </TabsList>
@@ -307,18 +360,26 @@ const SupportDashboard = () => {
               <div className="divide-y">
                 {filteredTickets.length > 0 ? (
                   filteredTickets.map((ticket) => {
-                    const cfg = STATUS_CONFIG[ticket.status] ?? STATUS_CONFIG.pending;
+                    const cfg =
+                      STATUS_CONFIG[ticket.status] ?? STATUS_CONFIG.pending;
                     const Icon = cfg.icon;
                     return (
-                      <div key={ticket.id} className="p-4 hover:bg-muted/30 transition-colors">
+                      <div
+                        key={ticket.id}
+                        className="p-4 hover:bg-muted/30 transition-colors"
+                      >
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex items-start gap-3 min-w-0">
-                            <div className={`p-2 rounded-lg shrink-0 ${cfg.color}`}>
+                            <div
+                              className={`p-2 rounded-lg shrink-0 ${cfg.color}`}
+                            >
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <p className="font-semibold text-sm">Return Request</p>
+                                <p className="font-semibold text-sm">
+                                  Return Request
+                                </p>
                                 <span className="text-xs text-muted-foreground">
                                   #{ticket.id.substring(0, 8)}
                                 </span>
@@ -327,9 +388,12 @@ const SupportDashboard = () => {
                                 {ticket.reason}
                               </p>
                               <p className="text-xs text-muted-foreground mt-1">
-                                {formatDistanceToNow(new Date(ticket.created_at || new Date()), {
-                                  addSuffix: true,
-                                })}
+                                {formatDistanceToNow(
+                                  new Date(ticket.created_at || new Date()),
+                                  {
+                                    addSuffix: true,
+                                  },
+                                )}
                               </p>
                             </div>
                           </div>
@@ -338,7 +402,9 @@ const SupportDashboard = () => {
                               <Button
                                 size="sm"
                                 className="bg-emerald-600 hover:bg-emerald-700 text-white h-8 px-3"
-                                onClick={() => openResolveDialog(ticket.id, "approved")}
+                                onClick={() =>
+                                  openResolveDialog(ticket.id, "approved")
+                                }
                               >
                                 Approve
                               </Button>
@@ -346,7 +412,9 @@ const SupportDashboard = () => {
                                 size="sm"
                                 variant="outline"
                                 className="h-8 px-3 text-rose-600 border-rose-200 hover:bg-rose-50"
-                                onClick={() => openResolveDialog(ticket.id, "rejected")}
+                                onClick={() =>
+                                  openResolveDialog(ticket.id, "rejected")
+                                }
                               >
                                 Reject
                               </Button>
@@ -361,7 +429,9 @@ const SupportDashboard = () => {
                     <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-20" />
                     <p className="font-medium">No requests found</p>
                     <p className="text-sm mt-1">
-                      {ticketSearch ? "Try a different search term" : "Nothing in this category yet"}
+                      {ticketSearch
+                        ? "Try a different search term"
+                        : "Nothing in this category yet"}
                     </p>
                   </div>
                 )}
@@ -384,7 +454,11 @@ const SupportDashboard = () => {
                 placeholder="Email or phone number..."
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                onClear={() => { setUserSearch(""); setFoundCustomer(null); setCustomerOrders([]); }}
+                onClear={() => {
+                  setUserSearch("");
+                  setFoundCustomer(null);
+                  setCustomerOrders([]);
+                }}
               />
               <Button
                 className="w-full bg-amber-600 hover:bg-amber-700 text-white"
@@ -410,14 +484,22 @@ const SupportDashboard = () => {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <div className="h-9 w-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-sm">
-                        {(foundCustomer.full_name?.[0] || foundCustomer.email?.[0] || "?").toUpperCase()}
+                        {(
+                          foundCustomer.full_name?.[0] ||
+                          foundCustomer.email?.[0] ||
+                          "?"
+                        ).toUpperCase()}
                       </div>
                       <div>
                         <p className="font-semibold text-sm">
                           {foundCustomer.full_name || "Unknown Name"}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Member since {format(new Date(foundCustomer.created_at), "MMM yyyy")}
+                          Member since{" "}
+                          {format(
+                            new Date(foundCustomer.created_at),
+                            "MMM yyyy",
+                          )}
                         </p>
                       </div>
                     </div>
@@ -426,7 +508,9 @@ const SupportDashboard = () => {
                       {foundCustomer.email && (
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <Mail className="h-3.5 w-3.5" />
-                          <span className="truncate">{foundCustomer.email}</span>
+                          <span className="truncate">
+                            {foundCustomer.email}
+                          </span>
                         </div>
                       )}
                       {foundCustomer.phone && (
@@ -439,7 +523,9 @@ const SupportDashboard = () => {
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <MapPin className="h-3.5 w-3.5" />
                           <span>
-                            {[foundCustomer.city, foundCustomer.country].filter(Boolean).join(", ")}
+                            {[foundCustomer.city, foundCustomer.country]
+                              .filter(Boolean)
+                              .join(", ")}
                           </span>
                         </div>
                       )}
@@ -452,7 +538,9 @@ const SupportDashboard = () => {
 
                     {loadingOrders ? (
                       <div className="space-y-2">
-                        {[1, 2].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
+                        {[1, 2].map((i) => (
+                          <Skeleton key={i} className="h-12 rounded-lg" />
+                        ))}
                       </div>
                     ) : customerOrders.length > 0 ? (
                       <div className="space-y-2">
@@ -462,13 +550,20 @@ const SupportDashboard = () => {
                             className="flex justify-between items-center p-2.5 bg-muted/40 rounded-lg text-xs"
                           >
                             <div>
-                              <p className="font-medium">{order.order_number}</p>
+                              <p className="font-medium">
+                                {order.order_number}
+                              </p>
                               <p className="text-muted-foreground">
-                                {format(new Date(order.created_at), "MMM dd, yyyy")}
+                                {format(
+                                  new Date(order.created_at),
+                                  "MMM dd, yyyy",
+                                )}
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="font-bold">{formatCurrency(order.total_amount)}</p>
+                              <p className="font-bold">
+                                {formatCurrency(order.total_amount)}
+                              </p>
                               <Badge
                                 variant="outline"
                                 className="text-[10px] capitalize px-1.5 py-0"
@@ -492,11 +587,16 @@ const SupportDashboard = () => {
         </div>
       </div>
       {/* Resolve Dialog */}
-      <Dialog open={!!resolveDialog} onOpenChange={() => setResolveDialog(null)}>
+      <Dialog
+        open={!!resolveDialog}
+        onOpenChange={() => setResolveDialog(null)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {resolveDialog?.newStatus === "approved" ? "Approve Request" : "Reject Request"}
+              {resolveDialog?.newStatus === "approved"
+                ? "Approve Request"
+                : "Reject Request"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -522,7 +622,8 @@ const SupportDashboard = () => {
               }
               onClick={handleResolveConfirm}
             >
-              Confirm {resolveDialog?.newStatus === "approved" ? "Approve" : "Reject"}
+              Confirm{" "}
+              {resolveDialog?.newStatus === "approved" ? "Approve" : "Reject"}
             </Button>
           </DialogFooter>
         </DialogContent>

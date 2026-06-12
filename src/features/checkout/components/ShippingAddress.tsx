@@ -97,7 +97,7 @@ export const ShippingAddress = ({
           className="w-full h-12 border-primary/30 hover:bg-primary/10 text-primary font-semibold rounded-xl"
         >
           <MapPin className="h-4 w-4 mr-2" />
-          📍 Use my current location for delivery
+            Use my current location for delivery
         </Button>
       )}
 

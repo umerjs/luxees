@@ -41,6 +41,11 @@ import {
 import { useAuth } from "@/app/providers/AuthContext";
 import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
 import { logger } from "@/shared/lib/logger";
+import { usePhoneOtp } from "@/features/auth/hooks/usePhoneOtp";
+import { PhoneOtpModal } from "@/features/auth/components/PhoneOtpModal";
+import { signUpSchema } from "@/shared/lib/validation/schemas";
+import { useCarrierDetect } from "@/features/auth/hooks/useCarrierDetect";
+import { CarrierBadge } from "@/features/auth/components/CarrierBadge";
 
 // Password strength indicator
 const PasswordStrengthIndicator = ({ password }: { password: string }) => {
@@ -432,6 +437,29 @@ export default function Auth() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
 
+  const { carrier, isChecking } = useCarrierDetect(phone);
+
+  const handlePhoneVerified = useCallback((verifiedPhone: string) => {
+    handleSignUp(
+      { email, password, fullName, phone: verifiedPhone },
+      { phoneVerified: true },
+    );
+  }, [email, password, fullName, handleSignUp]);
+
+  const {
+    isSending: isPhoneSending,
+    isVerifying: isPhoneVerifying,
+    isModalOpen: isPhoneModalOpen,
+    resendCooldown: phoneResendCooldown,
+    sendOtp,
+    verifyOtp,
+    closeModal: closePhoneModal,
+    error: phoneError,
+  } = usePhoneOtp({
+    context: "signup",
+    onVerified: handlePhoneVerified,
+  });
+
   const {
     step,
     loading,
@@ -558,7 +586,19 @@ export default function Auth() {
 
   const onSignUpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    handleSignUp({ email, password, fullName, phone });
+
+    const validation = signUpSchema.safeParse({ email, password, fullName, phone });
+    if (!validation.success) {
+      const fieldErrors: Record<string, string> = {};
+      validation.error.issues.forEach((issue) => {
+        const field = issue.path[0] as string;
+        fieldErrors[field] = issue.message;
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+
+    sendOtp(validation.data.phone);
   };
 
   if (loading && !showVerify && !show2FA) {
@@ -826,12 +866,15 @@ export default function Auth() {
                           )}
                           {isSignUp && (
                             <div className="space-y-2">
-                              <Label
-                                htmlFor="phone"
-                                className="text-sm font-semibold text-foreground pl-1"
-                              >
-                                Phone Number
-                              </Label>
+                              <div className="flex items-center gap-2 pl-1">
+                                <Label
+                                  htmlFor="phone"
+                                  className="text-sm font-semibold text-foreground"
+                                >
+                                  Phone Number
+                                </Label>
+                                <CarrierBadge carrier={carrier} isChecking={isChecking} />
+                              </div>
                               <div className="relative group">
                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                                 <Input
@@ -931,15 +974,17 @@ export default function Auth() {
 
                           <Button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || isPhoneSending}
                             className="w-full h-12 gradient-primary text-primary-foreground font-semibold rounded-xl shadow-sm shadow-primary/20 transition-all duration-200 active:scale-[0.98] mt-2 border-0"
                           >
-                            {loading ? (
+                            {loading || isPhoneSending ? (
                               <div className="flex items-center justify-center">
                                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                {isSignUp
-                                  ? "Creating Account..."
-                                  : "Signing In..."}
+                                {isPhoneSending
+                                  ? "Sending Code..."
+                                  : isSignUp
+                                    ? "Creating Account..."
+                                    : "Signing In..."}
                               </div>
                             ) : (
                               <div className="flex items-center justify-center">
@@ -1013,6 +1058,17 @@ export default function Auth() {
                     </>
                   )}
                 </div>
+
+                <PhoneOtpModal
+                  open={isPhoneModalOpen}
+                  phone={phone}
+                  isVerifying={isPhoneVerifying}
+                  resendCooldown={phoneResendCooldown}
+                  error={phoneError}
+                  onVerify={verifyOtp}
+                  onResend={() => sendOtp(phone)}
+                  onClose={closePhoneModal}
+                />
               </motion.div>
             </div>
           </div>

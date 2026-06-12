@@ -24,6 +24,9 @@ const Cart = lazy(() => import(/* webpackChunkName: "cart" */ "@/pages/Cart"));
 const Checkout = lazy(
   () => import(/* webpackChunkName: "checkout" */ "@/pages/Checkout"),
 );
+const CheckoutPage = lazy(
+  () => import(/* webpackChunkName: "checkout-page" */ "@/pages/CheckoutPage"),
+);
 const Auth = lazy(() => import(/* webpackChunkName: "auth" */ "@/pages/Auth"));
 const ForgotPassword = lazy(
   () =>
@@ -169,6 +172,12 @@ const Search = lazy(
 const OrderSuccess = lazy(
   () => import(/* webpackChunkName: "order-success" */ "@/pages/OrderSuccess"),
 );
+const OrderConfirmationPage = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "order-confirmation" */ "@/pages/OrderConfirmationPage"
+    ),
+);
 const Terms = lazy(
   () => import(/* webpackChunkName: "terms" */ "@/pages/Terms"),
 );
@@ -286,7 +295,8 @@ function AppRoutes() {
             <Route path="/auth" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route element={<RouteGuard />}>
-              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/checkout-legacy" element={<Checkout />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/orders" element={<OrderHistory />} />
@@ -323,6 +333,7 @@ function AppRoutes() {
             <Route path="/careers" element={<Careers />} />
             <Route path="/track-order" element={<TrackOrder />} />
             <Route path="/order-success" element={<OrderSuccess />} />
+            <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
             <Route path="/new-arrivals" element={<NewArrivals />} />
             <Route path="/sale" element={<Sale />} />
             <Route path="/search" element={<Search />} />

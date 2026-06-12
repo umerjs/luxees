@@ -304,12 +304,15 @@ export const useAuthFlow = (redirectTo?: string) => {
     [completePostAuthRedirect],
   );
 
-  const handleSignUp = async (data: {
-    email: string;
-    password: string;
-    fullName: string;
-    phone: string;
-  }) => {
+  const handleSignUp = async (
+    data: {
+      email: string;
+      password: string;
+      fullName: string;
+      phone: string;
+    },
+    options?: { phoneVerified?: boolean },
+  ) => {
     setErrors({});
     const validation = signUpSchema.safeParse(data);
 
@@ -325,7 +328,7 @@ export const useAuthFlow = (redirectTo?: string) => {
 
     setLoading(true);
     try {
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: validation.data.email,
         password: validation.data.password,
         options: {
@@ -343,6 +346,17 @@ export const useAuthFlow = (redirectTo?: string) => {
           toast.error(signUpError.message);
         }
         return;
+      }
+
+      if (options?.phoneVerified && signUpData?.user?.id) {
+        await supabase
+          .from("profiles")
+          .update({
+            phone: validation.data.phone,
+            phone_verified: true,
+            phone_verified_at: new Date().toISOString(),
+          })
+          .eq("id", signUpData.user.id);
       }
 
       const { data: verifyData, error: verifyError } =

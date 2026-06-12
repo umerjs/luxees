@@ -17,6 +17,21 @@ export const positiveIntSchema = z
 export const emailSchema = z.string().email("Invalid email address").max(255);
 export const phoneSchema = z.string().min(10).max(20).optional();
 
+// Pakistani mobile number — normalizes to +92XXXXXXXXX
+export const pkPhoneSchema = z
+  .string()
+  .min(1, "Phone number is required")
+  .regex(
+    /^(\+92|0092|0)?[3][0-9]{9}$/,
+    "Enter a valid Pakistani mobile number (e.g. 0312 3456789)",
+  )
+  .transform((val) => {
+    const digits = val.replace(/\D/g, "");
+    if (digits.startsWith("92")) return `+${digits}`;
+    if (digits.startsWith("0")) return `+92${digits.slice(1)}`;
+    return `+92${digits}`;
+  });
+
 // Password validation with strength requirements
 export const passwordSchema = z
   .string()
@@ -65,11 +80,7 @@ export const signUpSchema = z.object({
     .min(2, { error: "Name must be at least 2 characters" })
     .max(100, { error: "Name too long" })
     .trim(),
-  phone: z
-    .string()
-    .min(10, { error: "Phone number must be at least 10 characters" })
-    .max(20, { error: "Phone number too long" })
-    .trim(),
+  phone: pkPhoneSchema,
 });
 
 export const signInSchema = z.object({
@@ -212,4 +223,3 @@ export function validateInput<T>(
   const errors = result.error.issues.map((issue) => issue.message);
   return { success: false, errors };
 }
-export * from "./checkout";
