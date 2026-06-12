@@ -3,12 +3,19 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
 import { toast } from "sonner";
 import { Shield, Smartphone, Key } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { logger } from "@/shared/lib/logger";
 
-export function TwoFactorSetup() {
+export function TwoFactorSetup() {
   const [loading, setLoading] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [qrCode, setQrCode] = useState<string>("");
@@ -19,12 +26,14 @@ export function TwoFactorSetup() {
 
   const check2FAStatus = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data: factors } = await supabase.auth.mfa.listFactors();
-      const totpFactor = factors?.totp?.find(f => f.status === 'verified');
-      
+      const totpFactor = factors?.totp?.find((f) => f.status === "verified");
+
       if (totpFactor) {
         setIs2FAEnabled(true);
         setFactorId(totpFactor.id);
@@ -32,7 +41,7 @@ export function TwoFactorSetup() {
         setIs2FAEnabled(false);
       }
     } catch (error) {
-      console.error('Error checking 2FA status:', error);
+      logger.error("Error checking 2FA status:", error);
     }
   };
 
@@ -42,8 +51,8 @@ export function TwoFactorSetup() {
       setEnrolling(true);
 
       const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: 'totp',
-        friendlyName: 'Authenticator App'
+        factorType: "totp",
+        friendlyName: "Authenticator App",
       });
 
       if (error) throw error;
@@ -52,13 +61,13 @@ export function TwoFactorSetup() {
         setQrCode(data.totp.qr_code);
         setSecret(data.totp.secret);
         setFactorId(data.id);
-        
+
         toast("2FA Setup Started", {
           description: "Scan the QR code with your authenticator app.",
         });
       }
     } catch (error) {
-      console.error('Error enabling 2FA:', error);
+      logger.error("Error enabling 2FA:", error);
       toast.error("Error", {
         description: "Failed to enable 2FA. Please try again.",
       });
@@ -80,7 +89,7 @@ export function TwoFactorSetup() {
 
       const { data, error } = await supabase.auth.mfa.challengeAndVerify({
         factorId: factorId,
-        code: verifyCode
+        code: verifyCode,
       });
 
       if (error) throw error;
@@ -95,9 +104,12 @@ export function TwoFactorSetup() {
         description: "Two-factor authentication has been successfully enabled.",
       });
     } catch (error) {
-      console.error('Error verifying 2FA:', error);
+      logger.error("Error verifying 2FA:", error);
       toast.error("Verification failed", {
-        description: error instanceof Error ? error.message : "Invalid verification code. Please try again.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Invalid verification code. Please try again.",
       });
     } finally {
       setLoading(false);
@@ -109,7 +121,7 @@ export function TwoFactorSetup() {
       setLoading(true);
 
       const { error } = await supabase.auth.mfa.unenroll({
-        factorId: factorId
+        factorId: factorId,
       });
 
       if (error) throw error;
@@ -121,7 +133,7 @@ export function TwoFactorSetup() {
         description: "Two-factor authentication has been disabled.",
       });
     } catch (error) {
-      console.error('Error disabling 2FA:', error);
+      logger.error("Error disabling 2FA:", error);
       toast.error("Error", {
         description: "Failed to disable 2FA. Please try again.",
       });
@@ -158,20 +170,19 @@ export function TwoFactorSetup() {
           <Alert>
             <Key className="h-4 w-4" />
             <AlertDescription>
-              Use apps like Google Authenticator, Authy, or 1Password to scan this code.
+              Use apps like Google Authenticator, Authy, or 1Password to scan
+              this code.
             </AlertDescription>
           </Alert>
 
           <div className="flex justify-center p-4 bg-white rounded-lg">
-            <img 
-              src={qrCode} 
-              alt="2FA QR Code" 
-              className="w-64 h-64"
-            />
+            <img src={qrCode} alt="2FA QR Code" className="w-64 h-64" />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm text-muted-foreground">Or enter this key manually:</Label>
+            <Label className="text-sm text-muted-foreground">
+              Or enter this key manually:
+            </Label>
             <div className="p-3 bg-muted rounded-md">
               <code className="text-sm break-all">{secret}</code>
             </div>
@@ -184,21 +195,23 @@ export function TwoFactorSetup() {
               type="text"
               placeholder="Enter 6-digit code"
               value={verifyCode}
-              onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(e) =>
+                setVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+              }
               maxLength={6}
             />
           </div>
 
           <div className="flex gap-2">
-            <Button 
-              onClick={handleVerifyAndEnable} 
+            <Button
+              onClick={handleVerifyAndEnable}
               disabled={loading || verifyCode.length !== 6}
               className="flex-1"
             >
               {loading ? "Verifying..." : "Verify & Enable"}
             </Button>
-            <Button 
-              onClick={handleCancelEnrollment} 
+            <Button
+              onClick={handleCancelEnrollment}
               variant="outline"
               disabled={loading}
             >
@@ -227,11 +240,12 @@ export function TwoFactorSetup() {
             <Alert className="border-green-500 bg-green-50">
               <Shield className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800">
-                Two-factor authentication is enabled and protecting your account.
+                Two-factor authentication is enabled and protecting your
+                account.
               </AlertDescription>
             </Alert>
-            <Button 
-              onClick={handleDisable2FA} 
+            <Button
+              onClick={handleDisable2FA}
               variant="destructive"
               disabled={loading}
             >
@@ -243,13 +257,11 @@ export function TwoFactorSetup() {
             <Alert>
               <Shield className="h-4 w-4" />
               <AlertDescription>
-                Two-factor authentication is not enabled. Enable it now to secure your account.
+                Two-factor authentication is not enabled. Enable it now to
+                secure your account.
               </AlertDescription>
             </Alert>
-            <Button 
-              onClick={handleEnable2FA} 
-              disabled={loading}
-            >
+            <Button onClick={handleEnable2FA} disabled={loading}>
               {loading ? "Setting up..." : "Enable 2FA"}
             </Button>
           </>

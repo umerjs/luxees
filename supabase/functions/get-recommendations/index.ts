@@ -1,11 +1,11 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
   addRateLimitHeaders,
-  RATE_LIMITS
+  RATE_LIMITS,
 } from "../_shared/rateLimit.ts";
 import { createLogger } from "../_shared/logger.ts";
 
@@ -19,7 +19,7 @@ interface RecommendationRequest {
 }
 
 const handler = async (req: Request): Promise<Response> => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
   // Handle CORS preflight requests
@@ -29,7 +29,11 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     // Rate limit check
-    const rateLimitResult = await checkCombinedRateLimit(req, 'get-recommendations', RATE_LIMITS.PUBLIC_RELAXED);
+    const rateLimitResult = await checkCombinedRateLimit(
+      req,
+      "get-recommendations",
+      RATE_LIMITS.PUBLIC_RELAXED,
+    );
     if (!rateLimitResult.allowed) {
       return rateLimitExceededResponse(rateLimitResult, corsHeaders);
     }
@@ -42,12 +46,17 @@ const handler = async (req: Request): Promise<Response> => {
         requestData = JSON.parse(body);
       }
     } catch (parseError) {
-      console.log("No valid JSON body provided, using defaults");
+      log.info("No valid JSON body provided, using defaults");
     }
 
     const { user_id, session_id, product_id, limit = 6 } = requestData;
 
-    console.log("Getting recommendations for:", { user_id, session_id, product_id, limit });
+    log.info("Getting recommendations for:", {
+      user_id,
+      session_id,
+      product_id,
+      limit,
+    });
 
     // Create Supabase client
     const supabaseClient = createClient(
@@ -58,7 +67,7 @@ const handler = async (req: Request): Promise<Response> => {
           autoRefreshToken: false,
           persistSession: false,
         },
-      }
+      },
     );
 
     let recommendations: any[] = [];
@@ -99,14 +108,16 @@ const handler = async (req: Request): Promise<Response> => {
       // Get user's purchase history
       const { data: purchases } = await supabaseClient
         .from("orders")
-        .select(`
+        .select(
+          `
           order_items (
             product_id,
             products (
               category
             )
           )
-        `)
+        `,
+        )
         .eq("user_id", user_id)
         .eq("status", "delivered")
         .limit(10);
@@ -114,12 +125,14 @@ const handler = async (req: Request): Promise<Response> => {
       // Get user's browsing history
       const { data: viewHistory } = await supabaseClient
         .from("product_views")
-        .select(`
+        .select(
+          `
           product_id,
           products (
             category
           )
-        `)
+        `,
+        )
         .eq("user_id", user_id)
         .order("viewed_at", { ascending: false })
         .limit(20);
@@ -166,12 +179,14 @@ const handler = async (req: Request): Promise<Response> => {
 
       const { data: sessionViews } = await supabaseClient
         .from("product_views")
-        .select(`
+        .select(
+          `
           product_id,
           products (
             category
           )
-        `)
+        `,
+        )
         .eq("session_id", session_id)
         .order("viewed_at", { ascending: false })
         .limit(10);
@@ -217,10 +232,12 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Remove duplicates based on product ID
     const uniqueRecommendations = Array.from(
-      new Map(recommendations.map(item => [item.id, item])).values()
+      new Map(recommendations.map((item) => [item.id, item])).values(),
     ).slice(0, limit);
 
-    console.log(`Returning ${uniqueRecommendations.length} recommendations using strategy: ${strategy}`);
+    log.info(
+      `Returning ${uniqueRecommendations.length} recommendations using strategy: ${strategy}`,
+    );
 
     return new Response(
       JSON.stringify({
@@ -231,11 +248,11 @@ const handler = async (req: Request): Promise<Response> => {
       {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
+      },
     );
   } catch (error: any) {
     const errorId = crypto.randomUUID();
-    console.error(`[${errorId}] Error in get-recommendations:`, error);
+    log.error(`[${errorId}] Error in get-recommendations:`, error);
 
     // Return empty recommendations on error instead of failing
     return new Response(
@@ -244,12 +261,12 @@ const handler = async (req: Request): Promise<Response> => {
         strategy: "fallback",
         count: 0,
         error: "Unable to fetch recommendations",
-        errorId
+        errorId,
       }),
       {
         status: 200, // Return 200 with empty data to prevent UI errors
         headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
+      },
     );
   }
 };

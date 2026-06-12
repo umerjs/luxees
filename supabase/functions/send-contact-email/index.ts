@@ -2,8 +2,8 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
-import { getSenderInfo } from '../_shared/templates.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { getSenderInfo } from "../_shared/templates.ts";
 import { createLogger } from "../_shared/logger.ts";
 
 const log = createLogger("send-contact-email");
@@ -11,7 +11,10 @@ const log = createLogger("send-contact-email");
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
-async function generateFingerprint(req: Request, ipAddress: string): Promise<string> {
+async function generateFingerprint(
+  req: Request,
+  ipAddress: string,
+): Promise<string> {
   const userAgent = req.headers.get("user-agent") || "unknown";
   const acceptLanguage = req.headers.get("accept-language") || "unknown";
   const acceptEncoding = req.headers.get("accept-encoding") || "unknown";
@@ -20,7 +23,7 @@ async function generateFingerprint(req: Request, ipAddress: string): Promise<str
   const data = encoder.encode(fingerprintString);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const ContactEmailSchema = z.object({
@@ -30,11 +33,31 @@ const ContactEmailSchema = z.object({
   message: z.string().trim().min(10).max(2000),
 });
 
-async function checkRateLimit(supabaseService: any, identifier: string, fingerprint: string, limit: number, windowMinutes: number) {
-  const { data: identifierData } = await supabaseService.from("login_attempts").select("*").eq("identifier", identifier).eq("attempt_type", "contact_form").single();
-  const { data: fingerprintData } = await supabaseService.from("login_attempts").select("*").eq("fingerprint", fingerprint).eq("attempt_type", "contact_form_fp").single();
-  const data = (identifierData?.attempts || 0) > (fingerprintData?.attempts || 0) ? identifierData : fingerprintData;
-  const actualType = data === identifierData ? "contact_form" : "contact_form_fp";
+async function checkRateLimit(
+  supabaseService: any,
+  identifier: string,
+  fingerprint: string,
+  limit: number,
+  windowMinutes: number,
+) {
+  const { data: identifierData } = await supabaseService
+    .from("login_attempts")
+    .select("*")
+    .eq("identifier", identifier)
+    .eq("attempt_type", "contact_form")
+    .single();
+  const { data: fingerprintData } = await supabaseService
+    .from("login_attempts")
+    .select("*")
+    .eq("fingerprint", fingerprint)
+    .eq("attempt_type", "contact_form_fp")
+    .single();
+  const data =
+    (identifierData?.attempts || 0) > (fingerprintData?.attempts || 0)
+      ? identifierData
+      : fingerprintData;
+  const actualType =
+    data === identifierData ? "contact_form" : "contact_form_fp";
   const actualId = data === identifierData ? identifier : fingerprint;
 
   const now = new Date();
@@ -48,7 +71,16 @@ async function checkRateLimit(supabaseService: any, identifier: string, fingerpr
     }
 
     if (minutesAgo > windowMinutes) {
-      await supabaseService.from("login_attempts").update({ attempts: 1, last_attempt_at: now.toISOString(), blocked_until: null, fingerprint }).eq("identifier", actualId).eq("attempt_type", actualType);
+      await supabaseService
+        .from("login_attempts")
+        .update({
+          attempts: 1,
+          last_attempt_at: now.toISOString(),
+          blocked_until: null,
+          fingerprint,
+        })
+        .eq("identifier", actualId)
+        .eq("attempt_type", actualType);
       return { allowed: true };
     }
 
@@ -64,7 +96,10 @@ async function checkRateLimit(supabaseService: any, identifier: string, fingerpr
 
     await supabaseService
       .from("login_attempts")
-      .update({ attempts: data.attempts + 1, last_attempt_at: now.toISOString() })
+      .update({
+        attempts: data.attempts + 1,
+        last_attempt_at: now.toISOString(),
+      })
       .eq("identifier", identifier)
       .eq("attempt_type", "contact_form");
     return { allowed: true };
@@ -79,15 +114,15 @@ async function checkRateLimit(supabaseService: any, identifier: string, fingerpr
 // HTML escape function to prevent XSS in emails
 function escapeHtml(str: string): string {
   return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
 
 serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
   if (req.method === "OPTIONS") {
@@ -97,16 +132,17 @@ serve(async (req: Request) => {
   try {
     // Check if Resend is configured
     if (!resend) {
-      console.warn("RESEND_API_KEY not configured - email sending disabled");
+      log.warn("RESEND_API_KEY not configured - email sending disabled");
       return new Response(
         JSON.stringify({
           success: true,
-          message: "Your message has been received. We will get back to you soon."
+          message:
+            "Your message has been received. We will get back to you soon.",
         }),
         {
           status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -116,37 +152,46 @@ serve(async (req: Request) => {
     // Rate limiting check (10 emails per hour per IP) - use service role for security
     const supabaseService = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const ipAddress = req.headers.get("cf-connecting-ip") ||
+    const ipAddress =
+      req.headers.get("cf-connecting-ip") ||
       req.headers.get("x-forwarded-for") ||
       req.headers.get("x-real-ip") ||
       "unknown";
 
     const fingerprint = await generateFingerprint(req, ipAddress);
-    const { allowed } = await checkRateLimit(supabaseService, ipAddress, fingerprint, 10, 60);
+    const { allowed } = await checkRateLimit(
+      supabaseService,
+      ipAddress,
+      fingerprint,
+      10,
+      60,
+    );
 
     if (!allowed) {
       return new Response(
-        JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
+        JSON.stringify({
+          error: "Rate limit exceeded. Please try again later.",
+        }),
         {
           status: 429,
           headers: {
             ...corsHeaders,
             "Content-Type": "application/json",
-            "Retry-After": "3600"
-          }
-        }
+            "Retry-After": "3600",
+          },
+        },
       );
     }
 
-    console.log("Processing contact email from:", validatedData.email);
+    log.info(`Processing contact email from: ${validatedData.email}`);
 
     const { storeName, senderEmail } = await getSenderInfo(supabaseService);
 
     // Send email to admin
-    console.log("Sending admin notification email...");
+    log.info("Sending admin notification email...");
     const adminEmail = await resend.emails.send({
       from: `${storeName} <${senderEmail}>`,
       to: ["delivered@resend.dev"],
@@ -182,15 +227,17 @@ serve(async (req: Request) => {
       `,
     });
 
-    console.log("Admin email sent:", adminEmail.data?.id);
+    log.info(`Admin email sent: ${adminEmail.data?.id}`);
 
     if (adminEmail.error) {
-      console.error("Admin email error:", adminEmail.error);
-      throw new Error(`Failed to send admin email: ${JSON.stringify(adminEmail.error)}`);
+      log.error("Admin email error:", adminEmail.error);
+      throw new Error(
+        `Failed to send admin email: ${JSON.stringify(adminEmail.error)}`,
+      );
     }
 
     // Send confirmation email to customer
-    console.log("Sending customer confirmation email...");
+    log.info("Sending customer confirmation email...");
     const customerEmail = await resend.emails.send({
       from: `${storeName} <${senderEmail}>`,
       to: [validatedData.email],
@@ -227,44 +274,40 @@ serve(async (req: Request) => {
       `,
     });
 
-    console.log("Customer email sent:", customerEmail.data?.id);
+    log.info(`Customer email sent: ${customerEmail.data?.id}`);
 
     if (customerEmail.error) {
-      console.error("Customer email error:", customerEmail.error);
-      throw new Error(`Failed to send customer email: ${JSON.stringify(customerEmail.error)}`);
+      log.error("Customer email error:", customerEmail.error);
+      throw new Error(
+        `Failed to send customer email: ${JSON.stringify(customerEmail.error)}`,
+      );
     }
 
-    console.log("Contact emails sent successfully");
+    log.info("Contact emails sent successfully");
 
-    return new Response(
-      JSON.stringify({ success: true }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (error: any) {
     const errorId = crypto.randomUUID();
-    console.error(`[${errorId}] Error sending contact email:`, error);
+    log.error(`[${errorId}] Error sending contact email:`, error);
 
     if (error instanceof z.ZodError) {
-      return new Response(
-        JSON.stringify({ error: "Invalid form data" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
+      return new Response(JSON.stringify({ error: "Invalid form data" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     return new Response(
       JSON.stringify({
-        error: "Unable to send message. Please try again later."
+        error: "Unable to send message. Please try again later.",
       }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      },
     );
   }
 });

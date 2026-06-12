@@ -1,15 +1,18 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
-import { getCorsHeaders } from '../_shared/cors.ts';
-import { getSenderInfo } from '../_shared/templates.ts';
-import { validateAuth, checkAdminRole } from '../_shared/authHelper.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { getSenderInfo } from "../_shared/templates.ts";
+import { validateAuth, checkAdminRole } from "../_shared/authHelper.ts";
+import { createLogger } from "../_shared/logger.ts";
+
+const log = createLogger("abandoned-cart-reminder");
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
-const INTERNAL_SECRET = Deno.env.get('INTERNAL_FUNCTION_SECRET');
+const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET");
 
 const handler = async (req: Request): Promise<Response> => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
   // Handle CORS preflight requests
@@ -22,7 +25,7 @@ const handler = async (req: Request): Promise<Response> => {
 
   // 1. Check for Internal Secret (service-to-service)
   if (INTERNAL_SECRET) {
-    const requestSecret = req.headers.get('x-internal-secret');
+    const requestSecret = req.headers.get("x-internal-secret");
     if (requestSecret === INTERNAL_SECRET) {
       isAuthorized = true;
     }
@@ -40,14 +43,14 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   if (!isAuthorized) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
   try {
-    console.log("Starting abandoned cart check...");
+    log.info("Starting abandoned cart check...");
 
     // Create Supabase client with service role key for admin access
     const supabaseAdmin = createClient(
@@ -58,17 +61,20 @@ const handler = async (req: Request): Promise<Response> => {
           autoRefreshToken: false,
           persistSession: false,
         },
-      }
+      },
     );
 
     // Find cart items older than 24 hours that haven't been updated recently
-    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const twentyFourHoursAgo = new Date(
+      Date.now() - 24 * 60 * 60 * 1000,
+    ).toISOString();
 
-    console.log("Fetching abandoned carts older than:", twentyFourHoursAgo);
+    log.info(`Fetching abandoned carts older than: ${twentyFourHoursAgo}`);
 
     const { data: abandonedCarts, error: cartsError } = await supabaseAdmin
       .from("cart_items")
-      .select(`
+      .select(
+        `
         id,
         user_id,
         created_at,
@@ -76,15 +82,18 @@ const handler = async (req: Request): Promise<Response> => {
         quantity,
         product_id,
         variant_id
-      `)
+      `,
+      )
       .lt("updated_at", twentyFourHoursAgo);
 
     if (cartsError) {
-      console.error("Error fetching abandoned carts:", cartsError);
+      log.error("Error fetching abandoned carts:", cartsError);
       throw cartsError;
     }
 
-    console.log(`Found ${abandonedCarts?.length || 0} potential abandoned cart items`);
+    log.info(
+      `Found ${abandonedCarts?.length || 0} potential abandoned cart items`,
+    );
 
     if (!abandonedCarts || abandonedCarts.length === 0) {
       return new Response(
@@ -92,7 +101,7 @@ const handler = async (req: Request): Promise<Response> => {
         {
           status: 200,
           headers: { "Content-Type": "application/json", ...corsHeaders },
-        }
+        },
       );
     }
 
@@ -105,7 +114,7 @@ const handler = async (req: Request): Promise<Response> => {
       cartsByUser[item.user_id].push(item);
     }
 
-    console.log(`Grouped into ${Object.keys(cartsByUser).length} unique users`);
+    log.info(`Grouped into ${Object.keys(cartsByUser).length} unique users`);
 
     let emailsSent = 0;
     let emailsFailed = 0;
@@ -114,7 +123,9 @@ const handler = async (req: Request): Promise<Response> => {
     for (const [userId, cartItems] of Object.entries(cartsByUser)) {
       try {
         // Check if we've already sent an email for this cart in the last 7 days
-        const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const sevenDaysAgo = new Date(
+          Date.now() - 7 * 24 * 60 * 60 * 1000,
+        ).toISOString();
 
         const { data: recentEmail } = await supabaseAdmin
           .from("abandoned_cart_emails")
@@ -124,7 +135,9 @@ const handler = async (req: Request): Promise<Response> => {
           .limit(1);
 
         if (recentEmail && recentEmail.length > 0) {
-          console.log(`Already sent email to user ${userId} in the last 7 days, skipping`);
+          log.info(
+            `Already sent email to user ${userId} in the last 7 days, skipping`,
+          );
           continue;
         }
 
@@ -136,13 +149,21 @@ const handler = async (req: Request): Promise<Response> => {
           .single();
 
         if (profileError || !profile) {
-          console.error(`Error fetching profile for user ${userId}:`, profileError);
+          log.error(`Error fetching profile for user ${userId}:`, profileError);
           continue;
         }
 
         // Fetch product and variant details for all cart items in this user's cart
-        const productIds = [...new Set(cartItems.map(item => item.product_id))];
-        const variantIds = [...new Set(cartItems.filter(item => item.variant_id).map(item => item.variant_id))];
+        const productIds = [
+          ...new Set(cartItems.map((item) => item.product_id)),
+        ];
+        const variantIds = [
+          ...new Set(
+            cartItems
+              .filter((item) => item.variant_id)
+              .map((item) => item.variant_id),
+          ),
+        ];
 
         const [productsResult, variantsResult] = await Promise.all([
           supabaseAdmin
@@ -151,19 +172,22 @@ const handler = async (req: Request): Promise<Response> => {
             .in("id", productIds),
           variantIds.length > 0
             ? supabaseAdmin
-              .from("product_variants")
-              .select("id, size, color, price_adjustment")
-              .in("id", variantIds)
-            : Promise.resolve({ data: [], error: null })
+                .from("product_variants")
+                .select("id, size, color, price_adjustment")
+                .in("id", variantIds)
+            : Promise.resolve({ data: [], error: null }),
         ]);
 
         if (productsResult.error) {
-          console.error(`Error fetching products for user ${userId}:`, productsResult.error);
+          log.error(
+            `Error fetching products for user ${userId}:`,
+            productsResult.error,
+          );
           continue;
         }
 
-        const productsMap = new Map(productsResult.data?.map(p => [p.id, p]));
-        const variantsMap = new Map(variantsResult.data?.map(v => [v.id, v]));
+        const productsMap = new Map(productsResult.data?.map((p) => [p.id, p]));
+        const variantsMap = new Map(variantsResult.data?.map((v) => [v.id, v]));
 
         const formattedCartItems = [];
         let totalAmount = 0;
@@ -172,7 +196,9 @@ const handler = async (req: Request): Promise<Response> => {
           const product = productsMap.get(item.product_id);
           if (!product) continue;
 
-          const variant = item.variant_id ? variantsMap.get(item.variant_id) : null;
+          const variant = item.variant_id
+            ? variantsMap.get(item.variant_id)
+            : null;
 
           const basePrice = product.price;
           const priceAdjustment = variant?.price_adjustment || 0;
@@ -190,7 +216,7 @@ const handler = async (req: Request): Promise<Response> => {
         }
 
         if (formattedCartItems.length === 0) {
-          console.log(`No valid products found for user ${userId}, skipping`);
+          log.info(`No valid products found for user ${userId}, skipping`);
           continue;
         }
 
@@ -202,19 +228,20 @@ const handler = async (req: Request): Promise<Response> => {
             (item) => `
           <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e1e8ed;">
             <p style="color: #333; font-size: 16px; font-weight: bold; margin: 0 0 8px 0;">${item.product_name}</p>
-            ${item.size || item.color
+            ${
+              item.size || item.color
                 ? `<p style="color: #666; font-size: 14px; margin: 4px 0;">
                 ${item.size ? `Size: ${item.size}` : ""}
                 ${item.size && item.color ? " • " : ""}
                 ${item.color ? `Color: ${item.color}` : ""}
               </p>`
                 : ""
-              }
+            }
             <p style="color: #666; font-size: 14px; margin: 4px 0;">
               Quantity: ${item.quantity} × PKR ${item.price.toFixed(0)}
             </p>
           </div>
-        `
+        `,
           )
           .join("");
 
@@ -282,7 +309,7 @@ const handler = async (req: Request): Promise<Response> => {
         });
 
         if (emailError) {
-          console.error(`Error sending email to ${profile.email}:`, emailError);
+          log.error(`Error sending email to ${profile.email}:`, emailError);
           emailsFailed++;
           continue;
         }
@@ -296,18 +323,20 @@ const handler = async (req: Request): Promise<Response> => {
           });
 
         if (recordError) {
-          console.error(`Error recording email for user ${userId}:`, recordError);
+          log.error(`Error recording email for user ${userId}:`, recordError);
         }
 
-        console.log(`Successfully sent abandoned cart email to ${profile.email}`);
+        log.info(`Successfully sent abandoned cart email to ${profile.email}`);
         emailsSent++;
       } catch (error) {
-        console.error(`Error processing cart for user ${userId}:`, error);
+        log.error(`Error processing cart for user ${userId}:`, error);
         emailsFailed++;
       }
     }
 
-    console.log(`Abandoned cart reminder complete. Sent: ${emailsSent}, Failed: ${emailsFailed}`);
+    log.info(
+      `Abandoned cart reminder complete. Sent: ${emailsSent}, Failed: ${emailsFailed}`,
+    );
 
     return new Response(
       JSON.stringify({
@@ -319,17 +348,14 @@ const handler = async (req: Request): Promise<Response> => {
       {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
+      },
     );
   } catch (error: any) {
-    console.error("Error in abandoned-cart-reminder function:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    log.error("Error in abandoned-cart-reminder function:", error);
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
   }
 };
 

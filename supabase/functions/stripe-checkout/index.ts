@@ -1,11 +1,11 @@
 import { serve } from "std/http/server.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
-  RATE_LIMITS
+  RATE_LIMITS,
 } from "../_shared/rateLimit.ts";
 import { createLogger } from "../_shared/logger.ts";
 
@@ -29,12 +29,12 @@ interface CartItem {
 }
 
 const logStep = (step: string, details?: any) => {
-  const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
-  console.log(`[STRIPE-CHECKOUT] ${step}${detailsStr}`);
+  const detailsStr = details ? ` - ${JSON.stringify(details)}` : "";
+  log.info(`[STRIPE-CHECKOUT] ${step}${detailsStr}`);
 };
 
 serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
   // Handle CORS preflight requests
@@ -46,7 +46,11 @@ serve(async (req: Request) => {
     logStep("Function started");
 
     // Rate limit check - strict for payment endpoints
-    const rateLimitResult = await checkCombinedRateLimit(req, 'stripe-checkout', RATE_LIMITS.CHECKOUT);
+    const rateLimitResult = await checkCombinedRateLimit(
+      req,
+      "stripe-checkout",
+      RATE_LIMITS.CHECKOUT,
+    );
     if (!rateLimitResult.allowed) {
       logStep("Rate limit exceeded");
       return rateLimitExceededResponse(rateLimitResult, corsHeaders);
@@ -61,7 +65,7 @@ serve(async (req: Request) => {
     // Create Supabase client
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
     );
 
     // Get authenticated user
@@ -71,7 +75,10 @@ serve(async (req: Request) => {
     }
 
     const token = authHeader.replace("Bearer ", "");
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
+    const {
+      data: { user },
+      error: userError,
+    } = await supabaseClient.auth.getUser(token);
 
     if (userError || !user?.email) {
       throw new Error("User not authenticated or email not available");
@@ -82,12 +89,14 @@ serve(async (req: Request) => {
     // Get user's cart items
     const { data: cartItems, error: cartError } = await supabaseClient
       .from("cart_items")
-      .select(`
+      .select(
+        `
         id,
         quantity,
         product:products!inner(id, name, price, image_url),
         variant:product_variants(id, size, color, price_adjustment)
-      `)
+      `,
+      )
       .eq("user_id", user.id);
 
     if (cartError) {
@@ -103,13 +112,13 @@ serve(async (req: Request) => {
 
     // Initialize Stripe
     const stripe = new Stripe(stripeKey, {
-      apiVersion: "2025-08-27.basil" as any
+      apiVersion: "2025-08-27.basil" as any,
     });
 
     // Check if customer exists
     const customers = await stripe.customers.list({
       email: user.email,
-      limit: 1
+      limit: 1,
     });
 
     let customerId: string | undefined;
@@ -119,10 +128,14 @@ serve(async (req: Request) => {
     }
 
     // Calculate subtotal for discount validation
-    const subtotal = (cartItems as unknown as CartItem[]).reduce((sum, item) => {
-      const price = item.product.price + (item.variant?.price_adjustment || 0);
-      return sum + (price * item.quantity);
-    }, 0);
+    const subtotal = (cartItems as unknown as CartItem[]).reduce(
+      (sum, item) => {
+        const price =
+          item.product.price + (item.variant?.price_adjustment || 0);
+        return sum + price * item.quantity;
+      },
+      0,
+    );
 
     let discountAmount = 0;
     let couponId: string | undefined;
@@ -131,8 +144,8 @@ serve(async (req: Request) => {
     const { discount_code } = await req.json().catch(() => ({}));
     if (discount_code) {
       logStep("Applying discount code", { code: discount_code });
-      const { data: discountResult, error: discountError } = await supabaseClient
-        .rpc('apply_discount_code', {
+      const { data: discountResult, error: discountError } =
+        await supabaseClient.rpc("apply_discount_code", {
           p_code: discount_code,
           p_order_amount: subtotal,
         });
@@ -152,7 +165,9 @@ serve(async (req: Request) => {
           });
           couponId = coupon.id;
         } else {
-          logStep("Discount validation failed", { error: result.error_message });
+          logStep("Discount validation failed", {
+            error: result.error_message,
+          });
         }
       }
     }
@@ -173,7 +188,9 @@ serve(async (req: Request) => {
           product_data: {
             name: item.product.name,
             description,
-            images: item.product.image_url ? [item.product.image_url] : undefined,
+            images: item.product.image_url
+              ? [item.product.image_url]
+              : undefined,
           },
           unit_amount: Math.round(finalPrice * 100), // Convert to cents
         },
@@ -196,7 +213,7 @@ serve(async (req: Request) => {
       success_url: `${requestOrigin}/order-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${requestOrigin}/cart`,
       shipping_address_collection: {
-        allowed_countries: ['PK'], // Primarily Pakistan
+        allowed_countries: ["PK"], // Primarily Pakistan
       },
       metadata: {
         user_id: user.id,
@@ -206,20 +223,19 @@ serve(async (req: Request) => {
 
     logStep("Checkout session created", {
       sessionId: session.id,
-      url: session.url
+      url: session.url,
     });
 
     return new Response(
       JSON.stringify({
         url: session.url,
-        sessionId: session.id
+        sessionId: session.id,
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
-      }
+      },
     );
-
   } catch (error) {
     const errorId = crypto.randomUUID();
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -229,26 +245,30 @@ serve(async (req: Request) => {
     let userMessage = "Unable to process payment. Please try again.";
     let statusCode = 500;
 
-    if (errorMessage.includes("not authenticated") || errorMessage.includes("authorization")) {
+    if (
+      errorMessage.includes("not authenticated") ||
+      errorMessage.includes("authorization")
+    ) {
       userMessage = "Please log in to complete your purchase.";
       statusCode = 401;
     } else if (errorMessage.includes("Cart is empty")) {
       userMessage = "Your cart is empty. Please add items before checkout.";
       statusCode = 400;
     } else if (errorMessage.includes("STRIPE_SECRET_KEY")) {
-      userMessage = "Payment system is currently unavailable. Please try again later.";
+      userMessage =
+        "Payment system is currently unavailable. Please try again later.";
       statusCode = 503;
     }
 
     return new Response(
       JSON.stringify({
         error: userMessage,
-        errorId
+        errorId,
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: statusCode,
-      }
+      },
     );
   }
 });

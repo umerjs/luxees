@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { StarRating } from "@/shared/ui/StarRating";
 import { supabase } from "@/shared/lib/supabase/client";
+import { logger } from "@/shared/lib/logger";
 import { formatDistanceToNow } from "date-fns";
 import { User, Loader2 } from "lucide-react";
 
@@ -20,7 +21,10 @@ interface ReviewsListProps {
   refreshTrigger?: number;
 }
 
-export const ReviewsList = ({ productId, refreshTrigger = 0 }: ReviewsListProps) => {
+export const ReviewsList = ({
+  productId,
+  refreshTrigger = 0,
+}: ReviewsListProps) => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [averageRating, setAverageRating] = useState(0);
@@ -35,12 +39,19 @@ export const ReviewsList = ({ productId, refreshTrigger = 0 }: ReviewsListProps)
 
       if (error) throw error;
 
-      type ReviewRow = { id: string; product_id: string; user_id: string; rating: number; review_text: string | null; created_at: string };
+      type ReviewRow = {
+        id: string;
+        product_id: string;
+        user_id: string;
+        rating: number;
+        review_text: string | null;
+        created_at: string;
+      };
       const reviewsData = data as ReviewRow[] | null;
 
       // Fetch profiles for all reviewers
       if (reviewsData && reviewsData.length > 0) {
-        const userIds = [...new Set(reviewsData.map(r => r.user_id))];
+        const userIds = [...new Set(reviewsData.map((r) => r.user_id))];
         const { data: profiles } = await supabase
           .from("profiles" as never)
           .select("id, full_name")
@@ -50,21 +61,23 @@ export const ReviewsList = ({ productId, refreshTrigger = 0 }: ReviewsListProps)
         const profilesData = profiles as ProfileRow[] | null;
 
         // Map profiles to reviews
-        const reviewsWithProfiles = reviewsData.map(review => ({
+        const reviewsWithProfiles = reviewsData.map((review) => ({
           ...review,
-          profiles: profilesData?.find(p => p.id === review.user_id) || null
+          profiles: profilesData?.find((p) => p.id === review.user_id) || null,
         }));
 
         setReviews(reviewsWithProfiles as Review[]);
-        
-        const avg = reviewsData.reduce((acc, review) => acc + review.rating, 0) / reviewsData.length;
+
+        const avg =
+          reviewsData.reduce((acc, review) => acc + review.rating, 0) /
+          reviewsData.length;
         setAverageRating(Math.round(avg * 10) / 10);
       } else {
         setReviews([]);
         setAverageRating(0);
       }
     } catch (error) {
-      console.error("Error fetching reviews:", error);
+      logger.error("Error fetching reviews:", error);
     } finally {
       setLoading(false);
     }

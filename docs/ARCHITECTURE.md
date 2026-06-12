@@ -171,6 +171,8 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   ├── product-1.jpg
 │   │   ├── product-2.jpg
 │   │   └── product-3.jpg
+│   ├── data
+│   │   └── karachi-areas.json
 │   ├── entities
 │   │   ├── cart
 │   │   │   ├── CartBadge.tsx
@@ -241,7 +243,8 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   │   │   ├── SavedAddressSelector.tsx
 │   │   │   │   └── ShippingAddress.tsx
 │   │   │   └── hooks
-│   │   │       └── useCheckout.ts
+│   │   │       ├── useCheckout.ts
+│   │   │       └── useGeolocation.ts
 │   │   ├── employee
 │   │   │   ├── components
 │   │   │   │   └── EmployeeNavigation.tsx
@@ -357,7 +360,6 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   ├── constants
 │   │   ├── hooks
 │   │   │   ├── use-mobile.tsx
-│   │   │   ├── use-toast.ts
 │   │   │   ├── useDebounce.ts
 │   │   │   ├── useImagePreload.ts
 │   │   │   ├── usePageTracking.ts
@@ -373,7 +375,6 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   │   │   └── types.ts
 │   │   │   ├── validation
 │   │   │   │   ├── checkout.ts
-│   │   │   │   ├── index.ts
 │   │   │   │   └── schemas.ts
 │   │   │   ├── analytics.ts
 │   │   │   ├── constants.ts
@@ -468,12 +469,9 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │       ├── table.tsx
 │   │       ├── tabs.tsx
 │   │       ├── textarea.tsx
-│   │       ├── toast.tsx
-│   │       ├── toaster.tsx
 │   │       ├── toggle-group.tsx
 │   │       ├── toggle.tsx
-│   │       ├── tooltip.tsx
-│   │       └── use-toast.ts
+│   │       └── tooltip.tsx
 │   ├── store
 │   │   ├── slices
 │   │   │   └── filtersSlice.ts
@@ -576,6 +574,8 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   │   └── index.ts
 │   │   ├── verify-email-code
 │   │   │   └── index.ts
+│   │   ├── verify-operator
+│   │   │   └── index.ts
 │   │   ├── verify-password-reset
 │   │   │   └── index.ts
 │   │   ├── verify-stripe-payment
@@ -645,7 +645,13 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   ├── 20260526000000_add_performance_indexes.sql
 │   │   ├── 20260527000000_consolidate_auth_and_performance.sql
 │   │   ├── 20260528000000_fix_get_dashboard_stats.sql
-│   │   └── 20260529000000_sync_image_url_from_main_image.sql
+│   │   ├── 20260529000000_sync_image_url_from_main_image.sql
+│   │   ├── 20260611000001_create_order_chat_messages.sql
+│   │   ├── 20260611000002_fix_store_settings_schema.sql
+│   │   ├── 20260611000003_fix_review_moderation_policies.sql
+│   │   ├── 20260611000004_cleanup_orphaned_rls_policies.sql
+│   │   ├── 20260611000005_inventory_reservation.sql
+│   │   └── 20260612000000_add_geolocation_to_profiles.sql
 │   ├── .gitignore
 │   └── config.toml
 ├── .gitignore
@@ -663,7 +669,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 ├── tsconfig.json
 ├── tsconfig.node.json
 ├── vercel.json
-├── vite-nv.d.ts
+├── vite-env.d.ts
 └── vite.config.ts
 ```
 

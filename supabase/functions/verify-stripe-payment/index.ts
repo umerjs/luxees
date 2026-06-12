@@ -2,11 +2,11 @@ import { serve } from "std/http/server.ts";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   checkCombinedRateLimit,
   rateLimitExceededResponse,
-  RATE_LIMITS
+  RATE_LIMITS,
 } from "../_shared/rateLimit.ts";
 import { createLogger } from "../_shared/logger.ts";
 
@@ -14,16 +14,19 @@ const log = createLogger("verify-stripe-payment");
 
 // Validation schema
 const VerifyPaymentSchema = z.object({
-  sessionId: z.string().min(1, "Session ID is required").max(500, "Session ID too long"),
+  sessionId: z
+    .string()
+    .min(1, "Session ID is required")
+    .max(500, "Session ID too long"),
 });
 
 const logStep = (step: string, details?: any) => {
-  const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
-  console.log(`[VERIFY-STRIPE-PAYMENT] ${step}${detailsStr}`);
+  const detailsStr = details ? ` - ${JSON.stringify(details)}` : "";
+  log.info(`[VERIFY-STRIPE-PAYMENT] ${step}${detailsStr}`);
 };
 
 serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
   // Handle CORS preflight requests
@@ -35,7 +38,11 @@ serve(async (req: Request) => {
     logStep("Function started");
 
     // Rate limit check
-    const rateLimitResult = await checkCombinedRateLimit(req, 'verify-stripe-payment', RATE_LIMITS.CHECKOUT);
+    const rateLimitResult = await checkCombinedRateLimit(
+      req,
+      "verify-stripe-payment",
+      RATE_LIMITS.CHECKOUT,
+    );
     if (!rateLimitResult.allowed) {
       logStep("Rate limit exceeded");
       return rateLimitExceededResponse(rateLimitResult, corsHeaders);
@@ -56,20 +63,25 @@ serve(async (req: Request) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "Invalid request data"
+          error: "Invalid request data",
         }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
     const { sessionId } = validationResult.data;
 
-    logStep("Session ID received", { sessionId: sessionId.substring(0, 20) + "..." });
+    logStep("Session ID received", {
+      sessionId: sessionId.substring(0, 20) + "...",
+    });
 
     // Create Supabase client with service role for admin operations
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // Get authenticated user
@@ -81,10 +93,13 @@ serve(async (req: Request) => {
     const token = authHeader.replace("Bearer ", "");
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
     );
 
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
+    const {
+      data: { user },
+      error: userError,
+    } = await supabaseClient.auth.getUser(token);
 
     if (userError || !user) {
       throw new Error("User not authenticated");
@@ -94,56 +109,62 @@ serve(async (req: Request) => {
 
     // Initialize Stripe
     const stripe = new Stripe(stripeKey, {
-      apiVersion: "2025-08-27.basil" as any
+      apiVersion: "2025-08-27.basil" as any,
     });
 
     // Retrieve the checkout session
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ['line_items', 'customer', 'shipping_details'],
+      expand: ["line_items", "customer", "shipping_details"],
     });
 
     logStep("Stripe session retrieved", {
       sessionId: session.id,
       paymentStatus: session.payment_status,
-      status: session.status
+      status: session.status,
     });
 
     // Verify payment was successful
-    if (session.payment_status !== 'paid') {
-      throw new Error(`Payment not completed. Status: ${session.payment_status}`);
+    if (session.payment_status !== "paid") {
+      throw new Error(
+        `Payment not completed. Status: ${session.payment_status}`,
+      );
     }
 
     // Check if order already exists for this session
     const { data: existingOrder } = await supabaseAdmin
-      .from('orders')
-      .select('id, order_number')
-      .eq('notes', `stripe_session:${sessionId}`)
+      .from("orders")
+      .select("id, order_number")
+      .eq("notes", `stripe_session:${sessionId}`)
       .maybeSingle();
 
     if (existingOrder) {
-      logStep("Order already exists", { orderNumber: existingOrder.order_number });
+      logStep("Order already exists", {
+        orderNumber: existingOrder.order_number,
+      });
       return new Response(
         JSON.stringify({
           success: true,
           orderNumber: existingOrder.order_number,
-          alreadyProcessed: true
+          alreadyProcessed: true,
         }),
         {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 200,
-        }
+        },
       );
     }
 
     // Get cart items before clearing
     const { data: cartItems, error: cartError } = await supabaseAdmin
       .from("cart_items")
-      .select(`
+      .select(
+        `
         id,
         quantity,
         product:products!inner(id, name, price, image_url),
         variant:product_variants(id, size, color, price_adjustment)
-      `)
+      `,
+      )
       .eq("user_id", user.id);
 
     if (cartError || !cartItems || cartItems.length === 0) {
@@ -166,7 +187,8 @@ serve(async (req: Request) => {
     logStep("Totals calculated", { subtotal, shipping, tax, total });
 
     // Get shipping address from Stripe session
-    const shippingDetails = session.shipping_details || session.customer_details;
+    const shippingDetails =
+      session.shipping_details || session.customer_details;
     if (!shippingDetails?.address) {
       throw new Error("Shipping address not found in session");
     }
@@ -203,7 +225,10 @@ serve(async (req: Request) => {
       throw new Error(`Failed to create order: ${orderError.message}`);
     }
 
-    logStep("Order created", { orderId: order.id, orderNumber: order.order_number });
+    logStep("Order created", {
+      orderId: order.id,
+      orderNumber: order.order_number,
+    });
 
     // Create order items
     const orderItems = cartItems.map((item: any) => ({
@@ -229,8 +254,12 @@ serve(async (req: Request) => {
 
     // Update product stock
     for (const item of cartItems as any[]) {
-      const variantData = Array.isArray(item.variant) ? item.variant[0] : item.variant;
-      const productData = Array.isArray(item.product) ? item.product[0] : item.product;
+      const variantData = Array.isArray(item.variant)
+        ? item.variant[0]
+        : item.variant;
+      const productData = Array.isArray(item.product)
+        ? item.product[0]
+        : item.product;
 
       if (variantData) {
         const { error: variantError } = await supabaseAdmin
@@ -241,7 +270,7 @@ serve(async (req: Request) => {
         if (variantError) {
           logStep("Warning: Failed to update variant stock", {
             variantId: variantData.id,
-            error: variantError
+            error: variantError,
           });
         }
       } else {
@@ -253,7 +282,7 @@ serve(async (req: Request) => {
         if (productError) {
           logStep("Warning: Failed to update product stock", {
             productId: productData.id,
-            error: productError
+            error: productError,
           });
         }
       }
@@ -273,7 +302,7 @@ serve(async (req: Request) => {
 
     // Send order confirmation email (optional - don't fail if this fails)
     try {
-      await supabaseAdmin.functions.invoke('send-order-confirmation', {
+      await supabaseAdmin.functions.invoke("send-order-confirmation", {
         body: {
           orderId: order.id,
           email: user.email,
@@ -281,21 +310,22 @@ serve(async (req: Request) => {
       });
       logStep("Order confirmation email sent");
     } catch (emailError) {
-      logStep("Warning: Failed to send confirmation email", { error: emailError });
+      logStep("Warning: Failed to send confirmation email", {
+        error: emailError,
+      });
     }
 
     return new Response(
       JSON.stringify({
         success: true,
         orderNumber: order.order_number,
-        orderId: order.id
+        orderId: order.id,
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
-      }
+      },
     );
-
   } catch (error) {
     const errorId = crypto.randomUUID();
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -323,12 +353,12 @@ serve(async (req: Request) => {
       JSON.stringify({
         success: false,
         error: userMessage,
-        errorId
+        errorId,
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: statusCode,
-      }
+      },
     );
   }
 });

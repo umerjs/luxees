@@ -1,7 +1,7 @@
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger } from "../_shared/logger.ts";
 
 const log = createLogger("newsletter-unsubscribe");
@@ -18,7 +18,7 @@ const unsubscribeSchema = z.object({
 });
 
 serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
   if (req.method === "OPTIONS") {
@@ -32,12 +32,14 @@ serve(async (req: Request) => {
     const validationResult = unsubscribeSchema.safeParse(body);
 
     if (!validationResult.success) {
-      const errors = validationResult.error.issues.map((err: any) => err.message).join(", ");
-      console.error("Validation error:", errors);
-      return new Response(
-        JSON.stringify({ error: errors }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      const errors = validationResult.error.issues
+        .map((err: any) => err.message)
+        .join(", ");
+      log.error("Validation error:", errors);
+      return new Response(JSON.stringify({ error: errors }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const { email } = validationResult.data;
@@ -45,7 +47,7 @@ serve(async (req: Request) => {
     // Use service role key for privileged operations (updating newsletter subscriptions)
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     // Update subscriber status
@@ -58,14 +60,18 @@ serve(async (req: Request) => {
 
     return new Response(
       JSON.stringify({ message: "Successfully unsubscribed from newsletter." }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
     );
   } catch (error) {
-    console.error("Error in newsletter-unsubscribe:", error);
-    const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred";
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    log.error("Error in newsletter-unsubscribe:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "An unexpected error occurred";
+    return new Response(JSON.stringify({ error: errorMessage }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

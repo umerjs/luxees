@@ -14,6 +14,7 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 import { formatCurrency } from "@/shared/lib/utils";
+import { logger } from "@/shared/lib/logger";
 
 interface SearchSuggestion {
   id: string;
@@ -103,7 +104,7 @@ function useSearchLogic(isOpen: boolean, onClose: () => void) {
           .limit(8);
         if (!error && data) setSuggestions(data);
       } catch (error) {
-        console.error("Error fetching suggestions:", error);
+        logger.error("Error fetching suggestions:", error);
       } finally {
         setIsLoading(false);
       }
