@@ -300,7 +300,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearRealtimeSubscription = useCallback(() => {
     if (realtimeChannelRef.current) {
-      realtimeChannelRef.current.unsubscribe();
+      supabase.removeChannel(realtimeChannelRef.current);
       realtimeChannelRef.current = null;
     }
   }, []);
@@ -310,7 +310,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearRealtimeSubscription();
 
       const channel = supabase
-        .channel(`cart_items_${currentUserId}`)
+        .channel(`cart_items_${currentUserId}_${Date.now()}`)
         .on(
           "postgres_changes",
           {

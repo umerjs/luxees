@@ -58,21 +58,16 @@ export const useCart = () => {
   const serializedCartOp = useCallback(
     async <T>(fn: () => Promise<T>): Promise<T> => {
       const prev = lastCartOp.current;
-      let resolve: (value: T) => void;
-      let reject: (reason: unknown) => void;
-      const result = new Promise<T>((res, rej) => {
-        resolve = res;
-        reject = rej;
+      const result = new Promise<T>((resolve, reject) => {
+        lastCartOp.current = prev
+          .then(
+            () => fn().then(resolve, reject),
+            () => fn().then(resolve, reject),
+          )
+          .catch(() => {
+            // Silently handle errors to prevent unhandled promise rejections
+          });
       });
-      lastCartOp.current = prev
-        .then(
-          () => fn().then(resolve!, reject!),
-          () => fn().then(resolve!, reject!),
-        )
-        .then(
-          () => {},
-          () => {},
-        );
       return result;
     },
     [],
@@ -137,7 +132,15 @@ export const useCart = () => {
             .from("product_variants")
             .select("id, size, color, price_adjustment")
             .in("id", variantIds)
-        : Promise.resolve<{ data: { id: string; size: string | null; color: string | null; price_adjustment: number | null }[]; error: null }>({ data: [], error: null }),
+        : Promise.resolve({
+            data: [] as {
+              id: string;
+              size: string | null;
+              color: string | null;
+              price_adjustment: number | null;
+            }[],
+            error: null,
+          }),
     ]);
 
     if (productsResult.error) throw productsResult.error;
@@ -146,14 +149,18 @@ export const useCart = () => {
     const products = productsResult.data || [];
     const variants = variantsResult.data || [];
 
-    return guestItems.map((item, index) => ({
-      id: `guest_${index}`,
-      product_id: item.product_id,
-      variant_id: item.variant_id,
-      quantity: item.quantity,
-      product: products.find((p: any) => p.id === item.product_id),
-      variant: variants.find((v: any) => v.id === item.variant_id),
-    })) as CartItem[];
+    return guestItems.map((item, index) => {
+      const product = products.find((p) => p.id === item.product_id);
+      const variant = variants.find((v) => v.id === item.variant_id);
+      return {
+        id: `guest_${index}`,
+        product_id: item.product_id,
+        variant_id: item.variant_id,
+        quantity: item.quantity,
+        product,
+        variant: variant || null,
+      } as CartItem;
+    });
   }, []);
 
   const cartQuery = useQuery({
@@ -210,22 +217,22 @@ export const useCart = () => {
           .map((i) => i.variant_id)
           .filter((id): id is string => id != null);
 
-        const productsMap = new Map();
-        const variantsMap = new Map();
+        const productsMap = new Map<string, { id: string; stock: number }>();
+        const variantsMap = new Map<string, { id: string; stock: number }>();
 
         if (productIds.length > 0) {
           const { data } = await supabase
             .from("products")
             .select("id, stock")
             .in("id", productIds);
-          data?.forEach((p: any) => productsMap.set(p.id, p));
+          data?.forEach((p) => productsMap.set(p.id, p));
         }
         if (variantIds.length > 0) {
           const { data } = await supabase
             .from("product_variants")
             .select("id, stock")
             .in("id", variantIds);
-          data?.forEach((v: any) => variantsMap.set(v.id, v));
+          data?.forEach((v) => variantsMap.set(v.id, v));
         }
 
         const { data: existingItems, error: fetchError } = await supabase
@@ -236,20 +243,31 @@ export const useCart = () => {
         if (fetchError) throw fetchError;
 
         const existingMap = new Map<string, { id: string; quantity: number }>();
-        existingItems?.forEach((item: any) => {
+        existingItems?.forEach((item) => {
           const key = `${item.product_id}:${item.variant_id || ""}`;
           existingMap.set(key, item);
         });
 
-        const updates: any[] = [];
-        const inserts: any[] = [];
+        interface CartUpdate {
+          id: string;
+          quantity: number;
+          updated_at: string;
+        }
+        const updates: CartUpdate[] = [];
+        const inserts: Array<{
+          user_id: string;
+          product_id: string;
+          variant_id: string | null;
+          quantity: number;
+        }> = [];
         let hadInvalidItems = false;
 
         for (const guestItem of guestItems) {
           const isVariant = !!guestItem.variant_id;
-          const availableStock = isVariant
-            ? variantsMap.get(guestItem.variant_id)?.stock
-            : productsMap.get(guestItem.product_id)?.stock;
+          const availableStock =
+            isVariant && guestItem.variant_id
+              ? variantsMap.get(guestItem.variant_id)?.stock
+              : productsMap.get(guestItem.product_id)?.stock;
 
           if (availableStock === undefined || availableStock <= 0) {
             logger.warn(
@@ -292,18 +310,22 @@ export const useCart = () => {
           return;
         }
 
-        const promises = [];
-        if (updates.length > 0) {
-          promises.push(supabase.from("cart_items").upsert(updates));
-        }
-        if (inserts.length > 0) {
-          promises.push(supabase.from("cart_items").insert(inserts));
+        // Perform batch operations for updates
+        for (const update of updates) {
+          const { error } = await supabase
+            .from("cart_items")
+            .update({
+              quantity: update.quantity,
+              updated_at: update.updated_at,
+            })
+            .eq("id", update.id);
+          if (error) throw error;
         }
 
-        if (promises.length > 0) {
-          const results = await Promise.all(promises);
-          const errors = results.filter((r) => r.error).map((r) => r.error);
-          if (errors.length > 0) throw errors[0];
+        // Perform batch insert for new items
+        if (inserts.length > 0) {
+          const { error } = await supabase.from("cart_items").insert(inserts);
+          if (error) throw error;
         }
 
         clearGuestCart();
