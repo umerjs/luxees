@@ -104,7 +104,13 @@ const OrderConfirmationPage = () => {
     );
   }
 
-  const notes: OrderNotes = order?.notes ? JSON.parse(order.notes) : {};
+  let parsedNotes: Record<string, unknown>;
+  try {
+    parsedNotes = order?.notes ? JSON.parse(order.notes) : {};
+  } catch {
+    parsedNotes = {};
+  }
+  const notes: OrderNotes = parsedNotes as OrderNotes;
   const deliveryMethod = notes.delivery_method ?? "standard";
   const estimatedDelivery = ESTIMATED_DELIVERY[deliveryMethod] ?? "5-7 business days";
 

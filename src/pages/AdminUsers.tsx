@@ -274,7 +274,7 @@ const AdminUsers = () => {
       return { totalOrders: 0, totalSpent: 0, avgOrderValue: 0 };
     const totalOrders = orders.length;
     const totalSpent = orders.reduce(
-      (sum, order) => sum + (order.total_amount || 0),
+      (sum, order) => sum + Number(order.total_amount || 0),
       0,
     );
     const avgOrderValue = totalSpent / totalOrders;

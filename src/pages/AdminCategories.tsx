@@ -6,9 +6,31 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/shared/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/shared/ui/alert-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/shared/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { TableSkeleton } from "@/features/admin/components/TableSkeleton";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -22,7 +44,9 @@ const AdminCategories = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null,
+  );
   const [formData, setFormData] = useState({
     name: "",
     slug: "",
@@ -60,13 +84,54 @@ const AdminCategories = () => {
         if (error) throw error;
       }
     },
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["admin-categories"] });
+      const previous = queryClient.getQueryData<Category[]>([
+        "admin-categories",
+      ]);
+
+      if (previous) {
+        const optimistic = selectedCategory
+          ? previous.map((c) =>
+              c.id === selectedCategory.id
+                ? {
+                    ...c,
+                    name: formData.name,
+                    slug: formData.slug,
+                    description: formData.description || null,
+                  }
+                : c,
+            )
+          : [
+              {
+                id: `temp-${Date.now()}`,
+                name: formData.name,
+                slug: formData.slug,
+                description: formData.description || null,
+                created_at: new Date().toISOString(),
+                active: true,
+              } as Category,
+              ...previous,
+            ];
+
+        queryClient.setQueryData(["admin-categories"], optimistic);
+      }
+
+      return { previous };
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
       toast(selectedCategory ? "Category updated" : "Category created");
       setShowDialog(false);
     },
-    onError: (error: Error) => {
+    onError: (error: Error, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["admin-categories"], context.previous);
+      }
       toast.error(error.message || "Failed to save category");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
     },
   });
 
@@ -75,13 +140,33 @@ const AdminCategories = () => {
       const { error } = await supabase.from("categories").delete().eq("id", id);
       if (error) throw error;
     },
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["admin-categories"] });
+      const previous = queryClient.getQueryData<Category[]>([
+        "admin-categories",
+      ]);
+
+      if (previous) {
+        queryClient.setQueryData(
+          ["admin-categories"],
+          previous.filter((c) => c.id !== id),
+        );
+      }
+
+      return { previous };
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
       toast("Category deleted");
       setShowDeleteDialog(false);
     },
-    onError: (error: Error) => {
+    onError: (error: Error, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["admin-categories"], context.previous);
+      }
       toast.error(error.message || "Failed to delete category");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
     },
   });
 
@@ -112,7 +197,10 @@ const AdminCategories = () => {
   };
 
   const generateSlug = (name: string) => {
-    return name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "");
+    return name
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^\w-]/g, "");
   };
 
   const handleNameChange = (name: string) => {
@@ -126,7 +214,7 @@ const AdminCategories = () => {
   const filteredCategories = categories.filter(
     (cat) =>
       cat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      cat.slug.toLowerCase().includes(searchQuery.toLowerCase())
+      cat.slug.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
@@ -137,7 +225,9 @@ const AdminCategories = () => {
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
               Categories
             </h1>
-            <p className="text-muted-foreground mt-2">Manage product categories</p>
+            <p className="text-muted-foreground mt-2">
+              Manage product categories
+            </p>
           </div>
           <Button onClick={handleAdd} className="gap-2">
             <Plus className="h-4 w-4" />
@@ -171,15 +261,22 @@ const AdminCategories = () => {
               <TableBody>
                 {filteredCategories.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                    <TableCell
+                      colSpan={5}
+                      className="text-center py-8 text-muted-foreground"
+                    >
                       No categories found
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredCategories.map((category) => (
                     <TableRow key={category.id}>
-                      <TableCell className="font-medium">{category.name}</TableCell>
-                      <TableCell className="text-muted-foreground">{category.slug}</TableCell>
+                      <TableCell className="font-medium">
+                        {category.name}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {category.slug}
+                      </TableCell>
                       <TableCell className="max-w-xs truncate">
                         {category.description || "-"}
                       </TableCell>
@@ -238,7 +335,9 @@ const AdminCategories = () => {
               <Input
                 id="slug"
                 value={formData.slug}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, slug: e.target.value })
+                }
                 placeholder="category-slug"
                 required
               />
@@ -252,18 +351,28 @@ const AdminCategories = () => {
               <Textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
                 placeholder="Enter category description"
                 rows={3}
               />
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowDialog(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={saveMutation.isPending}>
-                {saveMutation.isPending ? "Saving..." : selectedCategory ? "Update" : "Create"}
+                {saveMutation.isPending
+                  ? "Saving..."
+                  : selectedCategory
+                    ? "Update"
+                    : "Create"}
               </Button>
             </DialogFooter>
           </form>
@@ -276,13 +385,16 @@ const AdminCategories = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the category "{selectedCategory?.name}". This action cannot be undone.
+              This will permanently delete the category "
+              {selectedCategory?.name}". This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => selectedCategory && deleteMutation.mutate(selectedCategory.id)}
+              onClick={() =>
+                selectedCategory && deleteMutation.mutate(selectedCategory.id)
+              }
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={deleteMutation.isPending}
             >

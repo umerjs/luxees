@@ -18,6 +18,7 @@ import { format } from "date-fns";
 import { formatCurrency, getErrorMessage } from "@/shared/lib/utils";
 import { toast } from "sonner";
 import { useDebounce } from "@/shared/hooks/useDebounce";
+import { useAuth } from "@/app/providers/AuthContext";
 import { logger } from "@/shared/lib/logger";
 
 interface StockProduct {
@@ -39,6 +40,7 @@ interface PendingOrder {
 }
 
 const WarehouseDashboard = () => {
+  const { user } = useAuth();
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [lowStockCount, setLowStockCount] = useState(0);
   const [shippedToday, setShippedToday] = useState(0);
@@ -53,8 +55,10 @@ const WarehouseDashboard = () => {
       const [ordersRes, lowStockRes, shippedRes] = await Promise.all([
         supabase
           .from("orders")
-          .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
-          .in("status", ["paid", "processing"])
+          .select(
+            "id, order_number, status, total_amount, created_at, notes, shipping_city",
+          )
+          .in("status", ["pending", "paid", "processing"])
           .order("created_at", { ascending: true })
           .limit(500),
         supabase
@@ -65,7 +69,10 @@ const WarehouseDashboard = () => {
           .from("orders")
           .select("*", { count: "exact", head: true })
           .eq("status", "shipped")
-          .gte("updated_at", new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
+          .gte(
+            "updated_at",
+            new Date(new Date().setHours(0, 0, 0, 0)).toISOString(),
+          ),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
@@ -88,15 +95,20 @@ const WarehouseDashboard = () => {
       const [ordersRes, shippedRes] = await Promise.all([
         supabase
           .from("orders")
-          .select("id, order_number, status, total_amount, created_at, notes, shipping_city")
-          .in("status", ["paid", "processing"])
+          .select(
+            "id, order_number, status, total_amount, created_at, notes, shipping_city",
+          )
+          .in("status", ["pending", "paid", "processing"])
           .order("created_at", { ascending: true })
           .limit(500),
         supabase
           .from("orders")
           .select("*", { count: "exact", head: true })
           .eq("status", "shipped")
-          .gte("updated_at", new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
+          .gte(
+            "updated_at",
+            new Date(new Date().setHours(0, 0, 0, 0)).toISOString(),
+          ),
       ]);
       if (ordersRes.error) throw ordersRes.error;
       if (shippedRes.error) throw shippedRes.error;
@@ -125,12 +137,20 @@ const WarehouseDashboard = () => {
 
     const ordersChannel = supabase
       .channel("warehouse_orders")
-      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, fetchOrdersOnly)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        fetchOrdersOnly,
+      )
       .subscribe();
 
     const productsChannel = supabase
       .channel("warehouse_products")
-      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, fetchProductsOnly)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        fetchProductsOnly,
+      )
       .subscribe();
 
     return () => {
@@ -168,6 +188,7 @@ const WarehouseDashboard = () => {
   }, [debouncedSearch]);
 
   const handleMarkShipped = async (orderId: string) => {
+    if (!user?.id) return;
     try {
       const { error: orderError } = await supabase
         .from("orders")
@@ -185,7 +206,7 @@ const WarehouseDashboard = () => {
           order_id: orderId,
           assigned_at: new Date().toISOString(),
           status: "pending_pickup",
-          delivery_user_id: "",
+          delivery_user_id: user.id,
         });
 
       if (assignError) {
@@ -211,7 +232,9 @@ const WarehouseDashboard = () => {
           <Skeleton className="h-4 w-48" />
         </div>
         <div className="grid md:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
         </div>
         <div className="grid lg:grid-cols-2 gap-8">
           <Skeleton className="h-80 rounded-xl" />
@@ -225,10 +248,19 @@ const WarehouseDashboard = () => {
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Warehouse Operations</h1>
-          <p className="text-muted-foreground mt-1">Manage packing queue and inventory</p>
+          <h1 className="text-2xl md:text-3xl font-bold">
+            Warehouse Operations
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Manage packing queue and inventory
+          </p>
         </div>
-        <Button variant="outline" size="icon" onClick={fetchData} className="rounded-xl">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={fetchData}
+          className="rounded-xl"
+        >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
@@ -242,8 +274,12 @@ const WarehouseDashboard = () => {
                 <ClipboardList className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-amber-700">Pending Packing</p>
-                <h3 className="text-3xl font-bold text-amber-900">{pendingOrders.length}</h3>
+                <p className="text-sm font-medium text-amber-700">
+                  Pending Packing
+                </p>
+                <h3 className="text-3xl font-bold text-amber-900">
+                  {pendingOrders.length}
+                </h3>
               </div>
             </div>
           </CardContent>
@@ -256,8 +292,12 @@ const WarehouseDashboard = () => {
                 <AlertTriangle className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-rose-700">Low Stock Items</p>
-                <h3 className="text-3xl font-bold text-rose-900">{lowStockCount}</h3>
+                <p className="text-sm font-medium text-rose-700">
+                  Low Stock Items
+                </p>
+                <h3 className="text-3xl font-bold text-rose-900">
+                  {lowStockCount}
+                </h3>
               </div>
             </div>
           </CardContent>
@@ -270,8 +310,12 @@ const WarehouseDashboard = () => {
                 <Package className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-emerald-700">Shipped Today</p>
-                <h3 className="text-3xl font-bold text-emerald-900">{shippedToday}</h3>
+                <p className="text-sm font-medium text-emerald-700">
+                  Shipped Today
+                </p>
+                <h3 className="text-3xl font-bold text-emerald-900">
+                  {shippedToday}
+                </h3>
               </div>
             </div>
           </CardContent>
@@ -284,8 +328,12 @@ const WarehouseDashboard = () => {
           <CardHeader>
             <CardTitle className="flex justify-between items-center">
               <span>Packing Queue</span>
-              <Badge variant={pendingOrders.length > 5 ? "destructive" : "secondary"}>
-                {pendingOrders.length > 0 ? `${pendingOrders.length} pending` : "All clear"}
+              <Badge
+                variant={pendingOrders.length > 5 ? "destructive" : "secondary"}
+              >
+                {pendingOrders.length > 0
+                  ? `${pendingOrders.length} pending`
+                  : "All clear"}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -306,12 +354,16 @@ const WarehouseDashboard = () => {
                           {order.order_number || `#${order.id.substring(0, 8)}`}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(order.created_at), "MMM dd, h:mm a")} ·{" "}
-                          {formatCurrency(order.total_amount)} ·{" "}
-                          <span className="capitalize">{order.shipping_city || "—"}</span>
+                          {format(new Date(order.created_at), "MMM dd, h:mm a")}{" "}
+                          · {formatCurrency(order.total_amount)} ·{" "}
+                          <span className="capitalize">
+                            {order.shipping_city || "—"}
+                          </span>
                         </p>
                         {order.notes && (
-                          <p className="text-xs text-amber-600 mt-0.5 italic">"{order.notes}"</p>
+                          <p className="text-xs text-amber-600 mt-0.5 italic">
+                            "{order.notes}"
+                          </p>
                         )}
                       </div>
                     </div>
@@ -348,7 +400,10 @@ const WarehouseDashboard = () => {
               placeholder="Search product name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onClear={() => { setSearchQuery(""); setSearchResults([]); }}
+              onClear={() => {
+                setSearchQuery("");
+                setSearchResults([]);
+              }}
             />
 
             {searching ? (
@@ -360,7 +415,10 @@ const WarehouseDashboard = () => {
             ) : searchResults.length > 0 ? (
               <div className="divide-y rounded-lg border overflow-hidden">
                 {searchResults.map((product) => (
-                  <div key={product.id} className="flex items-center justify-between p-3 hover:bg-muted/30">
+                  <div
+                    key={product.id}
+                    className="flex items-center justify-between p-3 hover:bg-muted/30"
+                  >
                     <div className="flex items-center gap-3 min-w-0">
                       {product.image_url ? (
                         <img
@@ -375,14 +433,25 @@ const WarehouseDashboard = () => {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="font-medium text-sm truncate">{product.name}</p>
-                        <p className="text-xs text-muted-foreground capitalize">{product.category}</p>
+                        <p className="font-medium text-sm truncate">
+                          {product.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground capitalize">
+                          {product.category}
+                        </p>
                       </div>
                     </div>
                     <div className="text-right shrink-0 ml-3">
-                      <p className="text-sm font-bold">{formatCurrency(product.price)}</p>
+                      <p className="text-sm font-bold">
+                        {formatCurrency(product.price)}
+                      </p>
                       {product.stock === 0 ? (
-                        <Badge variant="destructive" className="text-[10px] px-1.5">Out of Stock</Badge>
+                        <Badge
+                          variant="destructive"
+                          className="text-[10px] px-1.5"
+                        >
+                          Out of Stock
+                        </Badge>
                       ) : product.stock < 10 ? (
                         <Badge className="text-[10px] px-1.5 bg-amber-100 text-amber-700 hover:bg-amber-100 border-0">
                           {product.stock} left
@@ -399,7 +468,9 @@ const WarehouseDashboard = () => {
             ) : debouncedSearch.length >= 2 ? (
               <div className="text-center py-10 text-muted-foreground border-2 border-dashed rounded-xl">
                 <Package className="h-10 w-10 mx-auto mb-2 opacity-20" />
-                <p className="text-sm">No products found for "{debouncedSearch}"</p>
+                <p className="text-sm">
+                  No products found for "{debouncedSearch}"
+                </p>
               </div>
             ) : (
               <div className="text-center py-10 text-muted-foreground border-2 border-dashed rounded-xl">

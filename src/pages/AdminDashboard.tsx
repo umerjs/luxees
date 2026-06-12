@@ -34,7 +34,7 @@ import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { useAdminDashboardStats } from "@/features/admin/hooks/useAdminDashboardStats";
 import { motion } from "framer-motion";
 
-const COLORS = ["#F59E0B", "#F97316", "#FB923C", "#FCD34D", "#10B981"];
+const BASE_COLORS = ["#F59E0B", "#F97316", "#FB923C", "#FCD34D", "#10B981", "#3B82F6", "#8B5CF6", "#EC4899", "#14B8A6", "#EF4444"];
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -239,7 +239,7 @@ const AdminDashboard = () => {
                           dataKey="value"
                         >
                           {data?.categoryData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            <Cell key={`cell-${index}`} fill={BASE_COLORS[index % BASE_COLORS.length]} />
                           ))}
                         </Pie>
                         <Tooltip />
@@ -247,10 +247,10 @@ const AdminDashboard = () => {
                     </ResponsiveContainer>
                   ) : <div className="h-full w-full" />}
                 </div>
-                <div className="grid grid-cols-2 gap-4 w-full mt-6">
+                    <div className="grid grid-cols-2 gap-4 w-full mt-6">
                   {data?.categoryData.map((cat, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: BASE_COLORS[i % BASE_COLORS.length] }} />
                       <span className="text-xs font-bold text-muted-foreground dark:text-muted-foreground capitalize">{cat.name}</span>
                     </div>
                   ))}
@@ -338,7 +338,7 @@ const AdminDashboard = () => {
                   Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
                 ) : (
                   <div className="divide-y divide-border dark:divide-border">
-                    {data?.topProducts.map((product) => (
+                    {data?.lowStockProducts.map((product) => (
                       <div key={product.id} className="p-6 flex items-center justify-between hover:bg-muted dark:hover:bg-card/50 transition-colors">
                         <div className="flex items-center gap-4">
                           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black ${product.stock <= 5 ? 'bg-rose-500/10 text-rose-600' : 'bg-amber-500/10 text-amber-600'}`}>

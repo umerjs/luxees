@@ -414,7 +414,7 @@ const Returns = () => {
                                     onChange={(e) =>
                                       updateItemQty(
                                         item.id,
-                                        parseInt(e.target.value),
+                                        parseInt(e.target.value, 10),
                                         item.quantity,
                                       )
                                     }
