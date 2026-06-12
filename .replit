@@ -39,6 +39,4 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-VITE_SUPABASE_URL = "https://ystppjnzvfewdbydsayu.supabase.co"
-VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzdHBwam56dmZld2RieWRzYXl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI0NDQ4NTcsImV4cCI6MjA3ODAyMDg1N30.C1bTB6lqJRhzOU71EvQeoZN4AU02uyLQjl4Sti22C8k"
 NODE_ENV = "development"
