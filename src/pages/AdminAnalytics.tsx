@@ -5,7 +5,7 @@ import { useState } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TrendingUp, ShoppingBag, Users, DollarSign, Package, Star, ArrowUp, ArrowDown, Activity, CreditCard } from "lucide-react";
-import { format, subDays, addDays, eachDayOfInterval, startOfDay } from "date-fns";
+import { format, subDays, addDays, eachDayOfInterval, startOfDay, endOfDay } from "date-fns";
 import { Badge } from "@/shared/ui/badge";
 import { DateRange } from "react-day-picker";
 import { Calendar as CalendarIcon } from "lucide-react";
@@ -63,10 +63,13 @@ const AdminAnalytics = () => {
         .from("orders")
         .select("*")
         .gte("created_at", startDate)
-        .lt("created_at", endDate)
-        .limit(5000);
+        .lt("created_at", endDate);
 
       if (ordersError) throw ordersError;
+
+      if (orders && orders.length >= 5000) {
+        console.warn('Orders query may be truncated - consider adding server-side aggregation');
+      }
 
       // Get total customers
       const { count: totalCustomers, error: customersError } = await supabase
@@ -78,20 +81,26 @@ const AdminAnalytics = () => {
       // Get products
       const { data: products, error: productsError } = await supabase
         .from("products")
-        .select("*, categories(name)")
-        .limit(5000);
+        .select("*, categories(name)");
 
       if (productsError) throw productsError;
+
+      if (products && products.length >= 5000) {
+        console.warn('Products query may be truncated');
+      }
 
       // Get top products from order items
       const { data: orderItems, error: itemsError } = await supabase
         .from("order_items")
         .select("product_name, quantity, price")
         .gte("created_at", startDate)
-        .lt("created_at", endDate)
-        .limit(5000);
+        .lt("created_at", endDate);
 
       if (itemsError) throw itemsError;
+
+      if (orderItems && orderItems.length >= 5000) {
+        console.warn('Order items query may be truncated');
+      }
 
       // Calculate top products
       const productSales: Record<string, { quantity: number; revenue: number }> = {};
@@ -109,12 +118,14 @@ const AdminAnalytics = () => {
         .slice(0, 5);
 
       // Calculate revenue and orders by status
-      const totalRevenue = orders?.reduce((sum, order) => sum + order.total_amount, 0) || 0;
+      const totalRevenue = orders?.reduce((sum, order) => sum + Number(order.total_amount), 0) || 0;
       const totalOrders = orders?.length || 0;
       const pendingOrders = orders?.filter((o) => o.status === "pending").length || 0;
       const completedOrders = orders?.filter((o) => o.status === "delivered").length || 0;
       const processingOrders = orders?.filter((o) => o.status === "processing").length || 0;
       const shippedOrders = orders?.filter((o) => o.status === "shipped").length || 0;
+      const cancelledOrders = orders?.filter((o) => o.status === "cancelled").length || 0;
+      const refundedOrders = orders?.filter((o) => o.status === "refunded").length || 0;
       const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
       // Revenue by day for chart
@@ -131,7 +142,7 @@ const AdminAnalytics = () => {
             new Date(o.created_at) >= dayStart &&
             new Date(o.created_at) < dayEnd
         ) || [];
-        const revenue = dayOrders.reduce((sum, o) => sum + o.total_amount, 0);
+        const revenue = dayOrders.reduce((sum, o) => sum + Number(o.total_amount), 0);
         return {
           date: format(day, "MMM dd"),
           revenue,
@@ -145,6 +156,8 @@ const AdminAnalytics = () => {
         { status: "Processing", count: processingOrders, color: "#3b82f6" },
         { status: "Shipped", count: shippedOrders, color: "#8b5cf6" },
         { status: "Delivered", count: completedOrders, color: "#10b981" },
+        { status: "Cancelled", count: cancelledOrders, color: "#ef4444" },
+        { status: "Refunded", count: refundedOrders, color: "#f97316" },
       ];
 
       // Category performance
@@ -162,17 +175,17 @@ const AdminAnalytics = () => {
 
       // Calculate growth (compare to previous period)
       const periodDays = days.length;
-      const previousStart = subDays(date?.from || subDays(new Date(), 30), periodDays);
-      const previousEnd = date?.from || subDays(new Date(), 30);
+      const currentStart = startOfDay(date?.from || subDays(new Date(), 30));
+      const previousStart = subDays(currentStart, periodDays);
+      const previousEnd = endOfDay(subDays(currentStart, 1));
 
       const { data: previousOrders } = await supabase
         .from("orders")
         .select("total_amount")
         .gte("created_at", previousStart.toISOString())
-        .lt("created_at", previousEnd.toISOString())
-        .limit(5000);
+        .lt("created_at", previousEnd.toISOString());
 
-      const previousRevenue = previousOrders?.reduce((sum, o) => sum + o.total_amount, 0) || 0;
+      const previousRevenue = previousOrders?.reduce((sum, o) => sum + Number(o.total_amount), 0) || 0;
       const revenueGrowth = previousRevenue > 0
         ? ((totalRevenue - previousRevenue) / previousRevenue) * 100
         : 0;

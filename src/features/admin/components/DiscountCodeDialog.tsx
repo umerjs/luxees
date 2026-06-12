@@ -274,7 +274,7 @@ export function DiscountCodeDialog({
               onChange={(e) =>
                 setFormData({
                   ...formData,
-                  usage_limit: e.target.value ? parseInt(e.target.value) : undefined,
+                  usage_limit: e.target.value ? parseInt(e.target.value, 10) : undefined,
                 })
               }
               placeholder="Unlimited"

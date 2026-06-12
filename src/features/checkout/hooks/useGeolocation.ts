@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
+import { toast } from "sonner";
 import karachiAreas from "@/data/karachi-areas.json";
 
 interface GeolocationState {
@@ -156,11 +157,18 @@ export const useGeolocation = (userId: string | undefined) => {
         }
       },
       (error) => {
+        const denied = error.code === error.PERMISSION_DENIED;
+        if (denied) {
+          toast.error("Location access denied", {
+            description:
+              "Please enable location permissions in your browser settings to auto-detect your delivery area.",
+          });
+        }
         setState((prev) => ({
           ...prev,
           loading: false,
           error: error.message,
-          permissionDenied: error.code === error.PERMISSION_DENIED,
+          permissionDenied: denied,
         }));
       },
     );

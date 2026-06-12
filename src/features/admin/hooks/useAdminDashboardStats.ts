@@ -23,7 +23,7 @@ export interface RecentOrder {
     customer_name?: string;
 }
 
-export interface TopProduct {
+export interface LowStockProduct {
     id: string;
     name: string;
     category: string;
@@ -34,7 +34,7 @@ export interface TopProduct {
 export interface DashboardData {
     stats: DashboardStats;
     recentOrders: RecentOrder[];
-    topProducts: TopProduct[];
+    lowStockProducts: LowStockProduct[];
     categoryData: { name: string; value: number }[];
     revenueData: { date: string; revenue: number; orders: number }[];
 }
@@ -51,7 +51,7 @@ export const useAdminDashboardStats = () => {
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
             const [
-                allOrdersRes,
+                ordersCountRes,
                 totalProductsRes,
                 totalUsersRes,
                 lowStockRes,
@@ -60,20 +60,24 @@ export const useAdminDashboardStats = () => {
                 topProductsRes,
                 categoryProductsRes,
                 newCustomersRes,
+                allRevenueRes,
+                recentRevenueRes,
             ] = await Promise.all([
-                supabase.from("orders").select("total_amount, created_at, status").not("status", "in", '("cancelled","refunded")').limit(5000),
+                supabase.from("orders").select("*", { count: "exact", head: true }).not("status", "in", '("cancelled","refunded")'),
                 supabase.from("products").select("*", { count: "exact", head: true }),
                 supabase.from("profiles").select("*", { count: "exact", head: true }),
                 supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 10),
                 supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
                 supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
                 supabase.from("products").select("id, name, stock, price, category").order("stock", { ascending: true }).limit(5),
-                supabase.from("products").select("category").limit(5000),
+                supabase.from("products").select("category"),
                 supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", todayISO),
+                supabase.from("orders").select("total_amount").not("status", "in", '("cancelled","refunded")'),
+                supabase.from("orders").select("total_amount, created_at, status").gte("created_at", sevenDaysAgo.toISOString()).not("status", "in", '("cancelled","refunded")').limit(1000),
             ]);
 
             const errors: string[] = [];
-            if (allOrdersRes.error) errors.push(`orders: ${allOrdersRes.error.message}`);
+            if (ordersCountRes.error) errors.push(`orders_count: ${ordersCountRes.error.message}`);
             if (totalProductsRes.error) errors.push(`products: ${totalProductsRes.error.message}`);
             if (totalUsersRes.error) errors.push(`users: ${totalUsersRes.error.message}`);
             if (lowStockRes.error) errors.push(`low_stock: ${lowStockRes.error.message}`);
@@ -82,17 +86,22 @@ export const useAdminDashboardStats = () => {
             if (topProductsRes.error) errors.push(`top_products: ${topProductsRes.error.message}`);
             if (categoryProductsRes.error) errors.push(`categories: ${categoryProductsRes.error.message}`);
             if (newCustomersRes.error) errors.push(`new_customers: ${newCustomersRes.error.message}`);
+            if (allRevenueRes.error) errors.push(`all_revenue: ${allRevenueRes.error.message}`);
+            if (recentRevenueRes.error) errors.push(`revenue: ${recentRevenueRes.error.message}`);
             if (errors.length > 0) throw new Error("Dashboard query errors: " + errors.join("; "));
 
-            const validOrders = allOrdersRes.data || [];
-            const totalOrders = validOrders.length;
-            let totalRevenue = 0;
+            const totalOrders = ordersCountRes.count || 0;
+            const totalRevenue = (allRevenueRes.data || []).reduce(
+                (sum, o) => sum + (Number(o.total_amount) || 0),
+                0,
+            );
+
+            const validRecentOrders = recentRevenueRes.data || [];
             let todayRevenue = 0;
             let todayOrdersCount = 0;
 
-            validOrders.forEach(o => {
+            validRecentOrders.forEach(o => {
                 const amount = Number(o.total_amount || 0);
-                totalRevenue += amount;
                 if (new Date(o.created_at) >= today) {
                     todayRevenue += amount;
                     todayOrdersCount++;
@@ -135,7 +144,7 @@ export const useAdminDashboardStats = () => {
                 const nextDate = new Date(date);
                 nextDate.setDate(nextDate.getDate() + 1);
 
-                const dayOrders = (allOrdersRes.data || []).filter(o => {
+                const dayOrders = (recentRevenueRes.data || []).filter(o => {
                     if (o.status === "cancelled" || o.status === "refunded") return false;
                     const orderDate = new Date(o.created_at);
                     return orderDate >= date && orderDate < nextDate;
@@ -162,7 +171,7 @@ export const useAdminDashboardStats = () => {
                     avgOrderValue,
                 },
                 recentOrders,
-                topProducts: (topProductsRes.data || []) as TopProduct[],
+                lowStockProducts: (topProductsRes.data || []) as LowStockProduct[],
                 categoryData,
                 revenueData,
             };

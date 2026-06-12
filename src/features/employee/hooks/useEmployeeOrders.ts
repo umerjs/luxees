@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
+import { useAuth } from "@/app/providers/AuthContext";
 import type { Database } from "@/shared/lib/supabase/types";
 
 interface Order {
@@ -27,6 +28,7 @@ interface OrderItem {
 
 export const useEmployeeOrders = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -47,13 +49,21 @@ export const useEmployeeOrders = () => {
   });
 
   const ordersQuery = useQuery({
-    queryKey: ["employee", "orders"],
+    queryKey: ["employee", "orders", user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("orders")
         .select(
           "id, order_number, status, total_amount, created_at, shipping_city, shipping_state, tracking_number, notes",
-        )
+        );
+
+      if (user?.id) {
+        query = query.or(
+          `assigned_to.eq.${user.id},employee_id.eq.${user.id},status.eq.pending`,
+        );
+      }
+
+      const { data, error } = await query
         .order("created_at", { ascending: false })
         .limit(200);
 
@@ -61,6 +71,7 @@ export const useEmployeeOrders = () => {
       return (data || []) as Order[];
     },
     staleTime: 10_000,
+    enabled: !!user?.id,
   });
 
   const viewOrder = (order: Order) => {
