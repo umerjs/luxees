@@ -47,7 +47,8 @@ const EmployeeInventory = () => {
       const { data, error } = await supabase
         .from("products")
         .select("id, name, category, price, stock, image_url")
-        .order("name");
+        .order("name")
+        .limit(1000);
 
       if (error) throw error;
       return (data || []) as Product[];
@@ -254,7 +255,7 @@ const EmployeeInventory = () => {
                   type="number"
                   min={0}
                   value={newStock}
-                  onChange={(e) => setNewStock(Math.max(0, parseInt(e.target.value) || 0))}
+                  onChange={(e) => setNewStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
                   className="w-24 text-center text-lg font-mono"
                 />
                 <Button size="icon" variant="outline" onClick={() => setNewStock(newStock + 1)}>

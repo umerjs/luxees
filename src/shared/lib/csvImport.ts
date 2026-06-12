@@ -12,14 +12,30 @@ export type CSVProduct = {
   stripe_enabled?: boolean;
 };
 
+const splitCSVLine = (line: string): string[] => {
+  const result: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  for (const ch of line) {
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === "," && !inQuotes) {
+      result.push(current.replace(/"/g, "").trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.replace(/"/g, "").trim());
+  return result;
+};
+
 export const parseCSV = (text: string): CSVProduct[] => {
   const lines = text.split("\n").filter((l) => l.trim());
   if (lines.length < 2)
     throw new Error("CSV must have headers and at least one row");
 
-  const headers = lines[0]
-    .split(",")
-    .map((h) => h.replace(/"/g, "").trim().toLowerCase());
+  const headers = splitCSVLine(lines[0]).map((h) => h.toLowerCase());
 
   const requiredHeaders = ["name", "description", "category", "price", "stock"];
   const missingHeaders = requiredHeaders.filter((h) => !headers.includes(h));
@@ -30,7 +46,7 @@ export const parseCSV = (text: string): CSVProduct[] => {
   const products: CSVProduct[] = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].split(",").map((v) => v.replace(/"/g, "").trim());
+    const values = splitCSVLine(lines[i]);
     const row: any = {};
 
     headers.forEach((header, index) => {
@@ -38,7 +54,7 @@ export const parseCSV = (text: string): CSVProduct[] => {
     });
 
     const price = parseFloat(row.price);
-    const stock = parseInt(row.stock);
+    const stock = parseInt(row.stock, 10);
 
     if (!row.name || row.name.length < 3) {
       throw new Error(`Row ${i}: Product name must be at least 3 characters`);

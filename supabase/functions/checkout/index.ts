@@ -151,6 +151,39 @@ const handler = async (
 ) => {
   const corsObj = Object.fromEntries(corsHeaders);
 
+  const supabaseService = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+
+  // Track successfully reserved items for rollback on failure
+  const reservedItems: Array<{
+    product_id: string;
+    variant_id?: string | null;
+    quantity: number;
+  }> = [];
+
+  const releaseReservedStock = async () => {
+    for (const item of reservedItems) {
+      try {
+        if (item.variant_id) {
+          await supabaseService.rpc("reserve_variant_stock_safe", {
+            p_variant_id: item.variant_id,
+            p_quantity: -item.quantity,
+          });
+        } else {
+          await supabaseService.rpc("reserve_product_stock_safe", {
+            p_product_id: item.product_id,
+            p_quantity: -item.quantity,
+          });
+        }
+      } catch {
+        log.warn(
+          `Failed to release reservation for ${item.variant_id ? "variant" : "product"} ${item.variant_id || item.product_id}`,
+        );
+      }
+    }
+  };
   try {
     const rateLimitResult = await checkCombinedRateLimit(
       req,
@@ -163,11 +196,6 @@ const handler = async (
     }
 
     if (!validatedData) throw new Error("Missing validated data");
-
-    const supabaseService = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
 
     const authHeader = req.headers.get("Authorization") || "";
     let userId: string | null = null;
@@ -441,7 +469,14 @@ const handler = async (
         reserved = reserveResult === true;
       }
 
-      if (!reserved) {
+      if (reserved) {
+        reservedItems.push({
+          product_id: item.product_id,
+          variant_id: item.variant_id,
+          quantity: item.quantity,
+        });
+      } else {
+        await releaseReservedStock();
         return new Response(
           JSON.stringify({ error: "Insufficient stock to complete order" }),
           {
@@ -566,6 +601,9 @@ const handler = async (
       },
     );
   } catch (error: any) {
+    // Release all reserved stock before returning error
+    await releaseReservedStock();
+
     const errorId = crypto.randomUUID();
     log.error("Checkout error", error);
 

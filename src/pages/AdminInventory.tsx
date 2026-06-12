@@ -41,7 +41,7 @@ const AdminInventory = () => {
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "out">("all");
   const [localStock, setLocalStock] = useState<Record<string, string>>({});
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   // Main inventory query
   const { data: items = [], isLoading } = useQuery({
@@ -113,12 +113,13 @@ const AdminInventory = () => {
 
   const handleDirectInput = (productId: string, rawValue: string, currentStock: number) => {
     setLocalStock((prev) => ({ ...prev, [productId]: rawValue }));
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    const parsed = parseInt(rawValue) || 0;
+    if (debounceRefs.current[productId]) clearTimeout(debounceRefs.current[productId]);
+    const parsed = parseInt(rawValue, 10) || 0;
     const change = parsed - currentStock;
     if (change !== 0) {
-      debounceRef.current = setTimeout(() => {
+      debounceRefs.current[productId] = setTimeout(() => {
         adjustStockMutation.mutate({ productId, change, reason: "Direct input" });
+        delete debounceRefs.current[productId];
       }, 300);
     }
   };
@@ -252,8 +253,8 @@ const AdminInventory = () => {
                                 handleDirectInput(item.id, e.target.value, item.stock);
                               }}
                               onBlur={() => {
-                                if (debounceRef.current) clearTimeout(debounceRef.current);
-                                const val = parseInt(localStock[item.id]) || 0;
+                                if (debounceRefs.current[item.id]) clearTimeout(debounceRefs.current[item.id]);
+                                 const val = parseInt(localStock[item.id], 10) || 0;
                                 const change = val - item.stock;
                                 if (change !== 0) {
                                   adjustStockMutation.mutate({ productId: item.id, change, reason: "Direct input" });

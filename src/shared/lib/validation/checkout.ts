@@ -10,7 +10,7 @@ export const checkoutSchema = z.object({
   address: z
     .string()
     .min(5, { message: "Street address must be at least 5 characters" }),
-  apartment: z.string().min(1, { message: "Apartment/Floor is required" }),
+  apartment: z.string().optional(),
   zip: z.string().min(5, { message: "Postal code is required" }),
   deliveryNotes: z
     .string()
