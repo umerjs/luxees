@@ -1,4 +1,4 @@
-# LUXE Store — Architecture & System Design
+# Luxee Store — Architecture & System Design
 
 > **Last Updated:** May 30, 2026  
 > **Philosophy:** Atomic modularity, optimistic performance, absolute data integrity
@@ -30,7 +30,7 @@
 
 ## Engineering Philosophy
 
-LUXE is built on a "Unified Edge" architecture — the frontend is a fast, reactive SPA and all sensitive business logic is pushed to Supabase Edge Functions running at the network edge.
+Luxee is built on a "Unified Edge" architecture — the frontend is a fast, reactive SPA and all sensitive business logic is pushed to Supabase Edge Functions running at the network edge.
 
 ### Core Principles
 

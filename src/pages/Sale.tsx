@@ -254,7 +254,7 @@ export default function Sale() {
         keywords="sale, discount, women's fashion sale, clearance, deals, fashion offers"
         canonicalUrl="/sale"
         structuredData={generateWebPageSchema({
-          name: "Sale | LUXE Premium Fashion",
+          name: "Sale | Luxee Premium Fashion",
           description:
             "Shop our exclusive sale with up to 36% off on women's fashion.",
           url: "https://luxurious-store.vercel.app/sale",

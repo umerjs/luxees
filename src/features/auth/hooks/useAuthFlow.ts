@@ -253,8 +253,7 @@ export const useAuthFlow = (redirectTo?: string) => {
 
   const completePostAuthRedirect = useCallback(() => {
     const stored = getStoredOAuthRedirect();
-    const redirectToUse =
-      sanitizeRedirectPath(stored) ?? safeRedirectPath;
+    const redirectToUse = sanitizeRedirectPath(stored) ?? safeRedirectPath;
     navigate(redirectToUse, { replace: true });
   }, [getStoredOAuthRedirect, navigate, safeRedirectPath]);
 
@@ -271,8 +270,9 @@ export const useAuthFlow = (redirectTo?: string) => {
           return;
         }
 
-        const session =
-          knownSession?.user ? knownSession : await waitForOAuthSession();
+        const session = knownSession?.user
+          ? knownSession
+          : await waitForOAuthSession();
 
         if (!session?.user) {
           clearTransientOAuthParams();
@@ -308,6 +308,7 @@ export const useAuthFlow = (redirectTo?: string) => {
     data: {
       email: string;
       password: string;
+      confirmPassword: string;
       fullName: string;
       phone: string;
     },
@@ -328,16 +329,17 @@ export const useAuthFlow = (redirectTo?: string) => {
 
     setLoading(true);
     try {
-      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email: validation.data.email,
-        password: validation.data.password,
-        options: {
-          data: {
-            full_name: validation.data.fullName,
-            phone: validation.data.phone,
+      const { data: signUpData, error: signUpError } =
+        await supabase.auth.signUp({
+          email: validation.data.email,
+          password: validation.data.password,
+          options: {
+            data: {
+              full_name: validation.data.fullName,
+              phone: validation.data.phone,
+            },
           },
-        },
-      });
+        });
 
       if (signUpError) {
         if (signUpError.message.includes("User already registered")) {
@@ -355,7 +357,7 @@ export const useAuthFlow = (redirectTo?: string) => {
             phone: validation.data.phone,
             phone_verified: true,
             phone_verified_at: new Date().toISOString(),
-          })
+          } as any)
           .eq("id", signUpData.user.id);
       }
 

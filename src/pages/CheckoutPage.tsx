@@ -88,8 +88,11 @@ function CheckoutFormProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
 
   useEffect(() => {
-    if (user?.email && !form.email) {
-      setForm((prev) => ({ ...prev, email: user.email! }));
+    if (user?.email) {
+      setForm((prev) => {
+        if (prev.email) return prev;
+        return { ...prev, email: user.email! };
+      });
     }
   }, [user?.email]);
 
@@ -246,7 +249,7 @@ function PersonalInfoStep() {
     } finally {
       setIsSendingOtp(false);
     }
-  }, [form.phone, otpError]);
+  }, [form.phone]);
 
   const handleVerifyOtp = useCallback(async () => {
     if (verifyingRef.current) return;

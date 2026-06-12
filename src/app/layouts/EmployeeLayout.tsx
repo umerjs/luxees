@@ -73,7 +73,7 @@ const EmployeeLayout = () => {
           <div className="p-1.5 bg-primary rounded-lg">
             <Package className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-bold text-lg text-foreground">LUXE Staff</span>
+          <span className="font-bold text-lg text-foreground">Luxee Staff</span>
         </div>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>

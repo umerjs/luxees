@@ -153,10 +153,10 @@ const Products = () => {
   }, []);
 
   const seoTitle = useMemo(() => {
-    if (searchQuery) return `Search: ${searchQuery} | LUXE Products`;
+    if (searchQuery) return `Search: ${searchQuery} | Luxee Products`;
     if (selectedCategories.length === 1)
-      return `${selectedCategories[0]} Fashion | LUXE Premium Collection`;
-    return "Shop All Products | LUXE Premium Fashion Store";
+      return `${selectedCategories[0]} Fashion | Luxee Premium Collection`;
+    return "Shop All Products | Luxee Premium Fashion Store";
   }, [searchQuery, selectedCategories]);
 
   return (

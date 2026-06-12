@@ -76,7 +76,7 @@ const Careers = () => {
         </div>
       </section>
 
-      {/* Why LUXE Section */}
+      {/* Why Luxee Section */}
       <section className="container mx-auto px-4 py-20">
         <div className="max-w-4xl mx-auto text-center mb-16">
           <h2 className="text-4xl font-bold mb-6">

@@ -186,7 +186,7 @@ const Checkout = () => {
   return (
     <div className="min-h-screen flex flex-col bg-muted dark:bg-card">
       <SEOHead
-        title="Checkout | LUXE Secure Payment"
+        title="Checkout | Luxee Secure Payment"
         description="Complete your purchase with our secure and elegant checkout experience."
       />
       <Navigation />

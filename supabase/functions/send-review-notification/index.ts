@@ -141,7 +141,7 @@ serve(async (req: Request) => {
           Authorization: `Bearer ${RESEND_API_KEY}`,
         },
         body: JSON.stringify({
-          from: "LUXE <noreply@luxe.com>",
+          from: "Luxee <noreply@luxe.com>",
           to: [userEmail],
           subject,
           html: htmlContent,

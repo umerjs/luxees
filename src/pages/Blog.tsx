@@ -30,11 +30,11 @@ const Blog = () => {
     <div className="min-h-screen flex flex-col">
       <SEOHead
         title="Fashion Blog - Style Tips & Trends | LUXE"
-        description="Discover the latest fashion trends, style tips, and fashion news on the LUXE blog. Expert advice for men's and women's fashion."
+        description="Discover the latest fashion trends, style tips, and fashion news on the Luxee blog. Expert advice for men's and women's fashion."
         keywords="fashion blog, style tips, fashion trends, fashion news, styling advice"
         canonicalUrl="/blog"
         structuredData={generateWebPageSchema({
-          name: "Fashion Blog | LUXE Premium Fashion",
+          name: "Fashion Blog | Luxee Premium Fashion",
           description: "Style tips, trends, and fashion news.",
           url: "https://luxurious-store.vercel.app/blog",
         })}

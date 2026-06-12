@@ -1,4 +1,4 @@
-# Luxee – Premium Luxe Fashion Store
+# Luxee – Premium Luxee Fashion Store
 # https://luxee-store.vercel.app
 
 User-agent: *

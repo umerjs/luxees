@@ -10,7 +10,7 @@ interface UseCarrierDetectReturn {
 export const useCarrierDetect = (phone: string): UseCarrierDetectReturn => {
   const [carrier, setCarrier] = useState<Operator | null>(null);
   const [isChecking, setIsChecking] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
