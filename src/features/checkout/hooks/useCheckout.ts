@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +24,7 @@ import {
   trackAddPaymentInfo,
 } from "@/shared/lib/analytics";
 import { useGeolocation } from "./useGeolocation";
+import { getCSRFToken } from "@/features/auth/lib/csrf";
 
 const TAX_RATE = 0.17;
 
@@ -349,7 +350,23 @@ export const useCheckout = () => {
   const tax = (subtotal - discountAmount) * TAX_RATE;
   const total = subtotal - discountAmount + shipping + tax;
 
+  const isProcessingRef = useRef(false);
+
   const handleStripeCheckout = async () => {
+    if (isProcessingRef.current) {
+      toast.error("Already processing your checkout. Please wait.");
+      return;
+    }
+    isProcessingRef.current = true;
+
+    if (paymentMethod === "cod" && !operatorVerified) {
+      toast.error(
+        "Please verify your phone number's network operator before proceeding.",
+      );
+      isProcessingRef.current = false;
+      return;
+    }
+
     setProcessing(true);
 
     let isValid = false;
@@ -363,6 +380,7 @@ export const useCheckout = () => {
     )();
     if (!isValid) {
       setProcessing(false);
+      isProcessingRef.current = false;
       return;
     }
 
@@ -371,10 +389,14 @@ export const useCheckout = () => {
         "Please verify your phone number's network operator before proceeding.",
       );
       setProcessing(false);
+      isProcessingRef.current = false;
       return;
     }
 
-    const items = cartItems.map((item, index) =>
+    const snapshotItems = [...cartItems];
+    const snapshotTotal = total;
+
+    const items = snapshotItems.map((item, index) =>
       formatProduct(
         {
           id: item.product?.id,
@@ -386,24 +408,41 @@ export const useCheckout = () => {
         index,
       ),
     );
-    trackAddPaymentInfo(total, "Stripe", items);
+    trackAddPaymentInfo(snapshotTotal, "Stripe", items);
     trackAddShippingInfo(
-      total,
+      snapshotTotal,
       selectedShippingMethod?.name || "Standard",
       items,
     );
 
     const formData = getValues();
+    const normalizedPhone =
+      normalizePhoneNumber(formData.phone) || formData.phone;
 
     try {
       const { data, error } = await supabase.functions.invoke(
         "stripe-checkout",
         {
           body: {
+            _csrf: getCSRFToken(),
             discount_code: appliedDiscount?.code,
+            items: snapshotItems.map((item) => ({
+              product_id: item.product_id,
+              variant_id: item.variant_id,
+              quantity: item.quantity,
+              price:
+                (item.product?.price || 0) +
+                (item.variant?.price_adjustment || 0),
+              name: item.product?.name,
+            })),
+            order_metadata: {
+              item_count: snapshotItems.length,
+              total_quantity: snapshotItems.reduce((s, i) => s + i.quantity, 0),
+              subtotal: snapshotTotal,
+            },
             guest_shipping: {
               email: formData.email,
-              phone: formData.phone,
+              phone: normalizedPhone,
               full_name: `${formData.firstName} ${formData.lastName}`.trim(),
               address_line1: `${formData.area}, ${formData.address}`,
               address_line2: formData.apartment,
@@ -434,10 +473,25 @@ export const useCheckout = () => {
       toast.error(message);
     } finally {
       setProcessing(false);
+      isProcessingRef.current = false;
     }
   };
 
   const handlePlaceOrder = async () => {
+    if (isProcessingRef.current) {
+      toast.error("Already processing your checkout. Please wait.");
+      return;
+    }
+    isProcessingRef.current = true;
+
+    if (paymentMethod === "cod" && !operatorVerified) {
+      toast.error(
+        "Please verify your phone number's network operator before proceeding.",
+      );
+      isProcessingRef.current = false;
+      return;
+    }
+
     setProcessing(true);
 
     let isValid = false;
@@ -451,6 +505,7 @@ export const useCheckout = () => {
     )();
     if (!isValid) {
       setProcessing(false);
+      isProcessingRef.current = false;
       return;
     }
 
@@ -459,10 +514,14 @@ export const useCheckout = () => {
         "Please verify your phone number's network operator before proceeding.",
       );
       setProcessing(false);
+      isProcessingRef.current = false;
       return;
     }
 
-    const items = cartItems.map((item, index) =>
+    const snapshotItems = [...cartItems];
+    const snapshotTotal = total;
+
+    const items = snapshotItems.map((item, index) =>
       formatProduct(
         {
           id: item.product?.id,
@@ -474,17 +533,19 @@ export const useCheckout = () => {
         index,
       ),
     );
-    trackAddPaymentInfo(total, "Cash on Delivery", items);
+    trackAddPaymentInfo(snapshotTotal, "Cash on Delivery", items);
     trackAddShippingInfo(
-      total,
+      snapshotTotal,
       selectedShippingMethod?.name || "Standard",
       items,
     );
 
     const formData = getValues();
+    const normalizedPhone =
+      normalizePhoneNumber(formData.phone) || formData.phone;
 
     try {
-      const itemsPayload = cartItems.map((item) => ({
+      const itemsPayload = snapshotItems.map((item) => ({
         product_id: item.product_id,
         variant_id: item.variant_id,
         quantity: item.quantity,
@@ -494,10 +555,11 @@ export const useCheckout = () => {
 
       const { data, error } = await supabase.functions.invoke("checkout", {
         body: {
+          _csrf: getCSRFToken(),
           items: itemsPayload,
           guest_shipping: {
             email: formData.email,
-            phone: formData.phone,
+            phone: normalizedPhone,
             full_name: `${formData.firstName} ${formData.lastName}`.trim(),
             address_line1: `${formData.area}, ${formData.address}`,
             address_line2: formData.apartment,
@@ -526,6 +588,7 @@ export const useCheckout = () => {
           "Order was created but confirmation could not be loaded. Check your orders.",
         );
         setProcessing(false);
+        isProcessingRef.current = false;
         return;
       }
 
@@ -543,6 +606,7 @@ export const useCheckout = () => {
       toast.error(message);
     } finally {
       setProcessing(false);
+      isProcessingRef.current = false;
     }
   };
 

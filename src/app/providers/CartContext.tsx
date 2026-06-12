@@ -167,6 +167,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Add a queue for concurrent addToCart calls
+  const addToCartQueue = useRef<Promise<boolean>>(Promise.resolve(true));
+  const queueAddToCart = useCallback(
+    (fn: () => Promise<boolean>): Promise<boolean> => {
+      addToCartQueue.current = addToCartQueue.current.finally(() => fn());
+      return addToCartQueue.current;
+    },
+    [],
+  );
+
   // ---------------------------------------------------------------------------
   // Fetch / load helpers
   // ---------------------------------------------------------------------------
@@ -442,9 +452,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     return cleanup;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authUser?.id, authLoading]);
-
+  }, [
+    authUser?.id,
+    authLoading,
+    clearRealtimeSubscription,
+    fetchCartItems,
+    loadGuestCart,
+    setupRealtimeSubscription,
+  ]);
   // ---------------------------------------------------------------------------
   // Cart actions
   // ---------------------------------------------------------------------------
@@ -462,193 +477,200 @@ export function CartProvider({ children }: { children: ReactNode }) {
       variantId?: string | null,
       quantity: number = 1,
     ): Promise<boolean> => {
-      if (!productId || quantity < 1 || quantity > 999) {
-        toast.error("Invalid product or quantity");
-        return false;
-      }
-
-      // FIX 1: declare operationId here so try AND finally share the same value.
-      const operationId = `add_${productId}_${variantId ?? "null"}_${Date.now()}`;
-      const temporaryId = crypto.randomUUID();
-
-      // Capture a snapshot of cart state for potential rollback.
-      // FIX 5: use the ref so we don't need cartItems in the dep array.
-      const snapshotBeforeAdd = [...cartItemsRef.current];
-
-      try {
-        // 1. Fetch product and stock info
-        const { data: product, error: productError } = await supabase
-          .from("products")
-          .select("id, name, price, image_url, stock, category")
-          .eq("id", productId)
-          .maybeSingle();
-
-        if (productError || !product) {
-          toast.error("Product not found");
+      return queueAddToCart(async () => {
+        if (!productId || quantity < 1 || quantity > 999) {
+          toast.error("Invalid product or quantity");
           return false;
         }
 
-        let availableStock = product.stock;
-        let variant: any = null;
+        // FIX 1: declare operationId here so try AND finally share the same value.
+        const operationId = `add_${productId}_${variantId ?? "null"}_${Date.now()}`;
+        const temporaryId = crypto.randomUUID();
 
-        if (variantId) {
-          const { data: variantData, error: variantError } = await supabase
-            .from("product_variants")
-            .select("id, size, price_adjustment, stock")
-            .eq("id", variantId)
+        // Capture a snapshot of cart state for potential rollback.
+        // FIX 5: use the ref so we don't need cartItems in the dep array.
+        const snapshotBeforeAdd = [...cartItemsRef.current];
+
+        try {
+          // 1. Fetch product and stock info
+          const { data: product, error: productError } = await supabase
+            .from("products")
+            .select("id, name, price, image_url, stock, category")
+            .eq("id", productId)
             .maybeSingle();
 
-          if (variantError || !variantData) {
-            toast.error("Variant not found");
+          if (productError || !product) {
+            toast.error("Product not found");
             return false;
           }
 
-          variant = variantData;
-          availableStock = variantData.stock;
-        }
-
-        // 2. Check stock
-        if (quantity > availableStock) {
-          toast.error(`Only ${availableStock} items available`);
-          return false;
-        }
-
-        const optimisticItem: CartItem = {
-          id: temporaryId,
-          product_id: productId,
-          variant_id: variantId ?? null,
-          quantity,
-          product: {
-            ...product,
-            image_url: product.image_url ?? "",
-          },
-          variant: variant ?? undefined,
-        };
-
-        // 3. Optimistic update
-        setCartItems((prev: CartItem[]) => {
-          const existingIndex = prev.findIndex(
-            (item: CartItem) =>
-              item.product_id === productId && item.variant_id === variantId,
-          );
-
-          if (existingIndex >= 0) {
-            const newQuantity = prev[existingIndex].quantity + quantity;
-            if (newQuantity > availableStock) {
-              toast.error(`Only ${availableStock} items available`);
-              return prev;
-            }
-            const updated = [...prev];
-            updated[existingIndex] = {
-              ...updated[existingIndex],
-              quantity: newQuantity,
-            };
-            return updated;
-          }
-
-          return [...prev, optimisticItem];
-        });
-
-        // 4. Track pending operation
-        addPendingOperation({
-          id: operationId,
-          type: "add",
-          timestamp: Date.now(),
-          productId,
-          variantId: variantId ?? undefined,
-          quantity,
-        });
-
-        const timeout = setTimeout(() => {
-          removePendingOperation(operationId);
-        }, OPERATION_TIMEOUT);
-        operationTimeoutsRef.current.set(operationId, timeout);
-
-        // 5. Persist
-        const currentUserId = userIdRef.current;
-
-        if (!currentUserId) {
-          // Guest
-          const guestCart = getGuestCart();
-          const existingIndex = guestCart.findIndex(
-            (item) =>
-              item.product_id === productId && item.variant_id === variantId,
-          );
-
-          if (existingIndex >= 0) {
-            guestCart[existingIndex].quantity += quantity;
-          } else {
-            guestCart.push({ ...optimisticItem });
-          }
-
-          saveGuestCart(guestCart);
-          toast.success("Added to cart!");
-          return true;
-        } else {
-          // Authenticated
-          let query = supabase
-            .from("cart_items")
-            .select("id, quantity")
-            .eq("user_id", currentUserId)
-            .eq("product_id", productId);
+          let availableStock = product.stock;
+          let variant: any = null;
 
           if (variantId) {
-            query = query.eq("variant_id", variantId);
-          } else {
-            query = query.is("variant_id", null);
+            const { data: variantData, error: variantError } = await supabase
+              .from("product_variants")
+              .select("id, size, price_adjustment, stock")
+              .eq("id", variantId)
+              .maybeSingle();
+
+            if (variantError || !variantData) {
+              toast.error("Variant not found");
+              return false;
+            }
+
+            variant = variantData;
+            availableStock = variantData.stock;
           }
 
-          const { data: existing } = await query.maybeSingle();
+          // 2. Check stock
+          if (quantity > availableStock) {
+            toast.error(`Only ${availableStock} items available`);
+            return false;
+          }
 
-          const newQuantity = (existing?.quantity || 0) + quantity;
+          const optimisticItem: CartItem = {
+            id: temporaryId,
+            product_id: productId,
+            variant_id: variantId ?? null,
+            quantity,
+            product: {
+              ...product,
+              image_url: product.image_url ?? "",
+            },
+            variant: variant ?? undefined,
+          };
 
-          if (existing) {
-            const { error } = await supabase
-              .from("cart_items")
-              .update({
+          // 3. Optimistic update
+          setCartItems((prev: CartItem[]) => {
+            const existingIndex = prev.findIndex(
+              (item: CartItem) =>
+                item.product_id === productId && item.variant_id === variantId,
+            );
+
+            if (existingIndex >= 0) {
+              const newQuantity = prev[existingIndex].quantity + quantity;
+              if (newQuantity > availableStock) {
+                toast.error(`Only ${availableStock} items available`);
+                return prev;
+              }
+              const updated = [...prev];
+              updated[existingIndex] = {
+                ...updated[existingIndex],
                 quantity: newQuantity,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("id", existing.id);
+              };
+              return updated;
+            }
 
-            if (error) throw error;
+            return [...prev, optimisticItem];
+          });
+
+          // 4. Track pending operation
+          addPendingOperation({
+            id: operationId,
+            type: "add",
+            timestamp: Date.now(),
+            productId,
+            variantId: variantId ?? undefined,
+            quantity,
+          });
+
+          const timeout = setTimeout(() => {
+            removePendingOperation(operationId);
+          }, OPERATION_TIMEOUT);
+          operationTimeoutsRef.current.set(operationId, timeout);
+
+          // 5. Persist
+          const currentUserId = userIdRef.current;
+
+          if (!currentUserId) {
+            // Guest
+            const guestCart = getGuestCart();
+            const existingIndex = guestCart.findIndex(
+              (item) =>
+                item.product_id === productId && item.variant_id === variantId,
+            );
+
+            if (existingIndex >= 0) {
+              guestCart[existingIndex].quantity += quantity;
+            } else {
+              guestCart.push({ ...optimisticItem });
+            }
+
+            saveGuestCart(guestCart);
+            toast.success("Added to cart!");
+            return true;
           } else {
-            const { error } = await supabase.from("cart_items").insert({
-              user_id: currentUserId,
-              product_id: productId,
-              variant_id: variantId ?? null,
-              quantity,
-            });
+            // Authenticated
+            let query = supabase
+              .from("cart_items")
+              .select("id, quantity")
+              .eq("user_id", currentUserId)
+              .eq("product_id", productId);
 
-            if (error) throw error;
+            if (variantId) {
+              query = query.eq("variant_id", variantId);
+            } else {
+              query = query.is("variant_id", null);
+            }
+
+            const { data: existing } = await query.maybeSingle();
+
+            const newQuantity = (existing?.quantity || 0) + quantity;
+
+            if (existing) {
+              const { error } = await supabase
+                .from("cart_items")
+                .update({
+                  quantity: newQuantity,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq("id", existing.id);
+
+              if (error) throw error;
+            } else {
+              const { error } = await supabase.from("cart_items").insert({
+                user_id: currentUserId,
+                product_id: productId,
+                variant_id: variantId ?? null,
+                quantity,
+              });
+
+              if (error) throw error;
+            }
+
+            await fetchCartItems(currentUserId);
+            toast.success("Added to cart!");
+            return true;
           }
+        } catch (err) {
+          logger.error("Error adding to cart", err);
 
-          await fetchCartItems(currentUserId);
-          toast.success("Added to cart!");
-          return true;
+          // FIX 5: rollback to the pre-captured snapshot instead of using the
+          // stale closure value of cartItems.
+          setCartItems(snapshotBeforeAdd);
+
+          toast.error(
+            err instanceof Error ? err.message : "Failed to add item to cart",
+          );
+          return false;
+        } finally {
+          // FIX 1: operationId is the same value declared above — cleanup always works.
+          removePendingOperation(operationId);
+          const timeout = operationTimeoutsRef.current.get(operationId);
+          if (timeout) {
+            clearTimeout(timeout);
+            operationTimeoutsRef.current.delete(operationId);
+          }
         }
-      } catch (err) {
-        logger.error("Error adding to cart", err);
-
-        // FIX 5: rollback to the pre-captured snapshot instead of using the
-        // stale closure value of cartItems.
-        setCartItems(snapshotBeforeAdd);
-
-        toast.error(
-          err instanceof Error ? err.message : "Failed to add item to cart",
-        );
-        return false;
-      } finally {
-        // FIX 1: operationId is the same value declared above — cleanup always works.
-        removePendingOperation(operationId);
-        const timeout = operationTimeoutsRef.current.get(operationId);
-        if (timeout) {
-          clearTimeout(timeout);
-          operationTimeoutsRef.current.delete(operationId);
-        }
-      }
+      });
     },
-    [fetchCartItems, addPendingOperation, removePendingOperation],
+    [
+      fetchCartItems,
+      addPendingOperation,
+      removePendingOperation,
+      queueAddToCart,
+    ],
   );
 
   // Keep the ref in sync so the auth listener always has the latest version.
@@ -849,11 +871,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (sum: number, item: CartItem) => sum + item.quantity,
     0,
   );
-  const cartTotal = cartItems.reduce((sum: number, item: CartItem) => {
-    const price = item.product?.price || 0;
-    const adjustment = item.variant?.price_adjustment || 0;
-    return sum + (price + adjustment) * item.quantity;
-  }, 0);
+  const cartTotal = Number(
+    cartItems.reduce((sum: number, item: CartItem) => {
+      const price = item.product?.price || 0;
+      const adjustment = item.variant?.price_adjustment || 0;
+      return sum + Math.round((price + adjustment) * item.quantity * 100) / 100;
+    }, 0).toFixed(2),
+  );
 
   const getItemById = useCallback(
     (id: string) => cartItems.find((item: CartItem) => item.id === id),

@@ -36,8 +36,10 @@ interface AuthState {
   user: User | null;
   session: Session | null;
   role: UserRole;
+  rawRole: string | null;
   gateStatus: AuthGateStatus;
   isLoading: boolean;
+  loadingMessage: string;
   isAdmin: boolean;
   isEmployee: boolean;
   isAuthenticated: boolean;
@@ -58,8 +60,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: null,
     session: null,
     role: null,
+    rawRole: null,
     gateStatus: "loading",
     isLoading: true,
+    loadingMessage: "Initializing session...",
     isAdmin: false,
     isEmployee: false,
     isAuthenticated: false,
@@ -72,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const mountedRef = useRef(true);
   const initialSessionResolved = useRef(false);
 
-  const fetchRole = async (userId: string): Promise<UserRole> => {
+  const fetchRole = async (userId: string): Promise<{ role: UserRole; rawRole: string | null }> => {
     const { data, error } = await supabase
       .from("user_roles")
       .select("role")
@@ -85,9 +89,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error(`Failed to fetch user role: ${error.message}`);
     }
 
-    const rawRole = data?.role;
+    const rawRole = data?.role ?? null;
     if (rawRole && VALID_ROLES.has(rawRole)) {
-      return rawRole as UserRole;
+      return { role: rawRole as UserRole, rawRole };
     }
 
     if (rawRole) {
@@ -96,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    return "customer";
+    return { role: "customer", rawRole };
   };
 
   const resolveGate = async (
@@ -124,10 +128,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshRole = useCallback(async () => {
     if (!state.user) return;
     try {
-      const role = await fetchRole(state.user.id);
+      const { role, rawRole } = await fetchRole(state.user.id);
       setState((prev) => ({
         ...prev,
         role,
+        rawRole,
         isAdmin: role === "admin",
         isEmployee: role === "employee" || role === "admin",
       }));
@@ -159,8 +164,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: null,
         session: null,
         role: null,
+        rawRole: null,
         gateStatus: "none",
         isLoading: false,
+        loadingMessage: "",
         isAdmin: false,
         isEmployee: false,
         isAuthenticated: false,
@@ -177,23 +184,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: currentSession.user,
       session: currentSession,
       isLoading: true,
+      loadingMessage: "Checking session...",
     }));
 
     let role: UserRole;
+    let rawRole: string | null = null;
     let gateStatus: AuthGateStatus;
 
     try {
       const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      setState((prev) => ({
+        ...prev,
+        loadingMessage: "Verifying role and gate...",
+      }));
+
       const results = await Promise.all([
         fetchRole(currentSession.user.id),
         resolveGate(currentSession),
       ]);
+
+      clearTimeout(timeoutId);
+
       if (!mountedRef.current || controller.signal.aborted) return;
-      role = results[0];
+      role = results[0].role;
+      rawRole = results[0].rawRole;
       gateStatus = results[1];
     } catch {
       if (!mountedRef.current) return;
       role = "customer";
+      rawRole = null;
       gateStatus = "error";
     }
 
@@ -209,6 +230,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .catch((err) => logger.warn("send-email-verification failed", err));
       }
       try {
+        setState((prev) => ({
+          ...prev,
+          loadingMessage: "Email verification required...",
+        }));
         await supabase.auth.signOut();
       } catch (err) {
         logger.error("signOut during email_verify failed", err);
@@ -217,6 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setState((prev) => ({
             ...prev,
             isLoading: false,
+            loadingMessage: "",
           }));
         }
       }
@@ -227,12 +253,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionStorage.setItem("auth_gate_passed", "true");
     }
 
+    const gateLabels: Record<string, string> = {
+      two_factor: "Two-factor authentication required",
+      admin_verify: "Admin verification required",
+      error: "Authentication error",
+    };
+
     setState({
       user: currentSession.user,
       session: currentSession,
       role,
+      rawRole,
       gateStatus,
       isLoading: false,
+      loadingMessage: gateLabels[gateStatus] || "",
       isAdmin: role === "admin",
       isEmployee: role === "employee" || role === "admin",
       isAuthenticated: true,
@@ -266,8 +300,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: null,
       session: null,
       role: null,
+      rawRole: null,
       gateStatus: "none",
       isLoading: false,
+      loadingMessage: "",
       isAdmin: false,
       isEmployee: false,
       isAuthenticated: false,
@@ -306,8 +342,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           user: null,
           session: null,
           role: null,
+          rawRole: null,
           gateStatus: "none",
           isLoading: false,
+          loadingMessage: "",
           isAdmin: false,
           isEmployee: false,
           isAuthenticated: false,
