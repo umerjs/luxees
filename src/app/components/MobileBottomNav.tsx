@@ -63,7 +63,8 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
           const isActive =
             item.to === "/"
               ? location.pathname === "/"
-              : location.pathname.startsWith(item.to);
+              : location.pathname.startsWith(item.to + "/") ||
+                location.pathname === item.to;
           const href =
             item.requiresAuth && !isAuthenticated ? "/auth" : item.to;
 
@@ -82,36 +83,47 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
                 >
                   <motion.div
                     whileTap={{ scale: 0.86 }}
-                    animate={isActive ? { y: -2, scale: 1.05 } : { y: 0, scale: 1 }}
+                    animate={
+                      isActive ? { y: -2, scale: 1.05 } : { y: 0, scale: 1 }
+                    }
                     transition={{ type: "spring", stiffness: 400, damping: 22 }}
                     className="relative w-[58px] h-[58px] rounded-2xl flex items-center justify-center bg-gradient-to-br from-primary via-amber-500 to-orange-500 shadow-[0_6px_24px_rgba(249,115,22,0.5)]"
                   >
                     {/* Inner gloss */}
                     <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white/20 to-transparent" />
-                    <ShoppingCart className="relative z-10 h-[26px] w-[26px] text-white" strokeWidth={2} />
+                    <ShoppingCart
+                      className="relative z-10 h-[26px] w-[26px] text-white"
+                      strokeWidth={2}
+                    />
 
                     {/* Pulse ring when active */}
                     {isActive && (
                       <motion.div
                         initial={{ scale: 1, opacity: 0.6 }}
                         animate={{ scale: 1.5, opacity: 0 }}
-                        transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut" }}
+                        transition={{
+                          duration: 1.2,
+                          repeat: Infinity,
+                          ease: "easeOut",
+                        }}
                         className="absolute inset-0 rounded-2xl border-2 border-primary"
                       />
                     )}
 
                     {/* Badge */}
                     <AnimatePresence>
-                      {item.showBadge && item.badgeCount && item.badgeCount > 0 && (
-                        <motion.span
-                          initial={{ scale: 0, rotate: -180 }}
-                          animate={{ scale: 1, rotate: 0 }}
-                          exit={{ scale: 0 }}
-                          className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white text-[9px] font-black text-primary shadow-md px-1"
-                        >
-                          {item.badgeCount > 99 ? "99+" : item.badgeCount}
-                        </motion.span>
-                      )}
+                      {item.showBadge &&
+                        item.badgeCount &&
+                        item.badgeCount > 0 && (
+                          <motion.span
+                            initial={{ scale: 0, rotate: -180 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            exit={{ scale: 0 }}
+                            className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white text-[9px] font-black text-primary shadow-md px-1"
+                          >
+                            {item.badgeCount > 99 ? "99+" : item.badgeCount}
+                          </motion.span>
+                        )}
                     </AnimatePresence>
                   </motion.div>
 

@@ -147,6 +147,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   │   ├── 📄 Navigation.tsx
 │   │   │   ├── 📄 PageLoader.tsx
 │   │   │   ├── 📄 RealtimeIndicator.tsx
+│   │   │   ├── 📄 ScrollToTop.tsx
 │   │   │   └── 📄 ThemeToggle.tsx
 │   │   ├── 📁 layouts
 │   │   │   ├── 📄 AdminLayout.tsx
@@ -658,6 +659,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   ├── 📄 20260527000000_consolidate_auth_and_performance.sql
 │   │   ├── 📄 20260528000000_fix_get_dashboard_stats.sql
 │   │   ├── 📄 20260529000000_sync_image_url_from_main_image.sql
+│   │   ├── 📄 20260611000000_security_rls_hardening.sql
 │   │   ├── 📄 20260611000001_create_order_chat_messages.sql
 │   │   ├── 📄 20260611000002_fix_store_settings_schema.sql
 │   │   ├── 📄 20260611000003_fix_review_moderation_policies.sql

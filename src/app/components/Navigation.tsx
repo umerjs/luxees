@@ -269,8 +269,10 @@ export const Navigation = () => {
 
   const isLinkActive = useCallback(
     (to: string) => {
-      if (to === "/") return location.pathname === "/";
-      return location.pathname.startsWith(to.split("?")[0]);
+      const basePath = to.split("?")[0];
+      if (basePath === "/") return location.pathname === "/";
+      if (basePath === location.pathname) return true;
+      return location.pathname.startsWith(basePath + "/");
     },
     [location.pathname],
   );
@@ -326,7 +328,6 @@ export const Navigation = () => {
               <IconAction
                 ariaLabel={searchOpen ? "Close search" : "Open search"}
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="hidden md:flex"
               >
                 {searchOpen ? (
                   <X className="h-[18px] w-[18px]" />
