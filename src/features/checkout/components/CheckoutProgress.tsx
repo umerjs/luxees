@@ -1,102 +1,127 @@
 import { Check } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 import { motion } from "framer-motion";
 
-interface Step {
+export interface CheckoutStep {
   label: string;
   description: string;
 }
 
 interface CheckoutProgressProps {
-  steps: Step[];
+  steps: CheckoutStep[];
   currentStep: number;
+  className?: string;
 }
 
 export const CheckoutProgress = ({
   steps,
   currentStep,
+  className,
 }: CheckoutProgressProps) => {
   return (
-    <div className="w-full max-w-3xl mx-auto p-4 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center w-full gap-6 sm:gap-0">
-        {steps.map((step, i) => {
-          const isCompleted = i < currentStep;
-          const isActive = i === currentStep;
-          const isLast = i === steps.length - 1;
+    <nav
+      aria-label="Checkout progress"
+      className={cn("w-full", className)}
+      role="navigation"
+    >
+      <ol className="flex items-center justify-between w-full max-w-3xl mx-auto">
+        {steps.map((step, index) => {
+          const stepNumber = index + 1;
+          const isCompleted = stepNumber < currentStep;
+          const isActive = stepNumber === currentStep;
+          const isUpcoming = stepNumber > currentStep;
 
           return (
-            <div
-              key={step.label}
-              className="flex flex-col sm:flex-row sm:flex-1 items-start sm:items-center relative pb-10 sm:pb-0"
+            <li
+              key={stepNumber}
+              className={cn(
+                "flex items-center relative",
+                index < steps.length - 1 && "flex-1",
+              )}
             >
-              {/* Responsive Connector Line */}
-              {!isLast && (
-                <div className="absolute left-5 sm:left-1/2 top-10 sm:top-5 bottom-0 sm:bottom-auto sm:w-full sm:h-0.5 w-0.5 bg-muted z-0 overflow-hidden">
+              {/* Step Circle */}
+              <div className="flex flex-col items-center gap-3 min-w-0 z-10">
+                <motion.div
+                  initial={false}
+                  animate={{
+                    scale: isActive ? 1.1 : 1,
+                    boxShadow: isActive
+                      ? "0 0 0 4px hsl(var(--primary) / 0.1)"
+                      : "0 0 0 0px hsl(var(--primary) / 0)",
+                  }}
+                  transition={{ duration: 0.3 }}
+                  className={cn(
+                    "flex items-center justify-center rounded-full border-2 transition-all duration-300",
+                    "w-12 h-12 md:w-14 md:h-14 font-bold",
+                    isCompleted &&
+                      "bg-primary border-primary text-primary-foreground",
+                    isActive &&
+                      "bg-primary border-primary text-primary-foreground scale-110",
+                    isUpcoming &&
+                      "bg-muted border-muted-foreground/30 text-muted-foreground",
+                  )}
+                  aria-current={isActive ? "step" : undefined}
+                  aria-label={`Step ${stepNumber}: ${step.label}${isCompleted ? " (completed)" : isActive ? " (current)" : ""}`}
+                >
+                  {isCompleted ? (
+                    <Check
+                      className="h-6 w-6 md:h-7 md:h-7"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span className="text-base md:text-lg">{stepNumber}</span>
+                  )}
+                </motion.div>
+
+                {/* Step Label */}
+                <div className="flex flex-col items-center gap-1 text-center w-20 md:w-28">
+                  <span
+                    className={cn(
+                      "text-xs md:text-sm font-bold transition-colors duration-300",
+                      (isActive || isCompleted) && "text-foreground",
+                      isUpcoming && "text-muted-foreground/60",
+                    )}
+                  >
+                    {step.label}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-[10px] md:text-xs transition-colors duration-300 hidden md:block",
+                      (isActive || isCompleted) && "text-muted-foreground",
+                      isUpcoming && "text-muted-foreground/50",
+                    )}
+                  >
+                    {step.description}
+                  </span>
+                </div>
+              </div>
+
+              {/* Connector Line */}
+              {index < steps.length - 1 && (
+                <div
+                  className="flex-1 h-0.5 mx-2 md:mx-4 relative"
+                  aria-hidden="true"
+                >
+                  <div className="absolute inset-0 bg-muted-foreground/20" />
                   <motion.div
                     initial={false}
-                    animate={isCompleted ? "completed" : "incomplete"}
-                    variants={{
-                      incomplete: { height: "0%", width: "0%" },
-                      completed: { height: "100%", width: "100%" },
+                    animate={{
+                      scaleX: isCompleted ? 1 : 0,
                     }}
                     transition={{ duration: 0.5, ease: "easeInOut" }}
-                    className="absolute top-0 left-0 bg-primary"
+                    className="absolute inset-0 bg-primary origin-left"
                   />
                 </div>
               )}
-
-              {/* Step Circle */}
-              <motion.div
-                initial={false}
-                animate={isActive ? { scale: [1, 1.1, 1] } : {}}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                className={`relative z-10 flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all duration-300 ${
-                  isCompleted
-                    ? "bg-primary border-primary text-primary-foreground shadow-md shadow-primary/20"
-                    : isActive
-                      ? "border-primary bg-background text-primary ring-4 ring-primary/10 shadow-lg shadow-primary/10"
-                      : "border-muted-foreground/20 bg-muted text-muted-foreground"
-                }`}
-              >
-                {isCompleted ? (
-                  <motion.div
-                    initial={{ scale: 0, rotate: -45 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  >
-                    <Check className="h-5 w-5" />
-                  </motion.div>
-                ) : (
-                  <span className="text-sm font-bold">{i + 1}</span>
-                )}
-              </motion.div>
-
-              {/* Step Text */}
-              <div className="ml-4 sm:ml-0 sm:text-center sm:w-full sm:mt-3 flex flex-col">
-                <p
-                  className={`text-sm font-bold uppercase tracking-wider transition-colors duration-300 ${
-                    isActive || isCompleted
-                      ? "text-foreground"
-                      : "text-muted-foreground/50"
-                  }`}
-                >
-                  {step.label}
-                </p>
-                <p
-                  className={`text-xs font-medium mt-1 transition-colors duration-300 ${
-                    isActive
-                      ? "text-primary"
-                      : isCompleted
-                        ? "text-muted-foreground"
-                        : "text-muted-foreground/40"
-                  }`}
-                >
-                  {isCompleted ? "Completed" : step.description}
-                </p>
-              </div>
-            </div>
+            </li>
           );
         })}
+      </ol>
+
+      {/* Mobile-only current step indicator */}
+      <div className="mt-4 text-center text-sm text-muted-foreground md:hidden">
+        Step {currentStep} of {steps.length}
       </div>
-    </div>
+    </nav>
   );
 };
