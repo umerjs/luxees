@@ -295,7 +295,11 @@ export const Navigation = () => {
         <div className="container mx-auto px-4 lg:px-6">
           <div className="flex h-16 lg:h-[72px] items-center justify-between">
             {/* ── Logo ── */}
-            <Link to="/" className="relative group flex-shrink-0" id="nav-logo">
+            <Link
+              to="/"
+              className="-ml-18 relative group flex-shrink-0"
+              id="nav-logo"
+            >
               <motion.div
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
@@ -310,8 +314,11 @@ export const Navigation = () => {
               </motion.div>
             </Link>
 
-            {/* ── Desktop Nav Links (center) ── */}
-            <div className="hidden lg:flex flex-1 items-center justify-center gap-7">
+            {/* ── Spacer ── */}
+            <div className="flex-1" />
+
+            {/* ── Desktop Nav Links (right side) ── */}
+            <div className="hidden lg:flex  items-center gap-7">
               {navLinks.map((link, index) => (
                 <NavItem
                   key={link.to + link.label}
@@ -322,7 +329,6 @@ export const Navigation = () => {
               ))}
             </div>
 
-            {/* ── Right Side Actions ── */}
             <div className="flex items-center gap-1 lg:gap-1.5 flex-shrink-0">
               {/* Search */}
               <IconAction
