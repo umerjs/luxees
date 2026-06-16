@@ -2,10 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
 import { toast } from "sonner";
-import karachiAreasData from "@/data/karachi-areas.json";
-import type { KarachiAreas, GeolocationResult } from "@/shared/types/areas";
-
-const areas = karachiAreasData as KarachiAreas;
+import {
+  isWithinKarachiBounds,
+  fuzzyMatchArea,
+} from "@/shared/lib/areas";
 
 interface NominatimResponse {
   address?: {
@@ -23,109 +23,18 @@ interface NominatimResponse {
 }
 
 /**
- * Check if coordinates are within Karachi bounds
- */
-const isWithinKarachi = (lat: number, lng: number): boolean => {
-  const { karachi_bounds } = areas.coordinates;
-  return (
-    lat >= karachi_bounds.south &&
-    lat <= karachi_bounds.north &&
-    lng >= karachi_bounds.west &&
-    lng <= karachi_bounds.east
-  );
-};
-
-/**
- * Get all area names from delivery zones
- */
-const getAllAreas = (): string[] => {
-  const allAreas: string[] = [];
-  Object.values(areas.deliveryZones).forEach((zone) => {
-    allAreas.push(...zone.areas);
-  });
-  return allAreas;
-};
-
-/**
- * Fuzzy match detected area with known Karachi areas
- */
-const fuzzyMatchArea = (
-  detected: string,
-): {
-  area: string | null;
-  zone: string | null;
-  confidence: "high" | "medium" | "low";
-} => {
-  const normalized = detected.toLowerCase().trim();
-  const allAreas = getAllAreas();
-
-  // Check exact match (high confidence)
-  for (const area of allAreas) {
-    if (area.toLowerCase() === normalized) {
-      const zone = findZoneForArea(area);
-      return { area, zone, confidence: "high" };
-    }
-  }
-
-  // Check aliases (high confidence)
-  for (const [canonical, aliasList] of Object.entries(areas.aliases)) {
-    if (aliasList.some((alias) => alias.toLowerCase() === normalized)) {
-      const zone = findZoneForArea(canonical);
-      return { area: canonical, zone, confidence: "high" };
-    }
-  }
-
-  // Check substring match (medium confidence)
-  for (const area of allAreas) {
-    if (
-      area.toLowerCase().includes(normalized) ||
-      normalized.includes(area.toLowerCase())
-    ) {
-      const zone = findZoneForArea(area);
-      return { area, zone, confidence: "medium" };
-    }
-  }
-
-  // Check partial words (low confidence)
-  const words = normalized.split(/\s+/);
-  for (const area of allAreas) {
-    const areaWords = area.toLowerCase().split(/\s+/);
-    if (
-      words.some((word) =>
-        areaWords.some((aw) => aw.includes(word) && word.length > 2),
-      )
-    ) {
-      const zone = findZoneForArea(area);
-      return { area, zone, confidence: "low" };
-    }
-  }
-
-  return { area: null, zone: null, confidence: "low" };
-};
-
-/**
- * Find which zone an area belongs to
- */
-const findZoneForArea = (areaName: string): string | null => {
-  for (const [zoneName, zoneData] of Object.entries(areas.deliveryZones)) {
-    if (
-      zoneData.areas.some((a) => a.toLowerCase() === areaName.toLowerCase())
-    ) {
-      return zoneName;
-    }
-  }
-  return null;
-};
-
-/**
  * Reverse geocode coordinates to address
  */
 const reverseGeocode = async (
   lat: number,
   lng: number,
-): Promise<Omit<GeolocationResult, "lat" | "lng">> => {
-  // First check if within Karachi bounds
-  if (!isWithinKarachi(lat, lng)) {
+): Promise<{
+  area: string | null;
+  zone: string | null;
+  isOutsideKarachi: boolean;
+  confidence: "high" | "medium" | "low";
+}> => {
+  if (!isWithinKarachiBounds(lat, lng)) {
     return {
       area: null,
       zone: null,
@@ -160,7 +69,6 @@ const reverseGeocode = async (
       };
     }
 
-    // Double-check city name
     const city = address.city || address.town || address.county || "";
     const isKarachi = city.toLowerCase().includes("karachi");
 
@@ -173,7 +81,6 @@ const reverseGeocode = async (
       };
     }
 
-    // Try to extract area from multiple address fields
     const detectedArea =
       address.suburb ||
       address.neighbourhood ||

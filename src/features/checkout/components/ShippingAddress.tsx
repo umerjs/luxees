@@ -6,7 +6,7 @@ import { CheckoutFormData } from "@/shared/lib/validation/checkout";
 import { motion, AnimatePresence } from "framer-motion";
 import { SavedAddressSelector } from "./SavedAddressSelector";
 import type { CustomerAddress } from "@/features/checkout/hooks/useCheckout";
-import karachiAreas from "@/data/karachi-areas.json";
+import { getAllAreaNames } from "@/shared/lib/areas";
 import { useState, useMemo } from "react";
 import { Button } from "@/shared/ui/button";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -43,18 +43,7 @@ export const ShippingAddress = ({
   const [areaSearch, setAreaSearch] = useState("");
 
   const allAreas = useMemo(() => {
-    return [
-      ...karachiAreas.central,
-      ...karachiAreas.east,
-      ...karachiAreas.south,
-      ...karachiAreas.dha,
-      ...karachiAreas.korangi,
-      ...karachiAreas.malir,
-      ...karachiAreas.west,
-      ...karachiAreas.keamari,
-      ...karachiAreas.industrial,
-      ...karachiAreas.housingSocieties,
-    ].sort();
+    return getAllAreaNames().sort();
   }, []);
 
   const filteredAreas = useMemo(() => {

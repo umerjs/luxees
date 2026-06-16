@@ -311,7 +311,7 @@ export const Navigation = () => {
             </Link>
 
             {/* ── Desktop Nav Links (center) ── */}
-            <div className="hidden lg:flex items-center gap-7 absolute left-1/2 -translate-x-1/2">
+            <div className="hidden lg:flex flex-1 items-center justify-center gap-7">
               {navLinks.map((link, index) => (
                 <NavItem
                   key={link.to + link.label}
@@ -323,7 +323,7 @@ export const Navigation = () => {
             </div>
 
             {/* ── Right Side Actions ── */}
-            <div className="flex items-center gap-1 lg:gap-1.5">
+            <div className="flex items-center gap-1 lg:gap-1.5 flex-shrink-0">
               {/* Search */}
               <IconAction
                 ariaLabel={searchOpen ? "Close search" : "Open search"}
@@ -420,33 +420,45 @@ export const Navigation = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <div className="hidden md:flex items-center gap-2 ml-1">
-                  <motion.div
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors h-9 px-4"
+                <>
+                  {/* Desktop lg+: text buttons */}
+                  <div className="hidden lg:flex items-center gap-2 ml-1">
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors h-9 px-4"
+                        onClick={() => navigate("/auth")}
+                      >
+                        Sign In
+                      </Button>
+                    </motion.div>
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <Button
+                        size="sm"
+                        className="text-[13px] font-medium bg-foreground text-background hover:bg-foreground/90 transition-all h-9 px-5 rounded-full shadow-sm"
+                        onClick={() => navigate("/auth?tab=signup")}
+                      >
+                        Sign Up
+                      </Button>
+                    </motion.div>
+                  </div>
+                  {/* Tablet md-lg: compact icon matches signed-in */}
+                  <div className="hidden md:flex lg:hidden">
+                    <IconAction
+                      ariaLabel="Sign in"
                       onClick={() => navigate("/auth")}
                     >
-                      Sign In
-                    </Button>
-                  </motion.div>
-                  <motion.div
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    <Button
-                      size="sm"
-                      className="text-[13px] font-medium bg-foreground text-background hover:bg-foreground/90 transition-all h-9 px-5 rounded-full shadow-sm"
-                      onClick={() => navigate("/auth?tab=signup")}
-                    >
-                      Sign Up
-                    </Button>
-                  </motion.div>
-                </div>
+                      <User className="h-[18px] w-[18px]" />
+                    </IconAction>
+                  </div>
+                </>
               )}
 
               {/* Hamburger */}

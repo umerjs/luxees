@@ -1,36 +1,20 @@
 import { z } from "zod";
 import { pkPhoneSchema } from "./schemas";
-import karachiAreasData from "@/data/karachi-areas.json";
-import type { KarachiAreas } from "@/shared/types/areas";
+import { getAllAreaNames } from "@/shared/lib/areas";
 
-const areas = karachiAreasData as KarachiAreas;
+const validAreaNames = getAllAreaNames().map((area) => area.toLowerCase());
 
-// Extract all valid area names from the delivery zones
-const getAllAreaNames = (): string[] => {
-  const allAreas: string[] = [];
-  Object.values(areas.deliveryZones).forEach((zone) => {
-    allAreas.push(...zone.areas);
-  });
-  return allAreas.map((area) => area.toLowerCase());
-};
-
-const validAreaNames = getAllAreaNames();
-
-// Custom area validator with fuzzy matching
 const areaValidator = z.string().min(2, "Area name is required").refine(
   (value) => {
     const normalized = value.toLowerCase().trim();
-    // Check exact match
     if (validAreaNames.includes(normalized)) return true;
-    
-    // Check partial match (fuzzy)
-    return validAreaNames.some((area) => 
-      area.includes(normalized) || normalized.includes(area)
+    return validAreaNames.some(
+      (area) => area.includes(normalized) || normalized.includes(area),
     );
   },
   {
     message: "Please select a valid Karachi area from the suggestions",
-  }
+  },
 );
 
 export const checkoutSchema = z.object({
@@ -61,7 +45,7 @@ export const checkoutSchema = z.object({
     .max(200, "Address is too long")
     .refine(
       (val) => /\d/.test(val),
-      "Address should include house/building number"
+      "Address should include house/building number",
     ),
   apartment: z.string().max(50, "Apartment/floor is too long").optional(),
   zip: z

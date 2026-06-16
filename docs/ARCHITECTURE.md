@@ -406,6 +406,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   ├── 📁 types
 │   │   │   ├── 📄 admin.ts
 │   │   │   ├── 📄 api.ts
+│   │   │   ├── 📄 areas.ts
 │   │   │   ├── 📄 database.ts
 │   │   │   ├── 📄 form.ts
 │   │   │   ├── 📄 index.ts
