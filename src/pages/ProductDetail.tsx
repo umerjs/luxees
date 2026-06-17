@@ -27,7 +27,7 @@ import {
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { useAuth } from "@/app/providers/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";

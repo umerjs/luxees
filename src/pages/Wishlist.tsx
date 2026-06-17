@@ -6,7 +6,7 @@ import { Footer } from "@/app/components/Footer";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { useAuth } from "@/app/providers/AuthContext";
 import { Loader2, Heart, ShoppingCart, Trash2 } from "lucide-react";

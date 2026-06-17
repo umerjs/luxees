@@ -2,7 +2,7 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, LayoutGrid, ShoppingCart, User, Heart } from "lucide-react";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { useAuth } from "@/app/providers/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";

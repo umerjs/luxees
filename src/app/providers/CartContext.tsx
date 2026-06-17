@@ -320,7 +320,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearRealtimeSubscription();
 
       const channel = supabase
-        .channel(`cart_items_${currentUserId}_${Date.now()}`)
+        .channel(`cart_items_${currentUserId}_${crypto.randomUUID()}`)
         .on(
           "postgres_changes",
           {

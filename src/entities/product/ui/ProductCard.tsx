@@ -2,7 +2,7 @@ import { useState, memo, useCallback, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, Heart, ShoppingBag, Star, AlertCircle } from "lucide-react";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { logger } from "@/shared/lib/logger";
 import { cn, formatCurrency } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";

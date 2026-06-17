@@ -3,7 +3,7 @@ import { Footer } from "@/app/components/Footer";
 import { Button } from "@/shared/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { formatCurrency } from "@/shared/lib/utils";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";

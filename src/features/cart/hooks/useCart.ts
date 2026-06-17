@@ -179,27 +179,39 @@ export const useCart = () => {
   useEffect(() => {
     if (!userId) return;
 
-    const channel = supabase
-      .channel(`cart-changes-${userId}-${Date.now()}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "cart_items",
-          filter: `user_id=eq.${userId}`,
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["cart", userId] });
-        },
-      )
-      .subscribe();
+    // Clean up any previous subscription before creating a new one
+    if (cartChannelRef.current) {
+      supabase.removeChannel(cartChannelRef.current);
+      cartChannelRef.current = null;
+    }
 
-    cartChannelRef.current = channel;
+    try {
+      const channel = supabase
+        .channel(`cart-changes-${userId}-${crypto.randomUUID()}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "cart_items",
+            filter: `user_id=eq.${userId}`,
+          },
+          () => {
+            queryClient.invalidateQueries({ queryKey: ["cart", userId] });
+          },
+        )
+        .subscribe();
+
+      cartChannelRef.current = channel;
+    } catch (err) {
+      logger.error("Failed to set up cart realtime subscription", err);
+    }
 
     return () => {
-      supabase.removeChannel(channel);
-      cartChannelRef.current = null;
+      if (cartChannelRef.current) {
+        supabase.removeChannel(cartChannelRef.current);
+        cartChannelRef.current = null;
+      }
     };
   }, [userId, queryClient]);
 

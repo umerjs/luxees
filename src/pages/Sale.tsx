@@ -3,7 +3,7 @@ import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { supabase } from "@/shared/lib/supabase/client";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { Badge } from "@/shared/ui/badge";
 import { motion } from "framer-motion";
 import {
@@ -428,10 +428,10 @@ export default function Sale() {
         {/* ─── Active Promo Codes ─── */}
         {activeDiscounts.length > 0 && (
           <section
-            className="relative py-16 sm:py-20 md:py-28 bg-background"
+            className="relative py-16 sm:py-20 md:py-24 bg-background"
             aria-label="Active promo codes"
           >
-            <div className="container mx-auto px-4 sm:px-6">
+            <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
               {/* Section header */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -457,7 +457,7 @@ export default function Sale() {
               </motion.div>
 
               {/* Discount cards grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 max-w-5xl mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 {activeDiscounts.map((discount: any, index: number) => (
                   <motion.div
                     key={discount.id}
@@ -557,7 +557,7 @@ export default function Sale() {
 
         {/* ─── On Sale Products ─── */}
         <section
-          className="py-16 sm:py-20 md:py-32 bg-background border-t border-border/40"
+          className="py-16 sm:py-20 md:py-24 bg-background border-t border-border/40"
           aria-label="Products on sale"
         >
           <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
@@ -566,7 +566,7 @@ export default function Sale() {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-center mb-12 sm:mb-16 md:mb-20"
+              className="text-center mb-10 sm:mb-14 md:mb-16"
             >
               <div className="inline-flex items-center gap-3 mb-5 sm:mb-6">
                 <div className="h-px w-8 sm:w-20 bg-gradient-to-r from-transparent via-destructive/50 to-transparent" />
@@ -591,7 +591,7 @@ export default function Sale() {
 
             {/* Product grid */}
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="space-y-3">
                     <div className="aspect-[3/4] w-full rounded-2xl bg-card/60 animate-shimmer relative overflow-hidden" />
@@ -601,7 +601,7 @@ export default function Sale() {
                 ))}
               </div>
             ) : saleProducts.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 auto-rows-max">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
                 {saleProducts.map((product: any, index: number) => (
                   <motion.div
                     key={product.id}
@@ -609,7 +609,6 @@ export default function Sale() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: Math.min(index * 0.06, 0.4) }}
-                    className="h-full"
                   >
                     <ProductCard
                       id={product.id}
@@ -656,7 +655,7 @@ export default function Sale() {
         {/* ─── Featured Products Carousel ─── */}
         {featuredProducts.length > 0 && (
           <section
-            className="relative py-20 sm:py-24 md:py-36 overflow-hidden bg-card/15 border-t border-border/40"
+            className="relative py-16 sm:py-20 md:py-24 overflow-hidden bg-card/15 border-t border-border/40"
             aria-label="Featured items"
           >
             {/* Ambient background animation */}
@@ -697,7 +696,7 @@ export default function Sale() {
 
             <div className="container mx-auto px-4 sm:px-6 max-w-7xl relative z-10">
               {/* Section header + nav buttons */}
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 sm:mb-14 md:mb-16 gap-5 sm:gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 md:mb-12 gap-4 sm:gap-6">
                 <motion.div
                   initial={{ opacity: 0, x: -24 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -708,10 +707,10 @@ export default function Sale() {
                     <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                     Curated Selection
                   </div>
-                  <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.92]">
+                  <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[0.92]">
                     FEATURED <span className="text-gradient">ITEMS</span>
                   </h2>
-                  <p className="text-sm sm:text-base md:text-lg max-w-lg text-muted-foreground font-light leading-relaxed">
+                  <p className="text-sm sm:text-base max-w-lg text-muted-foreground font-light leading-relaxed">
                     Hand-picked pieces for exceptional quality and timeless
                     style.
                   </p>
@@ -724,7 +723,7 @@ export default function Sale() {
                     size="icon"
                     onClick={() => scroll("left")}
                     aria-label="Scroll left"
-                    className="rounded-full w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 border border-border/50 bg-background/60 backdrop-blur-xl text-primary hover:border-primary/50 hover:bg-primary/10 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="rounded-full w-10 h-10 sm:w-12 sm:h-12 border border-border/50 bg-background/60 backdrop-blur-xl text-primary hover:border-primary/50 hover:bg-primary/10 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
                     <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                   </Button>
@@ -733,7 +732,7 @@ export default function Sale() {
                     size="icon"
                     onClick={() => scroll("right")}
                     aria-label="Scroll right"
-                    className="rounded-full w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 border border-border/50 bg-background/60 backdrop-blur-xl text-primary hover:border-primary/50 hover:bg-primary/10 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="rounded-full w-10 h-10 sm:w-12 sm:h-12 border border-border/50 bg-background/60 backdrop-blur-xl text-primary hover:border-primary/50 hover:bg-primary/10 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
                     <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
                   </Button>
@@ -754,7 +753,7 @@ export default function Sale() {
 
                 <div
                   ref={scrollRef}
-                  className="flex gap-3 sm:gap-4 md:gap-5 overflow-x-auto pb-3 sm:pb-4 md:pb-6 snap-x snap-mandatory scrollbar-hide -mx-1 px-1"
+                  className="flex gap-4 sm:gap-5 md:gap-6 overflow-x-auto pb-4 sm:pb-5 snap-x snap-mandatory scrollbar-hide -mx-1 px-1"
                   role="list"
                   aria-label="Featured products"
                 >
@@ -765,15 +764,15 @@ export default function Sale() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: Math.min(index * 0.07, 0.35) }}
-                      className="min-w-[170px] xs:min-w-[200px] sm:min-w-[260px] md:min-w-[280px] lg:min-w-[300px] snap-start shrink-0 group"
+                      className="w-[280px] sm:w-[300px] md:w-[320px] snap-start shrink-0 group"
                       role="listitem"
                     >
-                      <div className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-border/30 bg-card/40 backdrop-blur-md transition-all duration-400 hover:border-primary/35 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1.5 h-full flex flex-col">
-                        <div className="p-2.5 sm:p-3 md:p-4 flex-1 flex flex-col">
+                      <div className="relative rounded-2xl overflow-hidden border border-border/30 bg-card/40 backdrop-blur-md transition-all duration-400 hover:border-primary/35 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1.5 h-full flex flex-col">
+                        <div className="p-3 sm:p-4 flex-1 flex flex-col">
                           {/* Image container */}
-                          <div className="relative aspect-[3/4] rounded-xl md:rounded-2xl overflow-hidden mb-2.5 sm:mb-3 md:mb-4 bg-gradient-to-br from-slate-800 via-slate-900 to-black ring-1 ring-white/5 flex-1">
+                          <div className="relative aspect-[3/4] rounded-xl overflow-hidden mb-3 sm:mb-4 bg-gradient-to-br from-slate-800 via-slate-900 to-black ring-1 ring-white/5 flex-1">
                             {/* Discount / Featured badge */}
-                            <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-20">
+                            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20">
                               {product.sale_price ? (
                                 <Badge className="shadow-md font-bold text-[10px] sm:text-xs px-2 py-1 sm:px-3 sm:py-1.5 bg-destructive text-destructive-foreground backdrop-blur-sm">
                                   <TrendingDown className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-1" />
@@ -800,12 +799,12 @@ export default function Sale() {
                             />
 
                             {/* Hover overlay with CTA */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex items-end p-2.5 sm:p-3 md:p-4">
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex items-end p-3 sm:p-4">
                               <Button
                                 onClick={() => handleAddToCart(product.id)}
-                                className="w-full font-semibold text-[11px] sm:text-xs md:text-sm py-2 md:py-3 bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/40 transition-all rounded-lg md:rounded-xl shadow-md focus-visible:ring-2 focus-visible:ring-primary/50"
+                                className="w-full font-semibold text-xs sm:text-sm py-2.5 sm:py-3 bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/40 transition-all rounded-xl shadow-md focus-visible:ring-2 focus-visible:ring-primary/50"
                               >
-                                <ShoppingBag className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 mr-1 sm:mr-1.5 md:mr-2" />
+                                <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
                                 Add to Cart
                               </Button>
                             </div>
@@ -818,25 +817,25 @@ export default function Sale() {
                           </div>
 
                           {/* Product info */}
-                          <div className="space-y-1.5 sm:space-y-2 md:space-y-2.5 px-0.5">
-                            <h3 className="font-semibold text-xs sm:text-sm md:text-base leading-snug line-clamp-2 transition-colors duration-250 group-hover:text-primary text-foreground">
+                          <div className="space-y-2 sm:space-y-2.5 px-0.5">
+                            <h3 className="font-semibold text-sm sm:text-base leading-snug line-clamp-2 transition-colors duration-250 group-hover:text-primary text-foreground">
                               {product.name}
                             </h3>
 
                             {/* Price */}
-                            <div className="flex items-baseline gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-border/25">
-                              <span className="text-base sm:text-xl md:text-2xl font-display font-black text-primary leading-none">
+                            <div className="flex items-baseline gap-1.5 sm:gap-2 pt-2 border-t border-border/25">
+                              <span className="text-lg sm:text-xl md:text-2xl font-display font-black text-primary leading-none">
                                 {formatCurrency(product.sale_price || product.price)}
                               </span>
                               {product.sale_price && (
-                                <span className="text-[10px] sm:text-xs md:text-sm font-medium line-through text-muted-foreground/60">
+                                <span className="text-xs sm:text-sm font-medium line-through text-muted-foreground/60">
                                   {formatCurrency(product.price)}
                                 </span>
                               )}
                             </div>
 
                             {/* Category + stock */}
-                            <div className="flex items-center justify-between pt-1.5 sm:pt-2 border-t border-border/25 text-[9px] sm:text-[10px] md:text-[11px]">
+                            <div className="flex items-center justify-between pt-2 border-t border-border/25 text-[10px] sm:text-[11px]">
                               <span className="uppercase tracking-wider font-semibold text-muted-foreground truncate mr-2">
                                 {product.category}
                               </span>
@@ -869,15 +868,15 @@ export default function Sale() {
 
         {/* ─── Newsletter CTA ─── */}
         <section
-          className="py-20 sm:py-24 md:py-36 bg-background border-t border-border/40"
+          className="py-16 sm:py-20 md:py-24 bg-background border-t border-border/40"
           aria-label="Newsletter signup"
         >
-          <div className="container mx-auto px-4 sm:px-6">
+          <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-20 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/8 via-background to-destructive/[0.04]"
+              className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-16 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/8 via-background to-destructive/[0.04]"
             >
               {/* Decorative blobs */}
               <div
@@ -897,11 +896,11 @@ export default function Sale() {
               </div>
 
               <div className="relative z-10 max-w-xl sm:max-w-2xl mx-auto text-center">
-                <h3 className="font-display text-3xl sm:text-4xl md:text-6xl font-black mb-3 sm:mb-4 leading-tight">
+                <h3 className="font-display text-3xl sm:text-4xl md:text-5xl font-black mb-3 sm:mb-4 leading-tight">
                   Don't Miss Our{" "}
                   <span className="text-gradient">Exclusive Deals</span>
                 </h3>
-                <p className="text-sm sm:text-base md:text-lg mb-7 sm:mb-10 text-muted-foreground leading-relaxed max-w-md mx-auto">
+                <p className="text-sm sm:text-base mb-7 sm:mb-10 text-muted-foreground leading-relaxed max-w-md mx-auto">
                   Subscribe to get notified about our latest sales, exclusive
                   offers, and premium new arrivals. Be the first to know about
                   limited-time discounts.

@@ -7,7 +7,7 @@ import { SectionHeader } from "./SectionHeader";
 import { Button } from "@/shared/ui/button";
 import { ShoppingCart, Plus, Check, TrendingUp, Sparkles, Clock } from "lucide-react";
 import { formatCurrency } from "@/shared/lib/utils";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { toast } from "sonner";
 import {
   rankProducts,

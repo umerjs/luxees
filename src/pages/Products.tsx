@@ -7,7 +7,7 @@ import { Filter, SlidersHorizontal, X, RefreshCw, Loader2 } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
-import { useCart } from "@/features/cart/hooks/useCart";
+import { useCart } from "@/app/providers/CartContext";
 import { useQuery } from "@tanstack/react-query";
 import { useImagePreload, queueImagePreload } from "@/shared/hooks/useImagePreload";
 import { SEOHead } from "@/shared/ui/SEOHead";
