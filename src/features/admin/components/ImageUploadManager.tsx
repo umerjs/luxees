@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { Button } from "@/shared/ui/button";
+import { toast } from "sonner";
 import {
   Upload,
   X,
@@ -9,10 +10,12 @@ import {
   Loader2,
   CheckCircle2,
 } from "lucide-react";
-import { supabase } from "@/shared/lib/supabase/client";
 import { cn } from "@/shared/lib/utils";
 import { IMAGE_UPLOAD } from "@/shared/lib/constants";
-import { getProductImageUrl, getProductThumbnailUrl, uploadFile, deleteFile } from "@/shared/lib/storage";
+import {
+  uploadImageToCloudinary,
+  isCloudinaryConfigured,
+} from "@/shared/lib/cloudinary";
 
 export type UploadedImage = {
   id?: string;
@@ -29,7 +32,6 @@ export type UploadedImage = {
 interface ImageUploadManagerProps {
   images: UploadedImage[];
   onChange: (images: UploadedImage[]) => void;
-  productId?: string | null;
   maxFiles?: number;
   disabled?: boolean;
 }
@@ -41,7 +43,6 @@ function isFiniteNumber(value: number): boolean {
 export function ImageUploadManager({
   images,
   onChange,
-  productId,
   maxFiles = 20,
   disabled = false,
 }: ImageUploadManagerProps) {
@@ -58,19 +59,11 @@ export function ImageUploadManager({
       const remainingSlots = maxFiles - images.length;
       if (remainingSlots <= 0) return;
 
-      if (!productId) {
-        const tempImages: UploadedImage[] = Array.from(files)
-          .slice(0, remainingSlots)
-          .map((file) => ({
-            image_url: URL.createObjectURL(file),
-            alt_text: file.name.replace(/\.[^/.]+$/, ""),
-            file,
-            sort_order: images.length + 0,
-            uploadProgress: 0,
-          }));
-
-        const allImages = [...images, ...tempImages];
-        onChange(allImages);
+      if (!isCloudinaryConfigured()) {
+        toast.error("Upload Unavailable", {
+          description:
+            "Image uploads are not configured. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET.",
+        });
         return;
       }
 
@@ -141,14 +134,21 @@ export function ImageUploadManager({
         onChange([...allImages]);
 
         try {
-          const fileExt = file.name.split('.').pop() || 'jpg';
-          const filePath = `${productId}/${crypto.randomUUID()}.${fileExt}`;
-          const result = await uploadFile('products', filePath, file);
+          const result = await uploadImageToCloudinary(file);
+
+          if (result.error || !result.url) {
+            allImages[imgIndex] = {
+              ...allImages[imgIndex],
+              uploadError: result.error?.message || "Upload failed",
+            };
+            onChange([...allImages]);
+            continue;
+          }
 
           allImages[imgIndex] = {
             ...allImages[imgIndex],
-            image_url: result.url!,
-            storage_path: result.path!,
+            image_url: result.url,
+            storage_path: result.publicId,
             file: undefined,
             uploadProgress: 100,
             uploadError: undefined,
@@ -169,7 +169,7 @@ export function ImageUploadManager({
         fileInputRef.current.value = "";
       }
     },
-    [images, maxFiles, disabled, onChange, productId],
+    [images, maxFiles, disabled, onChange],
   );
 
   const removeImage = useCallback(
@@ -179,22 +179,6 @@ export function ImageUploadManager({
 
       if (image.file && image.image_url.startsWith("blob:")) {
         URL.revokeObjectURL(image.image_url);
-      }
-
-      if (image.storage_path) {
-        await deleteFile('products', [image.storage_path]).catch(() => {});
-      } else if (!image.id && !image.file && image.image_url.startsWith("http")) {
-        try {
-          const url = new URL(image.image_url);
-          const pathParts = url.pathname.split("/");
-          const bucketIdx = pathParts.indexOf("product-images");
-          if (bucketIdx !== -1) {
-            const extractedPath = pathParts.slice(bucketIdx + 1).join("/");
-            await deleteFile('products', [extractedPath]).catch(() => {});
-          }
-        } catch {
-          // ignore
-        }
       }
 
       const newImages = images.filter((_, i) => i !== index);
@@ -221,7 +205,13 @@ export function ImageUploadManager({
     async (index: number) => {
       const image = images[index];
       if (!image || !image.file) return;
-      if (!productId) return;
+      if (!isCloudinaryConfigured()) {
+        toast.error("Upload Unavailable", {
+          description:
+            "Image uploads are not configured. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET.",
+        });
+        return;
+      }
 
       const newImages = [...images];
       newImages[index] = {
@@ -232,14 +222,21 @@ export function ImageUploadManager({
       onChange(newImages);
 
       try {
-        const fileExt = image.file.name.split('.').pop() || 'jpg';
-        const filePath = `${productId}/${crypto.randomUUID()}.${fileExt}`;
-        const result = await uploadFile('products', filePath, image.file);
+        const result = await uploadImageToCloudinary(image.file);
+
+        if (result.error || !result.url) {
+          newImages[index] = {
+            ...newImages[index],
+            uploadError: result.error?.message || "Upload failed",
+          };
+          onChange([...newImages]);
+          return;
+        }
 
         newImages[index] = {
           ...newImages[index],
-          image_url: result.url!,
-          storage_path: result.path!,
+          image_url: result.url,
+          storage_path: result.publicId,
           file: undefined,
           uploadProgress: 100,
           uploadError: undefined,
@@ -258,7 +255,7 @@ export function ImageUploadManager({
         onChange([...newImages]);
       }
     },
-    [images, onChange, productId],
+    [images, onChange],
   );
 
   const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
@@ -369,7 +366,8 @@ export function ImageUploadManager({
                     ? "border-primary/70 shadow-md"
                     : "border-border/50 hover:border-primary/50",
                 image.uploadError && "border-destructive/50",
-                image.is_main && "border-amber-400/70 bg-amber-50/50 dark:bg-amber-950/20",
+                image.is_main &&
+                  "border-amber-400/70 bg-amber-50/50 dark:bg-amber-950/20",
               )}
             >
               <div className="flex-shrink-0 text-muted-foreground">
@@ -404,16 +402,19 @@ export function ImageUploadManager({
                       Main
                     </span>
                   )}
-                  {image.uploadProgress === 100 && !image.uploadError && !image.file && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                  )}
+                  {image.uploadProgress === 100 &&
+                    !image.uploadError &&
+                    !image.file && (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                    )}
                 </div>
                 {image.uploadError ? (
                   <p className="text-xs text-destructive mt-1 flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
                     {image.uploadError}
                   </p>
-                ) : image.uploadProgress !== undefined && image.uploadProgress < 100 ? (
+                ) : image.uploadProgress !== undefined &&
+                  image.uploadProgress < 100 ? (
                   <div className="mt-2 w-full bg-muted rounded-full h-1.5">
                     <div
                       className="bg-primary h-1.5 rounded-full transition-all duration-300"

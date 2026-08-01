@@ -7,8 +7,6 @@ import { createLogger } from "../_shared/logger.ts";
 
 const log = createLogger("admin-products");
 
-const PRODUCT_IMAGES_BUCKET = "product-images";
-
 const success = (data: unknown, corsHeaders: any, status = 200) =>
   new Response(JSON.stringify({ success: true, data }), {
     status,
@@ -113,36 +111,80 @@ async function verifyAdminAndGetServiceClient(
   return { supabase: supabaseService, user };
 }
 
-function extractStoragePathsFromImages(images: Array<{ image_url: string }>): string[] {
-  const paths: string[] = [];
+function extractCloudinaryPublicIdsFromImages(
+  images: Array<{ image_url: string }>,
+): string[] {
+  const ids: string[] = [];
   for (const img of images) {
     try {
       const url = new URL(img.image_url);
-      const pathParts = url.pathname.split("/");
-      const bucketIndex = pathParts.indexOf(PRODUCT_IMAGES_BUCKET);
-      if (bucketIndex !== -1) {
-        paths.push(pathParts.slice(bucketIndex + 1).join("/"));
+      if (
+        url.hostname !== "res.cloudinary.com" &&
+        !url.hostname.endsWith(".res.cloudinary.com")
+      ) {
+        continue;
       }
+      const parts = url.pathname.split("/");
+      const uploadIdx = parts.indexOf("upload");
+      if (uploadIdx === -1) continue;
+      let rest = parts.slice(uploadIdx + 1).join("/");
+      if (!rest) continue;
+      const versionMatch = rest.match(/^v\d+\//);
+      if (versionMatch) rest = rest.slice(versionMatch[0].length);
+      const publicId = rest.replace(/\.[a-zA-Z0-9]+$/, "");
+      if (publicId) ids.push(publicId);
     } catch {
-      if (img.image_url.includes(PRODUCT_IMAGES_BUCKET)) {
-        const parts = img.image_url.split(PRODUCT_IMAGES_BUCKET);
-        if (parts[1]) {
-          const cleanPath = parts[1].replace(/^\/?(public\/)?/, "");
-          if (cleanPath) paths.push(cleanPath);
-        }
-      }
+      // ignore invalid URLs
     }
   }
-  return paths;
+  return ids;
 }
 
-async function deleteStorageFiles(supabase: SupabaseClient, paths: string[]) {
-  if (paths.length === 0) return;
-  const { error } = await supabase.storage
-    .from(PRODUCT_IMAGES_BUCKET)
-    .remove(paths);
-  if (error) {
-    log.error("Failed to delete storage files", error);
+async function sha1Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const hash = await crypto.subtle.digest("SHA-1", data);
+  return Array.from(new Uint8Array(hash))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function destroyCloudinaryAssets(publicIds: string[]): Promise<void> {
+  const cloudName = Deno.env.get("CLOUDINARY_CLOUD_NAME");
+  const apiKey = Deno.env.get("CLOUDINARY_API_KEY");
+  const apiSecret = Deno.env.get("CLOUDINARY_API_SECRET");
+  if (!cloudName || !apiKey || !apiSecret) return;
+
+  for (const publicId of publicIds) {
+    if (!publicId) continue;
+    try {
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const signature = await sha1Hex(
+        `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`,
+      );
+
+      const form = new URLSearchParams();
+      form.append("public_id", publicId);
+      form.append("timestamp", timestamp);
+      form.append("api_key", apiKey);
+      form.append("signature", signature);
+
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form,
+        },
+      );
+      const body = await response.json().catch(() => null);
+      if (response.ok && body?.result === "ok") {
+        log.info(`Destroyed Cloudinary asset: ${publicId}`);
+      } else {
+        log.warn(`Cloudinary destroy failed for ${publicId}`, body);
+      }
+    } catch (err) {
+      log.error(`Failed to destroy Cloudinary asset ${publicId}`, err);
+    }
   }
 }
 
@@ -238,11 +280,12 @@ async function handleUpdateProduct(
     const oldUrls = new Set(oldImages.map((img: any) => img.image_url));
     const newUrls = new Set(images.map((img) => img.image_url));
     const removedUrls = [...oldUrls].filter((url) => !newUrls.has(url));
-    const pathsToDelete = extractStoragePathsFromImages(
-      removedUrls.map((url) => ({ image_url: url }))
+    const removedImageObjs = removedUrls.map((url) => ({ image_url: url }));
+    const cloudinaryIds = extractCloudinaryPublicIdsFromImages(
+      removedImageObjs,
     );
-    if (pathsToDelete.length > 0) {
-      await deleteStorageFiles(supabase, pathsToDelete);
+    if (cloudinaryIds.length > 0) {
+      await destroyCloudinaryAssets(cloudinaryIds);
     }
   }
 
@@ -295,8 +338,10 @@ async function handleDeleteProduct(
   }
 
   if (productImages && productImages.length > 0) {
-    const pathsToDelete = extractStoragePathsFromImages(productImages);
-    await deleteStorageFiles(supabase, pathsToDelete);
+    const cloudinaryIds = extractCloudinaryPublicIdsFromImages(productImages);
+    if (cloudinaryIds.length > 0) {
+      await destroyCloudinaryAssets(cloudinaryIds);
+    }
   }
 
   const { error } = await supabase

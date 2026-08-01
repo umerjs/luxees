@@ -14,8 +14,6 @@ import {
 } from "@/shared/lib/validation/checkout";
 import {
   normalizePhoneNumber,
-  getOperatorFromNumber,
-  type Operator,
 } from "@/shared/lib/phone";
 import {
   trackBeginCheckout,
@@ -78,14 +76,6 @@ export const useCheckout = () => {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileEmail, setProfileEmail] = useState("");
   const [profilePhone, setProfilePhone] = useState("");
-  const [detectedOperator, setDetectedOperator] = useState<Operator | null>(
-    null,
-  );
-  const [selectedOperator, setSelectedOperator] = useState<Operator | null>(
-    null,
-  );
-  const [operatorVerified, setOperatorVerified] = useState(false);
-  const [operatorError, setOperatorError] = useState<string | null>(null);
 
   const geolocation = useGeolocation(user?.id);
 
@@ -104,56 +94,7 @@ export const useCheckout = () => {
     },
   });
 
-  const { reset, handleSubmit, getValues, watch } = form;
-
-  const phoneValue = watch("phone");
-
-  useEffect(() => {
-    setSelectedOperator(null);
-    setOperatorVerified(false);
-    setOperatorError(null);
-
-    if (!phoneValue) {
-      setDetectedOperator(null);
-      return;
-    }
-
-    const normalized = normalizePhoneNumber(phoneValue);
-    if (normalized) {
-      const operator = getOperatorFromNumber(normalized);
-      setDetectedOperator(operator);
-    } else {
-      setDetectedOperator(null);
-    }
-  }, [phoneValue]);
-
-  const handleOperatorSelect = async (op: Operator) => {
-    setSelectedOperator(op);
-    setOperatorError(null);
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        "verify-operator",
-        {
-          body: { phone: phoneValue, operator: op },
-        },
-      );
-
-      if (error) throw error;
-
-      if (data?.valid) {
-        setOperatorVerified(true);
-      } else {
-        setOperatorVerified(false);
-        setOperatorError(
-          "Verification failed. Please select the correct network for this number.",
-        );
-      }
-    } catch {
-      setOperatorVerified(false);
-      setOperatorError("Unable to verify operator. Please try again.");
-    }
-  };
+  const { reset, handleSubmit, getValues } = form;
 
   const shippingQuery = useQuery({
     queryKey: ["shipping-methods"],
@@ -359,14 +300,6 @@ export const useCheckout = () => {
     }
     isProcessingRef.current = true;
 
-    if (paymentMethod === "cod" && !operatorVerified) {
-      toast.error(
-        "Please verify your phone number's network operator before proceeding.",
-      );
-      isProcessingRef.current = false;
-      return;
-    }
-
     setProcessing(true);
 
     let isValid = false;
@@ -379,15 +312,6 @@ export const useCheckout = () => {
       },
     )();
     if (!isValid) {
-      setProcessing(false);
-      isProcessingRef.current = false;
-      return;
-    }
-
-    if (!operatorVerified) {
-      toast.error(
-        "Please verify your phone number's network operator before proceeding.",
-      );
       setProcessing(false);
       isProcessingRef.current = false;
       return;
@@ -484,14 +408,6 @@ export const useCheckout = () => {
     }
     isProcessingRef.current = true;
 
-    if (paymentMethod === "cod" && !operatorVerified) {
-      toast.error(
-        "Please verify your phone number's network operator before proceeding.",
-      );
-      isProcessingRef.current = false;
-      return;
-    }
-
     setProcessing(true);
 
     let isValid = false;
@@ -504,15 +420,6 @@ export const useCheckout = () => {
       },
     )();
     if (!isValid) {
-      setProcessing(false);
-      isProcessingRef.current = false;
-      return;
-    }
-
-    if (!operatorVerified) {
-      toast.error(
-        "Please verify your phone number's network operator before proceeding.",
-      );
       setProcessing(false);
       isProcessingRef.current = false;
       return;
@@ -633,11 +540,6 @@ export const useCheckout = () => {
     selectedAddressId,
     handleSelectAddress,
     profileLoading,
-    detectedOperator,
-    selectedOperator,
-    operatorVerified,
-    operatorError,
-    handleOperatorSelect,
     geolocation,
     handleUseCurrentLocation,
   };

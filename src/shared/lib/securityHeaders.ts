@@ -27,6 +27,7 @@ export const CONTENT_SECURITY_POLICY = {
     "'self'",
     "https://*.supabase.co",
     "https://api.stripe.com",
+    "https://api.cloudinary.com",
     "https://o4510353348820992.ingest.us.sentry.io",
     "https://magical-coral-7547.upstash.io",
   ],

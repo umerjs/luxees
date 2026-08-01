@@ -58,6 +58,10 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { cn } from "@/shared/lib/utils";
 import { queryClient } from "@/shared/lib/queryClient";
 import {
+  uploadImageToCloudinary,
+  isCloudinaryConfigured,
+} from "@/shared/lib/cloudinary";
+import {
   Plus,
   Search,
   Edit,
@@ -355,18 +359,18 @@ const AdminBlog = () => {
 
     setUploadingImage(true);
     try {
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `blog-images/${fileName}`;
+      if (!isCloudinaryConfigured()) {
+        throw new Error(
+          "Image uploads are not configured. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET.",
+        );
+      }
 
-      const { error: uploadError } = await supabase.storage.from("blog-images").upload(filePath, file);
-      if (uploadError) throw uploadError;
+      const result = await uploadImageToCloudinary(file);
+      if (result.error || !result.url) {
+        throw result.error ?? new Error("Upload failed");
+      }
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("blog-images").getPublicUrl(filePath);
-
-      form.setValue("image_url", publicUrl, { shouldValidate: true });
+      form.setValue("image_url", result.url, { shouldValidate: true });
 
       toast("Image uploaded", {
         description: "Featured image has been uploaded successfully.",

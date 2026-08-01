@@ -14,10 +14,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useCheckout } from "@/features/checkout/hooks/useCheckout";
 import { CheckoutSkeleton } from "@/entities/product/ui/ProductSkeleton";
 import { SEOHead } from "@/shared/ui/SEOHead";
-import { pkPhoneSchema } from "@/shared/lib/validation/schemas";
-import { usePhoneOtp } from "@/features/auth/hooks/usePhoneOtp";
-import { PhoneOtpModal } from "@/features/auth/components/PhoneOtpModal";
-import { useCarrierDetect } from "@/features/auth/hooks/useCarrierDetect";
 import { CheckoutProgress } from "@/features/checkout/components/CheckoutProgress";
 
 import { ContactInformation } from "@/features/checkout/components/ContactInformation";
@@ -57,11 +53,6 @@ const Checkout = () => {
     selectedAddressId,
     handleSelectAddress,
     profileLoading,
-    detectedOperator,
-    selectedOperator,
-    operatorVerified,
-    operatorError,
-    handleOperatorSelect,
     geolocation,
     handleUseCurrentLocation,
   } = useCheckout();
@@ -69,47 +60,10 @@ const Checkout = () => {
   const {
     register,
     formState: { errors, isSubmitted },
-    getValues,
-    setValue,
-    watch,
   } = form;
 
   const [currentStep, setCurrentStep] = useState(1);
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
-
-  const handleCheckoutPhoneVerified = useCallback(
-    (verifiedPhone: string) => {
-      setIsPhoneVerified(true);
-      setValue("phone", verifiedPhone);
-    },
-    [setValue],
-  );
-
-  const {
-    isSending: isPhoneSending,
-    isVerifying: isPhoneVerifying,
-    isModalOpen: isPhoneModalOpen,
-    resendCooldown: phoneResendCooldown,
-    sendOtp,
-    verifyOtp,
-    closeModal: closePhoneModal,
-    error: phoneError,
-  } = usePhoneOtp({
-    context: "checkout",
-    onVerified: handleCheckoutPhoneVerified,
-  });
-
-  const { carrier, isChecking: isCheckingCarrier } = useCarrierDetect(
-    watch("phone") ?? "",
-  );
-
-  const handleSendPhoneOtp = useCallback(() => {
-    const phoneValue = getValues("phone");
-    const parsed = pkPhoneSchema.safeParse(phoneValue);
-    if (!parsed.success) return;
-    sendOtp(parsed.data);
-  }, [getValues, sendOtp]);
 
   const scrollToTop = useCallback(() => {
     formSectionRef.current?.scrollIntoView({
@@ -261,16 +215,6 @@ const Checkout = () => {
                   <ContactInformation
                     register={register}
                     errors={errors}
-                    detectedOperator={detectedOperator}
-                    selectedOperator={selectedOperator}
-                    operatorVerified={operatorVerified}
-                    operatorError={operatorError}
-                    onOperatorSelect={handleOperatorSelect}
-                    isPhoneVerified={isPhoneVerified}
-                    isPhoneSending={isPhoneSending}
-                    onSendPhoneOtp={handleSendPhoneOtp}
-                    carrier={carrier}
-                    isCheckingCarrier={isCheckingCarrier}
                   />
 
                   <div className="h-px bg-border my-6" />
@@ -467,21 +411,6 @@ const Checkout = () => {
           </div>
         </div>
       </main>
-
-      <PhoneOtpModal
-        open={isPhoneModalOpen}
-        phone={getValues("phone")}
-        isVerifying={isPhoneVerifying}
-        resendCooldown={phoneResendCooldown}
-        error={phoneError}
-        onVerify={verifyOtp}
-        onResend={() => {
-          const phoneValue = getValues("phone");
-          const parsed = pkPhoneSchema.safeParse(phoneValue);
-          if (parsed.success) sendOtp(parsed.data);
-        }}
-        onClose={closePhoneModal}
-      />
 
       <Footer />
     </div>

@@ -6,12 +6,42 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/shared/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/shared/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/shared/lib/supabase/client";
-import { Plus, Pencil, Trash2, Upload, Image as ImageIcon, Eye, Calendar, Link as LinkIcon } from "lucide-react";
+import { uploadImageToCloudinary } from "@/shared/lib/cloudinary";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Upload,
+  Image as ImageIcon,
+  Eye,
+  Calendar,
+  Link as LinkIcon,
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface Advertisement {
@@ -27,7 +57,7 @@ interface Advertisement {
   created_at: string | null;
 }
 
-const AdminAdvertisements = () => {
+const AdminAdvertisements = () => {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingAd, setEditingAd] = useState<Advertisement | null>(null);
@@ -71,8 +101,12 @@ const AdminAdvertisements = () => {
         link_url: formData.link_url || null,
         active: formData.active,
         priority: formData.priority,
-        start_date: formData.start_date ? new Date(formData.start_date).toISOString() : null,
-        end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
+        start_date: formData.start_date
+          ? new Date(formData.start_date).toISOString()
+          : null,
+        end_date: formData.end_date
+          ? new Date(formData.end_date).toISOString()
+          : null,
         display_frequency: formData.display_frequency,
       };
       if (editingAd) {
@@ -82,15 +116,17 @@ const AdminAdvertisements = () => {
           .eq("id", editingAd.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from("advertisements")
-          .insert(payload);
+        const { error } = await supabase.from("advertisements").insert(payload);
         if (error) throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-advertisements"] });
-      toast("Success", { description: editingAd ? "Advertisement updated" : "Advertisement created" });
+      toast("Success", {
+        description: editingAd
+          ? "Advertisement updated"
+          : "Advertisement created",
+      });
       setDialogOpen(false);
     },
     onError: (error: any) => {
@@ -100,7 +136,10 @@ const AdminAdvertisements = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("advertisements").delete().eq("id", id);
+      const { error } = await supabase
+        .from("advertisements")
+        .delete()
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -114,7 +153,10 @@ const AdminAdvertisements = () => {
 
   const toggleMutation = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { error } = await supabase.from("advertisements").update({ active }).eq("id", id);
+      const { error } = await supabase
+        .from("advertisements")
+        .update({ active })
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -130,7 +172,7 @@ const AdminAdvertisements = () => {
 
     const file = files[0];
 
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith("image/")) {
       toast.error("Invalid file", {
         description: "Please upload an image file",
       });
@@ -147,28 +189,21 @@ const AdminAdvertisements = () => {
     setUploading(true);
 
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `advertisements/${fileName}`;
+      const result = await uploadImageToCloudinary(file);
 
-      const { error: uploadError } = await supabase.storage
-        .from('product-images')
-        .upload(filePath, file);
+      if (result.error || !result.url) {
+        throw result.error || new Error("Upload failed");
+      }
 
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(filePath);
-
-      setFormData({ ...formData, image_url: publicUrl });
+      setFormData({ ...formData, image_url: result.url });
 
       toast("Success", {
         description: "Image uploaded successfully",
       });
     } catch (error: unknown) {
       toast.error("Upload failed", {
-        description: error instanceof Error ? error.message : "Could not upload image",
+        description:
+          error instanceof Error ? error.message : "Could not upload image",
       });
     } finally {
       setUploading(false);
@@ -187,8 +222,8 @@ const AdminAdvertisements = () => {
         link_url: ad.link_url || "",
         active: ad.active ?? true,
         priority: ad.priority || 0,
-        start_date: ad.start_date ? ad.start_date.split('T')[0] : "",
-        end_date: ad.end_date ? ad.end_date.split('T')[0] : "",
+        start_date: ad.start_date ? ad.start_date.split("T")[0] : "",
+        end_date: ad.end_date ? ad.end_date.split("T")[0] : "",
         display_frequency: ad.display_frequency || "once_per_session",
       });
     } else {
@@ -245,7 +280,10 @@ const AdminAdvertisements = () => {
               <div className="text-center py-12">
                 <ImageIcon className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">No advertisements yet</p>
-                <Button onClick={() => handleOpenDialog()} className="mt-4 gap-2">
+                <Button
+                  onClick={() => handleOpenDialog()}
+                  className="mt-4 gap-2"
+                >
                   <Plus className="h-4 w-4" />
                   Create First Ad
                 </Button>
@@ -299,7 +337,10 @@ const AdminAdvertisements = () => {
                       </TableCell>
                       <TableCell>
                         <span className="text-xs px-2 py-1 rounded-full bg-muted">
-                          {(ad.display_frequency || "once_per_session").replace(/_/g, ' ')}
+                          {(ad.display_frequency || "once_per_session").replace(
+                            /_/g,
+                            " ",
+                          )}
                         </span>
                       </TableCell>
                       <TableCell>{ad.priority}</TableCell>
@@ -307,7 +348,9 @@ const AdminAdvertisements = () => {
                         <Switch
                           checked={!!ad.active}
                           disabled={toggleMutation.isPending}
-                          onCheckedChange={(checked) => handleToggleActive(ad.id, checked)}
+                          onCheckedChange={(checked) =>
+                            handleToggleActive(ad.id, checked)
+                          }
                         />
                       </TableCell>
                       <TableCell>
@@ -364,7 +407,9 @@ const AdminAdvertisements = () => {
               <Label>Title *</Label>
               <Input
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, title: e.target.value })
+                }
                 placeholder="e.g., Summer Sale 2024"
               />
             </div>
@@ -405,7 +450,9 @@ const AdminAdvertisements = () => {
               <Label>Link URL (optional)</Label>
               <Input
                 value={formData.link_url}
-                onChange={(e) => setFormData({ ...formData, link_url: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, link_url: e.target.value })
+                }
                 placeholder="e.g., /sale or https://example.com"
               />
               <p className="text-xs text-muted-foreground">
@@ -418,13 +465,17 @@ const AdminAdvertisements = () => {
                 <Label>Display Frequency</Label>
                 <Select
                   value={formData.display_frequency}
-                  onValueChange={(value) => setFormData({ ...formData, display_frequency: value })}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, display_frequency: value })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="once_per_session">Once per session</SelectItem>
+                    <SelectItem value="once_per_session">
+                      Once per session
+                    </SelectItem>
                     <SelectItem value="once_per_day">Once per day</SelectItem>
                     <SelectItem value="always">Always</SelectItem>
                   </SelectContent>
@@ -436,7 +487,12 @@ const AdminAdvertisements = () => {
                 <Input
                   type="number"
                   value={formData.priority}
-                  onChange={(e) => setFormData({ ...formData, priority: parseInt(e.target.value, 10) || 0 })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      priority: parseInt(e.target.value, 10) || 0,
+                    })
+                  }
                   placeholder="Higher = shown first"
                 />
               </div>
@@ -451,7 +507,9 @@ const AdminAdvertisements = () => {
                 <Input
                   type="date"
                   value={formData.start_date}
-                  onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, start_date: e.target.value })
+                  }
                 />
               </div>
 
@@ -463,7 +521,9 @@ const AdminAdvertisements = () => {
                 <Input
                   type="date"
                   value={formData.end_date}
-                  onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, end_date: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -477,7 +537,9 @@ const AdminAdvertisements = () => {
               </div>
               <Switch
                 checked={formData.active}
-                onCheckedChange={(checked) => setFormData({ ...formData, active: checked })}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, active: checked })
+                }
               />
             </div>
           </div>
@@ -486,8 +548,15 @@ const AdminAdvertisements = () => {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
-              {saveMutation.isPending ? "Saving..." : editingAd ? "Save Changes" : "Create Advertisement"}
+            <Button
+              onClick={() => saveMutation.mutate()}
+              disabled={saveMutation.isPending}
+            >
+              {saveMutation.isPending
+                ? "Saving..."
+                : editingAd
+                  ? "Save Changes"
+                  : "Create Advertisement"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -497,7 +566,9 @@ const AdminAdvertisements = () => {
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-4xl p-0 overflow-hidden">
           <DialogTitle className="sr-only">Advertisement Preview</DialogTitle>
-          <DialogDescription className="sr-only">Preview of the advertisement image</DialogDescription>
+          <DialogDescription className="sr-only">
+            Preview of the advertisement image
+          </DialogDescription>
           <img
             src={previewImage}
             alt="Advertisement preview"

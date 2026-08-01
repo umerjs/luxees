@@ -476,7 +476,6 @@ export function ProductDialog({
             <ImageUploadManager
               images={productImages}
               onChange={setProductImages}
-              productId={product?.id || null}
               maxFiles={20}
             />
           </div>

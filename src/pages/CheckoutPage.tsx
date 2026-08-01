@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
@@ -12,8 +12,6 @@ import { Label } from "@/shared/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { SEOHead } from "@/shared/ui/SEOHead";
 import { InlineLoader } from "@/shared/ui/loading";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { toast } from "sonner";
 import {
   Check,
@@ -21,7 +19,6 @@ import {
   ArrowRight,
   User,
   Loader2,
-  RefreshCw,
   Phone,
   Mail,
   Crosshair,
@@ -41,7 +38,7 @@ const STANDARD_DELIVERY_FEE = 0;
 const EXPRESS_DELIVERY_FEE = 250;
 
 const CHECKOUT_STEPS = [
-  { label: "Contact", description: "Your details & phone verification" },
+  { label: "Contact", description: "Your details" },
   { label: "Delivery", description: "Shipping address & area" },
   { label: "Payment", description: "Review & place order" },
 ];
@@ -97,7 +94,7 @@ function CheckoutContent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneInputError, setPhoneInputError] = useState<string | null>(null);
 
   const [city, setCity] = useState("");
   const [area, setArea] = useState("");
@@ -136,140 +133,23 @@ function CheckoutContent() {
     deliveryMethod === "express" ? EXPRESS_DELIVERY_FEE : STANDARD_DELIVERY_FEE;
   const total = subtotal + deliveryFee;
 
-  /* ── OTP Verification State ── */
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpValue, setOtpValue] = useState("");
-  const [otpError, setOtpError] = useState<string | null>(null);
-  const [isSendingOtp, setIsSendingOtp] = useState(false);
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [phoneInputError, setPhoneInputError] = useState<string | null>(null);
-  const verifyingRef = useRef(false);
-
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [resendCooldown]);
-
   const normalizedPhone = formatPhoneForApi(phone);
   const isPhoneValid = normalizedPhone !== null;
-
-  const handleSendOtp = useCallback(async () => {
-    setPhoneInputError(null);
-    setOtpError(null);
-
-    const normalized = formatPhoneForApi(phone);
-    if (!normalized) {
-      setPhoneInputError("Please enter a valid Pakistani mobile number");
-      return;
-    }
-
-    setIsSendingOtp(true);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: normalized,
-      });
-
-      if (error) {
-        const msg = error.message.toLowerCase();
-        setOtpError(
-          msg.includes("expired")
-            ? "OTP expired. Please request a new one"
-            : msg.includes("rate") || msg.includes("too many")
-              ? "Too many requests. Please try again later."
-              : msg.includes("network") || msg.includes("fetch")
-                ? "Something went wrong. Please try again"
-                : error.message,
-        );
-        toast.error(error.message);
-        return;
-      }
-
-      setOtpSent(true);
-      setResendCooldown(60);
-      toast.success("Verification code sent!");
-    } catch {
-      setOtpError("Something went wrong. Please try again");
-      toast.error("Something went wrong. Please try again");
-    } finally {
-      setIsSendingOtp(false);
-    }
-  }, [phone]);
-
-  const handleVerifyOtp = useCallback(async () => {
-    if (verifyingRef.current) return;
-    if (otpValue.length !== 6) return;
-
-    const normalized = formatPhoneForApi(phone);
-    if (!normalized) return;
-
-    verifyingRef.current = true;
-    setIsVerifyingOtp(true);
-    setOtpError(null);
-
-    try {
-      const { error } = await supabase.auth.verifyOtp({
-        phone: normalized,
-        token: otpValue,
-        type: "sms",
-      });
-
-      if (error) {
-        const msg = error.message.toLowerCase();
-        setOtpError(
-          msg.includes("invalid") || msg.includes("incorrect")
-            ? "Invalid OTP, please try again"
-            : msg.includes("expired")
-              ? "OTP expired. Please request a new one"
-              : msg.includes("rate") || msg.includes("too many")
-                ? "Too many attempts. Please wait before trying again."
-                : msg.includes("network") || msg.includes("fetch")
-                  ? "Something went wrong. Please try again"
-                  : error.message,
-        );
-        toast.error(error.message);
-        return;
-      }
-
-      setPhoneVerified(true);
-      setOtpSent(false);
-      setOtpValue("");
-      toast.success("Phone verified successfully!");
-    } catch {
-      setOtpError("Something went wrong. Please try again");
-      toast.error("Something went wrong. Please try again");
-    } finally {
-      verifyingRef.current = false;
-      setIsVerifyingOtp(false);
-    }
-  }, [otpValue, phone]);
-
-  const handleResend = useCallback(() => {
-    if (resendCooldown > 0) return;
-    setOtpValue("");
-    setOtpError(null);
-    handleSendOtp();
-  }, [resendCooldown, handleSendOtp]);
 
   const handlePhoneChange = useCallback(
     (value: string) => {
       const digits = value.replace(/\D/g, "");
       if (digits.length <= 11) {
         setPhone(digits);
-        if (phoneVerified) setPhoneVerified(false);
-        setOtpSent(false);
-        setOtpValue("");
-        setOtpError(null);
         setPhoneInputError(null);
       }
     },
-    [phoneVerified],
+    [],
   );
 
   /* ── Step Navigation ── */
   const canContinueStep1 =
-    name.trim().length > 0 && email.trim().length > 0 && phoneVerified;
+    name.trim().length > 0 && email.trim().length > 0 && isPhoneValid;
   const canContinueStep2 =
     city.trim().length > 0 &&
     area.trim().length > 0 &&
@@ -446,43 +326,12 @@ function CheckoutContent() {
                           placeholder="03XXXXXXXXX"
                           value={phone}
                           onChange={(e) => handlePhoneChange(e.target.value)}
-                          disabled={phoneVerified}
                           className={cn(
                             phoneInputError &&
                               "border-destructive focus:ring-destructive/30 focus:border-destructive",
                           )}
                         />
                       </div>
-                      {!phoneVerified ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleSendOtp}
-                          disabled={!isPhoneValid || isSendingOtp}
-                          className="shrink-0"
-                        >
-                          {isSendingOtp ? (
-                            <>
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                              Sending
-                            </>
-                          ) : otpSent ? (
-                            <>
-                              <RefreshCw className="h-4 w-4" />
-                              Resend
-                            </>
-                          ) : (
-                            "Send OTP"
-                          )}
-                        </Button>
-                      ) : (
-                        <div className="flex items-center gap-2 shrink-0 bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 rounded-xl px-4 py-2">
-                          <Check className="h-4 w-4" />
-                          <span className="text-sm font-semibold">
-                            Verified
-                          </span>
-                        </div>
-                      )}
                     </div>
 
                     {phoneInputError && (
@@ -492,82 +341,6 @@ function CheckoutContent() {
                       >
                         {phoneInputError}
                       </p>
-                    )}
-
-                    {otpSent && !phoneVerified && (
-                      <div className="space-y-3 pt-2">
-                        <Label>Enter 6-digit verification code</Label>
-                        <div className="flex flex-col items-start gap-3">
-                          <InputOTP
-                            maxLength={6}
-                            value={otpValue}
-                            disabled={isVerifyingOtp}
-                            pattern={REGEXP_ONLY_DIGITS}
-                            inputMode="numeric"
-                            onChange={(value) => {
-                              setOtpValue(value);
-                              setOtpError(null);
-                            }}
-                            onComplete={handleVerifyOtp}
-                          >
-                            <InputOTPGroup className="gap-2">
-                              {[0, 1, 2, 3, 4, 5].map((i) => (
-                                <InputOTPSlot
-                                  key={i}
-                                  index={i}
-                                  className={cn(
-                                    "h-12 w-10 text-lg border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary",
-                                    otpError && "border-destructive",
-                                  )}
-                                />
-                              ))}
-                            </InputOTPGroup>
-                          </InputOTP>
-
-                          {otpError && (
-                            <p
-                              role="alert"
-                              className="text-sm font-medium text-destructive"
-                            >
-                              {otpError}
-                            </p>
-                          )}
-
-                          <div className="flex items-center gap-3">
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={handleVerifyOtp}
-                              disabled={otpValue.length !== 6 || isVerifyingOtp}
-                            >
-                              {isVerifyingOtp ? (
-                                <>
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                  Verifying
-                                </>
-                              ) : (
-                                "Verify Code"
-                              )}
-                            </Button>
-                            <button
-                              type="button"
-                              onClick={handleResend}
-                              disabled={resendCooldown > 0 || isSendingOtp}
-                              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors disabled:text-muted-foreground disabled:cursor-not-allowed"
-                            >
-                              <RefreshCw
-                                className={cn(
-                                  "h-3.5 w-3.5",
-                                  isSendingOtp && "animate-spin",
-                                )}
-                              />
-                              {resendCooldown > 0
-                                ? `Resend in ${resendCooldown}s`
-                                : "Resend code"}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
                     )}
                   </div>
                 </div>
