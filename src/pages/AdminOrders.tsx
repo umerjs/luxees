@@ -219,41 +219,110 @@ const AdminOrders = () => {
         return;
       }
 
-      const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
-        status: newStatus,
-      };
-      if (newStatus === "shipped")
-        updateData.shipped_at = new Date().toISOString();
-      if (newStatus === "delivered")
-        updateData.delivered_at = new Date().toISOString();
+      let orderIdsToUpdate = selectedOrders;
 
-      const { error } = await supabase
-        .from("orders")
-        .update(updateData)
-        .in("id", selectedOrders);
-
-      if (error) throw error;
-
-      // Phase 7: update inventory for all affected orders
+      // Phase 2: run inventory adjustment first; only update statuses that succeed
       if (newStatus === "shipped" || newStatus === "cancelled") {
         const rpc =
           newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
-        await Promise.allSettled(
-          selectedOrders.map((orderId: string) =>
-            supabase.rpc(rpc, { p_order_id: orderId }),
-          ),
+        const results = await Promise.all(
+          selectedOrders.map(async (orderId: string) => {
+            const { data, error } = await supabase.rpc(rpc, {
+              p_order_id: orderId,
+            });
+            const order = filteredOrders.find((o) => o.id === orderId);
+            return {
+              orderId,
+              label: order?.order_number ?? orderId,
+              ok: !error && !!data?.[0]?.success,
+              message: error?.message || data?.[0]?.error_message || undefined,
+            };
+          }),
         );
+
+        const failed = results.filter((r) => !r.ok);
+        orderIdsToUpdate = results.filter((r) => r.ok).map((r) => r.orderId);
+
+        if (failed.length > 0) {
+          logger.error("Bulk stock adjustment failures", {
+            rpc,
+            failures: failed.map((f) => ({
+              order: f.label,
+              message: f.message,
+            })),
+          });
+          toast.error(
+            `Stock update failed for: ${failed
+              .map((f) => `${f.label} (${f.message ?? "unknown error"})`)
+              .join(", ")}`,
+          );
+          if (orderIdsToUpdate.length === 0) return;
+        }
       }
 
-      toast.success(`Updated ${selectedOrders.length} orders to ${newStatus}`);
+      const trackingByOrderId: Record<string, string> = {};
+
+      if (newStatus === "shipped") {
+        // Phase 5: bulk shipping mirrors the single-order dialog, which
+        // auto-generates a tracking number when one isn't already set — so
+        // every bulk-shipped order ends up with tracking attached.
+        await Promise.all(
+          orderIdsToUpdate.map(async (orderId: string) => {
+            const order = filteredOrders.find((o) => o.id === orderId);
+            const rowUpdate: Database["public"]["Tables"]["orders"]["Update"] =
+              {
+                status: "shipped",
+                shipped_at: new Date().toISOString(),
+              };
+            const tracking =
+              order?.tracking_number ??
+              `LUX-TR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+            trackingByOrderId[orderId] = tracking;
+            if (!order?.tracking_number) rowUpdate.tracking_number = tracking;
+            const { error } = await supabase
+              .from("orders")
+              .update(rowUpdate)
+              .eq("id", orderId);
+            if (error) throw error;
+          }),
+        );
+      } else {
+        const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
+          status: newStatus,
+        };
+        if (newStatus === "delivered")
+          updateData.delivered_at = new Date().toISOString();
+
+        const { error } = await supabase
+          .from("orders")
+          .update(updateData)
+          .in("id", orderIdsToUpdate);
+
+        if (error) throw error;
+      }
+
+      const failedCount = selectedOrders.length - orderIdsToUpdate.length;
+      if (failedCount > 0) {
+        toast.error(
+          `Updated ${orderIdsToUpdate.length} of ${selectedOrders.length} orders to ${newStatus}; ${failedCount} failed on stock update`,
+        );
+      } else {
+        toast.success(
+          `Updated ${orderIdsToUpdate.length} orders to ${newStatus}`,
+        );
+      }
       setSelectedOrders([]);
       refetch();
 
       // Trigger email notifications for shipped/delivered transitions
       if (newStatus === "shipped" || newStatus === "delivered") {
         const results = await Promise.allSettled(
-          selectedOrders.map((orderId: string) =>
-            sendOrderStatusEmail(orderId, newStatus),
+          orderIdsToUpdate.map((orderId: string) =>
+            sendOrderStatusEmail(
+              orderId,
+              newStatus,
+              newStatus === "shipped" ? trackingByOrderId[orderId] : undefined,
+            ),
           ),
         );
         const failures = results.filter(
@@ -264,7 +333,7 @@ const AdminOrders = () => {
         if (failures > 0) {
           logger.error("Bulk email failures", { count: failures });
           toast.error(
-            `Updated ${selectedOrders.length} orders, but ${failures} email(s) failed`,
+            `Updated ${orderIdsToUpdate.length} orders, but ${failures} email(s) failed`,
           );
         }
       }
@@ -280,11 +349,35 @@ const AdminOrders = () => {
     trackingNumber?: string,
   ) => {
     try {
+      // Phase 2: run inventory adjustment first; only update status on success
+      if (newStatus === "shipped" || newStatus === "cancelled") {
+        const rpc =
+          newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
+        const { data, error } = await supabase.rpc(rpc, {
+          p_order_id: orderId,
+        });
+        if (error) throw error;
+        if (!data?.[0]?.success) {
+          const message = data?.[0]?.error_message ?? "Unknown error";
+          logger.error("Stock RPC failed", { rpc, orderId, message });
+          toast.error(`Stock update failed: ${message}`);
+          return;
+        }
+      }
+
+      let trackingForEmail = trackingNumber;
       const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
         status: newStatus,
       };
-      if (newStatus === "shipped")
+      if (newStatus === "shipped") {
         updateData.shipped_at = new Date().toISOString();
+        // Phase 5: auto-generate a tracking number when none is set, matching
+        // the OrderDetailsDialog so shipped orders always carry tracking.
+        if (!trackingForEmail) {
+          trackingForEmail = `LUX-TR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+          updateData.tracking_number = trackingForEmail;
+        }
+      }
       if (newStatus === "delivered")
         updateData.delivered_at = new Date().toISOString();
 
@@ -295,29 +388,13 @@ const AdminOrders = () => {
 
       if (error) throw error;
 
-      // Phase 7: update inventory for ship/cancelled transitions
-      if (newStatus === "shipped") {
-        const { error: shipError } = await supabase.rpc("ship_order_stock", {
-          p_order_id: orderId,
-        });
-        if (shipError) logger.error("Ship stock error", shipError);
-      } else if (newStatus === "cancelled") {
-        const { error: cancelError } = await supabase.rpc(
-          "cancel_order_stock",
-          {
-            p_order_id: orderId,
-          },
-        );
-        if (cancelError) logger.error("Cancel stock error", cancelError);
-      }
-
       toast.success(`Order updated to ${newStatus}`);
 
       // Trigger email notification
       const emailResult = await sendOrderStatusEmail(
         orderId,
         newStatus,
-        trackingNumber,
+        trackingForEmail,
       );
 
       if (emailResult.error) {
@@ -337,12 +414,6 @@ const AdminOrders = () => {
       logger.error("Error updating order", error);
       toast.error("Failed to update order");
     }
-  };
-
-  const getPaymentStatus = (status: string) => {
-    if (["completed", "processing", "shipped"].includes(status)) return "Paid";
-    if (status === "cancelled") return "Refunded";
-    return "Pending";
   };
 
   return (
@@ -668,8 +739,33 @@ const AdminOrders = () => {
                           <p className="font-display font-black text-foreground">
                             {formatCurrency(order.total_amount)}
                           </p>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                            Captured
+                          <p
+                            className={cn(
+                              "text-[10px] font-bold uppercase tracking-widest",
+                              order.payment_status === "paid" &&
+                                "text-emerald-600 dark:text-emerald-400",
+                              order.payment_status === "refunded" &&
+                                "text-orange-600 dark:text-orange-400",
+                              order.payment_status === "failed" &&
+                                "text-rose-600 dark:text-rose-400",
+                              (order.payment_status === "unpaid" ||
+                                !order.payment_status) &&
+                                "text-amber-600 dark:text-amber-400",
+                            )}
+                          >
+                            {order.payment_status === "paid"
+                              ? "Paid"
+                              : order.payment_status === "refunded"
+                                ? "Refunded"
+                                : order.payment_status === "failed"
+                                  ? "Payment Failed"
+                                  : "Unpaid"}
+                            {" · "}
+                            {order.payment_method === "stripe"
+                              ? "Stripe"
+                              : order.payment_method === "cod"
+                                ? "COD"
+                                : "—"}
                           </p>
                         </td>
                         <td className="py-6 px-4">

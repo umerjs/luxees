@@ -128,14 +128,12 @@ export function DeliveryAssignmentDialog({
         if (error) throw error;
       } else {
         // Create new assignment
-        const { error } = await supabase
-          .from("delivery_assignments")
-          .insert({
-            order_id: orderId,
-            delivery_user_id: selectedUserId,
-            assigned_by: session?.user.id ?? null,
-            notes: notes || null,
-          });
+        const { error } = await supabase.from("delivery_assignments").insert({
+          order_id: orderId,
+          delivery_user_id: selectedUserId,
+          assigned_by: session?.user.id ?? null,
+          notes: notes || null,
+        });
         if (error) throw error;
       }
 
@@ -147,19 +145,29 @@ export function DeliveryAssignmentDialog({
         .maybeSingle();
 
       if (order && ["pending", "paid", "processing"].includes(order.status)) {
-        await supabase
+        // Phase 2: deduct reserved stock first; only ship if it succeeds
+        const { data: stockResult, error: stockError } = await supabase.rpc(
+          "ship_order_stock",
+          { p_order_id: orderId },
+        );
+        if (stockError) throw stockError;
+        if (!stockResult?.[0]?.success) {
+          throw new Error(
+            stockResult?.[0]?.error_message ?? "Insufficient stock",
+          );
+        }
+
+        const { error: orderError } = await supabase
           .from("orders")
           .update({ status: "shipped", shipped_at: new Date().toISOString() })
           .eq("id", orderId);
-
-        // Phase 7: deduct reserved stock on shipment
-        await supabase.rpc("ship_order_stock", { p_order_id: orderId });
+        if (orderError) throw orderError;
       }
 
       toast.success(
         currentAssignment
           ? "Delivery reassigned successfully"
-          : "Order assigned to delivery personnel"
+          : "Order assigned to delivery personnel",
       );
       onAssigned();
       onOpenChange(false);

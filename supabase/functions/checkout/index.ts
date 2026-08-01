@@ -500,6 +500,8 @@ const handler = async (
         tax_amount,
         total_amount,
         status: "pending",
+        payment_method: "cod",
+        payment_status: "unpaid",
         shipping_address_line1: shippingAddress.address_line1,
         shipping_address_line2: shippingAddress.address_line2 || null,
         shipping_city: shippingAddress.city,

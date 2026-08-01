@@ -69,7 +69,7 @@ export const generateOrganizationSchema = (
     "@type": "Organization",
     name: storeName,
     url: baseUrl,
-    logo: `${baseUrl}/og-image.jpg`, // Adjust this if logo is dynamic
+    logo: `https://res.cloudinary.com/dkhzfox3u/image/upload/v1785614598/k5cvr3eooteikf2wy2gr.jpg`, // Adjust this if logo is dynamic
     description:
       settings?.footer_description ||
       "Discover timeless pieces that define modern elegance.",

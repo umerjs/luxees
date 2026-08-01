@@ -18,7 +18,7 @@ const FALLBACK_IMAGE = "/og-image.jpg";
 const SITE_NAME = "LUXEES Premium Fashion";
 const SITE_DESCRIPTION =
   "Discover premium fashion at LUXEES - Pakistan's leading luxury fashion destination";
-const SITE_URL = "https://luxee-store.vercel.app";
+const SITE_URL = process.env.SITE_URL || "https://luxee-store.vercel.app";
 
 // Comprehensive regex for standard crawlers + WhatsApp/Social media
 const CRAWLER_REGEX =

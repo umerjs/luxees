@@ -16,8 +16,9 @@ interface SEOHeadProps {
   modifiedTime?: string;
 }
 
-const BASE_URL = typeof window !== 'undefined' ? window.location.origin : "";
-const DEFAULT_IMAGE = "/og-image.jpg";
+const BASE_URL = typeof window !== "undefined" ? window.location.origin : "";
+const DEFAULT_IMAGE =
+  "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785614598/k5cvr3eooteikf2wy2gr.jpg";
 
 /**
  * SEO Head component for managing page-level meta tags
@@ -51,7 +52,10 @@ export const SEOHead = ({
     ? ogImage
     : `${BASE_URL}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
 
-  const truncatedDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
+  const truncatedDescription =
+    description.length > 160
+      ? description.substring(0, 157) + "..."
+      : description;
 
   useEffect(() => {
     // Update document title
@@ -78,7 +82,10 @@ export const SEOHead = ({
     if (noIndex) {
       updateMeta("robots", "noindex, nofollow");
     } else {
-      updateMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+      updateMeta(
+        "robots",
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      );
     }
     updateMeta("googlebot", noIndex ? "noindex, nofollow" : "index, follow");
 
@@ -96,7 +103,8 @@ export const SEOHead = ({
 
     // Article specific Open Graph
     if (ogType === "article") {
-      if (publishedTime) updateMeta("article:published_time", publishedTime, true);
+      if (publishedTime)
+        updateMeta("article:published_time", publishedTime, true);
       if (modifiedTime) updateMeta("article:modified_time", modifiedTime, true);
       if (author) updateMeta("article:author", author, true);
     }
@@ -136,7 +144,21 @@ export const SEOHead = ({
       const script = document.getElementById("page-structured-data");
       if (script) script.remove();
     };
-  }, [fullTitle, truncatedDescription, keywords, fullCanonical, ogImage, fullOgImage, ogType, structuredData, noIndex, author, publishedTime, modifiedTime, siteName]);
+  }, [
+    fullTitle,
+    truncatedDescription,
+    keywords,
+    fullCanonical,
+    ogImage,
+    fullOgImage,
+    ogType,
+    structuredData,
+    noIndex,
+    author,
+    publishedTime,
+    modifiedTime,
+    siteName,
+  ]);
 
   return null;
 };
@@ -168,7 +190,9 @@ export const generateWebPageSchema = (params: {
 /**
  * Generate FAQ structured data
  */
-export const generateFAQSchema = (faqs: Array<{ question: string; answer: string }>) => ({
+export const generateFAQSchema = (
+  faqs: Array<{ question: string; answer: string }>,
+) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "@id": `${BASE_URL}/faq#faqpage`,
@@ -185,7 +209,9 @@ export const generateFAQSchema = (faqs: Array<{ question: string; answer: string
 /**
  * Generate BreadcrumbList structured data
  */
-export const generateBreadcrumbSchema = (items: Array<{ name: string; url: string }>) => ({
+export const generateBreadcrumbSchema = (
+  items: Array<{ name: string; url: string }>,
+) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: items.map((item, index) => ({
@@ -211,7 +237,9 @@ interface LocalBusinessSettings {
   social_x?: string;
   social_whatsapp?: string;
 }
-export const generateLocalBusinessSchema = (settings?: LocalBusinessSettings) => ({
+export const generateLocalBusinessSchema = (
+  settings?: LocalBusinessSettings,
+) => ({
   "@context": "https://schema.org",
   "@type": "ClothingStore",
   "@id": `${BASE_URL}/#organization`,
@@ -254,21 +282,24 @@ export const generateLocalBusinessSchema = (settings?: LocalBusinessSettings) =>
 /**
  * Generate Product structured data
  */
-export const generateProductSchema = (product: {
-  name: string;
-  description: string;
-  image: string;
-  price: number;
-  salePrice?: number;
-  currency?: string;
-  sku?: string;
-  brand?: string;
-  availability?: "InStock" | "OutOfStock" | "PreOrder";
-  category?: string;
-  rating?: number;
-  reviewCount?: number;
-  url: string;
-}, siteName?: string) => ({
+export const generateProductSchema = (
+  product: {
+    name: string;
+    description: string;
+    image: string;
+    price: number;
+    salePrice?: number;
+    currency?: string;
+    sku?: string;
+    brand?: string;
+    availability?: "InStock" | "OutOfStock" | "PreOrder";
+    category?: string;
+    rating?: number;
+    reviewCount?: number;
+    url: string;
+  },
+  siteName?: string,
+) => ({
   "@context": "https://schema.org",
   "@type": "Product",
   "@id": `${product.url}#product`,
@@ -286,37 +317,43 @@ export const generateProductSchema = (product: {
     url: product.url,
     priceCurrency: product.currency || "PKR",
     price: product.salePrice || product.price,
-    priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0],
     availability: `https://schema.org/${product.availability || "InStock"}`,
     seller: {
       "@type": "Organization",
       name: siteName || "Store",
     },
   },
-  ...(product.rating && product.reviewCount && {
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.reviewCount,
-      bestRating: 5,
-      worstRating: 1,
-    },
-  }),
+  ...(product.rating &&
+    product.reviewCount && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: product.rating,
+        reviewCount: product.reviewCount,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    }),
 });
 
 /**
  * Generate Article/BlogPosting structured data
  */
-export const generateArticleSchema = (article: {
-  headline: string;
-  description: string;
-  image: string;
-  author: string;
-  datePublished: string;
-  dateModified?: string;
-  url: string;
-  category?: string;
-}, siteName?: string) => ({
+export const generateArticleSchema = (
+  article: {
+    headline: string;
+    description: string;
+    image: string;
+    author: string;
+    datePublished: string;
+    dateModified?: string;
+    url: string;
+    category?: string;
+  },
+  siteName?: string,
+) => ({
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": `${article.url}#article`,
@@ -362,26 +399,27 @@ export const generateCollectionSchema = (params: {
   isPartOf: {
     "@id": `${BASE_URL}/#website`,
   },
-  ...(params.products && params.products.length > 0 && {
-    mainEntity: {
-      "@type": "ItemList",
-      itemListElement: params.products.slice(0, 10).map((product, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "Product",
-          name: product.name,
-          url: product.url,
-          image: product.image,
-          offers: {
-            "@type": "Offer",
-            price: product.price,
-            priceCurrency: "PKR",
+  ...(params.products &&
+    params.products.length > 0 && {
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: params.products.slice(0, 10).map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Product",
+            name: product.name,
+            url: product.url,
+            image: product.image,
+            offers: {
+              "@type": "Offer",
+              price: product.price,
+              priceCurrency: "PKR",
+            },
           },
-        },
-      })),
-    },
-  }),
+        })),
+      },
+    }),
 });
 
 /**

@@ -22,6 +22,8 @@ export interface Order {
   updated_at: string;
   shipped_at: string | null;
   delivered_at: string | null;
+  payment_method: "stripe" | "cod" | null;
+  payment_status: "unpaid" | "paid" | "refunded" | "failed" | null;
 }
 
 export type OrderStatus =

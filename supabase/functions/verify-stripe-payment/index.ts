@@ -134,7 +134,7 @@ serve(async (req: Request) => {
     const { data: existingOrder } = await supabaseAdmin
       .from("orders")
       .select("id, order_number")
-      .eq("notes", `stripe_session:${sessionId}`)
+      .eq("stripe_session_id", sessionId)
       .maybeSingle();
 
     if (existingOrder) {
@@ -204,7 +204,9 @@ serve(async (req: Request) => {
       .insert({
         user_id: user.id,
         order_number: orderNumber,
-        status: "paid",
+        status: "processing", // Stripe payment confirmed -> auto-confirm order
+        payment_method: "stripe",
+        payment_status: "paid",
         total_amount: total,
         subtotal: subtotal,
         shipping_cost: shipping,
@@ -215,6 +217,7 @@ serve(async (req: Request) => {
         shipping_state: address.state || "",
         shipping_postal_code: address.postal_code || "",
         shipping_country: address.country || "",
+        stripe_session_id: sessionId,
         notes: `stripe_session:${sessionId}`,
       })
       .select()

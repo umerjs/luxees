@@ -77,7 +77,9 @@ serve(async (req: Request) => {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
       logger.info("Webhook signature verified", { eventType: event.type });
     } catch (err: any) {
-      logger.error("Webhook signature verification failed", { error: err.message });
+      logger.error("Webhook signature verification failed", {
+        error: err.message,
+      });
       return new Response(JSON.stringify({ error: "Invalid signature" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -237,11 +239,13 @@ async function handleCheckoutCompleted(
     .from("orders")
     .insert({
       user_id: userId,
-      customer_email: (session.customer_details as any)?.email,
-      customer_name: (session.customer_details as any)?.name,
       order_number: orderNumber,
       status: "processing", // Auto-confirm paid Stripe orders
-      total_amount: (session as any).amount_total ? (session as any).amount_total / 100 : 0,
+      payment_method: "stripe",
+      payment_status: "paid",
+      total_amount: (session as any).amount_total
+        ? (session as any).amount_total / 100
+        : 0,
       subtotal: subtotal,
       shipping_cost: shipping,
       tax_amount: tax,
@@ -253,7 +257,6 @@ async function handleCheckoutCompleted(
       shipping_country: address.country || "",
       stripe_session_id: session.id, // Security: HIGH-002 fix - dedicated column for idempotency
       notes: session.metadata?.delivery_notes || null,
-      shipping_method: session.metadata?.shipping_method || "standard",
     })
     .select()
     .single();

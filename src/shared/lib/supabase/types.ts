@@ -1108,6 +1108,8 @@ export type Database = {
           id: string;
           notes: string | null;
           order_number: string;
+          payment_method: string | null;
+          payment_status: string;
           shipped_at: string | null;
           shipping_address_line1: string;
           shipping_address_line2: string | null;
@@ -1133,6 +1135,8 @@ export type Database = {
           id?: string;
           notes?: string | null;
           order_number: string;
+          payment_method?: string | null;
+          payment_status?: string;
           shipped_at?: string | null;
           shipping_address_line1: string;
           shipping_address_line2?: string | null;
@@ -1158,6 +1162,8 @@ export type Database = {
           id?: string;
           notes?: string | null;
           order_number?: string;
+          payment_method?: string | null;
+          payment_status?: string;
           shipped_at?: string | null;
           shipping_address_line1?: string;
           shipping_address_line2?: string | null;

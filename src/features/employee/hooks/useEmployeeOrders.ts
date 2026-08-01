@@ -87,6 +87,25 @@ export const useEmployeeOrders = () => {
       orderId: string;
       newStatus: string;
     }) => {
+      // Phase 2: run inventory adjustment first; only update status on success
+      if (newStatus === "shipped") {
+        const { data, error } = await supabase.rpc("ship_order_stock", {
+          p_order_id: orderId,
+        });
+        if (error) throw error;
+        if (!data?.[0]?.success) {
+          throw new Error(data?.[0]?.error_message ?? "Stock update failed");
+        }
+      } else if (newStatus === "cancelled" || newStatus === "refunded") {
+        const { data, error } = await supabase.rpc("cancel_order_stock", {
+          p_order_id: orderId,
+        });
+        if (error) throw error;
+        if (!data?.[0]?.success) {
+          throw new Error(data?.[0]?.error_message ?? "Stock update failed");
+        }
+      }
+
       const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
         status: newStatus,
       };
@@ -101,13 +120,6 @@ export const useEmployeeOrders = () => {
         .eq("id", orderId);
 
       if (error) throw error;
-
-      // Phase 7: update inventory for ship/cancelled/refunded transitions
-      if (newStatus === "shipped") {
-        await supabase.rpc("ship_order_stock", { p_order_id: orderId });
-      } else if (newStatus === "cancelled" || newStatus === "refunded") {
-        await supabase.rpc("cancel_order_stock", { p_order_id: orderId });
-      }
 
       const emailResult = await sendOrderStatusEmail(orderId, newStatus);
 

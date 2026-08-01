@@ -3,10 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/shared/ui/button";
 import { ArrowRight, Sparkles, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
-import heroBanner from "@/assets/hero-banner.jpg";
-import product1 from "@/assets/product-1.jpg";
-import product2 from "@/assets/product-2.jpg";
-import product3 from "@/assets/product-3.jpg";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { HomeTrustBadges } from "@/shared/ui/HomeTrustBadges";
@@ -141,7 +137,9 @@ const Index = () => {
         <section className="relative min-h-[70vh] sm:min-h-[80vh] md:min-h-[90vh] overflow-hidden">
           <div className="absolute inset-0">
             <img
-              src={heroBanner}
+              src={
+                "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785614598/k5cvr3eooteikf2wy2gr.jpg"
+              }
               alt="Premium fashion collection"
               className="w-full h-full object-cover"
               loading="eager"
@@ -227,19 +225,19 @@ const Index = () => {
             <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
               {[
                 {
-                  img: product3,
+                  img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/d9j7hbucdjsz8v63tvvn.jpg",
                   title: "Men",
                   desc: "Bold & Refined",
                   link: "/products?category=men",
                 },
                 {
-                  img: product1,
+                  img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/smg4e6td7nex7ibpwf0h.jpg",
                   title: "Women",
                   desc: "Graceful & Flowing",
                   link: "/products?category=women",
                 },
                 {
-                  img: product2,
+                  img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/itsgsljsxlkeg3mfpnxe.jpg",
                   title: "Accessories",
                   desc: "Little Luxuries",
                   link: "/products?category=accessories",
@@ -344,7 +342,11 @@ const Index = () => {
           <BestDeals limit={6} />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
-          <ProductRecommendations type="trending" title="Recommended for You" limit={6} />
+          <ProductRecommendations
+            type="trending"
+            title="Recommended for You"
+            limit={6}
+          />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="200px">
           <ProductRecommendations type="recently-viewed" />

@@ -190,15 +190,24 @@ const WarehouseDashboard = () => {
   const handleMarkShipped = async (orderId: string) => {
     if (!user?.id) return;
     try {
+      // Phase 2: deduct reserved stock first; only ship if it succeeds
+      const { data: stockResult, error: stockError } = await supabase.rpc(
+        "ship_order_stock",
+        { p_order_id: orderId },
+      );
+      if (stockError) throw stockError;
+      if (!stockResult?.[0]?.success) {
+        throw new Error(
+          stockResult?.[0]?.error_message ?? "Insufficient stock",
+        );
+      }
+
       const { error: orderError } = await supabase
         .from("orders")
         .update({ status: "shipped", shipped_at: new Date().toISOString() })
         .eq("id", orderId);
 
       if (orderError) throw orderError;
-
-      // Phase 7: deduct reserved stock on shipment
-      await supabase.rpc("ship_order_stock", { p_order_id: orderId });
 
       const { error: assignError } = await supabase
         .from("delivery_assignments")
