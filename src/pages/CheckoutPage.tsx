@@ -1,9 +1,4 @@
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useRef,
-} from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
@@ -40,7 +35,7 @@ import { cn } from "@/shared/lib/utils";
 import { pkPhoneSchema } from "@/shared/lib/validation/schemas";
 import { CheckoutProgress } from "@/features/checkout/components/CheckoutProgress";
 import { OrderSummary } from "@/features/checkout/components/OrderSummary";
-import { PaymentMethodView } from "@/features/checkout/components/PaymentMethod";
+import { PaymentMethod } from "@/features/checkout/components/PaymentMethod";
 
 const STANDARD_DELIVERY_FEE = 0;
 const EXPRESS_DELIVERY_FEE = 250;
@@ -273,8 +268,12 @@ function CheckoutContent() {
   );
 
   /* ── Step Navigation ── */
-  const canContinueStep1 = name.trim().length > 0 && email.trim().length > 0 && phoneVerified;
-  const canContinueStep2 = city.trim().length > 0 && area.trim().length > 0 && street.trim().length > 0;
+  const canContinueStep1 =
+    name.trim().length > 0 && email.trim().length > 0 && phoneVerified;
+  const canContinueStep2 =
+    city.trim().length > 0 &&
+    area.trim().length > 0 &&
+    street.trim().length > 0;
 
   const handleBack = () => {
     if (step > 1) setStep(step - 1);
@@ -288,7 +287,10 @@ function CheckoutContent() {
   const handlePlaceOrder = useCallback(async () => {
     setProcessing(true);
     try {
-      const { data: { user: currentUser }, error: userError } = await supabase.auth.getUser();
+      const {
+        data: { user: currentUser },
+        error: userError,
+      } = await supabase.auth.getUser();
       if (userError || !currentUser) throw new Error("Not authenticated");
 
       const normalizedPhone = formatPhoneForApi(phone) ?? phone;
@@ -297,7 +299,8 @@ function CheckoutContent() {
         product_id: item.product_id,
         variant_id: item.variant_id,
         quantity: item.quantity,
-        price: (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+        price:
+          (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
       }));
 
       const { data, error } = await supabase.functions.invoke("checkout", {
@@ -340,12 +343,26 @@ function CheckoutContent() {
     } finally {
       setProcessing(false);
     }
-  }, [name, email, phone, area, street, landmark, city, cartItems, clearCart, navigate]);
+  }, [
+    name,
+    email,
+    phone,
+    area,
+    street,
+    landmark,
+    city,
+    cartItems,
+    clearCart,
+    navigate,
+  ]);
 
   /* ── Geo status messages ── */
   const showGeoDetecting = geolocation.loading;
   const showGeoDenied = geolocation.permissionDenied && !geolocation.loading;
-  const showGeoError = !!geolocation.error && !geolocation.loading && !geolocation.permissionDenied;
+  const showGeoError =
+    !!geolocation.error &&
+    !geolocation.loading &&
+    !geolocation.permissionDenied;
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/30 dark:bg-card">
@@ -391,7 +408,10 @@ function CheckoutContent() {
                   </div>
 
                   <div className="space-y-4">
-                    <Label htmlFor="email" className="flex items-center gap-1.5">
+                    <Label
+                      htmlFor="email"
+                      className="flex items-center gap-1.5"
+                    >
                       <Mail className="h-3.5 w-3.5 text-muted-foreground" />
                       Email <span className="text-destructive">*</span>
                     </Label>
@@ -407,7 +427,10 @@ function CheckoutContent() {
                   <hr className="border-border" />
 
                   <div className="space-y-4">
-                    <Label htmlFor="phone" className="flex items-center gap-1.5">
+                    <Label
+                      htmlFor="phone"
+                      className="flex items-center gap-1.5"
+                    >
                       <Phone className="h-3.5 w-3.5 text-muted-foreground" />
                       Phone Number <span className="text-destructive">*</span>
                     </Label>
@@ -455,13 +478,18 @@ function CheckoutContent() {
                       ) : (
                         <div className="flex items-center gap-2 shrink-0 bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 rounded-xl px-4 py-2">
                           <Check className="h-4 w-4" />
-                          <span className="text-sm font-semibold">Verified</span>
+                          <span className="text-sm font-semibold">
+                            Verified
+                          </span>
                         </div>
                       )}
                     </div>
 
                     {phoneInputError && (
-                      <p role="alert" className="text-sm font-medium text-destructive">
+                      <p
+                        role="alert"
+                        className="text-sm font-medium text-destructive"
+                      >
                         {phoneInputError}
                       </p>
                     )}
@@ -497,7 +525,10 @@ function CheckoutContent() {
                           </InputOTP>
 
                           {otpError && (
-                            <p role="alert" className="text-sm font-medium text-destructive">
+                            <p
+                              role="alert"
+                              className="text-sm font-medium text-destructive"
+                            >
                               {otpError}
                             </p>
                           )}
@@ -555,14 +586,18 @@ function CheckoutContent() {
                   {showGeoDenied && (
                     <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/5 border border-destructive/20 rounded-xl px-4 py-3">
                       <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>Location access denied — please fill in manually</span>
+                      <span>
+                        Location access denied — please fill in manually
+                      </span>
                     </div>
                   )}
 
                   {showGeoError && (
                     <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-500/5 border border-amber-500/20 rounded-xl px-4 py-3">
                       <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>Could not detect location — please fill in manually</span>
+                      <span>
+                        Could not detect location — please fill in manually
+                      </span>
                     </div>
                   )}
 
@@ -570,7 +605,9 @@ function CheckoutContent() {
                     <Button
                       type="button"
                       variant="outline"
-                      onClick={() => geolocation.area && setArea(geolocation.area)}
+                      onClick={() =>
+                        geolocation.area && setArea(geolocation.area)
+                      }
                       className="w-full h-12 border-primary/30 hover:bg-primary/10 text-primary font-semibold rounded-xl"
                     >
                       <MapPin className="h-4 w-4 mr-2" />
@@ -580,7 +617,10 @@ function CheckoutContent() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="city" className="flex items-center gap-1.5">
+                      <Label
+                        htmlFor="city"
+                        className="flex items-center gap-1.5"
+                      >
                         <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
                         City <span className="text-destructive">*</span>
                       </Label>
@@ -592,9 +632,13 @@ function CheckoutContent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="area" className="flex items-center gap-1.5">
+                      <Label
+                        htmlFor="area"
+                        className="flex items-center gap-1.5"
+                      >
                         <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                        Area / Colony <span className="text-destructive">*</span>
+                        Area / Colony{" "}
+                        <span className="text-destructive">*</span>
                       </Label>
                       <Input
                         id="area"
@@ -606,7 +650,10 @@ function CheckoutContent() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="street" className="flex items-center gap-1.5">
+                    <Label
+                      htmlFor="street"
+                      className="flex items-center gap-1.5"
+                    >
                       <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
                       Street Address <span className="text-destructive">*</span>
                     </Label>
@@ -619,10 +666,15 @@ function CheckoutContent() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="landmark" className="flex items-center gap-1.5">
+                    <Label
+                      htmlFor="landmark"
+                      className="flex items-center gap-1.5"
+                    >
                       <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
                       Landmark / Gate{" "}
-                      <span className="text-muted-foreground font-normal">(optional)</span>
+                      <span className="text-muted-foreground font-normal">
+                        (optional)
+                      </span>
                     </Label>
                     <Input
                       id="landmark"
@@ -641,7 +693,9 @@ function CheckoutContent() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <Truck className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-semibold">Delivery Method</span>
+                      <span className="text-sm font-semibold">
+                        Delivery Method
+                      </span>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <button
@@ -655,8 +709,12 @@ function CheckoutContent() {
                         )}
                       >
                         <span className="text-sm font-semibold">Standard</span>
-                        <span className="text-xs text-muted-foreground">3\u20135 business days</span>
-                        <span className="text-xs font-semibold text-emerald-500 mt-1">Free</span>
+                        <span className="text-xs text-muted-foreground">
+                          3\u20135 business days
+                        </span>
+                        <span className="text-xs font-semibold text-emerald-500 mt-1">
+                          Free
+                        </span>
                       </button>
                       <button
                         type="button"
@@ -669,7 +727,9 @@ function CheckoutContent() {
                         )}
                       >
                         <span className="text-sm font-semibold">Express</span>
-                        <span className="text-xs text-muted-foreground">Same day / Next day</span>
+                        <span className="text-xs text-muted-foreground">
+                          Same day / Next day
+                        </span>
                         <span className="text-xs font-semibold text-amber-500 mt-1">
                           +Rs. {EXPRESS_DELIVERY_FEE}
                         </span>
@@ -683,7 +743,9 @@ function CheckoutContent() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <ShoppingBag className="h-4 w-4 text-muted-foreground" />
-                      <span className="font-semibold text-sm">Order Summary</span>
+                      <span className="font-semibold text-sm">
+                        Order Summary
+                      </span>
                     </div>
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {cartItems.map((item) => {

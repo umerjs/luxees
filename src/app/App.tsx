@@ -1,11 +1,6 @@
 import { lazy, Suspense } from "react";
 import { TooltipProvider } from "@/shared/ui/tooltip";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import ErrorBoundary from "@/app/providers/ErrorBoundary";
 import { RouteGuard } from "@/app/router/RouteGuard";
@@ -292,7 +287,7 @@ const pageVariants = {
 
 const pageTransition = {
   type: "tween" as const,
-  ease: "easeOut",
+  ease: "easeOut" as const,
   duration: 0.2,
 };
 
@@ -320,58 +315,346 @@ function AppRoutes() {
         <Suspense fallback={<PageLoader />}>
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<PageTransition><Index /></PageTransition>} />
-              <Route path="/products" element={<PageTransition><Products /></PageTransition>} />
-              <Route path="/products/:id" element={<PageTransition><ProductDetail /></PageTransition>} />
-              <Route path="/product/:id" element={<PageTransition><ProductDetail /></PageTransition>} />
-              <Route path="/cart" element={<PageTransition><Cart /></PageTransition>} />
-              <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
-              <Route path="/forgot-password" element={<PageTransition><ForgotPassword /></PageTransition>} />
+              <Route
+                path="/"
+                element={
+                  <PageTransition>
+                    <Index />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/products"
+                element={
+                  <PageTransition>
+                    <Products />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/products/:id"
+                element={
+                  <PageTransition>
+                    <ProductDetail />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/product/:id"
+                element={
+                  <PageTransition>
+                    <ProductDetail />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/cart"
+                element={
+                  <PageTransition>
+                    <Cart />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/auth"
+                element={
+                  <PageTransition>
+                    <Auth />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <PageTransition>
+                    <ForgotPassword />
+                  </PageTransition>
+                }
+              />
               <Route element={<RouteGuard />}>
-                <Route path="/checkout" element={<PageTransition><CheckoutPage /></PageTransition>} />
-                <Route path="/checkout-legacy" element={<PageTransition><Checkout /></PageTransition>} />
-                <Route path="/profile" element={<PageTransition><Profile /></PageTransition>} />
-                <Route path="/wishlist" element={<PageTransition><Wishlist /></PageTransition>} />
-                <Route path="/orders" element={<PageTransition><OrderHistory /></PageTransition>} />
-                <Route path="/account-settings" element={<PageTransition><AccountSettings /></PageTransition>} />
-                <Route path="/complete-profile" element={<PageTransition><AddressOnboarding /></PageTransition>} />
+                <Route
+                  path="/checkout"
+                  element={
+                    <PageTransition>
+                      <CheckoutPage />
+                    </PageTransition>
+                  }
+                />
+                <Route
+                  path="/checkout-legacy"
+                  element={
+                    <PageTransition>
+                      <Checkout />
+                    </PageTransition>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <PageTransition>
+                      <Profile />
+                    </PageTransition>
+                  }
+                />
+                <Route
+                  path="/wishlist"
+                  element={
+                    <PageTransition>
+                      <Wishlist />
+                    </PageTransition>
+                  }
+                />
+                <Route
+                  path="/orders"
+                  element={
+                    <PageTransition>
+                      <OrderHistory />
+                    </PageTransition>
+                  }
+                />
+                <Route
+                  path="/account-settings"
+                  element={
+                    <PageTransition>
+                      <AccountSettings />
+                    </PageTransition>
+                  }
+                />
+                <Route
+                  path="/complete-profile"
+                  element={
+                    <PageTransition>
+                      <AddressOnboarding />
+                    </PageTransition>
+                  }
+                />
                 <Route path="/employee" element={<EmployeeLayout />}>
-                  <Route index element={<PageTransition><EmployeeDashboard /></PageTransition>} />
-                  <Route path="orders" element={<PageTransition><EmployeeOrders /></PageTransition>} />
-                  <Route path="inventory" element={<PageTransition><EmployeeInventory /></PageTransition>} />
-                  <Route path="customers" element={<PageTransition><EmployeeCustomers /></PageTransition>} />
-                  <Route path="delivery" element={<PageTransition><DeliveryDashboard /></PageTransition>} />
-                  <Route path="support" element={<PageTransition><SupportDashboard /></PageTransition>} />
-                  <Route path="warehouse" element={<PageTransition><WarehouseDashboard /></PageTransition>} />
+                  <Route
+                    index
+                    element={
+                      <PageTransition>
+                        <EmployeeDashboard />
+                      </PageTransition>
+                    }
+                  />
+                  <Route
+                    path="orders"
+                    element={
+                      <PageTransition>
+                        <EmployeeOrders />
+                      </PageTransition>
+                    }
+                  />
+                  <Route
+                    path="inventory"
+                    element={
+                      <PageTransition>
+                        <EmployeeInventory />
+                      </PageTransition>
+                    }
+                  />
+                  <Route
+                    path="customers"
+                    element={
+                      <PageTransition>
+                        <EmployeeCustomers />
+                      </PageTransition>
+                    }
+                  />
+                  <Route
+                    path="delivery"
+                    element={
+                      <PageTransition>
+                        <DeliveryDashboard />
+                      </PageTransition>
+                    }
+                  />
+                  <Route
+                    path="support"
+                    element={
+                      <PageTransition>
+                        <SupportDashboard />
+                      </PageTransition>
+                    }
+                  />
+                  <Route
+                    path="warehouse"
+                    element={
+                      <PageTransition>
+                        <WarehouseDashboard />
+                      </PageTransition>
+                    }
+                  />
                   <Route
                     path="product-manager"
-                    element={<PageTransition><ProductManagerDashboard /></PageTransition>}
+                    element={
+                      <PageTransition>
+                        <ProductManagerDashboard />
+                      </PageTransition>
+                    }
                   />
                   <Route
                     path="content-creator"
-                    element={<PageTransition><ContentCreatorDashboard /></PageTransition>}
+                    element={
+                      <PageTransition>
+                        <ContentCreatorDashboard />
+                      </PageTransition>
+                    }
                   />
                 </Route>
               </Route>
-              <Route path="/about" element={<PageTransition><AboutUs /></PageTransition>} />
-              <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
-              <Route path="/faq" element={<PageTransition><FAQ /></PageTransition>} />
-              <Route path="/shipping" element={<PageTransition><ShippingInfo /></PageTransition>} />
-              <Route path="/returns" element={<PageTransition><Returns /></PageTransition>} />
-              <Route path="/size-guide" element={<PageTransition><SizeGuide /></PageTransition>} />
-              <Route path="/privacy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
-              <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
-              <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
-              <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
-              <Route path="/careers" element={<PageTransition><Careers /></PageTransition>} />
-              <Route path="/track-order" element={<PageTransition><TrackOrder /></PageTransition>} />
-              <Route path="/order-success" element={<PageTransition><OrderSuccess /></PageTransition>} />
-              <Route path="/order-confirmation" element={<PageTransition><OrderConfirmationPage /></PageTransition>} />
-              <Route path="/new-arrivals" element={<PageTransition><NewArrivals /></PageTransition>} />
-              <Route path="/sale" element={<PageTransition><Sale /></PageTransition>} />
-              <Route path="/search" element={<PageTransition><Search /></PageTransition>} />
-              <Route path="/unsubscribe" element={<PageTransition><Unsubscribe /></PageTransition>} />
-              <Route path="/admin/auth" element={<PageTransition><AdminAuth /></PageTransition>} />
+              <Route
+                path="/about"
+                element={
+                  <PageTransition>
+                    <AboutUs />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/contact"
+                element={
+                  <PageTransition>
+                    <Contact />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/faq"
+                element={
+                  <PageTransition>
+                    <FAQ />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/shipping"
+                element={
+                  <PageTransition>
+                    <ShippingInfo />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/returns"
+                element={
+                  <PageTransition>
+                    <Returns />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/size-guide"
+                element={
+                  <PageTransition>
+                    <SizeGuide />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/privacy"
+                element={
+                  <PageTransition>
+                    <PrivacyPolicy />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/terms"
+                element={
+                  <PageTransition>
+                    <Terms />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/blog"
+                element={
+                  <PageTransition>
+                    <Blog />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/blog/:slug"
+                element={
+                  <PageTransition>
+                    <BlogPost />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/careers"
+                element={
+                  <PageTransition>
+                    <Careers />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/track-order"
+                element={
+                  <PageTransition>
+                    <TrackOrder />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/order-success"
+                element={
+                  <PageTransition>
+                    <OrderSuccess />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/order-confirmation"
+                element={
+                  <PageTransition>
+                    <OrderConfirmationPage />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/new-arrivals"
+                element={
+                  <PageTransition>
+                    <NewArrivals />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/sale"
+                element={
+                  <PageTransition>
+                    <Sale />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/search"
+                element={
+                  <PageTransition>
+                    <Search />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/unsubscribe"
+                element={
+                  <PageTransition>
+                    <Unsubscribe />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/admin/auth"
+                element={
+                  <PageTransition>
+                    <AdminAuth />
+                  </PageTransition>
+                }
+              />
               <Route
                 path="/admin"
                 element={
@@ -572,7 +855,14 @@ function AppRoutes() {
                   </RouteGuard>
                 }
               />
-              <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+              <Route
+                path="*"
+                element={
+                  <PageTransition>
+                    <NotFound />
+                  </PageTransition>
+                }
+              />
             </Routes>
           </AnimatePresence>
         </Suspense>
