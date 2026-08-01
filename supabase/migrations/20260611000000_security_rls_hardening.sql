@@ -10,25 +10,40 @@
 -- =============================================================================
 
 -- store_settings
-DROP POLICY IF EXISTS "Admins full access" ON public.store_settings;
-CREATE POLICY "Admins full access" ON public.store_settings
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+DO $$
+BEGIN
+  IF to_regclass('public.store_settings') IS NOT NULL THEN
+    DROP POLICY IF EXISTS "Admins full access" ON public.store_settings;
+    CREATE POLICY "Admins full access" ON public.store_settings
+      FOR ALL TO authenticated
+      USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+      WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+  END IF;
+END $$;
 
--- shipping_zones
-DROP POLICY IF EXISTS "Admins full access" ON public.shipping_zones;
-CREATE POLICY "Admins full access" ON public.shipping_zones
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+-- shipping_zones (may not exist in every environment)
+DO $$
+BEGIN
+  IF to_regclass('public.shipping_zones') IS NOT NULL THEN
+    DROP POLICY IF EXISTS "Admins full access" ON public.shipping_zones;
+    CREATE POLICY "Admins full access" ON public.shipping_zones
+      FOR ALL TO authenticated
+      USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+      WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+  END IF;
+END $$;
 
--- payment_methods
-DROP POLICY IF EXISTS "Admins full access" ON public.payment_methods;
-CREATE POLICY "Admins full access" ON public.payment_methods
-  FOR ALL TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+-- payment_methods (may not exist in every environment)
+DO $$
+BEGIN
+  IF to_regclass('public.payment_methods') IS NOT NULL THEN
+    DROP POLICY IF EXISTS "Admins full access" ON public.payment_methods;
+    CREATE POLICY "Admins full access" ON public.payment_methods
+      FOR ALL TO authenticated
+      USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+      WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
+  END IF;
+END $$;
 
 -- =============================================================================
 -- S04: Fix is_employee() function to check user_roles.active = true

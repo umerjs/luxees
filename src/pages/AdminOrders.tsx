@@ -280,12 +280,6 @@ const AdminOrders = () => {
     trackingNumber?: string,
   ) => {
     try {
-      // Validate tracking number for shipped status
-      if (newStatus === "shipped" && !trackingNumber) {
-        toast.error("Tracking number is required for shipped orders");
-        return;
-      }
-
       const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
         status: newStatus,
       };

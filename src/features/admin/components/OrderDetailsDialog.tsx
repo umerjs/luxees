@@ -144,14 +144,6 @@ export const OrderDetailsDialog = ({
   const handleUpdateOrderStatus = async () => {
     if (!orderId || !newStatus || !orderDetails) return;
 
-    // Validate tracking info for shipped status
-    if (newStatus === "shipped" && !trackingNumber) {
-      toast.error("Tracking number required", {
-        description: "Please enter a tracking number for shipped orders.",
-      });
-      return;
-    }
-
     setIsSending(true);
 
     try {
