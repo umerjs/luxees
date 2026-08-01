@@ -1,4 +1,9 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { logger } from "@/shared/lib/logger";
@@ -6,15 +11,29 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Badge } from "@/shared/ui/badge";
 import { Separator } from "@/shared/ui/separator";
 import { format } from "date-fns";
-import { Package, MapPin, CreditCard, Send, Truck, CheckCircle } from "lucide-react";
+import {
+  Package,
+  MapPin,
+  CreditCard,
+  Send,
+  Truck,
+  CheckCircle,
+} from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { formatCurrency } from "@/shared/lib/utils";
+import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
 
 interface OrderDetailsDialogProps {
   orderId: string | null;
@@ -22,7 +41,11 @@ interface OrderDetailsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetailsDialogProps) => {
+export const OrderDetailsDialog = ({
+  orderId,
+  open,
+  onOpenChange,
+}: OrderDetailsDialogProps) => {
   const queryClient = useQueryClient();
   const [newStatus, setNewStatus] = useState<string>("");
   const [trackingNumber, setTrackingNumber] = useState("");
@@ -112,7 +135,7 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
       return {
         order: typedOrder,
         profile: profile as ProfileRow,
-        items: items as OrderItemRow[]
+        items: items as OrderItemRow[],
       };
     },
     enabled: !!orderId && open,
@@ -157,62 +180,29 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
       if (updateError) throw updateError;
 
       // Send email notification
-      const emailType = newStatus === "shipped" ? "shipped" : newStatus === "delivered" ? "delivered" : null;
+      const emailType =
+        newStatus === "shipped"
+          ? "shipped"
+          : newStatus === "delivered"
+            ? "delivered"
+            : null;
 
       if (emailType) {
-        // Check user notification preferences
-        const { data: prefs } = await supabase
-          .from('notification_preferences')
-          .select('order_shipped, order_delivered')
-          .eq('user_id', orderDetails.order.user_id)
-          .maybeSingle();
-
-        // Check if user wants this type of notification
-        const shouldSendEmail = prefs && (
-          (emailType === "shipped" && prefs.order_shipped) ||
-          (emailType === "delivered" && prefs.order_delivered)
+        const emailResult = await sendOrderStatusEmail(
+          orderId,
+          emailType,
+          trackingNumber,
+          trackingUrl || undefined,
         );
 
-        if (!shouldSendEmail) {
+        if (emailResult.error) {
+          logger.error("Email send error", emailResult.error);
+          toast.error("Status updated — email failed", {
+            description: `Order status updated to ${newStatus}, but email notification failed: ${emailResult.error}`,
+          });
+        } else if (emailResult.skipped) {
           toast("Status updated", {
             description: `Order status updated to ${newStatus}. Customer has disabled email notifications for this update.`,
-          });
-
-          // Reset form and refresh data
-          setNewStatus("");
-          setTrackingNumber("");
-          setTrackingUrl("");
-          queryClient.invalidateQueries({ queryKey: ["order-details", orderId] });
-          queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
-          return;
-        }
-
-        const emailPayload: {
-          type: string;
-          order_id: string;
-          tracking_number?: string;
-          tracking_url?: string;
-        } = {
-          type: emailType,
-          order_id: orderId,
-        };
-
-        if (emailType === "shipped") {
-          emailPayload.tracking_number = trackingNumber;
-          if (trackingUrl) {
-            emailPayload.tracking_url = trackingUrl;
-          }
-        }
-
-        const { error: emailError } = await supabase.functions.invoke("send-order-confirmation", {
-          body: emailPayload,
-        });
-
-        if (emailError) {
-          logger.error("Email send error", emailError);
-          const errorDetail = emailError.message || emailError.context?.message || "Unknown error";
-          toast.error("Status updated — email failed", {
-            description: `Order status updated to ${newStatus}, but email notification failed: ${errorDetail}`,
           });
         } else {
           toast("Success", {
@@ -233,11 +223,13 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
       // Refresh data
       queryClient.invalidateQueries({ queryKey: ["order-details", orderId] });
       queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
-
     } catch (error) {
       logger.error("Update error", error);
       toast.error("Error", {
-        description: error instanceof Error ? error.message : "Failed to update order status.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to update order status.",
       });
     } finally {
       setIsSending(false);
@@ -266,42 +258,74 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                   <Package className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Order Reference</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    Order Reference
+                  </p>
                   <p className="text-xl font-display font-black text-foreground leading-tight">
                     {orderDetails.order.order_number}
                   </p>
                   <p className="text-xs font-medium text-muted-foreground mt-0.5">
-                    Placed on {format(new Date(orderDetails.order.created_at), "PPP 'at' p")}
+                    Placed on{" "}
+                    {format(
+                      new Date(orderDetails.order.created_at),
+                      "PPP 'at' p",
+                    )}
                   </p>
                 </div>
               </div>
-              <StatusBadge status={orderDetails.order.status} className="scale-110" />
+              <StatusBadge
+                status={orderDetails.order.status}
+                className="scale-110"
+              />
             </div>
 
             {/* Order Items */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 px-1">
                 <Package className="h-5 w-5 text-amber-500" />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Order Inventory</h3>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  Order Inventory
+                </h3>
               </div>
               <div className="grid gap-3">
                 {orderDetails.items.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center p-4 bg-background border border-border dark:border-border rounded-2xl group hover:border-amber-500/30 transition-all">
+                  <div
+                    key={item.id}
+                    className="flex justify-between items-center p-4 bg-background border border-border dark:border-border rounded-2xl group hover:border-amber-500/30 transition-all"
+                  >
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 rounded-xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground font-bold text-xs">
                         {item.quantity}x
                       </div>
                       <div>
-                        <p className="font-bold text-foreground dark:text-muted-foreground">{item.product_name}</p>
+                        <p className="font-bold text-foreground dark:text-muted-foreground">
+                          {item.product_name}
+                        </p>
                         {(item.color || item.size) && (
                           <div className="flex gap-2 mt-0.5">
-                            {item.color && <Badge variant="outline" className="text-[9px] uppercase font-bold py-0">{item.color}</Badge>}
-                            {item.size && <Badge variant="outline" className="text-[9px] uppercase font-bold py-0">{item.size}</Badge>}
+                            {item.color && (
+                              <Badge
+                                variant="outline"
+                                className="text-[9px] uppercase font-bold py-0"
+                              >
+                                {item.color}
+                              </Badge>
+                            )}
+                            {item.size && (
+                              <Badge
+                                variant="outline"
+                                className="text-[9px] uppercase font-bold py-0"
+                              >
+                                {item.size}
+                              </Badge>
+                            )}
                           </div>
                         )}
                       </div>
                     </div>
-                    <p className="font-display font-bold text-foreground">{formatCurrency(Number(item.price || 0))}</p>
+                    <p className="font-display font-bold text-foreground">
+                      {formatCurrency(Number(item.price || 0))}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -312,19 +336,29 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
               <div className="space-y-4">
                 <div className="flex items-center gap-2 px-1">
                   <MapPin className="h-5 w-5 text-rose-500" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Shipping Logistics</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                    Shipping Logistics
+                  </h3>
                 </div>
                 <div className="p-6 bg-muted/50 dark:bg-card/30 border border-border dark:border-border rounded-3xl space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-card shadow-sm border border-border dark:border-border flex items-center justify-center font-bold text-xs text-amber-600">
                       {orderDetails.profile?.full_name?.[0] || "C"}
                     </div>
-                    <p className="font-bold text-foreground">{orderDetails.profile?.full_name || "Guest Customer"}</p>
+                    <p className="font-bold text-foreground">
+                      {orderDetails.profile?.full_name || "Guest Customer"}
+                    </p>
                   </div>
                   <div className="space-y-1 pl-11 text-sm text-muted-foreground dark:text-muted-foreground font-medium">
                     <p>{orderDetails.order.shipping_address_line1}</p>
-                    {orderDetails.order.shipping_address_line2 && <p>{orderDetails.order.shipping_address_line2}</p>}
-                    <p>{orderDetails.order.shipping_city}, {orderDetails.order.shipping_state} {orderDetails.order.shipping_postal_code}</p>
+                    {orderDetails.order.shipping_address_line2 && (
+                      <p>{orderDetails.order.shipping_address_line2}</p>
+                    )}
+                    <p>
+                      {orderDetails.order.shipping_city},{" "}
+                      {orderDetails.order.shipping_state}{" "}
+                      {orderDetails.order.shipping_postal_code}
+                    </p>
                     <p className="flex items-center gap-1.5 mt-2 text-amber-600 dark:text-amber-400 font-bold uppercase text-[10px] tracking-widest">
                       <Truck className="h-3 w-3" />
                       {orderDetails.order.shipping_country}
@@ -337,32 +371,57 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
               <div className="space-y-4">
                 <div className="flex items-center gap-2 px-1">
                   <CreditCard className="h-5 w-5 text-emerald-500" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Financial Statement</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                    Financial Statement
+                  </h3>
                 </div>
                 <div className="p-6 bg-primary text-primary-foreground dark:bg-card text-white rounded-3xl shadow-xl shadow-sm dark:shadow-none space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Subtotal</span>
-                      <span>{formatCurrency(Number(orderDetails.order.subtotal || 0))}</span>
+                      <span>
+                        {formatCurrency(
+                          Number(orderDetails.order.subtotal || 0),
+                        )}
+                      </span>
                     </div>
                     <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Shipping Fee</span>
-                      <span>{formatCurrency(Number(orderDetails.order.shipping_cost || 0))}</span>
+                      <span>
+                        {formatCurrency(
+                          Number(orderDetails.order.shipping_cost || 0),
+                        )}
+                      </span>
                     </div>
                     <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Service Tax</span>
-                      <span>{formatCurrency(Number(orderDetails.order.tax_amount || 0))}</span>
+                      <span>
+                        {formatCurrency(
+                          Number(orderDetails.order.tax_amount || 0),
+                        )}
+                      </span>
                     </div>
                     {(orderDetails.order.discount_amount || 0) > 0 && (
                       <div className="flex justify-between text-xs font-bold text-emerald-400 uppercase tracking-widest">
                         <span>Rebate / Discount</span>
-                        <span>-{formatCurrency(Number(orderDetails.order.discount_amount || 0))}</span>
+                        <span>
+                          -
+                          {formatCurrency(
+                            Number(orderDetails.order.discount_amount || 0),
+                          )}
+                        </span>
                       </div>
                     )}
                   </div>
                   <div className="pt-4 border-t border-white/10 flex justify-between items-end">
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Total Payable</span>
-                    <span className="text-3xl font-display font-black leading-none">{formatCurrency(Number(orderDetails.order.total_amount || 0))}</span>
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
+                      Total Payable
+                    </span>
+                    <span className="text-3xl font-display font-black leading-none">
+                      {formatCurrency(
+                        Number(orderDetails.order.total_amount || 0),
+                      )}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -372,14 +431,17 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
             <div className="grid md:grid-cols-2 gap-8">
               {orderDetails.order.tracking_number && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">Tracking Information</h3>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">
+                    Tracking Information
+                  </h3>
                   <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl">
                     <p className="text-sm font-mono font-bold text-amber-700 dark:text-amber-300">
                       {orderDetails.order.tracking_number}
                     </p>
                     {orderDetails.order.shipped_at && (
                       <p className="text-[10px] font-bold text-amber-500/70 mt-1 uppercase tracking-wider">
-                        Dispatched: {format(new Date(orderDetails.order.shipped_at), "PPP")}
+                        Dispatched:{" "}
+                        {format(new Date(orderDetails.order.shipped_at), "PPP")}
                       </p>
                     )}
                   </div>
@@ -388,7 +450,9 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
 
               {orderDetails.order.notes && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">Internal Review</h3>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">
+                    Internal Review
+                  </h3>
                   <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl italic text-sm text-amber-700 dark:text-amber-300">
                     &ldquo;{orderDetails.order.notes}&rdquo;
                   </div>
@@ -405,46 +469,77 @@ export const OrderDetailsDialog = ({ orderId, open, onOpenChange }: OrderDetails
                   <Send className="h-6 w-6 text-amber-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-display font-bold text-white leading-tight">State Management</h3>
-                  <p className="text-xs font-bold text-amber-400 uppercase tracking-widest mt-0.5">Control order lifecycle</p>
+                  <h3 className="text-lg font-display font-bold text-white leading-tight">
+                    State Management
+                  </h3>
+                  <p className="text-xs font-bold text-amber-400 uppercase tracking-widest mt-0.5">
+                    Control order lifecycle
+                  </p>
                 </div>
               </div>
 
               <div className="grid gap-6 relative z-10">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="status-select" className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">Lifecycle Stage</Label>
+                    <Label
+                      htmlFor="status-select"
+                      className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1"
+                    >
+                      Lifecycle Stage
+                    </Label>
                     <Select value={newStatus} onValueChange={setNewStatus}>
-                      <SelectTrigger id="status-select" className="h-12 rounded-xl bg-white/5 border-white/10 text-white">
+                      <SelectTrigger
+                        id="status-select"
+                        className="h-12 rounded-xl bg-white/5 border-white/10 text-white"
+                      >
                         <SelectValue placeholder="Transition to..." />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl border-border bg-primary text-primary-foreground text-white">
-                        <SelectItem value="processing" className="py-2 hover:bg-white/5">
+                        <SelectItem
+                          value="processing"
+                          className="py-2 hover:bg-white/5"
+                        >
                           <div className="flex items-center gap-2">
                             <Package className="h-4 w-4 text-amber-400" />
                             Processing Stage
                           </div>
                         </SelectItem>
-                        <SelectItem value="shipped" className="py-2 hover:bg-white/5">
+                        <SelectItem
+                          value="shipped"
+                          className="py-2 hover:bg-white/5"
+                        >
                           <div className="flex items-center gap-2">
                             <Truck className="h-4 w-4 text-amber-400" />
                             Out for Delivery (Notify)
                           </div>
                         </SelectItem>
-                        <SelectItem value="delivered" className="py-2 hover:bg-white/5">
+                        <SelectItem
+                          value="delivered"
+                          className="py-2 hover:bg-white/5"
+                        >
                           <div className="flex items-center gap-2">
                             <CheckCircle className="h-4 w-4 text-emerald-400" />
                             Secure Arrival (Notify)
                           </div>
                         </SelectItem>
-                        <SelectItem value="cancelled" className="py-2 hover:bg-rose-500/20 text-rose-400">Abort / Cancelled</SelectItem>
+                        <SelectItem
+                          value="cancelled"
+                          className="py-2 hover:bg-rose-500/20 text-rose-400"
+                        >
+                          Abort / Cancelled
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   {newStatus === "shipped" && (
                     <div className="space-y-2 animate-in slide-in-from-right-4 duration-300">
-                      <Label htmlFor="tracking-number" className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">Tracking Code *</Label>
+                      <Label
+                        htmlFor="tracking-number"
+                        className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1"
+                      >
+                        Tracking Code *
+                      </Label>
                       <Input
                         id="tracking-number"
                         placeholder="LUX-TR-XXXXXX"

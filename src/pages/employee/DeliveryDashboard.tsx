@@ -20,6 +20,7 @@ import { SearchInput } from "@/shared/ui/SearchInput";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
 
 interface Delivery {
   id: string;
@@ -75,16 +76,23 @@ const DeliveryCard = ({
           <div className="flex justify-between items-start mb-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-lg truncate">{delivery.order_number}</h3>
+                <h3 className="font-bold text-lg truncate">
+                  {delivery.order_number}
+                </h3>
                 <Badge
-                  variant={delivery.status === "out_for_delivery" ? "default" : "secondary"}
+                  variant={
+                    delivery.status === "out_for_delivery"
+                      ? "default"
+                      : "secondary"
+                  }
                   className="capitalize text-xs"
                 >
                   {STATUS_LABELS[delivery.status] ?? delivery.status}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
-                {delivery.customer} · {format(new Date(delivery.created_at), "MMM dd, h:mm a")}
+                {delivery.customer} ·{" "}
+                {format(new Date(delivery.created_at), "MMM dd, h:mm a")}
               </p>
             </div>
             <Button
@@ -100,21 +108,30 @@ const DeliveryCard = ({
           <div className="space-y-2 mb-4">
             <div className="flex items-start gap-3">
               <MapPin className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
-              <p className="text-sm font-medium text-foreground">{delivery.address}</p>
+              <p className="text-sm font-medium text-foreground">
+                {delivery.address}
+              </p>
             </div>
             <div className="flex items-center gap-3">
               <Package className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">{delivery.packages} Package(s)</p>
+              <p className="text-sm text-muted-foreground">
+                {delivery.packages} Package(s)
+              </p>
             </div>
             {delivery.instructions && (
               <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg text-sm text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                <span className="font-semibold">Note:</span> {delivery.instructions}
+                <span className="font-semibold">Note:</span>{" "}
+                {delivery.instructions}
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border">
-            <Button variant="outline" className="w-full" onClick={() => onCall(delivery.phone)}>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => onCall(delivery.phone)}
+            >
               <Phone className="h-4 w-4 mr-2" />
               Call
             </Button>
@@ -181,7 +198,7 @@ const DeliveryDashboard = () => {
         .from("orders")
         .select(
           `id, order_number, status, shipping_address_line1, shipping_city, shipping_state, notes, created_at,
-          profiles:user_id (full_name, phone)`
+          profiles:user_id (full_name, phone)`,
         )
         .in("id", orderIds)
         .order("created_at", { ascending: false })
@@ -204,13 +221,19 @@ const DeliveryDashboard = () => {
         created_at: string;
         profiles: { full_name: string | null; phone: string | null } | null;
       };
-      const transformed: Delivery[] = ((data ?? []) as unknown as DeliveryOrderRow[]).map((order) => {
+      const transformed: Delivery[] = (
+        (data ?? []) as unknown as DeliveryOrderRow[]
+      ).map((order) => {
         const assignment = assignmentMap.get(order.id);
         return {
           id: order.id,
           order_number: order.order_number,
           customer: order.profiles?.full_name ?? "Customer",
-          address: [order.shipping_address_line1, order.shipping_city, order.shipping_state]
+          address: [
+            order.shipping_address_line1,
+            order.shipping_city,
+            order.shipping_state,
+          ]
             .filter(Boolean)
             .join(", "),
           city: order.shipping_city ?? "",
@@ -239,11 +262,15 @@ const DeliveryDashboard = () => {
   useEffect(() => {
     const channel = supabase
       .channel("delivery-assignments-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "delivery_assignments" }, () =>
-        fetchDeliveries()
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "delivery_assignments" },
+        () => fetchDeliveries(),
       )
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () =>
-        fetchDeliveries()
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "orders" },
+        () => fetchDeliveries(),
       )
       .subscribe();
 
@@ -252,52 +279,85 @@ const DeliveryDashboard = () => {
     };
   }, [fetchDeliveries]);
 
-  const handleStatusUpdate = useCallback(async (orderId: string, newStatus: string) => {
-    if (!user?.id) return;
-    try {
-      setUpdatingId(orderId);
-      const updateData: Database["public"]["Tables"]["orders"]["Update"] = { status: newStatus };
-      if (newStatus === "delivered") updateData.delivered_at = new Date().toISOString();
+  const handleStatusUpdate = useCallback(
+    async (orderId: string, newStatus: string) => {
+      if (!user?.id) return;
+      try {
+        setUpdatingId(orderId);
+        const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
+          status: newStatus,
+        };
+        if (newStatus === "delivered")
+          updateData.delivered_at = new Date().toISOString();
 
-      const { error } = await supabase.from("orders").update(updateData).eq("id", orderId);
-      if (error) throw error;
+        const { error } = await supabase
+          .from("orders")
+          .update(updateData)
+          .eq("id", orderId);
+        if (error) throw error;
 
-      const assignmentStatus =
-        newStatus === "delivered"
-          ? "delivered"
-          : newStatus === "out_for_delivery"
-            ? "in_transit"
-            : "assigned";
+        const assignmentStatus =
+          newStatus === "delivered"
+            ? "delivered"
+            : newStatus === "out_for_delivery"
+              ? "in_transit"
+              : "assigned";
 
-      await supabase
-        .from("delivery_assignments")
-        .update({
-          status: assignmentStatus,
-          ...(newStatus === "delivered" ? { delivered_at: new Date().toISOString() } : {}),
-          ...(newStatus === "out_for_delivery" ? { picked_up_at: new Date().toISOString() } : {}),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("order_id", orderId)
-        .eq("delivery_user_id", user.id);
+        await supabase
+          .from("delivery_assignments")
+          .update({
+            status: assignmentStatus,
+            ...(newStatus === "delivered"
+              ? { delivered_at: new Date().toISOString() }
+              : {}),
+            ...(newStatus === "out_for_delivery"
+              ? { picked_up_at: new Date().toISOString() }
+              : {}),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("order_id", orderId)
+          .eq("delivery_user_id", user.id);
 
-      toast.success(`Order marked as ${STATUS_LABELS[newStatus] ?? newStatus}`);
-      setDeliveries((prev) =>
-        prev.map((d) =>
-          d.id === orderId ? { ...d, status: newStatus, assignment_status: assignmentStatus } : d
-        )
-      );
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      toast.error("Failed to update: " + message);
-    } finally {
-      setUpdatingId(null);
-    }
-  }, [user?.id]);
+        toast.success(
+          `Order marked as ${STATUS_LABELS[newStatus] ?? newStatus}`,
+        );
+        setDeliveries((prev) =>
+          prev.map((d) =>
+            d.id === orderId
+              ? { ...d, status: newStatus, assignment_status: assignmentStatus }
+              : d,
+          ),
+        );
+
+        if (newStatus === "delivered") {
+          const emailResult = await sendOrderStatusEmail(orderId, newStatus);
+          if (emailResult.error) {
+            toast.error(
+              `Status updated, but email failed: ${emailResult.error}`,
+            );
+          } else if (emailResult.skipped) {
+            toast.info("Delivery confirmed", {
+              description:
+                "Customer has disabled email notifications for this update.",
+            });
+          } else {
+            toast.success("Delivery confirmed and customer notified via email");
+          }
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Unknown error";
+        toast.error("Failed to update: " + message);
+      } finally {
+        setUpdatingId(null);
+      }
+    },
+    [user?.id],
+  );
 
   const openMap = useCallback((address: string) => {
     window.open(
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
-      "_blank"
+      "_blank",
     );
   }, []);
 
@@ -322,7 +382,9 @@ const DeliveryDashboard = () => {
   });
 
   const activeCount = deliveries.filter((d) => d.status !== "delivered").length;
-  const completedCount = deliveries.filter((d) => d.status === "delivered").length;
+  const completedCount = deliveries.filter(
+    (d) => d.status === "delivered",
+  ).length;
 
   if (loading) {
     return (
@@ -361,10 +423,17 @@ const DeliveryDashboard = () => {
         onClear={() => setSearchQuery("")}
       />
 
-      <Tabs defaultValue="active" value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs
+        defaultValue="active"
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="w-full"
+      >
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="active">Active ({activeCount})</TabsTrigger>
-          <TabsTrigger value="completed">Completed ({completedCount})</TabsTrigger>
+          <TabsTrigger value="completed">
+            Completed ({completedCount})
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="active" className="space-y-4 mt-4">
@@ -383,7 +452,9 @@ const DeliveryDashboard = () => {
             <div className="text-center py-16 text-muted-foreground">
               <CheckCircle className="h-12 w-12 mx-auto mb-3 text-emerald-500" />
               <p className="font-medium">No assigned deliveries!</p>
-              <p className="text-sm mt-1">Orders will appear here when assigned to you.</p>
+              <p className="text-sm mt-1">
+                Orders will appear here when assigned to you.
+              </p>
             </div>
           )}
         </TabsContent>

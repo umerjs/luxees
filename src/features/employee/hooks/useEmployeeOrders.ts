@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/app/providers/AuthContext";
+import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
 import type { Database } from "@/shared/lib/supabase/types";
 
 interface Order {
@@ -108,10 +109,22 @@ export const useEmployeeOrders = () => {
         await supabase.rpc("cancel_order_stock", { p_order_id: orderId });
       }
 
-      return { orderId, newStatus };
+      const emailResult = await sendOrderStatusEmail(orderId, newStatus);
+
+      return { orderId, newStatus, emailResult };
     },
-    onSuccess: ({ orderId, newStatus }) => {
+    onSuccess: ({ orderId, newStatus, emailResult }) => {
       toast.success(`Order updated to ${newStatus}`);
+      if (emailResult.error) {
+        toast.error(`Status updated, but email failed: ${emailResult.error}`);
+      } else if (emailResult.sent && emailResult.skipped) {
+        toast.info("Email skipped", {
+          description:
+            "Customer has disabled email notifications for this update.",
+        });
+      } else if (emailResult.sent) {
+        toast.success("Email notification sent");
+      }
       queryClient.invalidateQueries({ queryKey: ["employee", "orders"] });
       queryClient.invalidateQueries({ queryKey: ["employee", "dashboard"] });
       if (selectedOrder?.id === orderId) {

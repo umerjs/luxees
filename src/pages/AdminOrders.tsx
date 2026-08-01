@@ -49,6 +49,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/shared/ui/badge";
 import { DeliveryAssignmentDialog } from "@/features/admin/components/DeliveryAssignmentDialog";
 import { LuxurySelect } from "@/shared/ui/LuxurySelect";
+import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
+import type { Database } from "@/shared/lib/supabase/types";
 
 const AdminOrders = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -217,9 +219,17 @@ const AdminOrders = () => {
         return;
       }
 
+      const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
+        status: newStatus,
+      };
+      if (newStatus === "shipped")
+        updateData.shipped_at = new Date().toISOString();
+      if (newStatus === "delivered")
+        updateData.delivered_at = new Date().toISOString();
+
       const { error } = await supabase
         .from("orders")
-        .update({ status: newStatus })
+        .update(updateData)
         .in("id", selectedOrders);
 
       if (error) throw error;
@@ -238,6 +248,26 @@ const AdminOrders = () => {
       toast.success(`Updated ${selectedOrders.length} orders to ${newStatus}`);
       setSelectedOrders([]);
       refetch();
+
+      // Trigger email notifications for shipped/delivered transitions
+      if (newStatus === "shipped" || newStatus === "delivered") {
+        const results = await Promise.allSettled(
+          selectedOrders.map((orderId: string) =>
+            sendOrderStatusEmail(orderId, newStatus),
+          ),
+        );
+        const failures = results.filter(
+          (result) =>
+            result.status === "rejected" ||
+            (result.status === "fulfilled" && !!result.value.error),
+        ).length;
+        if (failures > 0) {
+          logger.error("Bulk email failures", { count: failures });
+          toast.error(
+            `Updated ${selectedOrders.length} orders, but ${failures} email(s) failed`,
+          );
+        }
+      }
     } catch (error) {
       logger.error("Error updating orders", error);
       toast.error("Failed to update orders");
@@ -256,9 +286,17 @@ const AdminOrders = () => {
         return;
       }
 
+      const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
+        status: newStatus,
+      };
+      if (newStatus === "shipped")
+        updateData.shipped_at = new Date().toISOString();
+      if (newStatus === "delivered")
+        updateData.delivered_at = new Date().toISOString();
+
       const { error } = await supabase
         .from("orders")
-        .update({ status: newStatus })
+        .update(updateData)
         .eq("id", orderId);
 
       if (error) throw error;
@@ -282,26 +320,21 @@ const AdminOrders = () => {
       toast.success(`Order updated to ${newStatus}`);
 
       // Trigger email notification
-      const body: Record<string, unknown> = {
-        type: newStatus,
-        order_id: orderId,
-      };
-
-      if (newStatus === "shipped" && trackingNumber) {
-        body.tracking_number = trackingNumber;
-      }
-
-      const { error: emailError } = await supabase.functions.invoke(
-        "send-order-confirmation",
-        {
-          body,
-        },
+      const emailResult = await sendOrderStatusEmail(
+        orderId,
+        newStatus,
+        trackingNumber,
       );
 
-      if (emailError) {
-        logger.error("Email send error", emailError);
-        toast.error(`Status updated, but email failed: ${emailError.message}`);
-      } else {
+      if (emailResult.error) {
+        logger.error("Email send error", emailResult.error);
+        toast.error(`Status updated, but email failed: ${emailResult.error}`);
+      } else if (emailResult.sent && emailResult.skipped) {
+        toast.success("Status updated", {
+          description:
+            "Customer has disabled email notifications for this update.",
+        });
+      } else if (emailResult.sent) {
         toast.success("Email notification sent");
       }
 
