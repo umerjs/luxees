@@ -118,7 +118,7 @@ export function AdminCommandPalette() {
   }) => (
     <div
       className={cn(
-        "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300",
+        "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300",
         bgClass,
         colorClass
       )}
@@ -152,7 +152,7 @@ export function AdminCommandPalette() {
       <CommandDialog open={open} onOpenChange={setOpen}>
         {/* Input Area with subtle backdrop */}
         <div className="flex items-center border-b border-zinc-100/50 dark:border-zinc-800/40 px-5 py-4 bg-white/50 dark:bg-zinc-950/50 backdrop-blur-sm">
-          <Search className="h-5 w-5 text-zinc-400 mr-3 flex-shrink-0 transition-colors duration-300" />
+          <Search className="h-5 w-5 text-zinc-400 mr-3 shrink-0 transition-colors duration-300" />
           <CommandInput
             placeholder="Search products, orders, customers, or commands..."
             value={search}
@@ -332,7 +332,7 @@ export function AdminCommandPalette() {
                 )}
               >
                 <div className={cn(
-                  "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300",
+                  "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300",
                   item.color === "zinc" && "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
                   item.color === "amber" && "bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400",
                   item.color === "blue" && "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400",

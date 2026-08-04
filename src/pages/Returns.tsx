@@ -258,7 +258,7 @@ const Returns = () => {
 
       {/* Hero Section */}
       <section className="relative py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-background to-accent/5" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -274,7 +274,7 @@ const Returns = () => {
               <RotateCcw className="w-4 h-4" />
               Hassle-Free Returns
             </motion.div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-foreground via-foreground to-foreground/70 bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-linear-to-r from-foreground via-foreground to-foreground/70 bg-clip-text text-transparent">
               Easy Returns & Exchanges
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
@@ -298,7 +298,7 @@ const Returns = () => {
                   <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
+              <DialogContent className="sm:max-w-138 max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-2xl">
                     {formStep === 1 ? "Find Your Order" : "Select Return Items"}
@@ -373,7 +373,7 @@ const Returns = () => {
                       onSubmit={handleSubmitReturn}
                       className="space-y-6 mt-4"
                     >
-                      <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                      <div className="space-y-4 max-h-75 overflow-y-auto pr-2 custom-scrollbar">
                         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                           Eligible Items
                         </p>
@@ -572,11 +572,11 @@ const Returns = () => {
                 className="relative"
               >
                 {idx < steps.length - 1 && (
-                  <div className="hidden lg:block absolute top-16 left-[60%] w-full h-[2px] bg-gradient-to-r from-border to-transparent" />
+                  <div className="hidden lg:block absolute top-16 left-[60%] w-full 0.5bg-linear-to-r from-border to-transparent" />
                 )}
                 <Card className="p-6 h-full border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300 group">
                   <div
-                    className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}
+                    className={`w-14 h-14 rounded-2xl bg-linear-to-br ${step.color} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}
                   >
                     <step.icon className={`w-7 h-7 ${step.iconColor}`} />
                   </div>
@@ -784,7 +784,7 @@ const Returns = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10">
+      <section className="py-16 bg-linear-to-r from-primary/10 via-accent/10 to-primary/10">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

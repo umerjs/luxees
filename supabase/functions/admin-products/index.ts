@@ -1,7 +1,6 @@
 import { serve } from "std/http/server.ts";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from "../_shared/cors.ts";
 import { withValidation } from "../_shared/withValidation.ts";
 import { createLogger } from "../_shared/logger.ts";
 
@@ -32,9 +31,10 @@ const ProductSchema = z.object({
   stock: z.number().int().nonnegative().default(0),
   image_url: z.string().optional().nullable(),
   sale_price: z.number().nonnegative().nullable().optional(),
+  sale_ends_at: z.string().nullable().optional(),
   is_featured: z.boolean().optional().default(false),
   is_new_arrival: z.boolean().optional().default(false),
-  stripe_enabled: z.boolean().optional().default(false),
+  stripe_enabled: z.boolean().optional().default(true),
 });
 
 const UpdateProductSchema = ProductSchema.partial();
@@ -46,6 +46,14 @@ const ProductImageSchema = z.object({
   sort_order: z.number().int().nonnegative().optional().default(0),
   position: z.number().int().nonnegative().optional().default(0),
   is_main: z.boolean().optional().default(false),
+});
+
+const ProductVariantSchema = z.object({
+  id: z.string().uuid().optional(),
+  size: z.string().nullable().optional(),
+  color: z.string().nullable().optional(),
+  stock: z.number().int().nonnegative().optional().default(0),
+  price_adjustment: z.number().optional().default(0),
 });
 
 class UnauthorizedError extends Error {}
@@ -188,12 +196,80 @@ async function destroyCloudinaryAssets(publicIds: string[]): Promise<void> {
   }
 }
 
+async function parseVariants(
+  variants: any,
+): Promise<Array<z.infer<typeof ProductVariantSchema>>> {
+  if (!variants || !Array.isArray(variants)) return [];
+  const parsed: Array<z.infer<typeof ProductVariantSchema>> = [];
+  for (const v of variants) {
+    const row = ProductVariantSchema.parse(v);
+    if (row.size?.trim() || row.color?.trim()) {
+      parsed.push(row);
+    }
+  }
+  return parsed;
+}
+
+async function syncVariants(
+  supabase: SupabaseClient,
+  productId: string,
+  variants: any,
+): Promise<void> {
+  const payload = await parseVariants(variants);
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("product_variants")
+    .select("id")
+    .eq("product_id", productId);
+  if (fetchError)
+    throw new Error(`Failed to fetch variants: ${fetchError.message}`);
+
+  const existingIds = new Set((existing || []).map((v: any) => v.id));
+  const keepIds = new Set(payload.filter((v) => v.id).map((v) => v.id));
+  const idsToDelete = [...existingIds].filter((id) => !keepIds.has(id));
+
+  if (idsToDelete.length > 0) {
+    const { error: delError } = await supabase
+      .from("product_variants")
+      .delete()
+      .in("id", idsToDelete);
+    if (delError)
+      throw new Error(`Failed to remove variants: ${delError.message}`);
+  }
+
+  for (const v of payload) {
+    const row = {
+      size: v.size?.trim() || null,
+      color: v.color?.trim() || null,
+      stock: v.stock ?? 0,
+      price_adjustment: v.price_adjustment ?? 0,
+    };
+    if (v.id) {
+      const { error } = await supabase
+        .from("product_variants")
+        .update(row)
+        .eq("id", v.id);
+      if (error) throw new Error(`Failed to update variant: ${error.message}`);
+    } else {
+      const { error } = await supabase
+        .from("product_variants")
+        .insert({ product_id: productId, ...row });
+      if (error) throw new Error(`Failed to insert variant: ${error.message}`);
+    }
+  }
+}
+
 async function handleCreateProduct(
   supabase: SupabaseClient,
   body: any,
   corsHeaders: any,
 ) {
   const data = ProductSchema.parse(body);
+  const variants = await parseVariants(body.variants);
+
+  if (variants.length > 0) {
+    data.stock = variants.reduce((sum, v) => sum + (v.stock ?? 0), 0);
+  }
 
   const { data: product, error } = await supabase
     .from("products")
@@ -236,6 +312,10 @@ async function handleCreateProduct(
     }
   }
 
+  if (variants.length > 0) {
+    await syncVariants(supabase, product.id, variants);
+  }
+
   return success(product, corsHeaders, 201);
 }
 
@@ -246,6 +326,14 @@ async function handleUpdateProduct(
   corsHeaders: any,
 ) {
   const updateData = UpdateProductSchema.parse(body);
+
+  if (body.variants !== undefined) {
+    const variants = await parseVariants(body.variants);
+    await syncVariants(supabase, productId, variants);
+    if (variants.length > 0) {
+      updateData.stock = variants.reduce((sum, v) => sum + (v.stock ?? 0), 0);
+    }
+  }
 
   const { data: product, error } = await supabase
     .from("products")
@@ -281,9 +369,8 @@ async function handleUpdateProduct(
     const newUrls = new Set(images.map((img) => img.image_url));
     const removedUrls = [...oldUrls].filter((url) => !newUrls.has(url));
     const removedImageObjs = removedUrls.map((url) => ({ image_url: url }));
-    const cloudinaryIds = extractCloudinaryPublicIdsFromImages(
-      removedImageObjs,
-    );
+    const cloudinaryIds =
+      extractCloudinaryPublicIdsFromImages(removedImageObjs);
     if (cloudinaryIds.length > 0) {
       await destroyCloudinaryAssets(cloudinaryIds);
     }
@@ -403,7 +490,7 @@ const handler = async (
         "Invalid product data",
         corsObj,
         400,
-        error.issues.map((i) => ({
+        error.issues.map((i:any) => ({
           path: i.path.join("."),
           message: i.message,
         })),

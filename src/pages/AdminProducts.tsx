@@ -558,7 +558,7 @@ const AdminProducts = () => {
             </Button>
             <Button
               onClick={handleAdd}
-              className="bg-gradient-to-r from-amber-500 to-orange-600"
+              className="bg-linear-to-r from-amber-500 to-orange-600"
             >
               <Plus className="mr-2 h-4 w-4" /> Add Product
             </Button>

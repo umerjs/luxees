@@ -57,6 +57,10 @@ const Checkout = () => {
     handleUseCurrentLocation,
   } = useCheckout();
 
+  const stripeDisabled = cartItems.some(
+    (item) => item.product?.stripe_enabled === false,
+  );
+
   const {
     register,
     formState: { errors, isSubmitted },
@@ -354,6 +358,7 @@ const Checkout = () => {
                       onStripeCheckout={handleStripeCheckout}
                       isCartEmpty={cartItems.length === 0}
                       hasShippingMethod={!!selectedShippingMethod}
+                      stripeDisabled={stripeDisabled}
                     />
                   </div>
                 </motion.div>

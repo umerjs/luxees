@@ -211,10 +211,10 @@ export default function AdminAuth() {
       >
         <div className="bg-primary text-primary-foreground/80 backdrop-blur-2xl rounded-[32px] p-10 border border-border shadow-2xl shadow-black/50 overflow-hidden group">
           {/* Top Accents */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-amber-500 to-transparent opacity-50" />
 
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-600 to-slate-800 rounded-3xl mb-6 shadow-xl shadow-amber-500/20 group-hover:scale-110 transition-transform duration-500">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-amber-600 to-slate-800 rounded-3xl mb-6 shadow-xl shadow-amber-500/20 group-hover:scale-110 transition-transform duration-500">
               <Shield className="h-10 w-10 text-white" />
             </div>
 
@@ -245,7 +245,7 @@ export default function AdminAuth() {
               animate={{ opacity: 1, scale: 1 }}
               className="mb-8 p-4 bg-red-950/30 border border-red-900/50 rounded-2xl flex items-center gap-4"
             >
-              <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
               <p className="text-xs font-bold text-red-200">
                 Security Lockout: Retry in {remainingSeconds}s
               </p>

@@ -33,6 +33,7 @@ import { pkPhoneSchema } from "@/shared/lib/validation/schemas";
 import { CheckoutProgress } from "@/features/checkout/components/CheckoutProgress";
 import { OrderSummary } from "@/features/checkout/components/OrderSummary";
 import { PaymentMethod } from "@/features/checkout/components/PaymentMethod";
+import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 const STANDARD_DELIVERY_FEE = 0;
 const EXPRESS_DELIVERY_FEE = 250;
@@ -124,9 +125,8 @@ function CheckoutContent() {
   }, [cartItems.length, navigate]);
 
   const subtotal = cartItems.reduce((sum, item) => {
-    const price = item.product?.price || 0;
-    const adjustment = item.variant?.price_adjustment || 0;
-    return sum + (price + adjustment) * item.quantity;
+    const price = getEffectiveUnitPrice(item.product, item.variant);
+    return sum + price * item.quantity;
   }, 0);
 
   const deliveryFee =
@@ -179,8 +179,7 @@ function CheckoutContent() {
         product_id: item.product_id,
         variant_id: item.variant_id,
         quantity: item.quantity,
-        price:
-          (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+        price: getEffectiveUnitPrice(item.product, item.variant),
       }));
 
       const { data, error } = await supabase.functions.invoke("checkout", {
@@ -522,9 +521,10 @@ function CheckoutContent() {
                     </div>
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {cartItems.map((item) => {
-                        const itemPrice =
-                          (item.product?.price || 0) +
-                          (item.variant?.price_adjustment || 0);
+                        const itemPrice = getEffectiveUnitPrice(
+                          item.product,
+                          item.variant,
+                        );
                         return (
                           <div
                             key={item.id}

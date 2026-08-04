@@ -249,7 +249,7 @@ export default function ForgotPassword() {
     <div className="min-h-screen flex flex-col bg-muted dark:bg-card">
       <Navigation />
 
-      <main className="flex-grow flex items-center justify-center p-4 relative overflow-hidden">
+      <main className="grow flex items-center justify-center p-4 relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-[120px]" />
@@ -272,7 +272,7 @@ export default function ForgotPassword() {
                   className="space-y-8"
                 >
                   <div className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-amber-500/20">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-amber-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-amber-500/20">
                       <KeyRound className="h-8 w-8 text-white" />
                     </div>
                     <h1 className="text-2xl font-display font-bold text-foreground">

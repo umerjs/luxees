@@ -24,6 +24,7 @@ interface SearchResultProduct {
   id: string;
   name: string;
   price: number;
+  sale_price?: number | null;
   image_url: string | null;
   category: string;
   stock: number;
@@ -143,9 +144,9 @@ const Search = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-100">
+    <div className="min-h-screen flex flex-col bg-linear-to-br from-amber-50 via-orange-50/50 to-amber-100">
       <Navigation />
-      <main className="flex-grow container mx-auto px-4 py-8">
+      <main className="grow container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h1 className="text-4xl md:text-5xl font-display font-bold text-muted-foreground mb-4 tracking-tight">
@@ -160,12 +161,14 @@ const Search = () => {
           <div className="max-w-2xl mx-auto mb-16 px-4">
             <form onSubmit={handleSearch} className="relative">
               <div className="flex gap-3">
-                <div className="flex-grow relative group">
+                <div className="grow relative group">
                   <Input
                     type="search"
                     placeholder="Enter keywords..."
                     value={searchQuery}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                      setSearchQuery(e.target.value)
+                    }
                     className="h-14 px-6 rounded-2xl border-white bg-white/60 backdrop-blur-xl shadow-sm focus:ring-amber-500/20 transition-all text-lg"
                   />
                   <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-3">
@@ -178,7 +181,7 @@ const Search = () => {
                 <Button
                   type="submit"
                   disabled={isSearching}
-                  className="h-14 px-8 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all text-base"
+                  className="h-14 px-8 rounded-2xl bg-linear-to-r from-amber-500 to-orange-500 text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all text-base"
                 >
                   {isSearching ? "Searching..." : "Search"}
                 </Button>
@@ -253,7 +256,10 @@ const Search = () => {
                   key={product.id}
                   id={product.id}
                   name={product.name}
-                  price={product.price}
+                  price={Number(product.sale_price ?? product.price)}
+                  originalPrice={
+                    product.sale_price ? Number(product.price) : undefined
+                  }
                   imageUrl={product.image_url}
                   category={product.category}
                   stock={product.stock}
@@ -286,7 +292,7 @@ const Search = () => {
               {[...Array(8)].map((_, i) => (
                 <div
                   key={i}
-                  className="h-[400px] bg-white/40 animate-pulse rounded-3xl"
+                  className="h-100 bg-white/40 animate-pulse rounded-3xl"
                 />
               ))}
             </div>

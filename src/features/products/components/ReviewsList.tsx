@@ -118,7 +118,7 @@ export const ReviewsList = ({
           {reviews.map((review) => (
             <div key={review.id} className="border-b pb-6 last:border-b-0">
               <div className="flex items-start gap-3">
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
                     <User className="h-5 w-5 text-muted-foreground" />
                   </div>

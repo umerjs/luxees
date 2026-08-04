@@ -56,8 +56,8 @@ const NotFound = () => {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="relative inline-block mb-8"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 rounded-full blur-3xl scale-150" />
-            <h1 className="relative text-[10rem] md:text-[12rem] font-black leading-none bg-gradient-to-br from-primary via-accent to-primary bg-clip-text text-transparent select-none">
+            <div className="absolute inset-0 bg-linear-to-r from-primary/20 via-accent/20 to-primary/20 rounded-full blur-3xl scale-150" />
+            <h1 className="relative text-[10rem] md:text-[12rem] font-black leading-none bg-linear-to-br from-primary via-accent to-primary bg-clip-text text-transparent select-none">
               404
             </h1>
           </motion.div>
@@ -145,7 +145,7 @@ const NotFound = () => {
                 >
                   <Link
                     to={link.to}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full bg-muted/50 hover:bg-gradient-to-r hover:from-primary/10 hover:to-accent/10 hover:text-foreground border border-border/30 hover:border-primary/30 transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full bg-muted/50 hover:bg-linear-to-r hover:from-primary/10 hover:to-accent/10 hover:text-foreground border border-border/30 hover:border-primary/30 transition-all"
                   >
                     {link.icon && (
                       <link.icon className="h-3.5 w-3.5 text-primary" />

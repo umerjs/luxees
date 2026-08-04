@@ -45,7 +45,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       glass:
         "bg-white/60 dark:bg-zinc-900/60 backdrop-blur-xl border-white/40 dark:border-zinc-700/40",
       premium:
-        "bg-gradient-to-br from-white to-zinc-50 dark:from-zinc-900 dark:to-zinc-950 border-zinc-200/50 dark:border-zinc-800/50",
+        "bg-linear-to-br from-white to-zinc-50 dark:from-zinc-900 dark:to-zinc-950 border-zinc-200/50 dark:border-zinc-800/50",
     };
 
     return (
@@ -63,7 +63,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
               transition={{ duration: 0.2 }}
               className={cn(
                 "absolute -inset-0.5 rounded-2xl blur-xl -z-10",
-                "bg-gradient-to-r",
+                "bg-linear-to-r",
                 glowClasses[glowColor],
               )}
             />

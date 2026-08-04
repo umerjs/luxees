@@ -6,6 +6,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
+import { Switch } from "@/shared/ui/switch";
+import { Badge } from "@/shared/ui/badge";
 import {
   Table,
   TableBody,
@@ -51,6 +53,7 @@ const AdminCategories = () => {
     name: "",
     slug: "",
     description: "",
+    active: true,
   });
 
   const { data: categories = [], isLoading } = useQuery({
@@ -72,6 +75,7 @@ const AdminCategories = () => {
         name: formData.name,
         slug: formData.slug,
         description: formData.description || null,
+        active: formData.active,
       };
       if (selectedCategory) {
         const { error } = await supabase
@@ -99,6 +103,7 @@ const AdminCategories = () => {
                     name: formData.name,
                     slug: formData.slug,
                     description: formData.description || null,
+                    active: formData.active,
                   }
                 : c,
             )
@@ -108,8 +113,8 @@ const AdminCategories = () => {
                 name: formData.name,
                 slug: formData.slug,
                 description: formData.description || null,
+                active: formData.active,
                 created_at: new Date().toISOString(),
-                active: true,
               } as Category,
               ...previous,
             ];
@@ -172,7 +177,7 @@ const AdminCategories = () => {
 
   const handleAdd = () => {
     setSelectedCategory(null);
-    setFormData({ name: "", slug: "", description: "" });
+    setFormData({ name: "", slug: "", description: "", active: true });
     setShowDialog(true);
   };
 
@@ -182,6 +187,7 @@ const AdminCategories = () => {
       name: category.name,
       slug: category.slug,
       description: category.description || "",
+      active: category.active ?? true,
     });
     setShowDialog(true);
   };
@@ -222,7 +228,7 @@ const AdminCategories = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
               Categories
             </h1>
             <p className="text-muted-foreground mt-2">
@@ -254,6 +260,7 @@ const AdminCategories = () => {
                   <TableHead>Name</TableHead>
                   <TableHead>Slug</TableHead>
                   <TableHead>Description</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -262,7 +269,7 @@ const AdminCategories = () => {
                 {filteredCategories.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={5}
+                      colSpan={6}
                       className="text-center py-8 text-muted-foreground"
                     >
                       No categories found
@@ -279,6 +286,15 @@ const AdminCategories = () => {
                       </TableCell>
                       <TableCell className="max-w-xs truncate">
                         {category.description || "-"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            category.active === false ? "secondary" : "default"
+                          }
+                        >
+                          {category.active === false ? "Inactive" : "Active"}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {new Date(category.created_at).toLocaleDateString()}
@@ -356,6 +372,17 @@ const AdminCategories = () => {
                 }
                 placeholder="Enter category description"
                 rows={3}
+              />
+            </div>
+
+            <div className="flex items-center justify-between space-y-2">
+              <Label htmlFor="active">Active</Label>
+              <Switch
+                id="active"
+                checked={formData.active}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, active: checked })
+                }
               />
             </div>
 

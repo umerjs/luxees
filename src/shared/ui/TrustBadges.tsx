@@ -18,7 +18,7 @@ export const TrustBadges = () => {
             key={badge.title}
             className="flex items-center gap-2.5 rounded-xl border border-border/40 bg-muted/30 px-3 py-2.5"
           >
-            <div className="flex-shrink-0 rounded-lg bg-primary/10 p-2">
+            <div className="shrink-0 rounded-lg bg-primary/10 p-2">
               <Icon className="h-4 w-4 text-primary" />
             </div>
             <div className="min-w-0">

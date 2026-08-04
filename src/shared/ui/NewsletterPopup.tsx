@@ -79,7 +79,7 @@ export const NewsletterPopup = () => {
             >
               {/* ── Left decorative panel (desktop only) ── */}
               <div
-                className="hidden sm:flex w-[42%] relative flex-col justify-between p-8 overflow-hidden flex-shrink-0"
+                className="hidden sm:flex w-[42%] relative flex-col justify-between p-8 overflow-hidden shrink-0"
                 style={{
                   background:
                     "linear-gradient(150deg, hsl(20 85% 48%) 0%, hsl(35 92% 55%) 55%, hsl(45 88% 60%) 100%)",
@@ -125,7 +125,7 @@ export const NewsletterPopup = () => {
                   <div className="space-y-2.5 text-left w-full mt-2">
                     {PERKS.map((perk) => (
                       <div key={perk} className="flex items-center gap-2.5">
-                        <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                           <CheckCircle2 className="w-3 h-3 text-white" />
                         </div>
                         <span className="text-white/85 text-xs">{perk}</span>

@@ -3,12 +3,15 @@ import { Bolt, Tag, ImageOff } from "lucide-react";
 import { PromoCodeInput } from "@/shared/ui/PromoCodeInput";
 import { formatCurrency } from "@/shared/lib/utils";
 import { getProductThumbnailUrl } from "@/shared/lib/storage";
+import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 interface CartItem {
     id: string;
     product?: {
         name: string;
         price: number;
+        sale_price?: number | null;
+        sale_ends_at?: string | null;
         image_url?: string | null;
     };
     variant?: {
@@ -67,7 +70,7 @@ export const OrderSummary = ({
 
                 <div className="space-y-3">
                     {cartItems.map((item) => {
-                        const unitPrice = (item.product?.price || 0) + (item.variant?.price_adjustment || 0);
+                        const unitPrice = getEffectiveUnitPrice(item.product, item.variant);
                         const imgSrc = item.product?.image_url
                             ? getProductThumbnailUrl(item.product.image_url)
                             : null;

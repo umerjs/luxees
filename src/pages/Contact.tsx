@@ -156,7 +156,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
+    <div className="min-h-screen flex flex-col bg-linear-to-br from-amber-50 via-orange-50 to-amber-100">
       <SEOHead
         title="Contact Us"
         description={`Get in touch with ${settings.store_name} customer support. Email: ${settings.support_email} | Phone: ${settings.store_phone}`}
@@ -173,7 +173,7 @@ const Contact = () => {
         className="py-20"
       >
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-6">
+          <h1 className="text-5xl md:text-6xl font-bold bg-linear-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-6">
             Get in Touch
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -208,7 +208,7 @@ const Contact = () => {
                   <Card className="bg-white/80 backdrop-blur-xl border border-amber-100 shadow-xl p-6">
                     <div className="flex items-start gap-5">
                       <div
-                        className={`p-3 rounded-xl bg-gradient-to-r ${info.gradient} shadow-lg`}
+                        className={`p-3 rounded-xl bg-linear-to-r ${info.gradient} shadow-lg`}
                       >
                         <info.icon className="h-6 w-6 text-white" />
                       </div>
@@ -404,7 +404,7 @@ const Contact = () => {
                     <Button
                       type="submit"
                       size="lg"
-                      className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold h-14 rounded-xl shadow-lg flex items-center justify-center gap-3"
+                      className="w-full bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold h-14 rounded-xl shadow-lg flex items-center justify-center gap-3"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? (
@@ -431,7 +431,7 @@ const Contact = () => {
       <motion.section
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        className="bg-gradient-to-t from-amber-50 to-transparent py-20"
+        className="bg-linear-to-t from-amber-50 to-transparent py-20"
       >
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">

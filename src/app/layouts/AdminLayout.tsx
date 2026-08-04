@@ -102,7 +102,7 @@ const SidebarBody = memo(function SidebarBody({
       {/* Header */}
       <div
         className={cn(
-          "flex items-center gap-3 px-4 py-5 border-b border-border/50 bg-gradient-to-b from-card/80 to-transparent z-20 sticky top-0 backdrop-blur-sm",
+          "flex items-center gap-3 px-4 py-5 border-b border-border/50 bg-linear-to-b from-card/80 to-transparent z-20 sticky top-0 backdrop-blur-sm",
           collapsed && !isMobile && "justify-center px-2",
         )}
       >
@@ -111,12 +111,12 @@ const SidebarBody = memo(function SidebarBody({
           className="flex items-center gap-3 group"
           onClick={onNavClick}
         >
-          <div className="p-2.5 rounded-2xl bg-gradient-to-br from-primary to-primary/70 shadow-lg shadow-primary/20 shrink-0 ring-1 ring-white/10 group-hover:scale-105 transition-transform duration-300">
+          <div className="p-2.5 rounded-2xl bg-linear-to-br from-primary to-primary/70 shadow-lg shadow-primary/20 shrink-0 ring-1 ring-white/10 group-hover:scale-105 transition-transform duration-300">
             <Shield className="h-5 w-5 text-primary-foreground" />
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
-              <div className="font-bold text-lg bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent truncate">
+              <div className="font-bold text-lg bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent truncate">
                 Luxee Admin
               </div>
               <div className="text-[10px] text-muted-foreground/80 -mt-0.5 font-medium tracking-wide">
@@ -260,7 +260,7 @@ const SidebarBody = memo(function SidebarBody({
       </nav>
 
       {/* Footer */}
-      <div className="mt-auto border-t border-border/50 p-3 space-y-3 bg-gradient-to-t from-card/80 to-transparent backdrop-blur-sm">
+      <div className="mt-auto border-t border-border/50 p-3 space-y-3 bg-linear-to-t from-card/80 to-transparent backdrop-blur-sm">
         <Link to="/" onClick={onNavClick} className="block">
           <Button
             variant="outline"
@@ -304,7 +304,7 @@ const SidebarBody = memo(function SidebarBody({
             )}
           >
             <Avatar className="h-10 w-10 border-2 border-background shadow-md shrink-0 ring-2 ring-primary/20">
-              <AvatarFallback className="bg-gradient-to-br from-primary/20 to-primary/5 text-primary font-bold text-sm">
+              <AvatarFallback className="bg-linear-to-br from-primary/20 to-primary/5 text-primary font-bold text-sm">
                 {getInitials(adminEmail)}
               </AvatarFallback>
             </Avatar>
@@ -613,7 +613,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <aside
         className={cn(
           "fixed left-0 top-0 z-40 h-screen transition-[width] duration-300 ease-in-out hidden lg:block",
-          "bg-gradient-to-b from-background via-card to-muted/20 border-r border-border/50 shadow-xl shadow-black/5",
+          "bg-linear-to-b from-background via-card to-muted/20 border-r border-border/50 shadow-xl shadow-black/5",
           collapsed ? "w-[76px]" : "w-72",
         )}
       >
@@ -649,17 +649,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="w-80 p-0 bg-gradient-to-b from-background via-card to-muted/10 border-r border-border/50"
+            className="w-80 p-0 bg-linear-to-b from-background via-card to-muted/10 border-r border-border/50"
           >
             <SidebarBody {...sidebarProps} isMobile />
           </SheetContent>
         </Sheet>
 
         <Link to="/admin" className="flex items-center gap-2 group">
-          <div className="p-1.5 rounded-xl bg-gradient-to-br from-primary to-primary/70 shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
+          <div className="p-1.5 rounded-xl bg-linear-to-br from-primary to-primary/70 shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
             <Shield className="h-4 w-4 text-primary-foreground" />
           </div>
-          <span className="font-bold text-lg bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+          <span className="font-bold text-lg bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
             Luxee Admin
           </span>
         </Link>

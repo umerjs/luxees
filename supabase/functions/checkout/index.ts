@@ -12,6 +12,18 @@ import { createLogger } from "../_shared/logger.ts";
 
 const log = createLogger("checkout");
 
+const getEffectivePrice = (product: {
+  price: number;
+  sale_price?: number | null;
+  sale_ends_at?: string | null;
+}): number => {
+  const saleActive =
+    product.sale_price != null &&
+    (product.sale_ends_at == null ||
+      new Date(product.sale_ends_at).getTime() > Date.now());
+  return saleActive ? (product.sale_price as number) : product.price;
+};
+
 // Validation schemas
 const CheckoutItemSchema = z.object({
   product_id: uuidSchema("Invalid product ID"),
@@ -294,7 +306,7 @@ const handler = async (
       // Fetch actual product data from database
       const { data: product, error: productError } = await supabaseService
         .from("products")
-        .select("name, price, stock, reserved")
+        .select("name, price, sale_price, sale_ends_at, stock, reserved")
         .eq("id", item.product_id)
         .single();
 
@@ -308,8 +320,8 @@ const handler = async (
         );
       }
 
-      // Verify price matches database (accounting for variant adjustments)
-      let expectedPrice = product.price;
+      // Verify price matches database (accounting for sale + variant adjustments)
+      let expectedPrice = getEffectivePrice(product);
       let variantSize: string | null = null;
       let variantColor: string | null = null;
 

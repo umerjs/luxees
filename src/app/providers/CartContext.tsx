@@ -12,6 +12,7 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { logger } from "@/shared/lib/logger";
 import { toast } from "sonner";
 import { useAuth } from "@/app/providers/AuthContext";
+import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 /**
  * CartItem with all related data
@@ -29,6 +30,9 @@ export interface CartItem {
     image_url?: string | null;
     stock: number;
     category?: string;
+    sale_price?: number | null;
+    sale_ends_at?: string | null;
+    stripe_enabled?: boolean | null;
   };
   variant?: {
     id: string;
@@ -201,6 +205,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
             id,
             name,
             price,
+            sale_price,
+            sale_ends_at,
+            stripe_enabled,
             image_url,
             stock,
             category
@@ -264,7 +271,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const productIds = items.map((item) => item.product_id);
       const { data: products, error: productError } = await supabase
         .from("products")
-        .select("id, name, price, image_url, stock, category")
+        .select(
+          "id, name, price, sale_price, sale_ends_at, stripe_enabled, image_url, stock, category",
+        )
         .in("id", productIds);
 
       if (productError || !products) {
@@ -873,9 +882,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
   const cartTotal = Number(
     cartItems.reduce((sum: number, item: CartItem) => {
-      const price = item.product?.price || 0;
-      const adjustment = item.variant?.price_adjustment || 0;
-      return sum + Math.round((price + adjustment) * item.quantity * 100) / 100;
+      const price = getEffectiveUnitPrice(item.product, item.variant);
+      return sum + Math.round(price * item.quantity * 100) / 100;
     }, 0).toFixed(2),
   );
 

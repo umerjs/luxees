@@ -211,7 +211,7 @@ const MobileSearchOverlay = ({ onClose }: { onClose: () => void }) => {
       className="fixed inset-0 z-[70] flex flex-col bg-background/98 backdrop-blur-3xl"
     >
       {/* Gradient accent top */}
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-amber-400 to-orange-500" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-primary via-amber-400 to-orange-500" />
       {/* Background orb */}
       <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-primary/8 blur-3xl pointer-events-none" />
 
@@ -248,7 +248,7 @@ const MobileSearchOverlay = ({ onClose }: { onClose: () => void }) => {
         </div>
         <button
           onClick={onClose}
-          className="flex-shrink-0 h-11 px-4 rounded-2xl bg-muted/60 text-sm font-bold text-muted-foreground active:scale-95 transition-all"
+          className="shrink-0 h-11 px-4 rounded-2xl bg-muted/60 text-sm font-bold text-muted-foreground active:scale-95 transition-all"
         >
           Cancel
         </button>
@@ -285,9 +285,9 @@ const MobileSearchOverlay = ({ onClose }: { onClose: () => void }) => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.04 }}
                   onClick={() => handleProductClick(product.id, product.name)}
-                  className="w-full flex items-center gap-3 p-3 rounded-2xl bg-muted/40 hover:bg-gradient-to-r hover:from-primary/8 hover:to-amber-500/5 active:scale-[0.98] transition-all border border-border/30"
+                  className="w-full flex items-center gap-3 p-3 rounded-2xl bg-muted/40 hover:bg-linear-to-r hover:from-primary/8 hover:to-amber-500/5 active:scale-[0.98] transition-all border border-border/30"
                 >
-                  <div className="w-14 h-14 rounded-xl bg-muted overflow-hidden flex-shrink-0 border border-border/30">
+                  <div className="w-14 h-14 rounded-xl bg-muted overflow-hidden shrink-0 border border-border/30">
                     {product.image_url ? (
                       <img
                         src={product.image_url}
@@ -324,14 +324,14 @@ const MobileSearchOverlay = ({ onClose }: { onClose: () => void }) => {
                       )}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                 </motion.button>
               ))}
             </div>
             <motion.button
               whileTap={{ scale: 0.98 }}
               onClick={() => handleSearch(query)}
-              className="w-full mt-3 py-4 rounded-2xl bg-gradient-to-r from-primary to-amber-600 text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg shadow-primary/30"
+              className="w-full mt-3 py-4 rounded-2xl bg-linear-to-r from-primary to-amber-600 text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg shadow-primary/30"
             >
               See all results for "{query}"
               <ArrowRight className="h-4 w-4" />
@@ -389,7 +389,7 @@ const MobileSearchOverlay = ({ onClose }: { onClose: () => void }) => {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: index * 0.06 }}
                     onClick={() => handleSearch(search)}
-                    className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium border border-border/50 hover:border-primary/40 bg-gradient-to-r from-primary/5 to-amber-500/5 rounded-full active:scale-95 transition-all"
+                    className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium border border-border/50 hover:border-primary/40 bg-linear-to-r from-primary/5 to-amber-500/5 rounded-full active:scale-95 transition-all"
                   >
                     <TrendingUp className="h-3 w-3 text-primary" />
                     {search}
@@ -412,7 +412,7 @@ const MobileSearchOverlay = ({ onClose }: { onClose: () => void }) => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.06 }}
                     onClick={() => handleCategoryClick(category.name)}
-                    className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-muted/70 to-muted/30 border border-border/30 active:scale-[0.97] transition-all text-left"
+                    className="flex items-center gap-3 p-4 rounded-2xl bg-linear-to-br from-muted/70 to-muted/30 border border-border/30 active:scale-[0.97] transition-all text-left"
                   >
                     <span className="text-3xl">{category.icon}</span>
                     <span className="text-sm font-black">{category.name}</span>
@@ -503,7 +503,7 @@ const DesktopSearchBar = ({ onClose }: { onClose: () => void }) => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
-              className="h-[52px] px-6 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium hover:from-amber-600 hover:to-orange-600 transition-all flex items-center gap-2 rounded-2xl shadow-lg shadow-orange-500/10"
+              className="h-[52px] px-6 bg-linear-to-r from-amber-500 to-orange-500 text-white font-medium hover:from-amber-600 hover:to-orange-600 transition-all flex items-center gap-2 rounded-2xl shadow-lg shadow-orange-500/10"
             >
               <span className="hidden sm:inline">Search</span>
               <ArrowRight className="h-4 w-4" />
@@ -553,9 +553,9 @@ const DesktopSearchBar = ({ onClose }: { onClose: () => void }) => {
                         onClick={() =>
                           handleProductClick(product.id, product.name)
                         }
-                        className="w-full flex items-center gap-3 p-2 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all group"
+                        className="w-full flex items-center gap-3 p-2 hover:bg-linear-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all group"
                       >
-                        <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden flex-shrink-0">
+                        <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden shrink-0">
                           {product.image_url ? (
                             <img
                               src={product.image_url}
@@ -632,7 +632,7 @@ const DesktopSearchBar = ({ onClose }: { onClose: () => void }) => {
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: index * 0.05 }}
                             onClick={() => handleSearch(search)}
-                            className="px-3 py-1.5 text-sm bg-muted hover:bg-gradient-to-r hover:from-amber-500/20 hover:to-orange-500/20 rounded-full transition-all"
+                            className="px-3 py-1.5 text-sm bg-muted hover:bg-linear-to-r hover:from-amber-500/20 hover:to-orange-500/20 rounded-full transition-all"
                           >
                             {search}
                           </motion.button>
@@ -654,7 +654,7 @@ const DesktopSearchBar = ({ onClose }: { onClose: () => void }) => {
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: index * 0.05 }}
                           onClick={() => handleSearch(search)}
-                          className="px-3 py-1.5 text-sm border border-border/50 hover:border-amber-500/50 hover:bg-gradient-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-full transition-all flex items-center gap-1.5"
+                          className="px-3 py-1.5 text-sm border border-border/50 hover:border-amber-500/50 hover:bg-linear-to-r hover:from-amber-500/10 hover:to-orange-500/10 rounded-full transition-all flex items-center gap-1.5"
                         >
                           <TrendingUp className="h-3 w-3 text-amber-500" />
                           {search}
@@ -676,7 +676,7 @@ const DesktopSearchBar = ({ onClose }: { onClose: () => void }) => {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: index * 0.05 }}
                           onClick={() => handleCategoryClick(category.name)}
-                          className="p-3 bg-gradient-to-br from-muted to-muted/50 hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all text-center group"
+                          className="p-3 bg-linear-to-br from-muted to-muted/50 hover:from-amber-500/10 hover:to-orange-500/10 rounded-xl transition-all text-center group"
                         >
                           <span className="text-2xl mb-1 block group-hover:scale-110 transition-transform">
                             {category.icon}

@@ -38,7 +38,7 @@ export const ProductDetailSkeleton = () => {
           <Skeleton className="aspect-[3/4] w-full rounded-2xl" />
           <div className="flex gap-3">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="w-20 h-24 rounded-xl flex-shrink-0" />
+              <Skeleton key={i} className="w-20 h-24 rounded-xl shrink-0" />
             ))}
           </div>
         </div>
@@ -86,7 +86,7 @@ export const CartSkeleton = () => {
         <div className="lg:col-span-2 space-y-6">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-6 p-6 bg-background border border-border rounded-3xl">
-              <Skeleton className="w-32 h-44 rounded-2xl flex-shrink-0" />
+              <Skeleton className="w-32 h-44 rounded-2xl shrink-0" />
               <div className="flex-1 space-y-4 py-2">
                 <div className="flex justify-between">
                   <Skeleton className="h-8 w-1/2" />

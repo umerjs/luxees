@@ -16,6 +16,7 @@ type DBProduct = {
   id: string;
   name: string;
   price: number;
+  sale_price?: number | null;
   image_url: string | null;
   category: string;
   stock: number;
@@ -129,7 +130,10 @@ const NewArrivals = () => {
                 key={product.id}
                 id={product.id}
                 name={product.name}
-                price={product.price}
+                price={Number(product.sale_price ?? product.price)}
+                originalPrice={
+                  product.sale_price ? Number(product.price) : undefined
+                }
                 imageUrl={product.image_url}
                 category={product.category}
                 stock={product.stock}

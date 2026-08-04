@@ -72,7 +72,7 @@ export const BestDeals = ({ limit = 6 }: BestDealsProps) => {
           {products.map((product) => (
             <div
               key={product.id}
-              className="flex-shrink-0 w-[44vw] sm:w-auto snap-start"
+              className="shrink-0 w-[44vw] sm:w-auto snap-start"
             >
               <ProductCard
                 id={product.id}

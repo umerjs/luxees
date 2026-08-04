@@ -1,10 +1,10 @@
 // Re-export loading components from the centralized UI module
-export { 
-  PageLoader, 
+export {
+  PageLoader,
   SpinnerLoader,
   Spinner,
   InlineLoader,
-  ButtonLoader
+  ButtonLoader,
 } from "@/shared/ui/loading";
 
 export { default } from "@/shared/ui/loading";

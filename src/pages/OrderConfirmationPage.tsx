@@ -77,7 +77,9 @@ const OrderConfirmationPage = () => {
       try {
         const { data, error: fetchError } = await supabase
           .from("orders")
-          .select("*, order_items (product_id, product_name, quantity, price, size, color)")
+          .select(
+            "*, order_items (product_id, product_name, quantity, price, size, color)",
+          )
           .eq("id", orderId)
           .maybeSingle();
 
@@ -112,12 +114,13 @@ const OrderConfirmationPage = () => {
   }
   const notes: OrderNotes = parsedNotes as OrderNotes;
   const deliveryMethod = notes.delivery_method ?? "standard";
-  const estimatedDelivery = ESTIMATED_DELIVERY[deliveryMethod] ?? "5-7 business days";
+  const estimatedDelivery =
+    ESTIMATED_DELIVERY[deliveryMethod] ?? "5-7 business days";
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      <main className="flex-grow container mx-auto px-4 py-12">
+      <main className="grow container mx-auto px-4 py-12">
         <div className="max-w-3xl mx-auto">
           {order ? (
             <>
@@ -125,7 +128,9 @@ const OrderConfirmationPage = () => {
                 <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-emerald-500/15 mb-6">
                   <CheckCircle className="h-12 w-12 text-emerald-400" />
                 </div>
-                <h1 className="text-3xl font-bold mb-2">Order Placed Successfully!</h1>
+                <h1 className="text-3xl font-bold mb-2">
+                  Order Placed Successfully!
+                </h1>
                 <p className="text-muted-foreground">
                   Thank you for your purchase. Your order has been received.
                 </p>
@@ -148,29 +153,44 @@ const OrderConfirmationPage = () => {
                   <Separator />
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Customer</span>
-                    <span>{notes.name ?? "—"} | {notes.phone ?? "—"}</span>
+                    <span>
+                      {notes.name ?? "—"} | {notes.phone ?? "—"}
+                    </span>
                   </div>
                   <Separator />
                   <div className="flex items-start justify-between">
-                    <span className="text-muted-foreground">Delivery Address</span>
+                    <span className="text-muted-foreground">
+                      Delivery Address
+                    </span>
                     <span className="text-right max-w-xs">
                       {order.shipping_address_line1}
-                      {order.shipping_address_line2 && `, ${order.shipping_address_line2}`}
+                      {order.shipping_address_line2 &&
+                        `, ${order.shipping_address_line2}`}
                       <br />
                       {order.shipping_city}, {order.shipping_state}
                     </span>
                   </div>
                   <Separator />
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Delivery Method</span>
-                    <Badge variant={deliveryMethod === "express" ? "warning" : "secondary"}>
+                    <span className="text-muted-foreground">
+                      Delivery Method
+                    </span>
+                    <Badge
+                      variant={
+                        deliveryMethod === "express" ? "warning" : "secondary"
+                      }
+                    >
                       <Truck className="h-3.5 w-3.5 mr-1" />
-                      {deliveryMethod === "express" ? "Express Delivery" : "Standard Delivery"}
+                      {deliveryMethod === "express"
+                        ? "Express Delivery"
+                        : "Standard Delivery"}
                     </Badge>
                   </div>
                   <Separator />
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Estimated Delivery</span>
+                    <span className="text-muted-foreground">
+                      Estimated Delivery
+                    </span>
                     <span className="flex items-center gap-1.5">
                       <Clock className="h-4 w-4 text-muted-foreground" />
                       {estimatedDelivery}
@@ -190,7 +210,11 @@ const OrderConfirmationPage = () => {
                   <div className="space-y-3">
                     {order.order_items.map((item, index) => (
                       <div
-                        key={item.product_id ? `${item.product_id}-${index}` : `item-${index}`}
+                        key={
+                          item.product_id
+                            ? `${item.product_id}-${index}`
+                            : `item-${index}`
+                        }
                         className="flex justify-between py-2 border-b border-border/50 last:border-0"
                       >
                         <div>
@@ -213,7 +237,9 @@ const OrderConfirmationPage = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Subtotal</span>
-                      <span className="tabular-nums">{formatCurrency(order.subtotal ?? 0)}</span>
+                      <span className="tabular-nums">
+                        {formatCurrency(order.subtotal ?? 0)}
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Delivery</span>
@@ -250,7 +276,8 @@ const OrderConfirmationPage = () => {
               </div>
               <h1 className="text-2xl font-bold mb-2">Order not found</h1>
               <p className="text-muted-foreground mb-8">
-                We couldn't find an order with that ID. It may have been removed or the link is invalid.
+                We couldn't find an order with that ID. It may have been removed
+                or the link is invalid.
               </p>
               <Button asChild variant="outline" size="lg">
                 <Link to="/">Back to Home</Link>

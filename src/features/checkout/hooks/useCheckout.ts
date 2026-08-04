@@ -23,6 +23,7 @@ import {
 } from "@/shared/lib/analytics";
 import { useGeolocation } from "./useGeolocation";
 import { getCSRFToken } from "@/features/auth/lib/csrf";
+import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 const TAX_RATE = 0.17;
 
@@ -261,9 +262,7 @@ export const useCheckout = () => {
           {
             id: item.product?.id,
             name: item.product?.name,
-            price:
-              (item.product?.price || 0) +
-              (item.variant?.price_adjustment || 0),
+            price: getEffectiveUnitPrice(item.product, item.variant),
           },
           item.quantity,
           index,
@@ -281,9 +280,8 @@ export const useCheckout = () => {
   }, [cartLoading, cartItems.length, navigate]);
 
   const subtotal = cartItems.reduce((sum, item) => {
-    const price = item.product?.price || 0;
-    const adjustment = item.variant?.price_adjustment || 0;
-    return sum + (price + adjustment) * item.quantity;
+    const price = getEffectiveUnitPrice(item.product, item.variant);
+    return sum + price * item.quantity;
   }, 0);
 
   const shipping = selectedShippingMethod?.base_cost ?? 0;
@@ -325,8 +323,7 @@ export const useCheckout = () => {
         {
           id: item.product?.id,
           name: item.product?.name,
-          price:
-            (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+          price: getEffectiveUnitPrice(item.product, item.variant),
         },
         item.quantity,
         index,
@@ -354,9 +351,7 @@ export const useCheckout = () => {
               product_id: item.product_id,
               variant_id: item.variant_id,
               quantity: item.quantity,
-              price:
-                (item.product?.price || 0) +
-                (item.variant?.price_adjustment || 0),
+              price: getEffectiveUnitPrice(item.product, item.variant),
               name: item.product?.name,
             })),
             order_metadata: {
@@ -433,8 +428,7 @@ export const useCheckout = () => {
         {
           id: item.product?.id,
           name: item.product?.name,
-          price:
-            (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+          price: getEffectiveUnitPrice(item.product, item.variant),
         },
         item.quantity,
         index,
@@ -456,8 +450,7 @@ export const useCheckout = () => {
         product_id: item.product_id,
         variant_id: item.variant_id,
         quantity: item.quantity,
-        price:
-          (item.product?.price || 0) + (item.variant?.price_adjustment || 0),
+        price: getEffectiveUnitPrice(item.product, item.variant),
       }));
 
       const { data, error } = await supabase.functions.invoke("checkout", {

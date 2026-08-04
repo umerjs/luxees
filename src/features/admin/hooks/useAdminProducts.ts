@@ -58,6 +58,11 @@ export function useCreateProduct() {
       price: number;
       category: string;
       stock?: number;
+      sale_price?: number | null;
+      sale_ends_at?: string | null;
+      is_featured?: boolean;
+      is_new_arrival?: boolean;
+      stripe_enabled?: boolean;
       main_image?: string | null;
       image_url?: string | null;
     }) => {
@@ -70,6 +75,11 @@ export function useCreateProduct() {
           price: product.price,
           category: product.category,
           stock: product.stock ?? 0,
+          sale_price: product.sale_price ?? null,
+          sale_ends_at: product.sale_ends_at ?? null,
+          is_featured: product.is_featured ?? false,
+          is_new_arrival: product.is_new_arrival ?? false,
+          stripe_enabled: product.stripe_enabled ?? true,
           main_image: product.main_image ?? null,
           image_url: product.image_url ?? product.main_image ?? null,
         })

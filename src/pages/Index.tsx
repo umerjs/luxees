@@ -27,6 +27,7 @@ type DBProduct = {
   id: string;
   name: string;
   price: number;
+  sale_price?: number | null;
   image_url: string | null;
   category: string;
   stock: number;
@@ -132,7 +133,7 @@ const Index = () => {
       <PromoBannerSlider />
       <NewsletterPopup />
       <AdvertisementPopup />
-      <main id="main-content" className="flex-grow" role="main">
+      <main id="main-content" className="grow" role="main">
         {/* HERO — clean, impactful, mobile-optimized */}
         <section className="relative min-h-[70vh] sm:min-h-[80vh] md:min-h-[90vh] overflow-hidden">
           <div className="absolute inset-0">
@@ -146,8 +147,8 @@ const Index = () => {
               fetchPriority="high"
               decoding="async"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/40 to-black/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/40 to-black/20" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
           </div>
 
           <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 min-h-[70vh] sm:min-h-[80vh] md:min-h-[90vh] flex items-end sm:items-center pb-16 sm:pb-0">
@@ -249,11 +250,11 @@ const Index = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
                   viewport={{ once: true }}
-                  className="flex-shrink-0 w-[72vw] sm:w-[60vw] md:w-auto snap-center"
+                  className="shrink-0 w-[72vw] sm:w-[60vw] md:w-auto snap-center"
                 >
                   <Link
                     to={cat.link}
-                    className="block relative h-[55vh] sm:h-80 md:h-[28rem] rounded-2xl overflow-hidden group"
+                    className="block relative h-[55vh] sm:h-80 md:h-112 rounded-2xl overflow-hidden group"
                   >
                     <img
                       src={cat.img}
@@ -262,7 +263,7 @@ const Index = () => {
                       loading="lazy"
                       decoding="async"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-6">
                       <h3 className="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight">
                         {cat.title}
@@ -304,7 +305,10 @@ const Index = () => {
                     key={product.id}
                     id={product.id}
                     name={product.name}
-                    price={product.price}
+                    price={Number(product.sale_price ?? product.price)}
+                    originalPrice={
+                      product.sale_price ? Number(product.price) : undefined
+                    }
                     imageUrl={product.image_url}
                     category={product.category}
                     stock={product.stock}

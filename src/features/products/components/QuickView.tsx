@@ -1,4 +1,9 @@
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { ShoppingCart, Heart, X } from "lucide-react";
 import { useState } from "react";
@@ -26,7 +31,9 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl p-0">
         <DialogTitle className="sr-only">{product.name}</DialogTitle>
-        <DialogDescription className="sr-only">{product.description || "Quick view of product"}</DialogDescription>
+        <DialogDescription className="sr-only">
+          {product.description || "Quick view of product"}
+        </DialogDescription>
         <Button
           variant="ghost"
           size="icon"
@@ -35,7 +42,7 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
         >
           <X className="h-4 w-4" />
         </Button>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
           {/* Product Image */}
           <div className="aspect-square overflow-hidden rounded-lg bg-muted">
@@ -91,7 +98,9 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
                 >
                   -
                 </Button>
-                <span className="w-12 text-center font-semibold">{quantity}</span>
+                <span className="w-12 text-center font-semibold">
+                  {quantity}
+                </span>
                 <Button
                   variant="ghost"
                   size="sm"

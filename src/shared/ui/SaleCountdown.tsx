@@ -42,7 +42,7 @@ export const SaleCountdown = ({ endsAt }: SaleCountdownProps) => {
 
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-200 dark:border-rose-800">
-      <Clock className="h-4 w-4 text-rose-500 flex-shrink-0" />
+      <Clock className="h-4 w-4 text-rose-500 shrink-0" />
       <span className="text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400">
         Sale ends in
       </span>

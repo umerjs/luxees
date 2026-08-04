@@ -18,6 +18,9 @@ interface CartItem {
     id: string;
     name: string;
     price: number;
+    sale_price: number | null;
+    sale_ends_at: string | null;
+    stripe_enabled: boolean;
     image_url: string;
   };
   variant?: {
@@ -27,6 +30,20 @@ interface CartItem {
     price_adjustment: number;
   };
 }
+
+const isSaleActive = (product: CartItem["product"]): boolean => {
+  if (product.sale_price == null) return false;
+  if (product.sale_ends_at == null) return true;
+  return new Date(product.sale_ends_at).getTime() > Date.now();
+};
+
+const getEffectiveUnitPrice = (
+  product: CartItem["product"],
+  variant?: CartItem["variant"],
+): number => {
+  const base = isSaleActive(product) ? product.sale_price : product.price;
+  return base + (variant?.price_adjustment || 0);
+};
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : "";
@@ -93,7 +110,7 @@ serve(async (req: Request) => {
         `
         id,
         quantity,
-        product:products!inner(id, name, price, image_url),
+        product:products!inner(id, name, price, sale_price, sale_ends_at, stripe_enabled, image_url),
         variant:product_variants(id, size, color, price_adjustment)
       `,
       )
@@ -106,6 +123,16 @@ serve(async (req: Request) => {
 
     if (!cartItems || cartItems.length === 0) {
       throw new Error("Cart is empty");
+    }
+
+    const cart = cartItems as unknown as CartItem[];
+    const stripeDisabledItem = cart.find(
+      (item) => item.product.stripe_enabled === false,
+    );
+    if (stripeDisabledItem) {
+      throw new Error(
+        `Stripe payments are not available for "${stripeDisabledItem.product.name}". Please use Cash on Delivery.`,
+      );
     }
 
     logStep("Cart items fetched", { count: cartItems.length });
@@ -128,14 +155,9 @@ serve(async (req: Request) => {
     }
 
     // Calculate subtotal for discount validation
-    const subtotal = (cartItems as unknown as CartItem[]).reduce(
-      (sum, item) => {
-        const price =
-          item.product.price + (item.variant?.price_adjustment || 0);
-        return sum + price * item.quantity;
-      },
-      0,
-    );
+    const subtotal = cart.reduce((sum, item) => {
+      return sum + getEffectiveUnitPrice(item.product, item.variant) * item.quantity;
+    }, 0);
 
     let discountAmount = 0;
     let couponId: string | undefined;
@@ -173,10 +195,8 @@ serve(async (req: Request) => {
     }
 
     // Create line items from cart
-    const lineItems = (cartItems as unknown as CartItem[]).map((item) => {
-      const basePrice = item.product.price;
-      const adjustment = item.variant?.price_adjustment || 0;
-      const finalPrice = basePrice + adjustment;
+    const lineItems = cart.map((item) => {
+      const finalPrice = getEffectiveUnitPrice(item.product, item.variant);
 
       const description = item.variant
         ? `Size: ${item.variant.size}, Color: ${item.variant.color}`
@@ -253,6 +273,9 @@ serve(async (req: Request) => {
       statusCode = 401;
     } else if (errorMessage.includes("Cart is empty")) {
       userMessage = "Your cart is empty. Please add items before checkout.";
+      statusCode = 400;
+    } else if (errorMessage.includes("not available")) {
+      userMessage = errorMessage;
       statusCode = 400;
     } else if (errorMessage.includes("STRIPE_SECRET_KEY")) {
       userMessage =

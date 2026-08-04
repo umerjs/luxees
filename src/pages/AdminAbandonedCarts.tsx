@@ -97,7 +97,7 @@ const AdminAbandonedCarts = () => {
           </div>
           <Button
             onClick={() => navigate("/admin/email-templates?search=abandoned")}
-            className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/20"
+            className="bg-linear-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/20"
           >
             <Mail className="mr-2 h-4 w-4" />
             Edit Recovery Email

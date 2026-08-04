@@ -50,7 +50,7 @@ const Products = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("categories")
-        .select("name, slug")
+        .select("name, slug, description")
         .eq("active", true)
         .order("name")
         .limit(200);

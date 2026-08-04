@@ -278,7 +278,7 @@ const TrackOrder = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      <main className="flex-grow container mx-auto px-4 py-12">
+      <main className="grow container mx-auto px-4 py-12">
         <div className="max-w-2xl mx-auto">
           <h1 className="text-3xl font-bold mb-2">Track Your Order</h1>
           <p className="text-muted-foreground mb-8">
@@ -421,7 +421,7 @@ const TrackOrder = () => {
                           <div className="mt-1">
                             <CheckCircle className="h-5 w-5 text-green-500" />
                           </div>
-                          <div className="flex-grow">
+                          <div className="grow">
                             <p className="font-medium">Order Placed</p>
                             <p className="text-sm text-muted-foreground">
                               {format(new Date(orderData.created_at), "PPp")}
@@ -437,7 +437,7 @@ const TrackOrder = () => {
                               <Clock className="h-5 w-5 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="flex-grow">
+                          <div className="grow">
                             <p
                               className={`font-medium ${!isStepCompleted("paid") && "text-muted-foreground"}`}
                             >
@@ -459,7 +459,7 @@ const TrackOrder = () => {
                               <Clock className="h-5 w-5 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="flex-grow">
+                          <div className="grow">
                             <p
                               className={`font-medium ${!isStepCompleted("processing") && "text-muted-foreground"}`}
                             >
@@ -481,7 +481,7 @@ const TrackOrder = () => {
                               <Clock className="h-5 w-5 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="flex-grow">
+                          <div className="grow">
                             <p
                               className={`font-medium ${!isStepCompleted("shipped") && "text-muted-foreground"}`}
                             >
@@ -503,7 +503,7 @@ const TrackOrder = () => {
                               <Clock className="h-5 w-5 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="flex-grow">
+                          <div className="grow">
                             <p
                               className={`font-medium ${!isStepCompleted("out_for_delivery") && "text-muted-foreground"}`}
                             >
@@ -525,7 +525,7 @@ const TrackOrder = () => {
                               <Clock className="h-5 w-5 text-muted-foreground" />
                             )}
                           </div>
-                          <div className="flex-grow">
+                          <div className="grow">
                             <p
                               className={`font-medium ${!isStepCompleted("delivered") && "text-muted-foreground"}`}
                             >
@@ -559,7 +559,7 @@ const TrackOrder = () => {
                         key={item.id}
                         className="flex justify-between items-start border-b pb-4 last:border-0"
                       >
-                        <div className="flex-grow">
+                        <div className="grow">
                           <p className="font-medium">{item.product_name}</p>
                           {(item.size || item.color) && (
                             <p className="text-sm text-muted-foreground">

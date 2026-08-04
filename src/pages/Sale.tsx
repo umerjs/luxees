@@ -228,7 +228,7 @@ export default function Sale() {
         {/* Inner card */}
         <div className="relative w-full h-full bg-card/70 backdrop-blur-xl border border-primary/20 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg shadow-black/30">
           {/* Top shine */}
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-t-xl sm:rounded-t-2xl" />
+          <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent rounded-t-xl sm:rounded-t-2xl" />
           <span className="text-2xl sm:text-3xl md:text-4xl font-display font-black tabular-nums text-primary leading-none">
             {value.toString().padStart(2, "0")}
           </span>
@@ -265,7 +265,7 @@ export default function Sale() {
 
       <main className="bg-background text-foreground overflow-x-hidden">
         {/* ─── Hero Banner ─── */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-background to-black min-h-[520px] sm:min-h-[600px] flex items-center py-20 md:py-32">
+        <section className="relative overflow-hidden bg-linear-to-br from-slate-950 via-background to-black min-h-130 sm:min-h-150 flex items-center py-20 md:py-32">
           {/* Grain texture overlay */}
           <div
             aria-hidden="true"
@@ -373,7 +373,7 @@ export default function Sale() {
 
         {/* ─── Marquee Strip ─── */}
         <div
-          className="overflow-hidden bg-primary/[0.06] border-y border-border/40 py-3"
+          className="overflow-hidden bg-primary/6 border-y border-border/40 py-3"
           aria-hidden="true"
         >
           <motion.div
@@ -440,13 +440,13 @@ export default function Sale() {
                 className="text-center mb-10 sm:mb-14"
               >
                 <div className="inline-flex items-center gap-3 mb-5">
-                  <div className="h-px w-8 sm:w-16 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+                  <div className="h-px w-8 sm:w-16 bg-linear-to-r from-transparent via-primary/50 to-transparent" />
                   <Sparkles className="h-5 w-5 text-primary" />
                   <span className="text-[10px] sm:text-xs font-black uppercase tracking-[0.28em] text-primary">
                     Active Promo Codes
                   </span>
                   <Sparkles className="h-5 w-5 text-primary" />
-                  <div className="h-px w-8 sm:w-16 bg-gradient-to-l from-transparent via-primary/50 to-transparent" />
+                  <div className="h-px w-8 sm:w-16 bg-linear-to-l from-transparent via-primary/50 to-transparent" />
                 </div>
                 <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-black mb-3 leading-tight">
                   Exclusive <span className="text-gradient">Savings</span>
@@ -469,7 +469,7 @@ export default function Sale() {
                     className="group relative"
                   >
                     {/* Hover glow */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-orange-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    <div className="absolute inset-0 bg-linear-to-br from-primary/20 to-orange-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                     <button
                       type="button"
@@ -569,13 +569,13 @@ export default function Sale() {
               className="text-center mb-10 sm:mb-14 md:mb-16"
             >
               <div className="inline-flex items-center gap-3 mb-5 sm:mb-6">
-                <div className="h-px w-8 sm:w-20 bg-gradient-to-r from-transparent via-destructive/50 to-transparent" />
+                <div className="h-px w-8 sm:w-20 bg-linear-to-r from-transparent via-destructive/50 to-transparent" />
                 <Flame className="h-5 w-5 sm:h-6 sm:w-6 text-destructive" />
                 <span className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-destructive">
                   Real Savings
                 </span>
                 <Flame className="h-5 w-5 sm:h-6 sm:w-6 text-destructive" />
-                <div className="h-px w-8 sm:w-20 bg-gradient-to-l from-transparent via-destructive/50 to-transparent" />
+                <div className="h-px w-8 sm:w-20 bg-linear-to-l from-transparent via-destructive/50 to-transparent" />
               </div>
 
               <h2 className="font-display text-[clamp(2.8rem,8vw,6.5rem)] font-black mb-3 sm:mb-4 leading-[0.92] tracking-tight">
@@ -594,7 +594,7 @@ export default function Sale() {
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="space-y-3">
-                    <div className="aspect-[3/4] w-full rounded-2xl bg-card/60 animate-shimmer relative overflow-hidden" />
+                    <div className="aspect-3/4 w-full rounded-2xl bg-card/60 animate-shimmer relative overflow-hidden" />
                     <div className="h-3.5 w-3/4 rounded-lg bg-card/60 animate-shimmer" />
                     <div className="h-3.5 w-1/2 rounded-lg bg-card/60 animate-shimmer" />
                   </div>
@@ -690,7 +690,7 @@ export default function Sale() {
                   ease: "easeInOut",
                   delay: 1,
                 }}
-                className="absolute -bottom-60 -right-60 w-[400px] h-[400px] sm:w-[500px] sm:h-[500px] rounded-full blur-3xl bg-destructive/15"
+                className="absolute -bottom-60 -right-60 w-100 h-100 sm:w-125 sm:h-125 rounded-full blur-3xl bg-destructive/15"
               />
             </div>
 
@@ -744,11 +744,11 @@ export default function Sale() {
                 {/* Edge fade masks */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-gradient-to-r from-background/80 to-transparent z-10 pointer-events-none"
+                  className="absolute left-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-linear-to-r from-background/80 to-transparent z-10 pointer-events-none"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute right-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-gradient-to-l from-background/80 to-transparent z-10 pointer-events-none"
+                  className="absolute right-0 top-0 bottom-0 w-8 sm:w-14 md:w-20 bg-linear-to-l from-background/80 to-transparent z-10 pointer-events-none"
                 />
 
                 <div
@@ -764,13 +764,13 @@ export default function Sale() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: Math.min(index * 0.07, 0.35) }}
-                      className="w-[280px] sm:w-[300px] md:w-[320px] snap-start shrink-0 group"
+                      className="w-70 sm:w-75 md:w-[320px] snap-start shrink-0 group"
                       role="listitem"
                     >
                       <div className="relative rounded-2xl overflow-hidden border border-border/30 bg-card/40 backdrop-blur-md transition-all duration-400 hover:border-primary/35 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1.5 h-full flex flex-col">
                         <div className="p-3 sm:p-4 flex-1 flex flex-col">
                           {/* Image container */}
-                          <div className="relative aspect-[3/4] rounded-xl overflow-hidden mb-3 sm:mb-4 bg-gradient-to-br from-slate-800 via-slate-900 to-black ring-1 ring-white/5 flex-1">
+                          <div className="relative aspect-3/4 rounded-xl overflow-hidden mb-3 sm:mb-4 bg-linear-to-br from-slate-800 via-slate-900 to-black ring-1 ring-white/5 flex-1">
                             {/* Discount / Featured badge */}
                             <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20">
                               {product.sale_price ? (
@@ -799,7 +799,7 @@ export default function Sale() {
                             />
 
                             {/* Hover overlay with CTA */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex items-end p-3 sm:p-4">
+                            <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex items-end p-3 sm:p-4">
                               <Button
                                 onClick={() => handleAddToCart(product.id)}
                                 className="w-full font-semibold text-xs sm:text-sm py-2.5 sm:py-3 bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/40 transition-all rounded-xl shadow-md focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -812,7 +812,7 @@ export default function Sale() {
                             {/* Subtle shine */}
                             <div
                               aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-600 pointer-events-none"
+                              className="absolute inset-0 bg-linear-to-tr from-transparent via-white/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-600 pointer-events-none"
                             />
                           </div>
 
@@ -825,7 +825,9 @@ export default function Sale() {
                             {/* Price */}
                             <div className="flex items-baseline gap-1.5 sm:gap-2 pt-2 border-t border-border/25">
                               <span className="text-lg sm:text-xl md:text-2xl font-display font-black text-primary leading-none">
-                                {formatCurrency(product.sale_price || product.price)}
+                                {formatCurrency(
+                                  product.sale_price || product.price,
+                                )}
                               </span>
                               {product.sale_price && (
                                 <span className="text-xs sm:text-sm font-medium line-through text-muted-foreground/60">
@@ -876,7 +878,7 @@ export default function Sale() {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-16 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/8 via-background to-destructive/[0.04]"
+              className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-16 overflow-hidden border border-primary/25 bg-linear-to-br from-primary/8 via-background to-destructive/4"
             >
               {/* Decorative blobs */}
               <div

@@ -48,7 +48,8 @@ export default function AdminEmailTemplates() {
     subject: "",
     body: "",
     category: "",
-  });
+  });
+
   const queryClient = useQueryClient();
 
   const { data: templates, isLoading } = useQuery({
@@ -217,8 +218,8 @@ export default function AdminEmailTemplates() {
           </Breadcrumb>
 
           <div className="mb-8 flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
+            <div>bg-linear
+              <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
                 <FileText className="h-8 w-8 text-primary" />
                 Email Templates
               </h1>

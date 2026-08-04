@@ -73,10 +73,10 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
       {/* Brand */}
       <div className="p-6 border-b border-border bg-background/50 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-amber-600 to-slate-800 rounded-xl shadow-lg shadow-amber-500/20">
+          <div className="p-2 bg-linear-to-br from-amber-600 to-slate-800 rounded-xl shadow-lg shadow-amber-500/20">
             <Package className="h-6 w-6 text-white" />
           </div>
-          <span className="font-display font-bold text-xl bg-gradient-to-r from-amber-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
+          <span className="font-display font-bold text-xl bg-linear-to-r from-amber-600 to-slate-900 dark:to-slate-100 bg-clip-text text-transparent">
             {settings.store_name} Staff
           </span>
         </div>
@@ -87,7 +87,7 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
         <div className="flex items-center gap-3">
           <Avatar className="h-10 w-10 border border-border dark:border-border shadow-inner">
             <AvatarImage src={user?.user_metadata?.avatar_url} />
-            <AvatarFallback className="bg-gradient-to-br from-amber-500/10 to-slate-500/10 text-amber-600 dark:text-amber-400 font-bold">
+            <AvatarFallback className="bg-linear-to-br from-amber-500/10 to-slate-500/10 text-amber-600 dark:text-amber-400 font-bold">
               {user?.email?.substring(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>

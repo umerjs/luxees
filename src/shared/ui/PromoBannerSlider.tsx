@@ -184,7 +184,7 @@ export const PromoBannerSlider = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
-          className={`relative bg-gradient-to-r ${gradientClass} py-2.5 sm:py-3 transition-[filter] duration-500 group-hover/banner:brightness-110`}
+          className={`relative bg-linear-to-r ${gradientClass} py-2.5 sm:py-3 transition-[filter] duration-500 group-hover/banner:brightness-110`}
         >
           {/* Animated diagonal grid (only visible on hover) */}
           <div
@@ -198,13 +198,13 @@ export const PromoBannerSlider = () => {
 
           {/* Continuous shimmer sweep */}
           <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12 pointer-events-none"
+            className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent skew-x-12 pointer-events-none"
             animate={{ x: ["-200%", "200%"] }}
             transition={{ duration: 6, ease: "linear", repeat: Infinity }}
           />
 
           {/* Top + bottom hairlines that light up on hover */}
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/banner:opacity-100 transition-opacity duration-500" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/banner:opacity-100 transition-opacity duration-500" />
 
           <div className="container mx-auto px-4 sm:px-6 relative z-10 flex items-center justify-between">
             {/* Left Button */}
@@ -226,7 +226,7 @@ export const PromoBannerSlider = () => {
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.1 }}
-                    className="relative px-1.5 py-[1px] text-[8px] sm:text-[9px] font-bold tracking-[0.2em] border border-white/50 text-white uppercase rounded-[2px] bg-white/10 backdrop-blur-sm group-hover/banner:border-white/80 transition-all duration-200"
+                    className="relative px-1.5 py-px text-[8px] sm:text-[9px] font-bold tracking-[0.2em] border border-white/50 text-white uppercase rounded-[2px] bg-white/10 backdrop-blur-sm group-hover/banner:border-white/80 transition-all duration-200"
                   >
                     <span className="relative">{currentPromo.badge}</span>
                   </motion.span>
@@ -251,7 +251,7 @@ export const PromoBannerSlider = () => {
                   to={currentPromo.cta_link}
                   className="hidden sm:flex items-center gap-1 text-[10px] font-bold tracking-[0.15em] uppercase text-white group/cta"
                 >
-                  <span className="relative overflow-hidden pb-[1px]">
+                  <span className="relative overflow-hidden pb-px">
                     <span className="block transition-transform duration-300 group-hover/cta:-translate-y-full">
                       {currentPromo.cta_text}
                     </span>
@@ -280,7 +280,7 @@ export const PromoBannerSlider = () => {
           {/* Elegant Progress Line */}
           {!isPaused && promos.length > 1 && (
             <motion.div
-              className="absolute bottom-0 left-0 h-[1px] bg-white/30"
+              className="absolute bottom-0 left-0 h-px bg-white/30"
               initial={{ width: "0%" }}
               animate={{ width: "100%" }}
               transition={{ duration: 6, ease: "linear" }}
@@ -292,7 +292,7 @@ export const PromoBannerSlider = () => {
           <div className="sm:hidden mt-1.5 flex justify-center w-full relative z-10">
             <Link 
               to={currentPromo.cta_link}
-              className="flex items-center gap-1 text-[9px] font-bold tracking-[0.15em] uppercase text-white/90 border-b border-white/30 pb-[1px] active:border-white transition-colors"
+              className="flex items-center gap-1 text-[9px] font-bold tracking-[0.15em] uppercase text-white/90 border-b border-white/30 pb-px active:border-white transition-colors"
             >
               {currentPromo.cta_text}
               <ChevronRight className="w-2.5 h-2.5" />

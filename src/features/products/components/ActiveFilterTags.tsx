@@ -53,8 +53,7 @@ export const ActiveFilterTags = ({
           variant="outline"
           className="flex items-center gap-1.5 rounded-full border-yellow-500 text-yellow-400 hover:bg-yellow-500/10 whitespace-nowrap"
         >
-          {formatCurrency(priceRange[0])} -{" "}
-          {formatCurrency(priceRange[1])}
+          {formatCurrency(priceRange[0])} - {formatCurrency(priceRange[1])}
           <button
             onClick={onRemovePriceRange}
             className="hover:text-yellow-300 transition-colors"

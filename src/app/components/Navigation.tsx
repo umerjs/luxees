@@ -72,7 +72,7 @@ const NavItem = ({
 
       {/* Animated underline */}
       <span
-        className={`absolute -bottom-0.5 left-0 h-[1.5px] bg-gradient-to-r from-primary to-accent transition-all duration-300 ease-out ${
+        className={`absolute -bottom-0.5 left-0 h-[1.5px] bg-linear-to-r from-primary to-accent transition-all duration-300 ease-out ${
           isActive ? "w-full" : "w-0 group-hover:w-full"
         }`}
       />
@@ -164,7 +164,7 @@ const MobileLink = ({
       onClick={onClick}
       className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
         highlight
-          ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
+          ? "bg-linear-to-r from-primary to-accent text-primary-foreground shadow-md"
           : "text-foreground hover:bg-muted/60"
       }`}
     >
@@ -297,7 +297,7 @@ export const Navigation = () => {
             {/* ── Logo ── */}
             <Link
               to="/"
-              className="-ml-18 relative group flex-shrink-0"
+              className="-ml-18 relative group shrink-0"
               id="nav-logo"
             >
               <motion.div
@@ -307,7 +307,7 @@ export const Navigation = () => {
               >
                 <Sparkles className="h-5 w-5 text-primary relative z-10 transition-transform duration-300 group-hover:rotate-12" />
                 <span className="text-xl lg:text-2xl font-bold tracking-tight relative z-10">
-                  <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+                  <span className="bg-linear-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
                     {settings.store_name}
                   </span>
                 </span>
@@ -329,7 +329,7 @@ export const Navigation = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-1 lg:gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
               {/* Search */}
               <IconAction
                 ariaLabel={searchOpen ? "Close search" : "Open search"}
@@ -548,8 +548,8 @@ export const Navigation = () => {
                 {/* ── Drawer Hero Header ── */}
                 <div className="relative overflow-hidden px-5 pt-5 pb-6">
                   {/* Gradient background */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/18 via-amber-500/8 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-br from-primary/18 via-amber-500/8 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
                   {/* Decorative orb */}
                   <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
@@ -560,16 +560,16 @@ export const Navigation = () => {
                         onClick={closeMobile}
                         className="flex items-center gap-2.5 mb-3"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/30">
+                        <div className="w-9 h-9 rounded-xl bg-linear-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/30">
                           <Sparkles className="h-4.5 w-4.5 text-white" />
                         </div>
-                        <span className="text-xl font-black tracking-tight bg-gradient-to-r from-primary via-amber-500 to-orange-500 bg-clip-text text-transparent">
+                        <span className="text-xl font-black tracking-tight bg-linear-to-r from-primary via-amber-500 to-orange-500 bg-clip-text text-transparent">
                           {settings.store_name}
                         </span>
                       </Link>
                       {isAuthenticated && user ? (
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/30 to-amber-500/20 border border-primary/30 flex items-center justify-center flex-shrink-0">
+                          <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-primary/30 to-amber-500/20 border border-primary/30 flex items-center justify-center shrink-0">
                             <span className="text-sm font-black text-primary uppercase">
                               {user.email?.[0] ?? "U"}
                             </span>
@@ -606,7 +606,7 @@ export const Navigation = () => {
                       <Link
                         to="/search"
                         onClick={closeMobile}
-                        className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/10 to-primary/5 border border-primary/15 active:scale-[0.95] transition-all"
+                        className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-linear-to-b from-primary/10 to-primary/5 border border-primary/15 active:scale-[0.95] transition-all"
                       >
                         <Search className="h-5 w-5 text-primary" />
                         <span className="text-[11px] font-bold text-foreground">
@@ -618,7 +618,7 @@ export const Navigation = () => {
                           toggleTheme();
                           closeMobile();
                         }}
-                        className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-muted/80 to-muted/40 border border-border/40 active:scale-[0.95] transition-all"
+                        className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-linear-to-b from-muted/80 to-muted/40 border border-border/40 active:scale-[0.95] transition-all"
                         aria-label="Toggle theme"
                       >
                         <Sparkles className="h-5 w-5 text-primary" />
@@ -629,7 +629,7 @@ export const Navigation = () => {
                       <Link
                         to="/wishlist"
                         onClick={closeMobile}
-                        className="relative flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-gradient-to-b from-rose-500/10 to-rose-500/5 border border-rose-500/15 active:scale-[0.95] transition-all"
+                        className="relative flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-linear-to-b from-rose-500/10 to-rose-500/5 border border-rose-500/15 active:scale-[0.95] transition-all"
                       >
                         <Heart className="h-5 w-5 text-rose-500" />
                         <span className="text-[11px] font-bold text-foreground">
@@ -725,7 +725,7 @@ export const Navigation = () => {
                           Sign In
                         </Button>
                         <Button
-                          className="w-full h-13 text-[15px] font-black rounded-2xl bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-white shadow-lg shadow-primary/30 border-0"
+                          className="w-full h-13 text-[15px] font-black rounded-2xl bg-linear-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-white shadow-lg shadow-primary/30 border-0"
                           onClick={() => {
                             navigate("/auth?tab=signup");
                             closeMobile();
@@ -741,7 +741,7 @@ export const Navigation = () => {
 
                 {/* Drawer Footer */}
                 <div className="relative border-t border-border/20 px-5 py-4">
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+                  <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/30 to-transparent" />
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
                     <Link
                       to="/about"

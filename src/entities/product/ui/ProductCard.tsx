@@ -125,7 +125,7 @@ export const ProductCard = memo(
             aria-label={`View details for ${name}`}
           >
             {imageLoading && (
-              <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-muted/60 to-muted/30" />
+              <div className="absolute inset-0 animate-pulse bg-linear-to-br from-muted/60 to-muted/30" />
             )}
 
             {priority ? (
@@ -166,7 +166,7 @@ export const ProductCard = memo(
             )}
 
             <div
-              className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               aria-hidden="true"
             />
           </Link>

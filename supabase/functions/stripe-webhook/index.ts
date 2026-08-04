@@ -204,7 +204,7 @@ async function handleCheckoutCompleted(
       `
       id,
       quantity,
-      product:products!inner(id, name, price, image_url, stock),
+      product:products!inner(id, name, price, sale_price, sale_ends_at, image_url, stock),
       variant:product_variants(id, size, color, price_adjustment, stock)
     `,
     )
@@ -215,11 +215,20 @@ async function handleCheckoutCompleted(
     return;
   }
 
+  const isSaleActive = (product: any): boolean => {
+    if (product.sale_price == null) return false;
+    if (product.sale_ends_at == null) return true;
+    return new Date(product.sale_ends_at).getTime() > Date.now();
+  };
+
+  const getEffectiveUnitPrice = (product: any, variant?: any): number => {
+    const base = isSaleActive(product) ? product.sale_price : product.price;
+    return base + (variant?.price_adjustment || 0);
+  };
+
   // Calculate totals
   const subtotal = cartItems.reduce((sum: number, item: any) => {
-    const price = item.product.price || 0;
-    const adjustment = item.variant?.price_adjustment || 0;
-    return sum + (price + adjustment) * item.quantity;
+    return sum + getEffectiveUnitPrice(item.product, item.variant) * item.quantity;
   }, 0);
 
   const shipping = subtotal > 100 ? 0 : 9.99;
@@ -274,7 +283,7 @@ async function handleCheckoutCompleted(
     product_id: item.product.id,
     product_name: item.product.name,
     quantity: item.quantity,
-    price: item.product.price + (item.variant?.price_adjustment || 0),
+    price: getEffectiveUnitPrice(item.product, item.variant),
     size: item.variant?.size || null,
     color: item.variant?.color || null,
   }));

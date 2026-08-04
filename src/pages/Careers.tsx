@@ -94,7 +94,7 @@ const Careers = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-20">
           {benefits.map((benefit, idx) => (
             <Card key={idx} className="p-6 flex items-start gap-3">
-              <div className="h-2 w-2 rounded-full bg-accent mt-2 flex-shrink-0" />
+              <div className="h-2 w-2 rounded-full bg-accent mt-2 shrink-0" />
               <p className="text-muted-foreground">{benefit}</p>
             </Card>
           ))}

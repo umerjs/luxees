@@ -13,6 +13,7 @@ interface PaymentMethodProps {
     onStripeCheckout: () => void;
     isCartEmpty: boolean;
     hasShippingMethod: boolean;
+    stripeDisabled?: boolean;
 }
 
 export const PaymentMethod = ({
@@ -23,6 +24,7 @@ export const PaymentMethod = ({
     onStripeCheckout,
     isCartEmpty,
     hasShippingMethod,
+    stripeDisabled,
 }: PaymentMethodProps) => {
     const { settings } = useStoreSettings();
 
@@ -31,14 +33,21 @@ export const PaymentMethod = ({
         if (!method) {
             if (settings.cod_enabled) {
                 onSelect("cod");
-            } else if (settings.stripe_enabled) {
+            } else if (settings.stripe_enabled && !stripeDisabled) {
                 onSelect("stripe");
             }
         }
-    }, [method, settings.cod_enabled, settings.stripe_enabled, onSelect]);
+    }, [method, settings.cod_enabled, settings.stripe_enabled, onSelect, stripeDisabled]);
+
+    // Force COD when the cart contains a Stripe-disabled product
+    React.useEffect(() => {
+        if (stripeDisabled && method === "stripe") {
+            onSelect("cod");
+        }
+    }, [stripeDisabled, method, onSelect]);
 
     // Fallback if both are disabled
-    if (!settings.cod_enabled && !settings.stripe_enabled) {
+    if (!settings.cod_enabled && (!settings.stripe_enabled || stripeDisabled)) {
         return (
             <Alert variant="destructive">
                 <AlertDescription>
@@ -81,7 +90,7 @@ export const PaymentMethod = ({
                     </button>
                 )}
 
-                {settings.stripe_enabled && (
+                {settings.stripe_enabled && !stripeDisabled && (
                     <button
                         type="button"
                         onClick={() => onSelect("stripe")}

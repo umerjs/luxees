@@ -5,7 +5,7 @@ const TermsOfService = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      <main className="flex-grow container mx-auto px-4 py-12 max-w-4xl">
+      <main className="grow container mx-auto px-4 py-12 max-w-4xl">
         <h1 className="text-4xl font-bold mb-8">Terms of Service</h1>
 
         <div className="prose prose-slate max-w-none">

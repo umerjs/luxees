@@ -161,7 +161,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
   const { settings } = useStoreSettings();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,19 +198,18 @@ export const Footer = ({ className = "" }: FooterProps) => {
       className={`relative bg-card border-t border-border mt-10 md:mt-16 pb-28 md:pb-8 ${className}`}
     >
       {/* Decorative gradient line */}
-      <div className="h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+      <div className="h-0.5 bg-linear-to-r from-transparent via-primary/60 to-transparent" />
 
-      {/* ═══════════════════ MOBILE LAYOUT ═══════════════════ */}
       <div className="md:hidden">
         {/* Mobile Newsletter Hero */}
-        <div className="relative overflow-hidden px-5 pt-8 pb-8 mx-4 mt-6 rounded-3xl bg-gradient-to-br from-primary/15 via-amber-500/8 to-orange-500/5 border border-primary/20">
+        <div className="relative overflow-hidden px-5 pt-8 pb-8 -4 mt-6 rounded-3xl bg-linear-to-br from-primary/15 via-amber-500/8 to-orange-500/5 border border-primary/20">
           {/* Decorative orbs */}
           <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-primary/15 blur-2xl pointer-events-none" />
           <div className="absolute -bottom-6 -left-6 w-24 h-24 rounded-full bg-amber-500/10 blur-xl pointer-events-none" />
 
           <div className="relative">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-md shadow-primary/30">
+              <div className="w-7 h-7 rounded-xl bg-linear-to-br from-primary to-amber-600 flex items-center justify-center shadow-md shadow-primary/30">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">
@@ -220,7 +219,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
             <h3 className="text-2xl font-black text-foreground mb-1 leading-tight">
               Join the Inner
               <br />
-              <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
                 Circle
               </span>
             </h3>
@@ -234,7 +233,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex items-center gap-3 p-4 rounded-2xl bg-primary/15 border border-primary/30"
               >
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center flex-shrink-0 shadow">
+                <div className="w-9 h-9 rounded-xl bg-linear-to-br from-primary to-amber-600 flex items-center justify-center shrink-0 shadow">
                   <Mail className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -260,7 +259,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full h-13 rounded-2xl text-sm font-black text-white bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 shadow-lg shadow-primary/30 border-0 flex items-center justify-center gap-2"
+                  className="w-full h-13 rounded-2xl text-sm font-black text-white bg-linear-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 shadow-lg shadow-primary/30 border-0 flex items-center justify-center gap-2"
                 >
                   Subscribe Now
                   <ArrowRight className="w-4 h-4" />
@@ -278,9 +277,9 @@ export const Footer = ({ className = "" }: FooterProps) => {
           {staticTrustFeatures.map(({ icon: Icon, label, sublabel }) => (
             <div
               key={label}
-              className="flex-shrink-0 snap-start flex flex-col items-center gap-2 w-[120px] py-4 px-3 rounded-2xl bg-muted/40 border border-border/30 text-center"
+              className="shrink-0 snap-start flex flex-col items-center gap-2 w-30 py-4 px-3 rounded-2xl bg-muted/40 border border-border/30 text-center"
             >
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/20 to-amber-500/10 border border-primary/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-primary/20 to-amber-500/10 border border-primary/20 flex items-center justify-center">
                 <Icon className="w-4.5 h-4.5 text-primary" />
               </div>
               <p className="text-[11px] font-black text-foreground leading-tight">
@@ -296,10 +295,10 @@ export const Footer = ({ className = "" }: FooterProps) => {
         {/* Mobile brand + social */}
         <div className="px-5 pb-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow">
+            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-primary to-amber-600 flex items-center justify-center shadow">
               <Sparkles className="w-3.5 h-3.5 text-white" />
             </div>
-            <span className="text-lg font-black bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">
+            <span className="text-lg font-black bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
               {settings.store_name}
             </span>
           </Link>
@@ -360,7 +359,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
           )}
           {settings.store_address && (
             <div className="flex items-start gap-3 text-muted-foreground">
-              <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 flex-shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0 mt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
               </div>
               <span className="text-[13px] leading-relaxed">
@@ -400,7 +399,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
                   key={label}
                   className="flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-3 px-2 md:px-6 group text-center sm:text-left hover:scale-[1.02] transition-transform duration-300"
                 >
-                  <div className="w-9 h-9 md:w-10 md:h-10 rounded-[14px] flex items-center justify-center flex-shrink-0 bg-primary/10 group-hover:bg-primary/20 transition-all duration-300 shadow-sm border border-primary/20">
+                  <div className="w-9 h-9 md:w-10 md:h-10 rounded-[14px] flex items-center justify-center shrink-0 bg-primary/10 group-hover:bg-primary/20 transition-all duration-300 shadow-sm border border-primary/20">
                     <Icon className="w-4 h-4 md:w-5 md:h-5 text-primary transition-transform duration-300 group-hover:scale-110" />
                   </div>
                   <div className="min-w-0">
@@ -423,7 +422,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
             {/* Brand Section */}
             <div className="lg:col-span-4 space-y-6">
               <Link to="/" className="inline-flex items-center gap-2.5 group">
-                <div className="w-9 h-9 md:w-10 md:h-10 rounded-[12px] flex items-center justify-center bg-primary shadow-sm group-hover:shadow-md transition-all duration-200 group-hover:scale-105">
+                <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center bg-primary shadow-sm group-hover:shadow-md transition-all duration-200 group-hover:scale-105">
                   <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
                 </div>
                 <span className="text-2xl md:text-[28px] font-bold tracking-tight text-gradient group-hover:opacity-80 transition-opacity">
@@ -460,7 +459,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
                 )}
                 {settings.store_address && (
                   <div className="flex items-start gap-3 text-[13px] md:text-sm text-muted-foreground">
-                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 border border-border mt-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0 border border-border mt-0.5">
                       <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
                     </div>
                     <span className="leading-relaxed py-1">
@@ -529,7 +528,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
             </div>
 
             {/* Newsletter */}
-            <div className="lg:col-span-3 lg:ml-auto w-full lg:max-w-[280px]">
+            <div className="lg:col-span-3 lg:ml-auto w-full lg:max-w-70">
               <div className="bg-secondary/60 backdrop-blur-md rounded-[20px] p-6 shadow-sm border border-border/60 hover:border-primary/20 hover:shadow-md transition-all duration-200">
                 <h4 className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-3 text-center lg:text-left">
                   Stay in the Loop
@@ -544,7 +543,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
                     animate={{ opacity: 1, scale: 1 }}
                     className="flex items-center gap-3 p-4 rounded-xl bg-primary/10 border border-primary/20"
                   >
-                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
                       <Mail className="w-4 h-4 text-primary-foreground" />
                     </div>
                     <div>
@@ -567,12 +566,12 @@ export const Footer = ({ className = "" }: FooterProps) => {
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         aria-label="Email address"
-                        className="pl-10 h-[46px] bg-background/60 border-border text-foreground placeholder:text-muted-foreground rounded-xl focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary text-[13px] shadow-sm transition-all"
+                        className="pl-10 h-11 bg-background/60 border-border text-foreground placeholder:text-muted-foreground rounded-xl focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary text-[13px] shadow-sm transition-all"
                       />
                     </div>
                     <Button
                       type="submit"
-                      className="w-full h-[46px] rounded-xl text-[13px] font-bold text-primary-foreground flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary/90 bg-primary shadow-sm hover:shadow-md"
+                      className="w-full h-11 rounded-xl text-[13px] font-bold text-primary-foreground flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary/90 bg-primary shadow-sm hover:shadow-md"
                     >
                       Subscribe
                       <ArrowRight className="w-4 h-4" />
@@ -588,7 +587,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
 
           {/* Bottom Bar */}
           <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t border-border/40 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
-            <p className="text-[10px] md:text-[11px] text-muted-foreground tracking-[0.1em] uppercase order-2 md:order-1 text-center md:text-left">
+            <p className="text-[10px] md:text-[11px] text-muted-foreground tracking-widest uppercase order-2 md:order-1 text-center md:text-left">
               © {new Date().getFullYear()} {settings.store_name}. All rights
               reserved.
             </p>
@@ -615,7 +614,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
             exit={{ opacity: 0, y: 20 }}
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="fixed bottom-24 right-4 md:bottom-6 md:right-6 w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-primary to-amber-600 text-white flex items-center justify-center shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-200 hover:scale-105 z-40"
+            className="fixed bottom-24 right-4 md:bottom-6 md:right-6 w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-linear-to-br from-primary to-amber-600 text-white flex items-center justify-center shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-200 hover:scale-105 z-40"
           >
             <ArrowUp className="w-4 h-4 md:w-5 md:h-5" />
           </motion.button>

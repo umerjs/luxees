@@ -97,7 +97,7 @@ const BlogPost = () => {
     <div className="min-h-screen flex flex-col">
       <Navigation />
 
-      <main className="flex-grow container mx-auto px-4 py-12">
+      <main className="grow container mx-auto px-4 py-12">
         <div className="max-w-3xl mx-auto">
           <Button variant="ghost" size="sm" asChild className="mb-6">
             <Link to="/blog">

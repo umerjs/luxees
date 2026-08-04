@@ -10,8 +10,13 @@ import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { logger } from "@/shared/lib/logger";
 
 const reviewSchema = z.object({
-  rating: z.number().int().min(1, "Rating must be between 1 and 5").max(5, "Rating must be between 1 and 5"),
-  review_text: z.string()
+  rating: z
+    .number()
+    .int()
+    .min(1, "Rating must be between 1 and 5")
+    .max(5, "Rating must be between 1 and 5"),
+  review_text: z
+    .string()
     .trim()
     .min(10, "Review must be at least 10 characters")
     .max(2000, "Review must be less than 2000 characters")
@@ -23,27 +28,35 @@ interface ReviewFormProps {
   onReviewSubmitted: () => void;
 }
 
-export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) => {
+export const ReviewForm = ({
+  productId,
+  onReviewSubmitted,
+}: ReviewFormProps) => {
   const [rating, setRating] = useState(0);
   const [reviewText, setReviewText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasPurchased, setHasPurchased] = useState<boolean | null>(null);
-  const [isCheckingPurchase, setIsCheckingPurchase] = useState(true);
+  const [isCheckingPurchase, setIsCheckingPurchase] = useState(true);
 
   useEffect(() => {
     const checkPurchaseStatus = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
         if (!user) {
           setHasPurchased(false);
           setIsCheckingPurchase(false);
           return;
         }
 
-        const { data, error } = await supabase.rpc('has_purchased_product' as never, {
-          p_user_id: user.id,
-          p_product_id: productId
-        } as never);
+        const { data, error } = await supabase.rpc(
+          "has_purchased_product" as never,
+          {
+            p_user_id: user.id,
+            p_product_id: productId,
+          } as never,
+        );
 
         if (error) throw error;
         setHasPurchased(data as boolean);
@@ -78,7 +91,9 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
     setIsSubmitting(true);
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
       if (!user) {
         toast.error("Authentication required", {
@@ -87,19 +102,18 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
         return;
       }
 
-      const { error } = await supabase
-        .from("reviews" as never)
-        .insert({
-          product_id: productId,
-          user_id: user.id,
-          rating: validation.data.rating,
-          review_text: validation.data.review_text,
-        } as never);
+      const { error } = await supabase.from("reviews" as never).insert({
+        product_id: productId,
+        user_id: user.id,
+        rating: validation.data.rating,
+        review_text: validation.data.review_text,
+      } as never);
 
       if (error) {
         if (error.message.includes("violates row-level security")) {
           toast.error("Purchase Required", {
-            description: "You can only review products you've purchased and received.",
+            description:
+              "You can only review products you've purchased and received.",
           });
           return;
         }
@@ -136,7 +150,8 @@ export const ReviewForm = ({ productId, onReviewSubmitted }: ReviewFormProps) =>
       <Alert className="border-primary/20">
         <ShoppingBag className="h-4 w-4" />
         <AlertDescription>
-          You can only review products you've purchased and received. Complete an order with this product to leave a review.
+          You can only review products you've purchased and received. Complete
+          an order with this product to leave a review.
         </AlertDescription>
       </Alert>
     );

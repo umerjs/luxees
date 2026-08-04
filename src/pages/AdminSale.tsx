@@ -58,12 +58,12 @@ const iconOptions = [
 ];
 
 const gradientOptions = [
-  { value: "from-red-500 via-orange-500 to-amber-500", label: "Fire", preview: "bg-gradient-to-r from-red-500 via-orange-500 to-amber-500", style: "linear-gradient(to right, #ef4444, #f97316, #f59e0b)" },
-  { value: "from-slate-900 via-slate-800 to-slate-700", label: "Dark", preview: "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700", style: "linear-gradient(to right, #0f172a, #1e293b, #334155)" },
-  { value: "from-pink-500 via-purple-500 to-amber-500", label: "Purple Dream", preview: "bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500", style: "linear-gradient(to right, #ec4899, #a855f7, #f59e0b)" },
-  { value: "from-emerald-500 via-teal-500 to-cyan-500", label: "Ocean", preview: "bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500", style: "linear-gradient(to right, #10b981, #14b8a6, #06b6d4)" },
-  { value: "from-yellow-400 via-orange-500 to-red-500", label: "Sunset", preview: "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500", style: "linear-gradient(to right, #facc15, #f97316, #ef4444)" },
-  { value: "from-blue-600 via-blue-500 to-cyan-400", label: "Sky", preview: "bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400", style: "linear-gradient(to right, #2563eb, #3b82f6, #22d3ee)" },
+  { value: "from-red-500 via-orange-500 to-amber-500", label: "Fire", preview: "bg-linear-to-r from-red-500 via-orange-500 to-amber-500", style: "linear-gradient(to right, #ef4444, #f97316, #f59e0b)" },
+  { value: "from-slate-900 via-slate-800 to-slate-700", label: "Dark", preview: "bg-linear-to-r from-slate-900 via-slate-800 to-slate-700", style: "linear-gradient(to right, #0f172a, #1e293b, #334155)" },
+  { value: "from-pink-500 via-purple-500 to-amber-500", label: "Purple Dream", preview: "bg-linear-to-r from-pink-500 via-purple-500 to-amber-500", style: "linear-gradient(to right, #ec4899, #a855f7, #f59e0b)" },
+  { value: "from-emerald-500 via-teal-500 to-cyan-500", label: "Ocean", preview: "bg-linear-to-r from-emerald-500 via-teal-500 to-cyan-500", style: "linear-gradient(to right, #10b981, #14b8a6, #06b6d4)" },
+  { value: "from-yellow-400 via-orange-500 to-red-500", label: "Sunset", preview: "bg-linear-to-r from-yellow-400 via-orange-500 to-red-500", style: "linear-gradient(to right, #facc15, #f97316, #ef4444)" },
+  { value: "from-blue-600 via-blue-500 to-cyan-400", label: "Sky", preview: "bg-linear-to-r from-blue-600 via-blue-500 to-cyan-400", style: "linear-gradient(to right, #2563eb, #3b82f6, #22d3ee)" },
 ];
 
 const gradientStyleMap: Record<string, string> = {};
@@ -268,7 +268,7 @@ const AdminSale = () => {
       <AdminLayout>
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
               Sale Management
             </h1>
             <p className="text-muted-foreground mt-2">

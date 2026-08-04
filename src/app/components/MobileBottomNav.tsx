@@ -53,11 +53,11 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <nav
-        className="relative flex items-center justify-around bg-card/95 backdrop-blur-2xl rounded-[32px] border border-border/30 shadow-[0_8px_40px_rgba(0,0,0,0.18),0_2px_0_rgba(255,255,255,0.06)_inset]"
+        className="relative flex items-center justify-around bg-card/95 backdrop-blur-2xl rounded-4xl border border-border/30 shadow-[0_8px_40px_rgba(0,0,0,0.18),0_2px_0_rgba(255,255,255,0.06)_inset]"
         aria-label="Mobile navigation"
       >
         {/* Top shimmer line */}
-        <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent rounded-full" />
+        <div className="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-primary/60 to-transparent rounded-full" />
 
         {NAV_ITEMS.map((item) => {
           const isActive =
@@ -87,12 +87,12 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
                       isActive ? { y: -2, scale: 1.05 } : { y: 0, scale: 1 }
                     }
                     transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                    className="relative w-[58px] h-[58px] rounded-2xl flex items-center justify-center bg-gradient-to-br from-primary via-amber-500 to-orange-500 shadow-[0_6px_24px_rgba(249,115,22,0.5)]"
+                    className="relative w-14.5 h-14.5 rounded-2xl flex items-center justify-center bg-linear-to-br from-primary via-amber-500 to-orange-500 shadow-[0_6px_24px_rgba(249,115,22,0.5)]"
                   >
                     {/* Inner gloss */}
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white/20 to-transparent" />
+                    <div className="absolute inset-0 rounded-2xl bg-linear-to-b from-white/20 to-transparent" />
                     <ShoppingCart
-                      className="relative z-10 h-[26px] w-[26px] text-white"
+                      className="relative z-10 h-6.5 w-6.5 text-white"
                       strokeWidth={2}
                     />
 
@@ -171,7 +171,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
                 >
                   <item.icon
-                    className={`h-[22px] w-[22px] transition-colors ${
+                    className={`h-5.5 w-5.5 transition-colors ${
                       isActive ? "text-primary" : "text-muted-foreground/60"
                     }`}
                     strokeWidth={isActive ? 2.5 : 1.75}

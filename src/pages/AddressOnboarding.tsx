@@ -193,7 +193,7 @@ export default function AddressOnboarding() {
 
   if (isLoading || hasAddress === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-100">
+      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-amber-50 via-orange-50/50 to-amber-100">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
@@ -203,7 +203,7 @@ export default function AddressOnboarding() {
     <>
       <Navigation />
 
-      <main className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-100 relative overflow-hidden">
+      <main className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50/50 to-amber-100 relative overflow-hidden">
         {/* Decorative Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
@@ -237,7 +237,7 @@ export default function AddressOnboarding() {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", duration: 0.6 }}
-                  className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-500 to-amber-1000 rounded-full shadow-lg shadow-amber-500/30 mb-4"
+                  className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-amber-500 to-amber-1000 rounded-full shadow-lg shadow-amber-500/30 mb-4"
                 >
                   <MapPin className="h-10 w-10 text-white" />
                 </motion.div>
@@ -399,7 +399,7 @@ export default function AddressOnboarding() {
                   <Button
                     type="submit"
                     disabled={saving}
-                    className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
+                    className="w-full h-12 bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl shadow-lg shadow-amber-500/30"
                   >
                     {saving ? (
                       <>

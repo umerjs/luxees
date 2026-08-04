@@ -27,6 +27,7 @@ interface Product {
   id: string;
   name: string;
   price: number;
+  sale_price?: number | null;
   image_url: string | null;
   category: string;
   stock: number;
@@ -82,7 +83,7 @@ export default function Wishlist() {
 
         const { data, error } = await supabase
           .from("products")
-          .select("id, name, price, image_url, category, stock")
+          .select("id, name, price, sale_price, image_url, category, stock")
           .in("id", productIds);
 
         if (error) throw error;
@@ -207,7 +208,7 @@ export default function Wishlist() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60 flex items-center gap-3">
+              <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-linear-to-r from-primary to-primary/60 flex items-center gap-3">
                 <Heart className="h-10 w-10 text-primary fill-primary animate-pulse" />
                 My Wishlist
               </h1>
@@ -284,7 +285,14 @@ export default function Wishlist() {
                     <ProductCard
                       id={fav.product.id}
                       name={fav.product.name}
-                      price={fav.product.price}
+                      price={Number(
+                        fav.product.sale_price ?? fav.product.price,
+                      )}
+                      originalPrice={
+                        fav.product.sale_price
+                          ? Number(fav.product.price)
+                          : undefined
+                      }
                       imageUrl={fav.product.image_url}
                       category={fav.product.category}
                       stock={fav.product.stock}

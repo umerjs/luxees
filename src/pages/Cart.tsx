@@ -12,6 +12,7 @@ import { CartSkeleton } from "@/entities/product/ui/ProductSkeleton";
 import { SEOHead } from "@/shared/ui/SEOHead";
 import { Badge } from "@/shared/ui/badge";
 import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
+import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -88,9 +89,10 @@ const Cart = () => {
               <AnimatePresence mode="popLayout">
                 {cartItems.map((item) => {
                   if (!item.product) return null;
-                  const itemPrice =
-                    (Number(item.product.price) || 0) +
-                    (Number(item.variant?.price_adjustment) || 0);
+                  const itemPrice = getEffectiveUnitPrice(
+                    item.product,
+                    item.variant,
+                  );
                   const itemTotal = itemPrice * item.quantity;
 
                   return (
@@ -104,7 +106,7 @@ const Cart = () => {
                       className="flex gap-4 sm:gap-6 p-4 sm:p-6 bg-card border border-border rounded-2xl sm:rounded-3xl shadow-sm hover:shadow-md hover:border-border/80 transition-all group overflow-hidden"
                     >
                       {/* Product image */}
-                      <div className="w-24 h-32 sm:w-32 sm:h-44 overflow-hidden rounded-xl sm:rounded-2xl bg-muted flex-shrink-0 border border-border shadow-inner">
+                      <div className="w-24 h-32 sm:w-32 sm:h-44 overflow-hidden rounded-xl sm:rounded-2xl bg-muted shrink-0 border border-border shadow-inner">
                         <img
                           src={item.product.image_url || "/placeholder.png"}
                           alt={item.product.name}
@@ -119,7 +121,7 @@ const Cart = () => {
                             <h3 className="font-bold text-base sm:text-xl text-foreground group-hover:text-primary transition-colors uppercase tracking-tight line-clamp-2">
                               {item.product.name}
                             </h3>
-                            <p className="font-bold text-base sm:text-xl text-primary flex-shrink-0">
+                            <p className="font-bold text-base sm:text-xl text-primary shrink-0">
                               {formatCurrency(itemTotal)}
                             </p>
                           </div>
@@ -220,7 +222,7 @@ const Cart = () => {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-card border border-border rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 shadow-xl"
+                className="bg-card border border-border rounded-[28px]  sm:rounded-4xl p-6 sm:p-8 shadow-xl"
               >
                 <div className="flex items-center justify-between gap-4 mb-6">
                   <div>

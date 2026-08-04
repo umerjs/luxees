@@ -358,7 +358,7 @@ export function ImageUploadManager({
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
               className={cn(
-                "group flex items-center gap-3 p-3 bg-gradient-to-r from-card to-muted/50 rounded-xl border-2 transition-all duration-300",
+                "group flex items-center gap-3 p-3 bg-linear-to-r from-card to-muted/50 rounded-xl border-2 transition-all duration-300",
                 !disabled && "cursor-move",
                 draggedIndex === index
                   ? "border-primary shadow-lg scale-105 opacity-50"
@@ -370,11 +370,11 @@ export function ImageUploadManager({
                   "border-amber-400/70 bg-amber-50/50 dark:bg-amber-950/20",
               )}
             >
-              <div className="flex-shrink-0 text-muted-foreground">
+              <div className="shrink-0 text-muted-foreground">
                 <GripVertical className="h-5 w-5" />
               </div>
 
-              <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+              <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-muted shrink-0">
                 <img
                   src={image.image_url}
                   alt={image.alt_text || `Product image ${index + 1}`}

@@ -11,7 +11,7 @@ export const PageLoader = memo(() => {
         {/* Animated Logo Ring */}
         <div className="relative w-20 h-20">
           {/* Outer spinning ring with gradient */}
-          <div className="absolute inset-0 rounded-full border-4 border-transparent bg-gradient-to-r from-primary via-accent to-primary bg-[length:300%_100%] animate-gradient-x"
+          <div className="absolute inset-0 rounded-full border-4 border-transparent bg-linear-to-r from-primary via-accent to-primary bg-[length:300%_100%] animate-gradient-x"
             style={{
               mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
               maskComposite: 'xor',
@@ -20,7 +20,7 @@ export const PageLoader = memo(() => {
             }} />
 
           {/* Inner pulsing circle */}
-          <div className="absolute inset-3 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 animate-pulse" />
+          <div className="absolute inset-3 rounded-full bg-linear-to-br from-primary/20 to-accent/20 animate-pulse" />
 
           {/* Center brand icon */}
           <div className="absolute inset-0 flex items-center justify-center">
@@ -109,7 +109,7 @@ export const SkeletonShimmer = memo(({
       "before:absolute before:inset-0",
       "before:translate-x-[-100%]",
       "before:animate-shimmer",
-      "before:bg-gradient-to-r",
+      "before:bg-linear-to-r",
       "before:from-transparent before:via-white/20 before:to-transparent",
       className
     )}

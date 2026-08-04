@@ -123,7 +123,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
               {/* Separator (skip for first item) */}
               {index > 0 && (
                 <ChevronRight
-                  className="h-4 w-4 flex-shrink-0"
+                  className="h-4 w-4 shrink-0"
                   aria-hidden="true"
                 />
               )}
@@ -141,7 +141,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
                   className="hover:text-foreground transition-colors flex items-center gap-1.5 hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm px-1"
                   aria-current={item.isLast ? "page" : undefined}
                 >
-                  {index === 0 && <Home className="h-4 w-4 flex-shrink-0" aria-hidden="true" />}
+                  {index === 0 && <Home className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span className={index === 0 ? "sr-only sm:not-sr-only" : ""}>
                     {item.label}
                   </span>
@@ -153,7 +153,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
                   aria-current="page"
                   title={item.label}
                 >
-                  {index === 0 && <Home className="h-4 w-4 flex-shrink-0" aria-hidden="true" />}
+                  {index === 0 && <Home className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span className={`
                     ${index === 0 ? "sr-only sm:not-sr-only" : ""}
                     ${item.label.length > 30 ? "truncate max-w-[150px] sm:max-w-[250px] md:max-w-[300px]" : ""}

@@ -133,7 +133,7 @@ export const AdvertisementPopup = () => {
           </button>
 
           {/* Title bar */}
-          <div className="bg-gradient-to-t from-black/70 to-transparent absolute bottom-0 inset-x-0 px-4 pb-4 pt-10">
+          <div className="bg-linear-to-t from-black/70 to-transparent absolute bottom-0 inset-x-0 px-4 pb-4 pt-10">
             <h3 className="text-white text-lg font-bold text-center drop-shadow-md">
               {ad.title}
             </h3>

@@ -51,11 +51,14 @@ const OrderHistory = () => {
 
   // Get user ID and enable real-time tracking
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUserId(user?.id);
-    }).catch((err) => {
-      logger.error("Failed to get user", err);
-    });
+    supabase.auth
+      .getUser()
+      .then(({ data: { user } }) => {
+        setUserId(user?.id);
+      })
+      .catch((err) => {
+        logger.error("Failed to get user", err);
+      });
   }, []);
 
   // Enable real-time order tracking with notifications
@@ -187,7 +190,7 @@ const OrderHistory = () => {
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-12">
             <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60">
+              <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-linear-to-r from-primary to-primary/60">
                 Order History
               </h1>
               <p className="text-muted-foreground">
@@ -367,7 +370,7 @@ const OrderHistory = () => {
                           <p className="text-sm text-muted-foreground mb-1">
                             Total Amount
                           </p>
-                          <p className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/80">
+                          <p className="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-primary/80">
                             {formatCurrency(order.total_amount)}
                           </p>
                         </div>

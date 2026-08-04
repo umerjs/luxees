@@ -19,7 +19,7 @@ const SizeGuide = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      <main className="flex-grow container mx-auto px-4 py-12">
+      <main className="grow container mx-auto px-4 py-12">
         <h1 className="text-3xl font-bold mb-8">Size Guide</h1>
 
         <div className="space-y-8 max-w-4xl">

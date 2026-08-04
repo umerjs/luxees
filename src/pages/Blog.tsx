@@ -40,7 +40,7 @@ const Blog = () => {
         })}
       />
       <Navigation />
-      <main className="flex-grow container mx-auto px-4 py-12">
+      <main className="grow container mx-auto px-4 py-12">
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">Fashion Blog</h1>
           <p className="text-muted-foreground">

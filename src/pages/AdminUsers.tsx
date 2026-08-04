@@ -321,7 +321,7 @@ const AdminUsers = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onClear={() => setSearchQuery("")}
-                  containerClassName="flex-grow"
+                  containerClassName="grow"
                 />
 
                 <Popover>
@@ -381,8 +381,12 @@ const AdminUsers = () => {
             <CardContent>
               {isError ? (
                 <div className="flex flex-col items-center justify-center py-12">
-                  <p className="text-destructive font-medium mb-4">Failed to load users</p>
-                  <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+                  <p className="text-destructive font-medium mb-4">
+                    Failed to load users
+                  </p>
+                  <Button variant="outline" onClick={() => refetch()}>
+                    Retry
+                  </Button>
                 </div>
               ) : isLoading ? (
                 <div className="space-y-4">
@@ -397,7 +401,7 @@ const AdminUsers = () => {
                       key={user.id}
                       className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 border rounded-2xl hover:bg-muted/30 transition-all group"
                     >
-                      <div className="flex-grow mb-4 sm:mb-0">
+                      <div className="grow mb-4 sm:mb-0">
                         <div className="flex items-center gap-3 mb-1">
                           <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
                             {(user.full_name ||
@@ -460,7 +464,7 @@ const AdminUsers = () => {
           {/* User Details Dialog */}
           <Dialog open={userDialogOpen} onOpenChange={setUserDialogOpen}>
             <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-0 overflow-hidden border-none shadow-2xl">
-              <div className="bg-gradient-to-r from-primary/10 to-accent/10 px-8 py-6 border-b">
+              <div className="bg-linear-to-r from-primary/10 to-accent/10 px-8 py-6 border-b">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-bold flex items-center gap-3">
                     <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xl">
@@ -708,7 +712,7 @@ const AdminUsers = () => {
                                   key={item.id}
                                   className="flex items-center gap-4 p-4 hover:bg-muted/30 transition-colors"
                                 >
-                                  <div className="h-16 w-16 rounded-xl bg-muted overflow-hidden flex-shrink-0 border shadow-sm">
+                                  <div className="h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 border shadow-sm">
                                     {item.products?.image_url && (
                                       <img
                                         src={item.products.image_url}
@@ -717,7 +721,7 @@ const AdminUsers = () => {
                                       />
                                     )}
                                   </div>
-                                  <div className="flex-grow">
+                                  <div className="grow">
                                     <p className="font-bold text-foreground">
                                       {item.products?.name || "Unknown Product"}
                                     </p>
@@ -785,7 +789,7 @@ const AdminUsers = () => {
                                   key={item.id}
                                   className="flex items-center gap-4 p-4 bg-white hover:bg-muted/30 transition-colors"
                                 >
-                                  <div className="h-14 w-14 rounded-xl bg-muted overflow-hidden flex-shrink-0 border shadow-sm">
+                                  <div className="h-14 w-14 rounded-xl bg-muted overflow-hidden shrink-0 border shadow-sm">
                                     {item.products?.image_url && (
                                       <img
                                         src={item.products.image_url}
@@ -794,7 +798,7 @@ const AdminUsers = () => {
                                       />
                                     )}
                                   </div>
-                                  <div className="flex-grow">
+                                  <div className="grow">
                                     <p className="font-bold text-sm text-foreground line-clamp-1">
                                       {item.products?.name || "Unknown Product"}
                                     </p>

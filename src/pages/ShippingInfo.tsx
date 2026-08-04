@@ -60,7 +60,7 @@ const ShippingInfo = () => {
           {shippingOptions.map((option, idx) => (
             <Card key={idx} className="p-6">
               <div className="flex items-start gap-4">
-                <div className="p-3 bg-accent/10 rounded-lg flex-shrink-0">
+                <div className="p-3 bg-accent/10 rounded-lg shrink-0">
                   <option.icon className="h-6 w-6 text-accent" />
                 </div>
                 <div className="flex-1">

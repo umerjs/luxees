@@ -85,7 +85,7 @@ export function NotificationPermissionBanner() {
         >
           <div className="bg-card/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-primary/20 p-4">
             <div className="flex items-start gap-3">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
                   <Bell className="h-5 w-5 text-primary-foreground" />
                 </div>

@@ -210,7 +210,8 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
   );
 }
 
-const AdminBlog = () => {
+const AdminBlog = () => {
+
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -475,8 +476,8 @@ const AdminBlog = () => {
         </Breadcrumb>
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <div>bg-linear
+            <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
               Blog Management
             </h1>
             <p className="text-muted-foreground">

@@ -449,7 +449,7 @@ const AccountSettings = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
-        <main className="flex-grow container mx-auto px-4 py-16 flex items-center justify-center relative z-10">
+        <main className="grow container mx-auto px-4 py-16 flex items-center justify-center relative z-10">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -457,7 +457,7 @@ const AccountSettings = () => {
           >
             <Card className="bg-slate-900/50 border border-slate-700/60 shadow-2xl rounded-2xl overflow-hidden">
               <CardHeader className="text-center pb-6 border-b border-slate-700/50">
-                <div className="w-16 h-16 bg-gradient-to-br from-primary to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
+                <div className="w-16 h-16 bg-linear-to-br from-primary to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
                   {isEmail ? (
                     <Mail className="h-8 w-8 text-primary-foreground" />
                   ) : (
@@ -549,7 +549,7 @@ const AccountSettings = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navigation />
-        <main className="flex-grow container mx-auto px-4 py-12 relative z-10">
+        <main className="grow container mx-auto px-4 py-12 relative z-10">
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </div>
@@ -568,7 +568,7 @@ const AccountSettings = () => {
 
       <Navigation />
 
-      <main className="flex-grow container mx-auto px-4 py-12 relative z-10">
+      <main className="grow container mx-auto px-4 py-12 relative z-10">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <motion.div
@@ -584,7 +584,7 @@ const AccountSettings = () => {
               Return to Profile
             </Link>
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/40 flex items-center justify-center shadow-xl shadow-primary/20 flex-shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-primary to-primary/40 flex items-center justify-center shadow-xl shadow-primary/20 shrink-0">
                 <Settings className="h-7 w-7 text-primary-foreground" />
               </div>
               <div>
@@ -605,7 +605,7 @@ const AccountSettings = () => {
               {/* Profile Summary Card */}
               <Card className="bg-slate-900/40 border border-slate-700/50 rounded-2xl overflow-hidden shadow-xl">
                 <CardContent className="p-6 text-center">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primary/40 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
+                  <div className="w-20 h-20 rounded-full bg-linear-to-br from-primary to-primary/40 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
                     <span className="text-2xl font-display font-bold text-primary-foreground">
                       {user.email?.charAt(0).toUpperCase()}
                     </span>
@@ -651,7 +651,7 @@ const AccountSettings = () => {
                           : "text-muted-foreground hover:text-foreground hover:bg-slate-700/30 border border-transparent",
                       )}
                     >
-                      <tab.icon className="h-4 w-4 flex-shrink-0" />
+                      <tab.icon className="h-4 w-4 shrink-0" />
                       <span>{tab.label}</span>
                     </button>
                   ))}
@@ -671,7 +671,7 @@ const AccountSettings = () => {
                         <CardHeader className="border-b border-slate-700/50 pb-5">
                           <div className="flex justify-between items-start gap-3">
                             <div className="flex gap-3 items-start flex-1">
-                              <div className="p-3 bg-primary/20 text-primary rounded-xl flex-shrink-0">
+                              <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                                 <Mail className="h-5 w-5" />
                               </div>
                               <div className="min-w-0">
@@ -684,11 +684,11 @@ const AccountSettings = () => {
                               </div>
                             </div>
                             {user.email_confirmed_at ? (
-                              <span className="text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/30 flex-shrink-0">
+                              <span className="text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1.5 rounded-full border border-emerald-500/30 shrink-0">
                                 ✓ Verified
                               </span>
                             ) : (
-                              <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 px-3 py-1.5 rounded-full border border-amber-500/30 flex-shrink-0">
+                              <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 px-3 py-1.5 rounded-full border border-amber-500/30 shrink-0">
                                 ⏳ Pending
                               </span>
                             )}
@@ -744,7 +744,7 @@ const AccountSettings = () => {
                       <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300">
                         <CardHeader className="border-b border-slate-700/50 pb-5">
                           <div className="flex gap-3 items-start">
-                            <div className="p-3 bg-primary/20 text-primary rounded-xl flex-shrink-0">
+                            <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                               <Phone className="h-5 w-5" />
                             </div>
                             <div>
@@ -817,7 +817,7 @@ const AccountSettings = () => {
                       <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300">
                         <CardHeader className="border-b border-slate-700/50 pb-5">
                           <div className="flex gap-3 items-start">
-                            <div className="p-3 bg-primary/20 text-primary rounded-xl flex-shrink-0">
+                            <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                               <Lock className="h-5 w-5" />
                             </div>
                             <div>
@@ -916,7 +916,7 @@ const AccountSettings = () => {
                       <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300 self-start">
                         <CardHeader className="border-b border-slate-700/50 pb-5">
                           <div className="flex gap-3 items-start">
-                            <div className="p-3 bg-primary/20 text-primary rounded-xl flex-shrink-0">
+                            <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                               <Bell className="h-5 w-5" />
                             </div>
                             <div>
@@ -951,7 +951,7 @@ const AccountSettings = () => {
                                 <Switch
                                   checked={isSubscribedToNewsletter || false}
                                   onCheckedChange={handleNewsletterToggle}
-                                  className="ml-4 flex-shrink-0"
+                                  className="ml-4 shrink-0"
                                 />
                               </div>
                             </div>
@@ -968,7 +968,7 @@ const AccountSettings = () => {
                 <Card className="border border-destructive/40 bg-destructive/10 rounded-2xl overflow-hidden shadow-lg shadow-destructive/5">
                   <div className="p-6 border-b border-destructive/30 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                     <div className="flex gap-4 items-start">
-                      <div className="p-3.5 bg-destructive/20 text-destructive rounded-lg flex-shrink-0">
+                      <div className="p-3.5 bg-destructive/20 text-destructive rounded-lg shrink-0">
                         <AlertCircle className="h-6 w-6" />
                       </div>
                       <div>
@@ -984,7 +984,7 @@ const AccountSettings = () => {
                     <Button
                       variant="destructive"
                       onClick={handleDeleteAccount}
-                      className="h-11 px-6 bg-destructive/80 hover:bg-destructive text-destructive-foreground font-bold rounded-lg shadow-lg shadow-destructive/20 transition-all active:scale-95 flex-shrink-0"
+                      className="h-11 px-6 bg-destructive/80 hover:bg-destructive text-destructive-foreground font-bold rounded-lg shadow-lg shadow-destructive/20 transition-all active:scale-95 shrink-0"
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete Account

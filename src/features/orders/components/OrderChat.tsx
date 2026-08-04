@@ -131,7 +131,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
   }
 
   return (
-    <div className="flex flex-col h-[500px] bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div className="flex flex-col h-125 bg-white rounded-xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-muted/50 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
@@ -145,7 +145,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
             <h3 className="font-semibold text-sm">
               {role === "customer" ? "Delivery Courier" : "Customer"}
             </h3>
-            <p className="text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis max-w-[150px]">
+            <p className="text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis max-w-38">
               Order Chat
             </p>
           </div>

@@ -317,7 +317,7 @@ const ProductDetail = () => {
                     productImages.map((img, idx) => (
                       <div
                         key={idx}
-                        className="w-full h-full flex-shrink-0 snap-center relative"
+                        className="w-full h-full shrink-0 snap-center relative"
                         onClick={() => setIsZoomOpen(true)}
                       >
                         <img
@@ -349,7 +349,7 @@ const ProductDetail = () => {
                       </div>
                     ))
                   ) : (
-                    <div className="w-full h-full flex-shrink-0 snap-center relative">
+                    <div className="w-full h-full shrink-0 snap-center relative">
                       <img
                         src="/placeholder.svg"
                         alt="Placeholder"
@@ -454,7 +454,7 @@ const ProductDetail = () => {
                     <button
                       key={idx}
                       onClick={() => setSelectedImageIndex(idx)}
-                      className={`flex-shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${
+                      className={`shrink-0 w-24 h-32 rounded-2xl overflow-hidden border-2 transition-all ${
                         idx === selectedImageIndex
                           ? "border-primary ring-4 ring-primary/10"
                           : "border-transparent opacity-60 hover:opacity-100"
@@ -641,8 +641,10 @@ const ProductDetail = () => {
                   value="details"
                   className="py-8 text-muted-foreground leading-relaxed list-disc"
                 >
-                  {product.description ||
-                    "Every stitch is a promise of quality and luxury..."}
+                  <div className="whitespace-pre-line">
+                    {product.description ||
+                      "Every stitch is a promise of quality and luxury..."}
+                  </div>
                 </TabsContent>
                 <TabsContent
                   value="shipping"

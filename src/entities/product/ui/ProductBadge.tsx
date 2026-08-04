@@ -58,14 +58,14 @@ export const ProductBadge = ({
     new: {
       label: "New",
       icon: <Sparkles className={sizeConfig.icon} aria-hidden="true" />,
-      className: "bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md shadow-teal-500/30 border-0",
+      className: "bg-linear-to-r from-teal-500 to-emerald-500 text-white shadow-md shadow-teal-500/30 border-0",
       ariaLabel: "New product",
       animation: animated ? "animate-pulse" : ""
     },
     sale: {
       label: formattedDiscount ? `-${formattedDiscount}%` : "Sale",
       icon: <Tag className={sizeConfig.icon} aria-hidden="true" />,
-      className: "bg-gradient-to-r from-red-500 to-red-600 text-white shadow-md shadow-red-500/30 border-0",
+      className: "bg-linear-to-r from-red-500 to-red-600 text-white shadow-md shadow-red-500/30 border-0",
       ariaLabel: formattedDiscount 
         ? `On sale: ${formattedDiscount}% off` 
         : "On sale",
@@ -74,14 +74,14 @@ export const ProductBadge = ({
     bestseller: {
       label: "Best Seller",
       icon: <Flame className={sizeConfig.icon} aria-hidden="true" />,
-      className: "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/30 border-0",
+      className: "bg-linear-to-r from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/30 border-0",
       ariaLabel: "Best seller product",
       animation: animated ? "animate-pulse" : ""
     },
     limited: {
       label: "Limited",
       icon: <Zap className={sizeConfig.icon} aria-hidden="true" />,
-      className: "bg-gradient-to-r from-amber-700 to-orange-700 text-white shadow-md shadow-amber-700/30 border-0",
+      className: "bg-linear-to-r from-amber-700 to-orange-700 text-white shadow-md shadow-amber-700/30 border-0",
       ariaLabel: "Limited edition product",
       animation: animated ? "animate-pulse" : ""
     }
