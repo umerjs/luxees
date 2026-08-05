@@ -5,13 +5,54 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
 import { Badge } from "@/shared/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/shared/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/shared/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/shared/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { Plus, Pencil, Trash2, Zap, Gift, Percent, Sparkles, Clock, Tag, Eye, EyeOff, CreditCard } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Zap,
+  Gift,
+  Percent,
+  Sparkles,
+  Clock,
+  Tag,
+  Eye,
+  EyeOff,
+  CreditCard,
+} from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { formatCurrency } from "@/shared/lib/utils";
 import { toast } from "sonner";
@@ -58,12 +99,42 @@ const iconOptions = [
 ];
 
 const gradientOptions = [
-  { value: "from-red-500 via-orange-500 to-amber-500", label: "Fire", preview: "bg-linear-to-r from-red-500 via-orange-500 to-amber-500", style: "linear-gradient(to right, #ef4444, #f97316, #f59e0b)" },
-  { value: "from-slate-900 via-slate-800 to-slate-700", label: "Dark", preview: "bg-linear-to-r from-slate-900 via-slate-800 to-slate-700", style: "linear-gradient(to right, #0f172a, #1e293b, #334155)" },
-  { value: "from-pink-500 via-purple-500 to-amber-500", label: "Purple Dream", preview: "bg-linear-to-r from-pink-500 via-purple-500 to-amber-500", style: "linear-gradient(to right, #ec4899, #a855f7, #f59e0b)" },
-  { value: "from-emerald-500 via-teal-500 to-cyan-500", label: "Ocean", preview: "bg-linear-to-r from-emerald-500 via-teal-500 to-cyan-500", style: "linear-gradient(to right, #10b981, #14b8a6, #06b6d4)" },
-  { value: "from-yellow-400 via-orange-500 to-red-500", label: "Sunset", preview: "bg-linear-to-r from-yellow-400 via-orange-500 to-red-500", style: "linear-gradient(to right, #facc15, #f97316, #ef4444)" },
-  { value: "from-blue-600 via-blue-500 to-cyan-400", label: "Sky", preview: "bg-linear-to-r from-blue-600 via-blue-500 to-cyan-400", style: "linear-gradient(to right, #2563eb, #3b82f6, #22d3ee)" },
+  {
+    value: "from-red-500 via-orange-500 to-amber-500",
+    label: "Fire",
+    preview: "bg-linear-to-r from-red-500 via-orange-500 to-amber-500",
+    style: "linear-gradient(to right, #ef4444, #f97316, #f59e0b)",
+  },
+  {
+    value: "from-slate-900 via-slate-800 to-slate-700",
+    label: "Dark",
+    preview: "bg-linear-to-r from-slate-900 via-slate-800 to-slate-700",
+    style: "linear-gradient(to right, #0f172a, #1e293b, #334155)",
+  },
+  {
+    value: "from-pink-500 via-purple-500 to-amber-500",
+    label: "Purple Dream",
+    preview: "bg-linear-to-r from-pink-500 via-purple-500 to-amber-500",
+    style: "linear-gradient(to right, #ec4899, #a855f7, #f59e0b)",
+  },
+  {
+    value: "from-emerald-500 via-teal-500 to-cyan-500",
+    label: "Ocean",
+    preview: "bg-linear-to-r from-emerald-500 via-teal-500 to-cyan-500",
+    style: "linear-gradient(to right, #10b981, #14b8a6, #06b6d4)",
+  },
+  {
+    value: "from-yellow-400 via-orange-500 to-red-500",
+    label: "Sunset",
+    preview: "bg-linear-to-r from-yellow-400 via-orange-500 to-red-500",
+    style: "linear-gradient(to right, #facc15, #f97316, #ef4444)",
+  },
+  {
+    value: "from-blue-600 via-blue-500 to-cyan-400",
+    label: "Sky",
+    preview: "bg-linear-to-r from-blue-600 via-blue-500 to-cyan-400",
+    style: "linear-gradient(to right, #2563eb, #3b82f6, #22d3ee)",
+  },
 ];
 
 const gradientStyleMap: Record<string, string> = {};
@@ -152,7 +223,9 @@ const AdminSale = () => {
       setSettings({ ...settings, ...updates });
       toast.success("Settings updated");
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to update settings");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update settings",
+      );
     }
   };
 
@@ -165,12 +238,16 @@ const AdminSale = () => {
 
       if (error) throw error;
 
-      setProducts(products.map(p =>
-        p.id === productId ? { ...p, stripe_enabled: enabled } : p
-      ));
-      toast.success(`Stripe ${enabled ? 'enabled' : 'disabled'} for product`);
+      setProducts(
+        products.map((p) =>
+          p.id === productId ? { ...p, stripe_enabled: enabled } : p,
+        ),
+      );
+      toast.success(`Stripe ${enabled ? "enabled" : "disabled"} for product`);
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to update product");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update product",
+      );
     }
   };
 
@@ -196,7 +273,8 @@ const AdminSale = () => {
       subtitle: banner.subtitle || "",
       cta_text: banner.cta_text || "Shop Now",
       cta_link: banner.cta_link || "",
-      bg_gradient: banner.bg_gradient || "from-red-500 via-orange-500 to-amber-500",
+      bg_gradient:
+        banner.bg_gradient || "from-red-500 via-orange-500 to-amber-500",
       badge: banner.badge || "",
       icon_type: banner.icon_type || "zap",
       active: banner.active ?? true,
@@ -220,11 +298,13 @@ const AdminSale = () => {
 
       if (error) throw error;
 
-      setBanners(banners.filter(b => b.id !== selectedBanner.id));
+      setBanners(banners.filter((b) => b.id !== selectedBanner.id));
       toast.success("Banner deleted");
       setShowDeleteDialog(false);
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete banner");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete banner",
+      );
     }
   };
 
@@ -252,16 +332,18 @@ const AdminSale = () => {
       setShowBannerDialog(false);
       fetchData();
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to save banner");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to save banner",
+      );
     }
   };
 
   const getIconComponent = (iconType: string) => {
-    const option = iconOptions.find(o => o.value === iconType);
+    const option = iconOptions.find((o) => o.value === iconType);
     return option ? option.icon : Zap;
   };
 
-  const saleProducts = products.filter(p => p.sale_price !== null);
+  const saleProducts = products.filter((p) => p.sale_price !== null);
 
   return (
     <RouteGuard requiredRole="admin">
@@ -297,7 +379,8 @@ const AdminSale = () => {
                         Sale Navbar Banner
                       </CardTitle>
                       <CardDescription>
-                        Show or hide the promotional banner at the top of your store
+                        Show or hide the promotional banner at the top of your
+                        store
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -306,7 +389,9 @@ const AdminSale = () => {
                         <Switch
                           id="navbar-visible"
                           checked={settings?.sale_navbar_visible || false}
-                          onCheckedChange={(checked) => updateSettings({ sale_navbar_visible: checked })}
+                          onCheckedChange={(checked) =>
+                            updateSettings({ sale_navbar_visible: checked })
+                          }
                         />
                       </div>
                       <p className="text-sm text-muted-foreground">
@@ -333,7 +418,9 @@ const AdminSale = () => {
                         <Switch
                           id="sale-active"
                           checked={settings?.sale_active || false}
-                          onCheckedChange={(checked) => updateSettings({ sale_active: checked })}
+                          onCheckedChange={(checked) =>
+                            updateSettings({ sale_active: checked })
+                          }
                         />
                       </div>
                       <p className="text-sm text-muted-foreground">
@@ -358,8 +445,16 @@ const AdminSale = () => {
                           <Input
                             id="sale-title"
                             value={settings?.sale_title || ""}
-                            onChange={(e) => setSettings(s => s ? { ...s, sale_title: e.target.value } : null)}
-                            onBlur={() => updateSettings({ sale_title: settings?.sale_title })}
+                            onChange={(e) =>
+                              setSettings((s) =>
+                                s ? { ...s, sale_title: e.target.value } : null,
+                              )
+                            }
+                            onBlur={() =>
+                              updateSettings({
+                                sale_title: settings?.sale_title,
+                              })
+                            }
                             placeholder="Flash Sale"
                           />
                         </div>
@@ -368,8 +463,18 @@ const AdminSale = () => {
                           <Input
                             id="sale-subtitle"
                             value={settings?.sale_subtitle || ""}
-                            onChange={(e) => setSettings(s => s ? { ...s, sale_subtitle: e.target.value } : null)}
-                            onBlur={() => updateSettings({ sale_subtitle: settings?.sale_subtitle })}
+                            onChange={(e) =>
+                              setSettings((s) =>
+                                s
+                                  ? { ...s, sale_subtitle: e.target.value }
+                                  : null,
+                              )
+                            }
+                            onBlur={() =>
+                              updateSettings({
+                                sale_subtitle: settings?.sale_subtitle,
+                              })
+                            }
                             placeholder="Up to 50% OFF — Limited Time Only!"
                           />
                         </div>
@@ -407,16 +512,23 @@ const AdminSale = () => {
                             <TableHead>Title</TableHead>
                             <TableHead>CTA</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
+                            <TableHead className="text-right">
+                              Actions
+                            </TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {banners.map((banner) => {
-                            const IconComponent = getIconComponent(banner.icon_type || "");
+                            const IconComponent = getIconComponent(
+                              banner.icon_type || "",
+                            );
                             return (
                               <TableRow key={banner.id}>
                                 <TableCell>
-                                  <div className="w-32 h-10 rounded flex items-center justify-center gap-2 text-white text-xs" style={getGradientStyle(banner.bg_gradient)}>
+                                  <div
+                                    className="w-32 h-10 rounded flex items-center justify-center gap-2 text-white text-xs"
+                                    style={getGradientStyle(banner.bg_gradient)}
+                                  >
                                     <IconComponent className="h-4 w-4" />
                                     {banner.badge && (
                                       <span className="px-1.5 py-0.5 bg-white text-foreground rounded text-[10px] font-bold">
@@ -427,26 +539,42 @@ const AdminSale = () => {
                                 </TableCell>
                                 <TableCell>
                                   <div>
-                                    <p className="font-medium">{banner.title}</p>
+                                    <p className="font-medium">
+                                      {banner.title}
+                                    </p>
                                     <p className="text-xs text-muted-foreground truncate max-w-xs">
                                       {banner.subtitle}
                                     </p>
                                   </div>
                                 </TableCell>
                                 <TableCell>
-                                  <Badge variant="outline">{banner.cta_text}</Badge>
+                                  <Badge variant="outline">
+                                    {banner.cta_text}
+                                  </Badge>
                                 </TableCell>
                                 <TableCell>
-                                  <Badge variant={banner.active ? "default" : "secondary"}>
+                                  <Badge
+                                    variant={
+                                      banner.active ? "default" : "secondary"
+                                    }
+                                  >
                                     {banner.active ? "Active" : "Inactive"}
                                   </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">
                                   <div className="flex items-center justify-end gap-2">
-                                    <Button variant="ghost" size="sm" onClick={() => handleEditBanner(banner)}>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleEditBanner(banner)}
+                                    >
                                       <Pencil className="h-4 w-4" />
                                     </Button>
-                                    <Button variant="ghost" size="sm" onClick={() => handleDeleteBanner(banner)}>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleDeleteBanner(banner)}
+                                    >
                                       <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                   </div>
@@ -467,13 +595,15 @@ const AdminSale = () => {
                   <CardHeader>
                     <CardTitle>Products on Sale</CardTitle>
                     <CardDescription>
-                      Products with sale prices set ({saleProducts.length} products)
+                      Products with sale prices set ({saleProducts.length}{" "}
+                      products)
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     {saleProducts.length === 0 ? (
                       <div className="text-center py-8 text-muted-foreground">
-                        No products on sale. Set sale prices in the Products section.
+                        No products on sale. Set sale prices in the Products
+                        section.
                       </div>
                     ) : (
                       <Table>
@@ -488,18 +618,25 @@ const AdminSale = () => {
                         <TableBody>
                           {saleProducts.map((product) => {
                             const discount = product.sale_price
-                              ? Math.round((1 - product.sale_price / product.price) * 100)
+                              ? Math.round(
+                                  (1 - product.sale_price / product.price) *
+                                    100,
+                                )
                               : 0;
                             return (
                               <TableRow key={product.id}>
                                 <TableCell>
                                   <div className="flex items-center gap-3">
                                     <img
-                                      src={product.image_url || "/placeholder.svg"}
+                                      src={
+                                        product.image_url || "/placeholder.svg"
+                                      }
                                       alt={product.name}
                                       className="w-10 h-10 rounded object-cover"
                                     />
-                                    <span className="font-medium">{product.name}</span>
+                                    <span className="font-medium">
+                                      {product.name}
+                                    </span>
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-muted-foreground line-through">
@@ -509,7 +646,9 @@ const AdminSale = () => {
                                   {formatCurrency(product.sale_price || 0)}
                                 </TableCell>
                                 <TableCell>
-                                  <Badge variant="destructive">{discount}% OFF</Badge>
+                                  <Badge variant="destructive">
+                                    {discount}% OFF
+                                  </Badge>
                                 </TableCell>
                               </TableRow>
                             );
@@ -552,7 +691,9 @@ const AdminSale = () => {
                                   alt={product.name}
                                   className="w-10 h-10 rounded object-cover"
                                 />
-                                <span className="font-medium">{product.name}</span>
+                                <span className="font-medium">
+                                  {product.name}
+                                </span>
                               </div>
                             </TableCell>
                             <TableCell>
@@ -572,7 +713,9 @@ const AdminSale = () => {
                             <TableCell>
                               <Switch
                                 checked={!!product.stripe_enabled}
-                                onCheckedChange={(checked) => toggleProductStripe(product.id, checked)}
+                                onCheckedChange={(checked) =>
+                                  toggleProductStripe(product.id, checked)
+                                }
                               />
                             </TableCell>
                           </TableRow>
@@ -601,7 +744,12 @@ const AdminSale = () => {
               <Input
                 id="banner-title"
                 value={bannerFormData.title}
-                onChange={(e) => setBannerFormData({ ...bannerFormData, title: e.target.value })}
+                onChange={(e) =>
+                  setBannerFormData({
+                    ...bannerFormData,
+                    title: e.target.value,
+                  })
+                }
                 placeholder="Flash Sale"
                 required
               />
@@ -612,7 +760,12 @@ const AdminSale = () => {
               <Input
                 id="banner-subtitle"
                 value={bannerFormData.subtitle}
-                onChange={(e) => setBannerFormData({ ...bannerFormData, subtitle: e.target.value })}
+                onChange={(e) =>
+                  setBannerFormData({
+                    ...bannerFormData,
+                    subtitle: e.target.value,
+                  })
+                }
                 placeholder="Up to 50% OFF — Limited Time Only!"
               />
             </div>
@@ -623,7 +776,12 @@ const AdminSale = () => {
                 <Input
                   id="cta-text"
                   value={bannerFormData.cta_text}
-                  onChange={(e) => setBannerFormData({ ...bannerFormData, cta_text: e.target.value })}
+                  onChange={(e) =>
+                    setBannerFormData({
+                      ...bannerFormData,
+                      cta_text: e.target.value,
+                    })
+                  }
                   placeholder="Shop Now"
                 />
               </div>
@@ -632,7 +790,12 @@ const AdminSale = () => {
                 <Input
                   id="cta-link"
                   value={bannerFormData.cta_link}
-                  onChange={(e) => setBannerFormData({ ...bannerFormData, cta_link: e.target.value })}
+                  onChange={(e) =>
+                    setBannerFormData({
+                      ...bannerFormData,
+                      cta_link: e.target.value,
+                    })
+                  }
                   placeholder="/sale"
                 />
               </div>
@@ -643,7 +806,12 @@ const AdminSale = () => {
               <Input
                 id="badge"
                 value={bannerFormData.badge}
-                onChange={(e) => setBannerFormData({ ...bannerFormData, badge: e.target.value })}
+                onChange={(e) =>
+                  setBannerFormData({
+                    ...bannerFormData,
+                    badge: e.target.value,
+                  })
+                }
                 placeholder="HOT, NEW, LIMITED, etc."
               />
             </div>
@@ -657,11 +825,17 @@ const AdminSale = () => {
                     <button
                       key={option.value}
                       type="button"
-                      onClick={() => setBannerFormData({ ...bannerFormData, icon_type: option.value })}
-                      className={`p-3 rounded-lg border-2 transition-all ${bannerFormData.icon_type === option.value
-                        ? "border-primary bg-primary/10"
-                        : "border-border hover:border-primary/50"
-                        }`}
+                      onClick={() =>
+                        setBannerFormData({
+                          ...bannerFormData,
+                          icon_type: option.value,
+                        })
+                      }
+                      className={`p-3 rounded-lg border-2 transition-all ${
+                        bannerFormData.icon_type === option.value
+                          ? "border-primary bg-primary/10"
+                          : "border-border hover:border-primary/50"
+                      }`}
                     >
                       <IconComp className="h-5 w-5 mx-auto" />
                     </button>
@@ -677,12 +851,21 @@ const AdminSale = () => {
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() => setBannerFormData({ ...bannerFormData, bg_gradient: option.value })}
-                    style={{ background: gradientStyleMap[option.value] || defaultGradient }}
-                    className={`h-10 rounded-lg border-2 transition-all ${bannerFormData.bg_gradient === option.value
-                      ? "border-foreground ring-2 ring-primary"
-                      : "border-transparent"
-                      }`}
+                    onClick={() =>
+                      setBannerFormData({
+                        ...bannerFormData,
+                        bg_gradient: option.value,
+                      })
+                    }
+                    style={{
+                      background:
+                        gradientStyleMap[option.value] || defaultGradient,
+                    }}
+                    className={`h-10 rounded-lg border-2 transition-all ${
+                      bannerFormData.bg_gradient === option.value
+                        ? "border-foreground ring-2 ring-primary"
+                        : "border-transparent"
+                    }`}
                     title={option.label}
                   />
                 ))}
@@ -694,14 +877,19 @@ const AdminSale = () => {
               <Switch
                 id="banner-active"
                 checked={bannerFormData.active}
-                onCheckedChange={(active) => setBannerFormData({ ...bannerFormData, active })}
+                onCheckedChange={(active) =>
+                  setBannerFormData({ ...bannerFormData, active })
+                }
               />
             </div>
 
             {/* Preview */}
             <div className="space-y-2">
               <Label>Preview</Label>
-              <div className="rounded-lg p-4 text-white text-center" style={getGradientStyle(bannerFormData.bg_gradient)}>
+              <div
+                className="rounded-lg p-4 text-white text-center"
+                style={getGradientStyle(bannerFormData.bg_gradient)}
+              >
                 <div className="flex items-center justify-center gap-2 mb-1">
                   {(() => {
                     const IconComp = getIconComponent(bannerFormData.icon_type);
@@ -713,13 +901,21 @@ const AdminSale = () => {
                     </span>
                   )}
                 </div>
-                <p className="font-bold">{bannerFormData.title || "Banner Title"}</p>
-                <p className="text-sm opacity-90">{bannerFormData.subtitle || "Banner subtitle text"}</p>
+                <p className="font-bold">
+                  {bannerFormData.title || "Banner Title"}
+                </p>
+                <p className="text-sm opacity-90">
+                  {bannerFormData.subtitle || "Banner subtitle text"}
+                </p>
               </div>
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowBannerDialog(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowBannerDialog(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit">
@@ -736,12 +932,16 @@ const AdminSale = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Banner?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the banner "{selectedBanner?.title}". This action cannot be undone.
+              This will permanently delete the banner "{selectedBanner?.title}".
+              This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeleteBanner} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={confirmDeleteBanner}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

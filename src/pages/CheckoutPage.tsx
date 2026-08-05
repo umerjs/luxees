@@ -125,7 +125,10 @@ function CheckoutContent() {
   }, [cartItems.length, navigate]);
 
   const subtotal = cartItems.reduce((sum, item) => {
-    const price = getEffectiveUnitPrice(item.product, item.variant);
+    const price =
+      item.product != null
+        ? getEffectiveUnitPrice(item.product, item.variant)
+        : 0;
     return sum + price * item.quantity;
   }, 0);
 
@@ -136,16 +139,13 @@ function CheckoutContent() {
   const normalizedPhone = formatPhoneForApi(phone);
   const isPhoneValid = normalizedPhone !== null;
 
-  const handlePhoneChange = useCallback(
-    (value: string) => {
-      const digits = value.replace(/\D/g, "");
-      if (digits.length <= 11) {
-        setPhone(digits);
-        setPhoneInputError(null);
-      }
-    },
-    [],
-  );
+  const handlePhoneChange = useCallback((value: string) => {
+    const digits = value.replace(/\D/g, "");
+    if (digits.length <= 11) {
+      setPhone(digits);
+      setPhoneInputError(null);
+    }
+  }, []);
 
   /* ── Step Navigation ── */
   const canContinueStep1 =
@@ -179,7 +179,9 @@ function CheckoutContent() {
         product_id: item.product_id,
         variant_id: item.variant_id,
         quantity: item.quantity,
-        price: getEffectiveUnitPrice(item.product, item.variant),
+        price: item.product
+          ? getEffectiveUnitPrice(item.product, item.variant)
+          : 0,
       }));
 
       const { data, error } = await supabase.functions.invoke("checkout", {
@@ -521,10 +523,9 @@ function CheckoutContent() {
                     </div>
                     <div className="space-y-2 max-h-48 overflow-y-auto">
                       {cartItems.map((item) => {
-                        const itemPrice = getEffectiveUnitPrice(
-                          item.product,
-                          item.variant,
-                        );
+                        const itemPrice = item.product
+                          ? getEffectiveUnitPrice(item.product, item.variant)
+                          : 0;
                         return (
                           <div
                             key={item.id}

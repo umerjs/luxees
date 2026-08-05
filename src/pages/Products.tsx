@@ -9,7 +9,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
 import { useCart } from "@/app/providers/CartContext";
 import { useQuery } from "@tanstack/react-query";
-import { useImagePreload, queueImagePreload } from "@/shared/hooks/useImagePreload";
+import {
+  useImagePreload,
+  queueImagePreload,
+} from "@/shared/hooks/useImagePreload";
 import { SEOHead } from "@/shared/ui/SEOHead";
 import { ProductFilters } from "@/features/products/components/ProductFilters";
 import { useProductFilters } from "@/features/products/hooks/useProductFilters";
@@ -215,7 +218,7 @@ const Products = () => {
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -20, opacity: 0 }}
-                className={`fixed inset-0 z-50 pt-20 px-6 pb-20 bg-background overflow-y-auto lg:relative lg:inset-auto lg:z-auto lg:pt-0 lg:px-0 lg:pb-0 lg:w-80 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-8rem)] ${showFilters ? "block" : "hidden lg:block"}`}
+                className={`fixed inset-0 z-50 pt-20 px-6 pb-20 bg-background overflow-y-auto lg:sticky lg:inset-auto lg:z-auto lg:pt-0 lg:px-0 lg:pb-0 lg:w-80 lg:top-24 lg:self-start lg:max-h-[calc(100vh-8rem)] ${showFilters ? "block" : "hidden lg:block"}`}
               >
                 <div className="flex items-center justify-between mb-8 lg:hidden">
                   <h2 className="text-2xl font-bold flex items-center gap-3">

@@ -79,7 +79,7 @@ const NewArrivals = () => {
           name: "New Arrivals | Luxee Premium Fashion",
           description:
             "Discover the latest additions to our collection. Fresh styles, timeless elegance.",
-          url: "https://luxurious-store.vercel.app/new-arrivals",
+          url: "https://luxee-store.vercel.app/new-arrivals",
         })}
       />
       <Navigation />

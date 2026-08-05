@@ -17,11 +17,7 @@ import { supabaseExtended as supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { formatCurrency } from "@/shared/lib/utils";
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/shared/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/shared/ui/dialog";
 import { OrderChat } from "@/features/orders/components/OrderChat";
 import { useAuth } from "@/app/providers/AuthContext";
 import { logger } from "@/shared/lib/logger";

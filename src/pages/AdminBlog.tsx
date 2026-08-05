@@ -46,7 +46,14 @@ import {
 } from "@/shared/ui/select";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
@@ -83,13 +90,26 @@ const blogPostFormSchema = z.object({
   slug: z
     .string()
     .min(1, { error: "Slug is required" })
-    .regex(/^[a-z0-9-]+$/, { error: "Slug can only contain lowercase letters, numbers and hyphens" }),
-  excerpt: z.string().max(400, { error: "Excerpt must be at most 400 characters" }).optional().or(z.literal("")),
+    .regex(/^[a-z0-9-]+$/, {
+      error: "Slug can only contain lowercase letters, numbers and hyphens",
+    }),
+  excerpt: z
+    .string()
+    .max(400, { error: "Excerpt must be at most 400 characters" })
+    .optional()
+    .or(z.literal("")),
   content: z.string().min(1, { error: "Content is required" }),
-  image_url: z.string().url({ error: "Must be a valid URL" }).optional().or(z.literal("")),
+  image_url: z
+    .string()
+    .url({ error: "Must be a valid URL" })
+    .optional()
+    .or(z.literal("")),
   category: z.string().optional().or(z.literal("")),
   author: z.string().optional().or(z.literal("")),
-  status: z.enum(["draft", "published", "scheduled"]).optional().pipe(z.enum(["draft", "published", "scheduled"]).default("draft")),
+  status: z
+    .enum(["draft", "published", "scheduled"])
+    .optional()
+    .pipe(z.enum(["draft", "published", "scheduled"]).default("draft")),
   published_at: z.string().optional().or(z.literal("")),
 });
 
@@ -172,7 +192,10 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
           type="button"
           variant="ghost"
           size="sm"
-          className={cn("h-7 px-2", editor.isActive("italic") && "bg-background")}
+          className={cn(
+            "h-7 px-2",
+            editor.isActive("italic") && "bg-background",
+          )}
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
           Italic
@@ -181,7 +204,10 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
           type="button"
           variant="ghost"
           size="sm"
-          className={cn("h-7 px-2", editor.isActive("bulletList") && "bg-background")}
+          className={cn(
+            "h-7 px-2",
+            editor.isActive("bulletList") && "bg-background",
+          )}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
           Bullet list
@@ -190,8 +216,13 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
           type="button"
           variant="ghost"
           size="sm"
-          className={cn("h-7 px-2", editor.isActive("heading", { level: 2 }) && "bg-background")}
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          className={cn(
+            "h-7 px-2",
+            editor.isActive("heading", { level: 2 }) && "bg-background",
+          )}
+          onClick={() =>
+            editor.chain().focus().toggleHeading({ level: 2 }).run()
+          }
         >
           H2
         </Button>
@@ -200,24 +231,29 @@ function RichTextEditor({ value, onChange }: RichTextEditorProps) {
           variant="ghost"
           size="sm"
           className="h-7 px-2"
-          onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+          onClick={() =>
+            editor.chain().focus().unsetAllMarks().clearNodes().run()
+          }
         >
           Clear
         </Button>
       </div>
-      <EditorContent editor={editor} className="prose prose-sm max-w-none min-h-[200px] p-3 focus:outline-none" />
+      <EditorContent
+        editor={editor}
+        className="prose prose-sm max-w-none min-h-45 p-3 focus:outline-none"
+      />
     </div>
   );
 }
 
 const AdminBlog = () => {
-
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
-  const [initialFormValues, setInitialFormValues] = useState<BlogPostFormValues | null>(null);
+  const [initialFormValues, setInitialFormValues] =
+    useState<BlogPostFormValues | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
 
@@ -281,7 +317,8 @@ const AdminBlog = () => {
         derivedStatus = "scheduled";
       }
 
-      const matchesStatus = statusFilter === "all" || derivedStatus === statusFilter;
+      const matchesStatus =
+        statusFilter === "all" || derivedStatus === statusFilter;
 
       return matchesSearch && matchesStatus;
     }) || [];
@@ -323,7 +360,10 @@ const AdminBlog = () => {
     if (!postToDelete) return;
 
     try {
-      const { error } = await supabase.from("blog_posts").delete().eq("id", postToDelete);
+      const { error } = await supabase
+        .from("blog_posts")
+        .delete()
+        .eq("id", postToDelete);
       if (error) throw error;
 
       toast("Post deleted", {
@@ -332,7 +372,8 @@ const AdminBlog = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
     } catch (error: unknown) {
       toast.error("Error", {
-        description: error instanceof Error ? error.message : "Failed to delete post",
+        description:
+          error instanceof Error ? error.message : "Failed to delete post",
       });
     } finally {
       setDeleteDialogOpen(false);
@@ -378,7 +419,8 @@ const AdminBlog = () => {
       });
     } catch (error: unknown) {
       toast.error("Upload failed", {
-        description: error instanceof Error ? error.message : "Could not upload image",
+        description:
+          error instanceof Error ? error.message : "Could not upload image",
       });
     } finally {
       setUploadingImage(false);
@@ -392,7 +434,8 @@ const AdminBlog = () => {
     try {
       const nowIso = new Date().toISOString();
 
-      const isPublished = values.status === "published" || values.status === "scheduled";
+      const isPublished =
+        values.status === "published" || values.status === "scheduled";
       const publishedAt =
         values.status === "published"
           ? values.published_at
@@ -427,13 +470,18 @@ const AdminBlog = () => {
           published: isPublished,
           published_at: publishedAt,
         };
-        const { error } = await supabase.from("blog_posts").insert([insertPayload]);
+        const { error } = await supabase
+          .from("blog_posts")
+          .insert([insertPayload]);
         if (error) throw error;
         toast("Post created", {
           description: "The blog post has been created successfully.",
         });
       } else {
-        const { error } = await supabase.from("blog_posts").update(payload).eq("id", values.id);
+        const { error } = await supabase
+          .from("blog_posts")
+          .update(payload)
+          .eq("id", values.id);
         if (error) throw error;
         toast("Post updated", {
           description: "The blog post has been updated successfully.",
@@ -445,7 +493,8 @@ const AdminBlog = () => {
       setInitialFormValues(null);
     } catch (error: unknown) {
       toast.error("Error", {
-        description: error instanceof Error ? error.message : "Failed to save post",
+        description:
+          error instanceof Error ? error.message : "Failed to save post",
       });
     }
   };
@@ -453,7 +502,10 @@ const AdminBlog = () => {
   const handleAutoSlug = (title: string) => {
     const currentSlug = form.getValues("slug");
     const auto = generateSlug(title);
-    if (!currentSlug || currentSlug === generateSlug(form.formState.defaultValues?.title || "")) {
+    if (
+      !currentSlug ||
+      currentSlug === generateSlug(form.formState.defaultValues?.title || "")
+    ) {
       form.setValue("slug", auto, { shouldValidate: true });
     }
   };
@@ -476,12 +528,15 @@ const AdminBlog = () => {
         </Breadcrumb>
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-          <div>bg-linear
+          <div>
+            bg-linear
             <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
               Blog Management
             </h1>
             <p className="text-muted-foreground">
-              {isLoading ? "Loading posts..." : `${filteredPosts.length} posts found`}
+              {isLoading
+                ? "Loading posts..."
+                : `${filteredPosts.length} posts found`}
             </p>
           </div>
           <Button onClick={handleNewPost} className="gap-2">
@@ -504,8 +559,11 @@ const AdminBlog = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Label className="text-sm text-muted-foreground">Status</Label>
-                <Select value={statusFilter} onValueChange={(v: StatusFilter) => setStatusFilter(v)}>
-                  <SelectTrigger className="w-[180px]">
+                <Select
+                  value={statusFilter}
+                  onValueChange={(v: StatusFilter) => setStatusFilter(v)}
+                >
+                  <SelectTrigger className="w-45">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -533,7 +591,8 @@ const AdminBlog = () => {
               </div>
             ) : filteredPosts.length === 0 ? (
               <div className="py-12 text-center text-muted-foreground">
-                No posts found. Click &quot;New Post&quot; to create your first article.
+                No posts found. Click &quot;New Post&quot; to create your first
+                article.
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -568,7 +627,9 @@ const AdminBlog = () => {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <code className="text-xs bg-muted px-2 py-1 rounded">{post.slug}</code>
+                            <code className="text-xs bg-muted px-2 py-1 rounded">
+                              {post.slug}
+                            </code>
                           </TableCell>
                           <TableCell>
                             <Badge
@@ -653,7 +714,10 @@ const AdminBlog = () => {
               </DialogTitle>
             </DialogHeader>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -685,7 +749,8 @@ const AdminBlog = () => {
                           <Input {...field} placeholder="url-friendly-slug" />
                         </FormControl>
                         <p className="text-xs text-muted-foreground">
-                          Used in the URL: <code>/blog/{field.value || "your-slug"}</code>
+                          Used in the URL:{" "}
+                          <code>/blog/{field.value || "your-slug"}</code>
                         </p>
                         <FormMessage />
                       </FormItem>
@@ -767,7 +832,10 @@ const AdminBlog = () => {
                       render={({ field }) => (
                         <FormItem className="flex-1">
                           <FormControl>
-                            <Input {...field} placeholder="Or paste an image URL" />
+                            <Input
+                              {...field}
+                              placeholder="Or paste an image URL"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -776,7 +844,9 @@ const AdminBlog = () => {
                   </div>
                   {form.watch("image_url") && (
                     <div className="mt-3">
-                      <Label className="text-xs text-muted-foreground mb-1 block">Preview</Label>
+                      <Label className="text-xs text-muted-foreground mb-1 block">
+                        Preview
+                      </Label>
                       <div className="w-full max-w-xs aspect-video rounded-md overflow-hidden border bg-muted">
                         <img
                           src={form.watch("image_url")}
@@ -795,7 +865,10 @@ const AdminBlog = () => {
                     <FormItem>
                       <FormLabel>Content</FormLabel>
                       <FormControl>
-                        <RichTextEditor value={field.value} onChange={field.onChange} />
+                        <RichTextEditor
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -811,7 +884,9 @@ const AdminBlog = () => {
                         <FormLabel>Status</FormLabel>
                         <Select
                           value={field.value}
-                          onValueChange={(v: BlogPostFormValues["status"]) => field.onChange(v)}
+                          onValueChange={(v: BlogPostFormValues["status"]) =>
+                            field.onChange(v)
+                          }
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -843,7 +918,8 @@ const AdminBlog = () => {
                           />
                         </FormControl>
                         <p className="text-xs text-muted-foreground">
-                          Required for scheduled posts; optional for immediate publish.
+                          Required for scheduled posts; optional for immediate
+                          publish.
                         </p>
                         <FormMessage />
                       </FormItem>
@@ -884,7 +960,8 @@ const AdminBlog = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete blog post</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete this blog post? This action cannot be undone.
+                Are you sure you want to delete this blog post? This action
+                cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -904,4 +981,3 @@ const AdminBlog = () => {
 };
 
 export default AdminBlog;
-

@@ -11,7 +11,6 @@ import {
   MapPin,
   Home,
   Globe,
-  Building2,
   Mail,
   ArrowRight,
   Sparkles,

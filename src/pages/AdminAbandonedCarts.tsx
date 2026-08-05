@@ -41,8 +41,13 @@ const AdminAbandonedCarts = () => {
 
       if (error) throw error;
 
-      const userIds = [...new Set(data.map((cart) => cart.user_id).filter(Boolean))];
-      let profileMap = new Map<string, { id: string; email: string; full_name: string | null }>();
+      const userIds = [
+        ...new Set(data.map((cart) => cart.user_id).filter(Boolean)),
+      ];
+      let profileMap = new Map<
+        string,
+        { id: string; email: string; full_name: string | null }
+      >();
       if (userIds.length > 0) {
         const { data: profiles } = await supabase
           .from("profiles")
@@ -61,16 +66,28 @@ const AdminAbandonedCarts = () => {
   // Calculate statistics
   const stats = {
     totalEmails: abandonedCarts?.length || 0,
-    last7Days: abandonedCarts?.filter((cart) => {
-      const sentDate = new Date(cart.email_sent_at);
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      return sentDate >= sevenDaysAgo;
-    }).length || 0,
-    totalValue: abandonedCarts?.reduce((sum, cart) => {
-      const items = (cart.cart_items_snapshot as Array<{ price: number; quantity: number }>) || [];
-      return sum + items.reduce((itemSum, item) => itemSum + (item.price * item.quantity), 0);
-    }, 0) || 0,
+    last7Days:
+      abandonedCarts?.filter((cart) => {
+        const sentDate = new Date(cart.email_sent_at);
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        return sentDate >= sevenDaysAgo;
+      }).length || 0,
+    totalValue:
+      abandonedCarts?.reduce((sum, cart) => {
+        const items =
+          (cart.cart_items_snapshot as Array<{
+            price: number;
+            quantity: number;
+          }>) || [];
+        return (
+          sum +
+          items.reduce(
+            (itemSum, item) => itemSum + item.price * item.quantity,
+            0,
+          )
+        );
+      }, 0) || 0,
   };
 
   return (
@@ -93,7 +110,9 @@ const AdminAbandonedCarts = () => {
         <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold mb-2">Abandoned Cart Recovery</h1>
-            <p className="text-muted-foreground">Track abandoned cart reminder emails</p>
+            <p className="text-muted-foreground">
+              Track abandoned cart reminder emails
+            </p>
           </div>
           <Button
             onClick={() => navigate("/admin/email-templates?search=abandoned")}
@@ -108,14 +127,14 @@ const AdminAbandonedCarts = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Emails Sent</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Total Emails Sent
+              </CardTitle>
               <Mail className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.totalEmails}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                All time
-              </p>
+              <p className="text-xs text-muted-foreground mt-1">All time</p>
             </CardContent>
           </Card>
 
@@ -134,11 +153,15 @@ const AdminAbandonedCarts = () => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Cart Value</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Total Cart Value
+              </CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{formatCurrency(stats.totalValue)}</div>
+              <div className="text-2xl font-bold">
+                {formatCurrency(stats.totalValue)}
+              </div>
               <p className="text-xs text-muted-foreground mt-1">
                 In abandoned carts
               </p>
@@ -161,8 +184,13 @@ const AdminAbandonedCarts = () => {
             ) : abandonedCarts && abandonedCarts.length > 0 ? (
               <div className="space-y-4">
                 {abandonedCarts.map((cart) => {
-                  const items = (cart.cart_items_snapshot as unknown as CartSnapshotItem[]) || [];
-                  const totalValue = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                  const items =
+                    (cart.cart_items_snapshot as unknown as CartSnapshotItem[]) ||
+                    [];
+                  const totalValue = items.reduce(
+                    (sum, item) => sum + item.price * item.quantity,
+                    0,
+                  );
 
                   return (
                     <div
@@ -185,8 +213,12 @@ const AdminAbandonedCarts = () => {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-lg">{formatCurrency(totalValue)}</p>
-                          <p className="text-xs text-muted-foreground">Cart Value</p>
+                          <p className="font-semibold text-lg">
+                            {formatCurrency(totalValue)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Cart Value
+                          </p>
                         </div>
                       </div>
 
@@ -194,7 +226,10 @@ const AdminAbandonedCarts = () => {
                         <p className="text-sm font-medium">Cart Items:</p>
                         <div className="space-y-1">
                           {items.map((item, idx) => (
-                            <div key={idx} className="flex justify-between text-sm text-muted-foreground">
+                            <div
+                              key={idx}
+                              className="flex justify-between text-sm text-muted-foreground"
+                            >
                               <span>
                                 {item.product_name}
                                 {item.size && ` (${item.size})`}

@@ -287,7 +287,7 @@ export default function AdminEmailTemplates() {
                           />
                         </div>
 
-                        <div className="flex-1 flex flex-col space-y-2 min-h-[300px]">
+                        <div className="flex-1 flex flex-col space-y-2 min-h-75">
                           <div className="flex items-center justify-between">
                             <Label htmlFor="body">Email Body (HTML)</Label>
                             <div className="flex gap-2">

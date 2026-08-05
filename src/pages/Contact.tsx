@@ -388,7 +388,7 @@ const Contact = () => {
                         <FormControl>
                           <Textarea
                             placeholder="Tell us how we can help..."
-                            className="input-cozy min-h-[160px] resize-none"
+                            className="input-cozy min-h-40 resize-none"
                             {...field}
                           />
                         </FormControl>

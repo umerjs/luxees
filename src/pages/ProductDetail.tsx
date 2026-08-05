@@ -34,6 +34,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { createStructuredDataScript } from "@/shared/lib/structuredData";
 import { formatCurrency } from "@/shared/lib/utils";
 import {
+  isSaleActive,
+  getEffectivePrice,
+  getEffectiveUnitPrice,
+} from "@/entities/product/lib/price";
+import {
   SEOHead,
   generateProductSchema,
   generateBreadcrumbSchema,
@@ -147,14 +152,17 @@ const ProductDetail = () => {
     const { product, images, rating } = productData;
     const baseUrl = window.location.origin;
 
-    const effectivePrice = product.sale_price || product.price;
+    const effectivePrice = getEffectivePrice(product);
 
     const schema = generateProductSchema({
       name: product.name,
       description: product.description || "",
       image: images[0] || `${baseUrl}/placeholder.svg`,
       price: effectivePrice,
-      salePrice: product.sale_price || undefined,
+      salePrice:
+        isSaleActive(product) && product.sale_price != null
+          ? product.sale_price
+          : undefined,
       currency: "PKR",
       sku: product.id,
       brand: settings.store_name,
@@ -195,7 +203,10 @@ const ProductDetail = () => {
   const productImages = productData?.images || [];
   const aggregateRating = productData?.rating;
 
-  const hasDiscount = product?.sale_price && product.sale_price < product.price;
+  const hasDiscount =
+    product?.sale_price != null &&
+    isSaleActive(product) &&
+    product.sale_price < product.price;
   const discountPercent =
     hasDiscount && product
       ? Math.round((1 - (product.sale_price || 0) / product.price) * 100)
@@ -203,11 +214,13 @@ const ProductDetail = () => {
 
   const finalPrice = useMemo(() => {
     if (!product) return 0;
-    const base = selectedVariant?.price_adjustment
-      ? Number(product.price) + Number(selectedVariant.price_adjustment)
-      : Number(product.price);
-    return hasDiscount ? Number(product.sale_price) : base;
-  }, [product, selectedVariant, hasDiscount]);
+    return getEffectiveUnitPrice(
+      product,
+      selectedVariant?.price_adjustment
+        ? { price_adjustment: Number(selectedVariant.price_adjustment) }
+        : undefined,
+    );
+  }, [product, selectedVariant]);
 
   const displayStock = useMemo(() => {
     if (!product) return 0;
@@ -230,7 +243,13 @@ const ProductDetail = () => {
       if (success) {
         trackAddToCart(
           formatProduct(
-            { ...product, sale_price: product.sale_price ?? undefined },
+            {
+              ...product,
+              sale_price:
+                isSaleActive(product) && product.sale_price != null
+                  ? product.sale_price
+                  : undefined,
+            },
             quantity,
           ),
           finalPrice * quantity,
@@ -301,7 +320,7 @@ const ProductDetail = () => {
             {/* Gallery Section */}
             <div className="space-y-4 md:space-y-6 w-full">
               {/* Mobile Swipeable Gallery */}
-              <div className="lg:hidden relative aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden bg-card border border-border shadow-sm group">
+              <div className="lg:hidden relative aspect-4/5 rounded-2xl md:rounded-3xl overflow-hidden bg-card border border-border shadow-sm group">
                 <div
                   className="absolute inset-0 flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
                   onScroll={(e) => {
@@ -395,7 +414,7 @@ const ProductDetail = () => {
 
               {/* Desktop Gallery */}
               <div
-                className="hidden lg:block relative aspect-[4/5] rounded-3xl overflow-hidden bg-card border border-border shadow-sm group cursor-zoom-in"
+                className="hidden lg:block relative aspect-4/5 rounded-3xl overflow-hidden bg-card border border-border shadow-sm group cursor-zoom-in"
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
                 onClick={() => setIsZoomOpen(true)}
@@ -528,7 +547,7 @@ const ProductDetail = () => {
               <div className="space-y-3 p-5 w-fit rounded-2xl bg-muted border border-border">
                 <StockIndicator stock={displayStock} />
                 <ViewingIndicator productId={product.id} />
-                {product.sale_ends_at && (
+                {product.sale_ends_at && isSaleActive(product) && (
                   <SaleCountdown endsAt={product.sale_ends_at} />
                 )}
               </div>
@@ -554,7 +573,7 @@ const ProductDetail = () => {
                           selectedVariant?.id === v.id ? "default" : "outline"
                         }
                         size="lg"
-                        className={`min-w-[4rem] px-6 rounded-full h-12 font-bold border-2 transition-all ${
+                        className={`min-w-4rem px-6 rounded-full h-12 font-bold border-2 transition-all ${
                           selectedVariant?.id === v.id
                             ? "bg-foreground text-background border-foreground shadow-md scale-[1.02]"
                             : "bg-card border-border hover:border-foreground/30 text-muted-foreground"

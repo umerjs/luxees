@@ -350,7 +350,7 @@ export default function Profile() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <div className="bg-card/80 backdrop-blur-2xl rounded-3xl p-6 md:p-8 shadow-[var(--shadow-lg)] border border-border">
+            <div className="bg-card/80 backdrop-blur-2xl rounded-3xl p-6 md:p-8 shadow-(--shadow-lg) border border-border">
               <div className="flex flex-col md:flex-row items-center gap-6">
                 {/* Avatar */}
                 <div className="relative group">
@@ -444,7 +444,7 @@ export default function Profile() {
 
               {/* PROFILE TAB */}
               <TabsContent value="overview" className="mt-0 outline-none">
-                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-[var(--shadow-lg)] rounded-3xl overflow-hidden">
+                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-(--shadow-lg) rounded-3xl overflow-hidden">
                   <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-6">
                     <div>
                       <CardTitle className="text-xl font-display font-bold text-foreground">
@@ -507,7 +507,7 @@ export default function Profile() {
                             />
                           </div>
                         </div>
-                        <div className="flex gap-3 pt-4 border-t border-border pt-6">
+                        <div className="flex gap-3 border-t border-border pt-6">
                           <Button
                             type="submit"
                             disabled={saving}
@@ -546,7 +546,7 @@ export default function Profile() {
                           <Label className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest pl-1">
                             Full Name
                           </Label>
-                          <p className="font-bold text-lg mt-1.5 text-foreground flex items-center gap-2 text-primary">
+                          <p className="font-bold text-lg mt-1.5 text-foreground flex items-center gap-2">
                             {profile?.full_name || "Not set"}
                           </p>
                         </div>
@@ -608,7 +608,7 @@ export default function Profile() {
 
               {/* ORDERS TAB */}
               <TabsContent value="orders" className="mt-0 outline-none">
-                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-[var(--shadow-lg)] rounded-3xl overflow-hidden">
+                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-(--shadow-lg) rounded-3xl overflow-hidden">
                   <CardHeader className="border-b border-border pb-6">
                     <CardTitle className="text-xl font-display font-bold text-foreground">
                       Order History
@@ -734,7 +734,7 @@ export default function Profile() {
 
               {/* ADDRESS TAB */}
               <TabsContent value="addresses" className="mt-0 outline-none">
-                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-[var(--shadow-lg)] rounded-3xl overflow-hidden">
+                <Card className="bg-card/80 backdrop-blur-2xl border-border shadow-(--shadow-lg) rounded-3xl overflow-hidden">
                   <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-6">
                     <div>
                       <CardTitle className="text-xl font-display font-bold text-foreground">
@@ -847,7 +847,7 @@ export default function Profile() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex gap-3 pt-4 border-t border-border pt-6">
+                        <div className="flex gap-3 border-t border-border pt-6">
                           <Button
                             type="submit"
                             disabled={saving}

@@ -472,7 +472,7 @@ const AdminOrders = () => {
         </div>
 
         {/* Search and Filters */}
-        <Card className="border-none shadow-xl shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
+        <Card className="border-none shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
           <CardContent className="p-8">
             <div className="flex flex-col lg:flex-row gap-6 items-center justify-between">
               <div className="flex flex-col md:flex-row flex-1 gap-4 w-full">
@@ -602,7 +602,7 @@ const AdminOrders = () => {
         </Card>
 
         {/* Orders Table */}
-        <Card className="border-none shadow-xl shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
+        <Card className="border-none shadow-sm dark:shadow-none bg-background rounded-[2.5rem] overflow-hidden">
           {isError ? (
             <CardContent className="flex flex-col items-center justify-center py-12">
               <p className="text-destructive font-medium mb-4">
@@ -666,7 +666,7 @@ const AdminOrders = () => {
                     <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                       Merchant/Client
                     </th>
-                    <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground text-center">
+                    <th className="py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground text-center">
                       SKU Qty
                     </th>
                     <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -804,7 +804,7 @@ const AdminOrders = () => {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent
                                 align="end"
-                                className="rounded-xl border-border min-w-[180px] z-[100]"
+                                className="rounded-xl border-border min-w-45 z-100"
                               >
                                 <DropdownMenuItem
                                   className="py-2.5 cursor-pointer"

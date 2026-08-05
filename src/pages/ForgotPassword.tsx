@@ -231,11 +231,12 @@ export default function ForgotPassword() {
       toast.success("Access restored: Password reset complete");
       setStep("success");
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to reset password");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to reset password",
+      );
       if (
         error instanceof Error &&
-        (error.message.includes("expired") ||
-        error.message.includes("Invalid"))
+        (error.message.includes("expired") || error.message.includes("Invalid"))
       ) {
         setStep("code");
         setCode("");
@@ -252,8 +253,8 @@ export default function ForgotPassword() {
       <main className="grow flex items-center justify-center p-4 relative overflow-hidden">
         {/* Decorative Background */}
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-amber-500/5 rounded-full blur-[120px]" />
-          <div className="absolute bottom-[10%] left-[10%] w-[500px] h-[500px] bg-muted/5 rounded-full blur-[120px]" />
+          <div className="absolute top-[10%] right-[10%] w-125 h-125 bg-amber-500/5 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[10%] left-[10%] w-125 h-125 bg-muted/5 rounded-full blur-[120px]" />
         </div>
 
         <motion.div
@@ -261,7 +262,7 @@ export default function ForgotPassword() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md relative z-10"
         >
-          <div className="bg-white/80 dark:bg-background/60 backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl shadow-amber-500/5 border border-border">
+          <div className="bg-white/80 dark:bg-background/60 backdrop-blur-2xl rounded-4xl p-8 shadow-2xl shadow-amber-500/5 border border-border">
             <AnimatePresence mode="wait">
               {step === "email" && (
                 <motion.div
@@ -421,7 +422,7 @@ export default function ForgotPassword() {
                   className="space-y-8"
                 >
                   <div className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-primary text-primary-foreground text-white rounded-2xl mb-6 shadow-xl">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-primary text-primary-foreground rounded-2xl mb-6 shadow-xl">
                       <Lock className="h-8 w-8" />
                     </div>
                     <h2 className="text-2xl font-display font-bold text-foreground">
@@ -505,7 +506,7 @@ export default function ForgotPassword() {
                   className="space-y-8 text-center"
                 >
                   <div className="flex justify-center">
-                    <div className="w-20 h-20 bg-emerald-500 text-white rounded-[24px] flex items-center justify-center shadow-xl shadow-emerald-500/20">
+                    <div className="w-20 h-20 bg-emerald-500 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-emerald-500/20">
                       <ShieldCheck className="h-10 w-10" />
                     </div>
                   </div>
@@ -522,7 +523,7 @@ export default function ForgotPassword() {
 
                   <Button
                     onClick={() => navigate("/auth")}
-                    className="w-full h-14 bg-primary text-primary-foreground hover:bg-card text-white font-bold rounded-2xl transition-all"
+                    className="w-full h-14 bg-primary text-primary-foreground hover:bg-card font-bold rounded-2xl transition-all"
                   >
                     Return to Login
                     <ArrowRight className="ml-2 h-5 w-5" />

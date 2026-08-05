@@ -11,7 +11,8 @@ const ShippingInfo = () => {
       name: "Standard Shipping",
       time: "3-5 Business Days",
       cost: "Free on orders over PKR 5,000",
-      description: "Reliable delivery to your doorstep with real-time tracking included.",
+      description:
+        "Reliable delivery to your doorstep with real-time tracking included.",
     },
     {
       icon: Zap,
@@ -117,10 +118,10 @@ const ShippingInfo = () => {
                     Shipping Carriers
                   </h3>
                   <p className="text-muted-foreground">
-                    We partner with trusted carriers including TCS, Leopards, and
-                    M&P Courier to ensure your orders arrive safely and on time.
-                    The carrier used for your order will depend on your location
-                    and selected shipping method.
+                    We partner with trusted carriers including TCS, Leopards,
+                    and M&P Courier to ensure your orders arrive safely and on
+                    time. The carrier used for your order will depend on your
+                    location and selected shipping method.
                   </p>
                 </div>
 

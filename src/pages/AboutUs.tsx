@@ -13,23 +13,27 @@ const AboutUs = () => {
     {
       icon: Heart,
       title: "Passion for Quality",
-      description: "Every piece is carefully selected and crafted with attention to detail and superior materials."
+      description:
+        "Every piece is carefully selected and crafted with attention to detail and superior materials.",
     },
     {
       icon: Award,
       title: "Timeless Design",
-      description: "We believe in creating pieces that transcend trends and remain elegant season after season."
+      description:
+        "We believe in creating pieces that transcend trends and remain elegant season after season.",
     },
     {
       icon: Users,
       title: "Community First",
-      description: "Our customers are at the heart of everything we do, building lasting relationships beyond transactions."
+      description:
+        "Our customers are at the heart of everything we do, building lasting relationships beyond transactions.",
     },
     {
       icon: Globe,
       title: "Sustainable Future",
-      description: "Committed to ethical practices and environmental responsibility in every step of our process."
-    }
+      description:
+        "Committed to ethical practices and environmental responsibility in every step of our process.",
+    },
   ];
 
   return (
@@ -50,9 +54,12 @@ const AboutUs = () => {
       {/* Hero Section */}
       <section className="hero-gradient py-20 border-b">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl mb-6 font-bold tracking-tight">About {siteName}</h1>
+          <h1 className="text-5xl md:text-6xl mb-6 font-bold tracking-tight">
+            About {siteName}
+          </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Redefining modern fashion with timeless elegance and uncompromising quality since 2020.
+            Redefining modern fashion with timeless elegance and uncompromising
+            quality since 2020.
           </p>
         </div>
       </section>
@@ -63,17 +70,20 @@ const AboutUs = () => {
           <h2 className="text-4xl font-bold mb-8 text-center">Our Story</h2>
           <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
             <p>
-              Founded in 2020, {siteName} emerged from a simple vision: to create a fashion destination where
-              quality meets accessibility, and style transcends fleeting trends.
+              Founded in 2020, {siteName} emerged from a simple vision: to
+              create a fashion destination where quality meets accessibility,
+              and style transcends fleeting trends.
             </p>
             <p>
-              What began as a small boutique has grown into a beloved brand trusted by thousands
-              worldwide. Our journey has been guided by an unwavering commitment to craftsmanship,
-              sustainability, and the belief that everyone deserves to feel confident in what they wear.
+              What began as a small boutique has grown into a beloved brand
+              trusted by thousands worldwide. Our journey has been guided by an
+              unwavering commitment to craftsmanship, sustainability, and the
+              belief that everyone deserves to feel confident in what they wear.
             </p>
             <p>
-              Today, we partner with artisans and manufacturers who share our values, ensuring every
-              piece in our collection meets the highest standards of quality and ethical production.
+              Today, we partner with artisans and manufacturers who share our
+              values, ensuring every piece in our collection meets the highest
+              standards of quality and ethical production.
             </p>
           </div>
         </div>
@@ -102,8 +112,9 @@ const AboutUs = () => {
         <div className="text-center max-w-3xl mx-auto">
           <h2 className="text-4xl font-bold mb-6">Meet Our Team</h2>
           <p className="text-lg text-muted-foreground mb-12">
-            Behind {siteName} is a passionate team of designers, stylists, and fashion enthusiasts
-            dedicated to bringing you the best in contemporary fashion.
+            Behind {siteName} is a passionate team of designers, stylists, and
+            fashion enthusiasts dedicated to bringing you the best in
+            contemporary fashion.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[1, 2, 3].map((i) => (

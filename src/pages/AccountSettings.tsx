@@ -562,8 +562,8 @@ const AccountSettings = () => {
     <div className="min-h-screen flex flex-col bg-background">
       {/* Background Decor */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-muted/5 rounded-full blur-[120px]" />
+        <div className="absolute top-0 right-0 w-125 h-125 bg-primary/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 left-0 w-125 h-125 bg-muted/5 rounded-full blur-[120px]" />
       </div>
 
       <Navigation />
@@ -853,7 +853,7 @@ const AccountSettings = () => {
                               <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-[40px] text-slate-400 hover:text-slate-300 transition-colors"
+                                className="absolute right-3 top-10 text-slate-400 hover:text-slate-300 transition-colors"
                               >
                                 {showPassword ? (
                                   <EyeOff className="h-4 w-4" />

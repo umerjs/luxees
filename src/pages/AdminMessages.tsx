@@ -58,7 +58,8 @@ interface ContactMessage {
   created_at: string;
 }
 
-export default function AdminMessages() {
+export default function AdminMessages() {
+
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -194,7 +195,7 @@ export default function AdminMessages() {
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-45">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>

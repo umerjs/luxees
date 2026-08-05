@@ -35,7 +35,11 @@ const Unsubscribe = () => {
       );
     } catch (error: unknown) {
       logger.error("Unsubscribe error", error);
-      toast.error(error instanceof Error ? error.message : "Failed to unsubscribe. Please try again.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to unsubscribe. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }

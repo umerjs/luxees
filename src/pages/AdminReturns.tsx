@@ -31,22 +31,24 @@ import {
 import { Link } from "react-router-dom";
 import type { Database } from "@/shared/lib/supabase/types";
 
-type ReturnWithDetails = Database["public"]["Tables"]["return_requests"]["Row"] & {
-  return_items?: Array<{
-    id: string;
-    quantity: number;
-    order_items?: { product_name: string; price: number } | null;
-  }>;
-  order?: {
-    order_number: string;
-    total_amount: number;
-    user_id: string;
-    profile: { id: string; email: string; full_name: string } | null;
+type ReturnWithDetails =
+  Database["public"]["Tables"]["return_requests"]["Row"] & {
+    return_items?: Array<{
+      id: string;
+      quantity: number;
+      order_items?: { product_name: string; price: number } | null;
+    }>;
+    order?: {
+      order_number: string;
+      total_amount: number;
+      user_id: string;
+      profile: { id: string; email: string; full_name: string } | null;
+    };
   };
-};
 
 const AdminReturns = () => {
-  const [selectedReturn, setSelectedReturn] = useState<ReturnWithDetails | null>(null);
+  const [selectedReturn, setSelectedReturn] =
+    useState<ReturnWithDetails | null>(null);
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [adminNotes, setAdminNotes] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
@@ -120,11 +122,12 @@ const AdminReturns = () => {
       refund: string;
       orderId: string;
     }) => {
-      const updateData: Database["public"]["Tables"]["return_requests"]["Update"] = {
-        status,
-        admin_notes: notes,
-        updated_at: new Date().toISOString(),
-      };
+      const updateData: Database["public"]["Tables"]["return_requests"]["Update"] =
+        {
+          status,
+          admin_notes: notes,
+          updated_at: new Date().toISOString(),
+        };
 
       if (refund) {
         updateData.refund_amount = parseFloat(refund);
@@ -205,9 +208,7 @@ const AdminReturns = () => {
         body: {
           type: "return_completed",
           order_id: orderId,
-          refundAmount: refund
-            ? formatCurrency(parseFloat(refund))
-            : undefined,
+          refundAmount: refund ? formatCurrency(parseFloat(refund)) : undefined,
         },
       });
     },
@@ -392,12 +393,21 @@ const AdminReturns = () => {
                       <div>
                         <p className="text-sm font-medium">Items:</p>
                         <div className="text-sm text-muted-foreground">
-                          {returnRequest.return_items?.map((item: { id: string; quantity: number; order_items?: { product_name: string; price: number } | null }) => (
-                            <div key={item.id}>
-                              {item.order_items?.product_name} (Qty:{" "}
-                              {item.quantity})
-                            </div>
-                          ))}
+                          {returnRequest.return_items?.map(
+                            (item: {
+                              id: string;
+                              quantity: number;
+                              order_items?: {
+                                product_name: string;
+                                price: number;
+                              } | null;
+                            }) => (
+                              <div key={item.id}>
+                                {item.order_items?.product_name} (Qty:{" "}
+                                {item.quantity})
+                              </div>
+                            ),
+                          )}
                         </div>
                       </div>
 
@@ -411,7 +421,8 @@ const AdminReturns = () => {
                         </p>
                         {returnRequest.refund_amount && (
                           <p className="font-semibold">
-                            Refund: {formatCurrency(returnRequest.refund_amount)}
+                            Refund:{" "}
+                            {formatCurrency(returnRequest.refund_amount)}
                           </p>
                         )}
                       </div>
@@ -463,7 +474,9 @@ const AdminReturns = () => {
                         Order Total
                       </p>
                       <p className="font-medium">
-                        {formatCurrency(selectedReturn.order?.total_amount || 0)}
+                        {formatCurrency(
+                          selectedReturn.order?.total_amount || 0,
+                        )}
                       </p>
                     </div>
                   </CardContent>
@@ -505,7 +518,10 @@ const AdminReturns = () => {
                         Requested Date
                       </p>
                       <p className="font-medium">
-                        {format(new Date(selectedReturn.created_at ?? ""), "PPp")}
+                        {format(
+                          new Date(selectedReturn.created_at ?? ""),
+                          "PPp",
+                        )}
                       </p>
                     </div>
                   </CardContent>
