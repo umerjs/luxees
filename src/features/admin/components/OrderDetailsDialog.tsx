@@ -68,14 +68,6 @@ export const OrderDetailsDialog = ({
   const [trackingUrl, setTrackingUrl] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  // Preserve an existing tracking number when shipping; otherwise leave it
-  // blank so the server generates one.
-  useEffect(() => {
-    if (newStatus === "shipped" && orderDetails) {
-      setTrackingNumber(orderDetails.order.tracking_number ?? "");
-    }
-  }, [newStatus, orderDetails]);
-
   interface OrderRow {
     id: string;
     user_id: string;
@@ -154,6 +146,14 @@ export const OrderDetailsDialog = ({
     },
     enabled: !!orderId && open,
   });
+
+  // Preserve an existing tracking number when shipping; otherwise leave it
+  // blank so the server generates one.
+  useEffect(() => {
+    if (newStatus === "shipped" && orderDetails) {
+      setTrackingNumber(orderDetails.order.tracking_number ?? "");
+    }
+  }, [newStatus, orderDetails]);
 
   const allowedTransitions = orderDetails
     ? getAllowedOrderTransitions(orderDetails.order.status)
@@ -558,7 +558,8 @@ export const OrderDetailsDialog = ({
                   onClick={handleUpdateOrderStatus}
                   disabled={
                     !newStatus ||
-                    !allowedTransitions.includes(newStatus) ||
+                    !orderDetails ||
+                    !canTransitionOrder(orderDetails.order.status, newStatus) ||
                     isSending
                   }
                   className="h-12 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-lg shadow-amber-600/20"
