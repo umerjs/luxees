@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/app/providers/AuthContext";
 import { supabase } from "@/shared/lib/supabase/client";
-import type { Database } from "@/shared/lib/supabase/types";
+import { useAdminOrderActions } from "@/features/admin/hooks/useAdminOrderActions";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
@@ -169,6 +169,7 @@ const DeliveryCard = ({
 
 const DeliveryDashboard = () => {
   const { user } = useAuth();
+  const { transitionOrder } = useAdminOrderActions();
   const [activeTab, setActiveTab] = useState("active");
   const [loading, setLoading] = useState(true);
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
@@ -284,17 +285,16 @@ const DeliveryDashboard = () => {
       if (!user?.id) return;
       try {
         setUpdatingId(orderId);
-        const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
-          status: newStatus,
-        };
-        if (newStatus === "delivered")
-          updateData.delivered_at = new Date().toISOString();
 
-        const { error } = await supabase
-          .from("orders")
-          .update(updateData)
-          .eq("id", orderId);
-        if (error) throw error;
+        // Ship through the canonical RPC so the status change is validated
+        // server-side (the live status is read from local state).
+        const currentStatus =
+          deliveries.find((d) => d.id === orderId)?.status ?? "";
+
+        const result = await transitionOrder(orderId, newStatus, currentStatus);
+        if (!result.success) {
+          throw new Error(result.error_message ?? "Transition failed");
+        }
 
         const assignmentStatus =
           newStatus === "delivered"
@@ -351,7 +351,7 @@ const DeliveryDashboard = () => {
         setUpdatingId(null);
       }
     },
-    [user?.id],
+    [user?.id, deliveries, transitionOrder],
   );
 
   const openMap = useCallback((address: string) => {

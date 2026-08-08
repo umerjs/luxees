@@ -76,7 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const mountedRef = useRef(true);
   const initialSessionResolved = useRef(false);
 
-  const fetchRole = async (userId: string): Promise<{ role: UserRole; rawRole: string | null }> => {
+  const fetchRole = async (
+    userId: string,
+  ): Promise<{ role: UserRole; rawRole: string | null }> => {
     const { data, error } = await supabase
       .from("user_roles")
       .select("role")

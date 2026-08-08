@@ -30,6 +30,10 @@ import { format } from "date-fns";
 import { formatCurrency } from "@/shared/lib/utils";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { useEmployeeOrders } from "@/features/employee/hooks/useEmployeeOrders";
+import {
+  getAllowedOrderTransitions,
+  canTransitionOrder,
+} from "@/features/admin/lib/orderStatus";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 
@@ -62,6 +66,10 @@ const EmployeeOrders = () => {
   } = useEmployeeOrders();
 
   const [pendingStatus, setPendingStatus] = useState<string>("");
+
+  const allowedTransitions = selectedOrder
+    ? getAllowedOrderTransitions(selectedOrder.status)
+    : [];
 
   useEffect(() => {
     if (selectedOrder) {
@@ -358,7 +366,17 @@ const EmployeeOrders = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-border">
-                    {STATUS_OPTIONS.map((s) => (
+                    {selectedOrder && (
+                      <SelectItem
+                        key={selectedOrder.status}
+                        value={selectedOrder.status}
+                        disabled
+                        className="capitalize py-2 rounded-lg opacity-60"
+                      >
+                        {selectedOrder.status} (current)
+                      </SelectItem>
+                    )}
+                    {allowedTransitions.map((s) => (
                       <SelectItem
                         key={s}
                         value={s}
@@ -372,7 +390,12 @@ const EmployeeOrders = () => {
                 <Button
                   className="rounded-xl px-6 bg-primary text-primary-foreground border-primary dark:bg-white dark:text-foreground"
                   disabled={
-                    !pendingStatus || pendingStatus === selectedOrder?.status
+                    !pendingStatus ||
+                    pendingStatus === selectedOrder?.status ||
+                    !canTransitionOrder(
+                      selectedOrder?.status ?? "",
+                      pendingStatus,
+                    )
                   }
                   onClick={() => {
                     if (selectedOrder && pendingStatus) {

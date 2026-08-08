@@ -21,6 +21,7 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
 import { Loader2, Truck, UserCheck } from "lucide-react";
+import { useAdminOrderActions } from "@/features/admin/hooks/useAdminOrderActions";
 
 interface DeliveryUser {
   user_id: string;
@@ -47,6 +48,7 @@ export function DeliveryAssignmentDialog({
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
+  const { transitionOrder } = useAdminOrderActions();
   const [currentAssignment, setCurrentAssignment] = useState<{
     delivery_user_id: string;
     status: string;
@@ -137,7 +139,9 @@ export function DeliveryAssignmentDialog({
         if (error) throw error;
       }
 
-      // Update order status to shipped if still processing/paid
+      // Ship the order through the canonical RPC (atomic stock deduction,
+      // tracking generation and status timestamp) if it is still in a
+      // pre-shipment state.
       const { data: order } = await supabase
         .from("orders")
         .select("status")
@@ -145,23 +149,10 @@ export function DeliveryAssignmentDialog({
         .maybeSingle();
 
       if (order && ["pending", "paid", "processing"].includes(order.status)) {
-        // Phase 2: deduct reserved stock first; only ship if it succeeds
-        const { data: stockResult, error: stockError } = await supabase.rpc(
-          "ship_order_stock",
-          { p_order_id: orderId },
-        );
-        if (stockError) throw stockError;
-        if (!stockResult?.[0]?.success) {
-          throw new Error(
-            stockResult?.[0]?.error_message ?? "Insufficient stock",
-          );
+        const result = await transitionOrder(orderId, "shipped", order.status);
+        if (!result.success) {
+          throw new Error(result.error_message ?? "Failed to ship the order");
         }
-
-        const { error: orderError } = await supabase
-          .from("orders")
-          .update({ status: "shipped", shipped_at: new Date().toISOString() })
-          .eq("id", orderId);
-        if (orderError) throw orderError;
       }
 
       toast.success(

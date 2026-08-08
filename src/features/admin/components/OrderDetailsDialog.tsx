@@ -18,6 +18,7 @@ import {
   Send,
   Truck,
   CheckCircle,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -34,6 +35,20 @@ import { toast } from "sonner";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { formatCurrency } from "@/shared/lib/utils";
 import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
+import { useAdminOrderActions } from "@/features/admin/hooks/useAdminOrderActions";
+import {
+  getAllowedOrderTransitions,
+  canTransitionOrder,
+} from "@/features/admin/lib/orderStatus";
+import type { LucideIcon } from "lucide-react";
+
+const STATUS_OPTIONS: Record<string, { icon: LucideIcon; label: string }> = {
+  processing: { icon: Package, label: "Processing Stage" },
+  shipped: { icon: Truck, label: "Out for Delivery (Notify)" },
+  out_for_delivery: { icon: Truck, label: "Out for Delivery" },
+  delivered: { icon: CheckCircle, label: "Secure Arrival (Notify)" },
+  cancelled: { icon: XCircle, label: "Abort / Cancelled" },
+};
 
 interface OrderDetailsDialogProps {
   orderId: string | null;
@@ -47,20 +62,19 @@ export const OrderDetailsDialog = ({
   onOpenChange,
 }: OrderDetailsDialogProps) => {
   const queryClient = useQueryClient();
+  const { transitionOrder } = useAdminOrderActions();
   const [newStatus, setNewStatus] = useState<string>("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  const generateTrackingNumber = () => {
-    return `LUX-TR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
-  };
-
+  // Preserve an existing tracking number when shipping; otherwise leave it
+  // blank so the server generates one.
   useEffect(() => {
-    if (newStatus === "shipped" && !trackingNumber) {
-      setTrackingNumber(generateTrackingNumber());
+    if (newStatus === "shipped" && orderDetails) {
+      setTrackingNumber(orderDetails.order.tracking_number ?? "");
     }
-  }, [newStatus, trackingNumber]);
+  }, [newStatus, orderDetails]);
 
   interface OrderRow {
     id: string;
@@ -141,37 +155,36 @@ export const OrderDetailsDialog = ({
     enabled: !!orderId && open,
   });
 
+  const allowedTransitions = orderDetails
+    ? getAllowedOrderTransitions(orderDetails.order.status)
+    : [];
+
   const handleUpdateOrderStatus = async () => {
     if (!orderId || !newStatus || !orderDetails) return;
+
+    const currentStatus = orderDetails.order.status;
+    if (!canTransitionOrder(currentStatus, newStatus)) return;
 
     setIsSending(true);
 
     try {
-      // Update order in database
-      const updateData: {
-        status: string;
-        tracking_number?: string;
-        shipped_at?: string;
-        delivered_at?: string;
-      } = {
-        status: newStatus,
-      };
+      // Commit through the canonical RPC so inventory, status timestamps and
+      // tracking generation happen in one atomic server-side transaction.
+      const result = await transitionOrder(
+        orderId,
+        newStatus,
+        currentStatus,
+        newStatus === "shipped" ? trackingNumber || undefined : undefined,
+      );
 
-      if (newStatus === "shipped") {
-        updateData.tracking_number = trackingNumber;
-        updateData.shipped_at = new Date().toISOString();
-      } else if (newStatus === "delivered") {
-        updateData.delivered_at = new Date().toISOString();
+      if (!result.success) {
+        toast.error("Transition failed", {
+          description: result.error_message ?? "Failed to update order status.",
+        });
+        return;
       }
 
-      const { error: updateError } = await supabase
-        .from("orders")
-        .update(updateData)
-        .eq("id", orderId);
-
-      if (updateError) throw updateError;
-
-      // Send email notification
+      // Send email notification using the resolved tracking number
       const emailType =
         newStatus === "shipped"
           ? "shipped"
@@ -183,7 +196,7 @@ export const OrderDetailsDialog = ({
         const emailResult = await sendOrderStatusEmail(
           orderId,
           emailType,
-          trackingNumber,
+          result.tracking_number ?? undefined,
           trackingUrl || undefined,
         );
 
@@ -367,7 +380,7 @@ export const OrderDetailsDialog = ({
                     Financial Statement
                   </h3>
                 </div>
-                <div className="p-6 bg-primary text-primary-foreground dark:bg-card text-white rounded-3xl shadow-xl shadow-sm dark:shadow-none space-y-4">
+                <div className="p-6 bg-primary dark:bg-card text-white rounded-3xl shadow-xl dark:shadow-none space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       <span>Subtotal</span>
@@ -453,7 +466,7 @@ export const OrderDetailsDialog = ({
             </div>
 
             {/* Admin Actions */}
-            <div className="p-8 bg-primary text-primary-foreground dark:bg-card border border-amber-500/20 rounded-[2rem] shadow-2xl shadow-amber-500/10 mt-4 overflow-hidden relative group">
+            <div className="p-8 bg-primary text-primary-foreground dark:bg-card border border-amber-500/20 rounded-4xl shadow-2xl shadow-amber-500/10 mt-4 overflow-hidden relative group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
 
               <div className="flex items-center gap-4 mb-8 relative z-10">
@@ -486,40 +499,27 @@ export const OrderDetailsDialog = ({
                       >
                         <SelectValue placeholder="Transition to..." />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl border-border bg-primary text-primary-foreground text-white">
-                        <SelectItem
-                          value="processing"
-                          className="py-2 hover:bg-white/5"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Package className="h-4 w-4 text-amber-400" />
-                            Processing Stage
-                          </div>
-                        </SelectItem>
-                        <SelectItem
-                          value="shipped"
-                          className="py-2 hover:bg-white/5"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Truck className="h-4 w-4 text-amber-400" />
-                            Out for Delivery (Notify)
-                          </div>
-                        </SelectItem>
-                        <SelectItem
-                          value="delivered"
-                          className="py-2 hover:bg-white/5"
-                        >
-                          <div className="flex items-center gap-2">
-                            <CheckCircle className="h-4 w-4 text-emerald-400" />
-                            Secure Arrival (Notify)
-                          </div>
-                        </SelectItem>
-                        <SelectItem
-                          value="cancelled"
-                          className="py-2 hover:bg-rose-500/20 text-rose-400"
-                        >
-                          Abort / Cancelled
-                        </SelectItem>
+                      <SelectContent className="rounded-xl border-border bg-primary text-primary-foreground">
+                        {allowedTransitions.map((status) => {
+                          const config =
+                            STATUS_OPTIONS[status] ?? STATUS_OPTIONS.processing;
+                          return (
+                            <SelectItem
+                              key={status}
+                              value={status}
+                              className={
+                                status === "cancelled"
+                                  ? "py-2 hover:bg-rose-500/20 text-rose-400"
+                                  : "py-2 hover:bg-white/5"
+                              }
+                            >
+                              <div className="flex items-center gap-2">
+                                <config.icon className="h-4 w-4 text-amber-400" />
+                                {config.label}
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
                       </SelectContent>
                     </Select>
                   </div>
@@ -530,7 +530,7 @@ export const OrderDetailsDialog = ({
                         htmlFor="tracking-number"
                         className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1"
                       >
-                        Tracking Code *
+                        Tracking Code (optional)
                       </Label>
                       <Input
                         id="tracking-number"
@@ -539,13 +539,28 @@ export const OrderDetailsDialog = ({
                         value={trackingNumber}
                         onChange={(e) => setTrackingNumber(e.target.value)}
                       />
+                      {!trackingNumber && (
+                        <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider ml-1">
+                          Blank will be auto-generated on the server
+                        </p>
+                      )}
                     </div>
+                  )}
+                  {allowedTransitions.length === 0 && (
+                    <p className="text-xs font-semibold text-muted-foreground/70 ml-1">
+                      No further transitions are available for this order&apos;s
+                      current status.
+                    </p>
                   )}
                 </div>
 
                 <Button
                   onClick={handleUpdateOrderStatus}
-                  disabled={!newStatus || isSending}
+                  disabled={
+                    !newStatus ||
+                    !allowedTransitions.includes(newStatus) ||
+                    isSending
+                  }
                   className="h-12 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-lg shadow-amber-600/20"
                 >
                   {isSending ? (

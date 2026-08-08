@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 import { useAuth } from "@/app/providers/AuthContext";
 import { logger } from "@/shared/lib/logger";
+import { useAdminOrderActions } from "@/features/admin/hooks/useAdminOrderActions";
 
 interface StockProduct {
   id: string;
@@ -33,6 +34,7 @@ interface StockProduct {
 interface PendingOrder {
   id: string;
   order_number?: string | null;
+  status: string;
   created_at: string;
   total_amount: number;
   notes?: string | null;
@@ -41,6 +43,7 @@ interface PendingOrder {
 
 const WarehouseDashboard = () => {
   const { user } = useAuth();
+  const { transitionOrder } = useAdminOrderActions();
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [lowStockCount, setLowStockCount] = useState(0);
   const [shippedToday, setShippedToday] = useState(0);
@@ -187,28 +190,11 @@ const WarehouseDashboard = () => {
     runSearch();
   }, [debouncedSearch]);
 
-  const handleMarkShipped = async (orderId: string) => {
+  const handleMarkShipped = async (orderId: string, currentStatus: string) => {
     if (!user?.id) return;
     try {
-      // Phase 2: deduct reserved stock first; only ship if it succeeds
-      const { data: stockResult, error: stockError } = await supabase.rpc(
-        "ship_order_stock",
-        { p_order_id: orderId },
-      );
-      if (stockError) throw stockError;
-      if (!stockResult?.[0]?.success) {
-        throw new Error(
-          stockResult?.[0]?.error_message ?? "Insufficient stock",
-        );
-      }
-
-      const { error: orderError } = await supabase
-        .from("orders")
-        .update({ status: "shipped", shipped_at: new Date().toISOString() })
-        .eq("id", orderId);
-
-      if (orderError) throw orderError;
-
+      // Assign the courier first so we never leave a shipped order without one;
+      // ship through the canonical RPC (atomic stock + tracking + timestamp).
       const { error: assignError } = await supabase
         .from("delivery_assignments")
         .insert({
@@ -218,12 +204,17 @@ const WarehouseDashboard = () => {
           delivery_user_id: user.id,
         });
 
-      if (assignError) {
+      if (assignError) throw assignError;
+
+      const result = await transitionOrder(orderId, "shipped", currentStatus);
+
+      if (!result.success) {
+        // Roll back the assignment so it doesn't linger on an unshipped order.
         await supabase
-          .from("orders")
-          .update({ status: "paid", shipped_at: null })
-          .eq("id", orderId);
-        throw assignError;
+          .from("delivery_assignments")
+          .delete()
+          .eq("order_id", orderId);
+        throw new Error(result.error_message ?? "Failed to ship the order");
       }
 
       toast.success("Order marked as Shipped and assigned for delivery");
@@ -379,7 +370,7 @@ const WarehouseDashboard = () => {
                     <Button
                       size="sm"
                       className="bg-amber-600 hover:bg-amber-700 text-white shrink-0 ml-3"
-                      onClick={() => handleMarkShipped(order.id)}
+                      onClick={() => handleMarkShipped(order.id, order.status)}
                     >
                       Ship <ArrowRight className="ml-1 h-3 w-3" />
                     </Button>

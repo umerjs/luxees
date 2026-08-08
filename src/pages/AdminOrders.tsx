@@ -11,15 +11,13 @@ import {
 } from "@/shared/ui/breadcrumb";
 import { Link } from "react-router-dom";
 import AdminLayout from "@/app/layouts/AdminLayout";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/shared/lib/supabase/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OrderDetailsDialog } from "@/features/admin/components/OrderDetailsDialog";
 import { useAdminOrderTracking } from "@/features/admin/hooks/useAdminOrderTracking";
 import { useAuth } from "@/app/providers/AuthContext";
-import { DateRange } from "react-day-picker";
+import type { DateRange } from "react-day-picker";
 import {
   Calendar as CalendarIcon,
   Package,
@@ -31,6 +29,7 @@ import {
   MoreVertical,
   Truck,
   ChevronDown,
+  Loader2,
 } from "lucide-react";
 import { cn, formatCurrency } from "@/shared/lib/utils";
 import { logger } from "@/shared/lib/logger";
@@ -49,11 +48,30 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/shared/ui/badge";
 import { DeliveryAssignmentDialog } from "@/features/admin/components/DeliveryAssignmentDialog";
 import { LuxurySelect } from "@/shared/ui/LuxurySelect";
-import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
-import type { Database } from "@/shared/lib/supabase/types";
+import { useDebounce } from "use-debounce";
+import {
+  ORDERS_PER_PAGE,
+  useAdminOrders,
+  fetchAllAdminOrders,
+  type AdminOrdersFilters,
+} from "@/features/admin/hooks/useAdminOrders";
+import {
+  useAdminOrderActions,
+  sendTransitionEmails,
+} from "@/features/admin/hooks/useAdminOrderActions";
+import {
+  canTransitionOrder,
+} from "@/features/admin/lib/orderStatus";
+import { getDateRange } from "@/features/admin/lib/orderFilters";
+import {
+  buildOrdersCsv,
+  downloadOrdersCsv,
+  formatExportFilename,
+} from "@/features/admin/lib/csv";
 
 const AdminOrders = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery] = useDebounce(searchInput, 400);
   const [statusFilter, setStatusFilter] = useState("all");
   const [date, setDate] = useState<DateRange | undefined>(undefined);
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
@@ -65,356 +83,239 @@ const AdminOrders = () => {
     null,
   );
   const [ordersPage, setOrdersPage] = useState(1);
-  const ORDERS_PER_PAGE = 50;
+  const [isExporting, setIsExporting] = useState(false);
   const { isAdmin } = useAuth();
 
   const { recentOrders } = useAdminOrderTracking(isAdmin);
+
+  const dateFilter = getDateRange(date);
+  const filters: AdminOrdersFilters = {
+    status: statusFilter,
+    search: searchQuery,
+    date: dateFilter,
+  };
 
   const {
     data: ordersData = { orders: [], totalCount: 0 },
     isLoading,
     isError,
+    isFetching,
     refetch,
-  } = useQuery({
-    queryKey: [
-      "admin-orders",
-      {
-        status: statusFilter,
-        search: searchQuery,
-        date: date?.from
-          ? {
-              from: date.from.toISOString(),
-              to: date.to?.toISOString() ?? null,
-            }
-          : null,
-        page: ordersPage,
-      },
-    ],
-    queryFn: async () => {
-      let query = supabase.from("orders").select("*", { count: "exact" });
+  } = useAdminOrders(filters, ordersPage);
 
-      if (statusFilter !== "all") {
-        query = query.eq("status", statusFilter);
-      }
-      if (date?.from) {
-        query = query.gte("created_at", date.from.toISOString());
-        if (date.to) {
-          query = query.lte("created_at", date.to.toISOString());
-        }
-      }
-
-      if (searchQuery) {
-        const sanitized = searchQuery
-          .replace(/[%_]/g, "\\$&")
-          .replace(/[,()]/g, " ");
-
-        const { data: matchingProfiles } = await supabase
-          .from("profiles")
-          .select("id")
-          .or(`email.ilike.%${sanitized}%,full_name.ilike.%${sanitized}%`)
-          .limit(100);
-
-        const profileIds =
-          matchingProfiles?.map((p) => p.id).filter(Boolean) || [];
-
-        const conditions = [`order_number.ilike.%${sanitized}%`];
-        if (profileIds.length > 0) {
-          conditions.push(`user_id.in.(${profileIds.join(",")})`);
-        }
-
-        query = query.or(conditions.join(","));
-      }
-
-      query = query
-        .order("created_at", { ascending: false })
-        .range(
-          (ordersPage - 1) * ORDERS_PER_PAGE,
-          ordersPage * ORDERS_PER_PAGE - 1,
-        );
-
-      const { data: ordersData, error: ordersError, count } = await query;
-
-      if (ordersError) throw ordersError;
-
-      const userIds = [...new Set(ordersData.map((o) => o.user_id))];
-      const { data: profilesData, error: profilesError } = await supabase
-        .from("profiles")
-        .select("id, email, full_name")
-        .in("id", userIds);
-
-      if (profilesError) throw profilesError;
-
-      const orderIds = ordersData.map((o) => o.id);
-      const { data: itemsData, error: itemsError } = await supabase
-        .from("order_items")
-        .select("order_id")
-        .in("order_id", orderIds)
-        .limit(500);
-
-      if (itemsError) throw itemsError;
-
-      const itemsCounts = itemsData.reduce(
-        (acc, item) => {
-          acc[item.order_id] = (acc[item.order_id] || 0) + 1;
-          return acc;
-        },
-        {} as Record<string, number>,
-      );
-
-      return {
-        orders: ordersData.map((order) => ({
-          ...order,
-          profile: profilesData.find((p) => p.id === order.user_id),
-          itemsCount: itemsCounts[order.id] || 0,
-        })),
-        totalCount: count ?? 0,
-      };
-    },
-  });
+  const { transitioningIds, isBulkTransitioning, transitionOrder, bulkTransition } =
+    useAdminOrderActions();
 
   const filteredOrders = ordersData?.orders || [];
   const totalOrderCount = ordersData?.totalCount || 0;
+  const totalPages = Math.max(1, Math.ceil(totalOrderCount / ORDERS_PER_PAGE));
+  const hasActiveFilters =
+    searchQuery !== "" || statusFilter !== "all" || !!dateFilter;
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedOrders(filteredOrders.map((o) => o.id));
-    } else {
+  // Clamp the page if filters shrank the result set below the current page.
+  useEffect(() => {
+    if (ordersPage > totalPages) {
+      setOrdersPage(totalPages);
       setSelectedOrders([]);
     }
+  }, [ordersPage, totalPages]);
+
+  const clearSelection = () => setSelectedOrders([]);
+
+  const handleSearchChange = (value: string) => {
+    setSearchInput(value);
+    setOrdersPage(1);
+    clearSelection();
+  };
+
+  const handleStatusChange = (value: string) => {
+    setStatusFilter(value);
+    setOrdersPage(1);
+    clearSelection();
+  };
+
+  const handleDateChange = (range: DateRange | undefined) => {
+    setDate(range);
+    setOrdersPage(1);
+    clearSelection();
+  };
+
+  const resetFilters = () => {
+    setSearchInput("");
+    setStatusFilter("all");
+    setDate(undefined);
+    setOrdersPage(1);
+    clearSelection();
+  };
+
+  const changePage = (next: number) => {
+    setOrdersPage(next);
+    clearSelection();
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedOrders(checked ? filteredOrders.map((o) => o.id) : []);
   };
 
   const handleSelectOrder = (orderId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedOrders((prev) => [...prev, orderId]);
-    } else {
-      setSelectedOrders((prev) => prev.filter((id) => id !== orderId));
-    }
+    setSelectedOrders((prev) =>
+      checked
+        ? [...prev, orderId]
+        : prev.filter((id) => id !== orderId),
+    );
   };
 
-  const handleBulkStatusChange = async (newStatus: string) => {
-    try {
-      // Validate state transitions for each order
-      const invalidTransitions: string[] = [];
-      for (const orderId of selectedOrders) {
-        const order = filteredOrders.find((o) => o.id === orderId);
-        if (order) {
-          const currentStatus = order.status;
-          // Prevent invalid transitions
-          if (
-            currentStatus === "delivered" &&
-            ["pending", "processing", "shipped"].includes(newStatus)
-          ) {
-            invalidTransitions.push(order.order_number);
-          }
-          if (currentStatus === "cancelled" && newStatus !== "cancelled") {
-            invalidTransitions.push(order.order_number);
-          }
-        }
-      }
+  const handleQuickStatus = async (orderId: string, newStatus: string) => {
+    const order = filteredOrders.find((o) => o.id === orderId);
+    if (!order) return;
 
-      if (invalidTransitions.length > 0) {
+    try {
+      const result = await transitionOrder(
+        orderId,
+        newStatus,
+        order.status,
+      );
+
+      if (!result.success) {
         toast.error(
-          `Invalid status transition for orders: ${invalidTransitions.join(", ")}`,
+          `Could not mark ${order.order_number} as ${newStatus}: ${
+            result.error_message ?? "unknown error"
+          }`,
         );
         return;
       }
 
-      let orderIdsToUpdate = selectedOrders;
+      toast.success(`Order ${order.order_number} updated to ${newStatus}`);
 
-      // Phase 2: run inventory adjustment first; only update statuses that succeed
-      if (newStatus === "shipped" || newStatus === "cancelled") {
-        const rpc =
-          newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
-        const results = await Promise.all(
-          selectedOrders.map(async (orderId: string) => {
-            const { data, error } = await supabase.rpc(rpc, {
-              p_order_id: orderId,
-            });
-            const order = filteredOrders.find((o) => o.id === orderId);
-            return {
-              orderId,
-              label: order?.order_number ?? orderId,
-              ok: !error && !!data?.[0]?.success,
-              message: error?.message || data?.[0]?.error_message || undefined,
-            };
-          }),
-        );
-
-        const failed = results.filter((r) => !r.ok);
-        orderIdsToUpdate = results.filter((r) => r.ok).map((r) => r.orderId);
-
-        if (failed.length > 0) {
-          logger.error("Bulk stock adjustment failures", {
-            rpc,
-            failures: failed.map((f) => ({
-              order: f.label,
-              message: f.message,
-            })),
-          });
-          toast.error(
-            `Stock update failed for: ${failed
-              .map((f) => `${f.label} (${f.message ?? "unknown error"})`)
-              .join(", ")}`,
-          );
-          if (orderIdsToUpdate.length === 0) return;
-        }
+      // Email AFTER the transition committed; a failure must not affect the order.
+      const tracking = result.tracking_number ?? undefined;
+      const emailResult = await sendTransitionEmails(
+        [orderId],
+        newStatus,
+        tracking ? { [orderId]: tracking } : undefined,
+      );
+      if (emailResult.failed > 0) {
+        toast.error(`Status updated, but the customer email failed`);
       }
 
-      const trackingByOrderId: Record<string, string> = {};
-
-      if (newStatus === "shipped") {
-        // Phase 5: bulk shipping mirrors the single-order dialog, which
-        // auto-generates a tracking number when one isn't already set — so
-        // every bulk-shipped order ends up with tracking attached.
-        await Promise.all(
-          orderIdsToUpdate.map(async (orderId: string) => {
-            const order = filteredOrders.find((o) => o.id === orderId);
-            const rowUpdate: Database["public"]["Tables"]["orders"]["Update"] =
-              {
-                status: "shipped",
-                shipped_at: new Date().toISOString(),
-              };
-            const tracking =
-              order?.tracking_number ??
-              `LUX-TR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
-            trackingByOrderId[orderId] = tracking;
-            if (!order?.tracking_number) rowUpdate.tracking_number = tracking;
-            const { error } = await supabase
-              .from("orders")
-              .update(rowUpdate)
-              .eq("id", orderId);
-            if (error) throw error;
-          }),
-        );
-      } else {
-        const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
-          status: newStatus,
-        };
-        if (newStatus === "delivered")
-          updateData.delivered_at = new Date().toISOString();
-
-        const { error } = await supabase
-          .from("orders")
-          .update(updateData)
-          .in("id", orderIdsToUpdate);
-
-        if (error) throw error;
-      }
-
-      const failedCount = selectedOrders.length - orderIdsToUpdate.length;
-      if (failedCount > 0) {
-        toast.error(
-          `Updated ${orderIdsToUpdate.length} of ${selectedOrders.length} orders to ${newStatus}; ${failedCount} failed on stock update`,
-        );
-      } else {
-        toast.success(
-          `Updated ${orderIdsToUpdate.length} orders to ${newStatus}`,
-        );
-      }
-      setSelectedOrders([]);
       refetch();
+    } catch (err) {
+      logger.error("Quick transition failed", err, {
+        orderId,
+        newStatus,
+        rpc: "admin_transition_order_status",
+      });
+      toast.error("Failed to update order");
+    }
+  };
 
-      // Trigger email notifications for shipped/delivered transitions
+  const selectedOrderStatuses = new Set(
+    filteredOrders
+      .filter((o) => selectedOrders.includes(o.id))
+      .map((o) => o.status),
+  );
+  const canBulkTransitionTo = (target: string) =>
+    selectedOrderStatuses.size > 0 &&
+    [...selectedOrderStatuses].every((status) =>
+      canTransitionOrder(status, target),
+    );
+
+  const handleBulkStatusChange = async (newStatus: string) => {
+    if (selectedOrders.length === 0 || isBulkTransitioning) return;
+
+    try {
+      const results = await bulkTransition(selectedOrders, newStatus);
+      const successful = results.filter((r) => r.success);
+      const failed = results.filter((r) => !r.success);
+      const successfulIds = successful.map((r) => r.order_id);
+
+      if (failed.length > 0) {
+        logger.error("Bulk transition partial failure", undefined, {
+          newStatus,
+          rpc: "admin_bulk_transition_orders",
+          failures: failed.map((f) => ({
+            orderId: f.order_id,
+            message: f.error_message,
+          })),
+        });
+      }
+
+      // Email AFTER the transitions committed; a failure must not affect the orders.
       if (newStatus === "shipped" || newStatus === "delivered") {
-        const results = await Promise.allSettled(
-          orderIdsToUpdate.map((orderId: string) =>
-            sendOrderStatusEmail(
-              orderId,
-              newStatus,
-              newStatus === "shipped" ? trackingByOrderId[orderId] : undefined,
-            ),
-          ),
+        const trackingByOrderId: Record<string, string> = {};
+        successful.forEach((r) => {
+          if (r.tracking_number) {
+            trackingByOrderId[r.order_id] = r.tracking_number;
+          }
+        });
+        const emailResult = await sendTransitionEmails(
+          successfulIds,
+          newStatus,
+          trackingByOrderId,
         );
-        const failures = results.filter(
-          (result) =>
-            result.status === "rejected" ||
-            (result.status === "fulfilled" && !!result.value.error),
-        ).length;
-        if (failures > 0) {
-          logger.error("Bulk email failures", { count: failures });
+        if (emailResult.failed > 0) {
           toast.error(
-            `Updated ${orderIdsToUpdate.length} orders, but ${failures} email(s) failed`,
+            `Updated ${successfulIds.length} order(s), but ${emailResult.failed} email(s) failed`,
           );
         }
       }
-    } catch (error) {
-      logger.error("Error updating orders", error);
+
+      if (failed.length === 0) {
+        toast.success(
+          `Updated ${successfulIds.length} order(s) to ${newStatus}`,
+        );
+      } else if (successfulIds.length === 0) {
+        toast.error(
+          `No orders updated: ${failed[0].error_message ?? "unknown error"}`,
+        );
+      } else {
+        toast.error(
+          `Updated ${successfulIds.length} of ${selectedOrders.length} orders; ${failed.length} failed`,
+        );
+      }
+
+      clearSelection();
+      refetch();
+    } catch (err) {
+      logger.error("Bulk transition failed", err, {
+        newStatus,
+        orderIds: selectedOrders,
+        rpc: "admin_bulk_transition_orders",
+      });
       toast.error("Failed to update orders");
     }
   };
 
-  const handleQuickStatus = async (
-    orderId: string,
-    newStatus: string,
-    trackingNumber?: string,
-  ) => {
+  const handleExport = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
     try {
-      // Phase 2: run inventory adjustment first; only update status on success
-      if (newStatus === "shipped" || newStatus === "cancelled") {
-        const rpc =
-          newStatus === "shipped" ? "ship_order_stock" : "cancel_order_stock";
-        const { data, error } = await supabase.rpc(rpc, {
-          p_order_id: orderId,
-        });
-        if (error) throw error;
-        if (!data?.[0]?.success) {
-          const message = data?.[0]?.error_message ?? "Unknown error";
-          logger.error("Stock RPC failed", { rpc, orderId, message });
-          toast.error(`Stock update failed: ${message}`);
-          return;
-        }
+      const allOrders = await fetchAllAdminOrders(filters);
+      if (allOrders.length === 0) {
+        toast.info("No orders match the current filters to export.");
+        return;
       }
-
-      let trackingForEmail = trackingNumber;
-      const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
-        status: newStatus,
-      };
-      if (newStatus === "shipped") {
-        updateData.shipped_at = new Date().toISOString();
-        // Phase 5: auto-generate a tracking number when none is set, matching
-        // the OrderDetailsDialog so shipped orders always carry tracking.
-        if (!trackingForEmail) {
-          trackingForEmail = `LUX-TR-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
-          updateData.tracking_number = trackingForEmail;
-        }
-      }
-      if (newStatus === "delivered")
-        updateData.delivered_at = new Date().toISOString();
-
-      const { error } = await supabase
-        .from("orders")
-        .update(updateData)
-        .eq("id", orderId);
-
-      if (error) throw error;
-
-      toast.success(`Order updated to ${newStatus}`);
-
-      // Trigger email notification
-      const emailResult = await sendOrderStatusEmail(
-        orderId,
-        newStatus,
-        trackingForEmail,
+      downloadOrdersCsv(
+        buildOrdersCsv(allOrders),
+        formatExportFilename(),
       );
-
-      if (emailResult.error) {
-        logger.error("Email send error", emailResult.error);
-        toast.error(`Status updated, but email failed: ${emailResult.error}`);
-      } else if (emailResult.sent && emailResult.skipped) {
-        toast.success("Status updated", {
-          description:
-            "Customer has disabled email notifications for this update.",
-        });
-      } else if (emailResult.sent) {
-        toast.success("Email notification sent");
-      }
-
-      refetch();
-    } catch (error) {
-      logger.error("Error updating order", error);
-      toast.error("Failed to update order");
+      toast.success(`Exported ${allOrders.length} orders`);
+    } catch (err) {
+      logger.error("CSV export failed", err, {
+        filters,
+        source: "AdminOrders CSV export",
+      });
+      toast.error("Failed to export orders");
+    } finally {
+      setIsExporting(false);
     }
   };
+
+  const pageStart =
+    totalOrderCount === 0
+      ? 0
+      : Math.min((ordersPage - 1) * ORDERS_PER_PAGE + 1, totalOrderCount);
+  const pageEnd = Math.min(ordersPage * ORDERS_PER_PAGE, totalOrderCount);
 
   return (
     <AdminLayout>
@@ -463,9 +364,16 @@ const AdminOrders = () => {
           >
             <Button
               variant="outline"
+              onClick={handleExport}
+              disabled={isExporting}
+              aria-label="Export orders as CSV"
               className="rounded-2xl border-border bg-background shadow-sm gap-2"
             >
-              <Download className="h-4 w-4" />
+              {isExporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
               Export CSV
             </Button>
           </motion.div>
@@ -478,11 +386,12 @@ const AdminOrders = () => {
               <div className="flex flex-col md:flex-row flex-1 gap-4 w-full">
                 <SearchInput
                   placeholder="Search by order #, email, or name..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onClear={() => setSearchQuery("")}
+                  value={searchInput}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  onClear={() => handleSearchChange("")}
+                  aria-label="Search orders"
                   containerClassName="flex-1 md:max-w-md"
-                  className="bg-muted dark:bg-card border-none h-14 rounded-2xl px-6 font-medium shadow-inner"
+                  className="bg-muted dark:bg-card border-none h-14 rounded-2xl px-6 font-medium shadow-inner text-foreground placeholder:text-muted-foreground"
                 />
 
                 <Popover>
@@ -517,7 +426,7 @@ const AdminOrders = () => {
                       mode="range"
                       defaultMonth={date?.from}
                       selected={date}
-                      onSelect={setDate}
+                      onSelect={handleDateChange}
                       numberOfMonths={2}
                       className="p-4"
                     />
@@ -526,7 +435,8 @@ const AdminOrders = () => {
 
                 <LuxurySelect
                   value={statusFilter}
-                  onValueChange={setStatusFilter}
+                  onValueChange={handleStatusChange}
+                  aria-label="Filter by status"
                   options={[
                     { value: "all", label: "Every State" },
                     { value: "pending", label: "Pending" },
@@ -535,7 +445,7 @@ const AdminOrders = () => {
                     { value: "delivered", label: "Delivered" },
                     { value: "cancelled", label: "Cancelled" },
                   ]}
-                  width="min-w-[180px]"
+                  width="max-w-[140px]"
                 />
               </div>
 
@@ -548,12 +458,21 @@ const AdminOrders = () => {
                     className="flex items-center gap-3 bg-amber-50 dark:bg-amber-500/10 p-3 rounded-2xl border border-amber-100 dark:border-amber-500/20"
                   >
                     <span className="text-sm font-black text-amber-600 dark:text-amber-400 px-2 uppercase tracking-widest">
-                      {selectedOrders.length} Active Segments
+                      {selectedOrders.length} Selected on this Page
                     </span>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button className="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold h-10 shadow-lg shadow-amber-500/20">
-                          Bulk Action <ChevronDown className="ml-2 h-4 w-4" />
+                        <Button
+                          className="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold h-10 shadow-lg shadow-amber-500/20"
+                          disabled={isBulkTransitioning}
+                          aria-label="Bulk actions"
+                        >
+                          {isBulkTransitioning ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <ChevronDown className="ml-2 h-4 w-4" />
+                          )}
+                          {isBulkTransitioning ? "Working..." : "Bulk Action"}
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
@@ -562,25 +481,41 @@ const AdminOrders = () => {
                       >
                         <DropdownMenuItem
                           className="py-2"
-                          onClick={() => handleBulkStatusChange("processing")}
+                          disabled={!canBulkTransitionTo("processing")}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            void handleBulkStatusChange("processing");
+                          }}
                         >
                           Record Processing
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="py-2"
-                          onClick={() => handleBulkStatusChange("shipped")}
+                          disabled={!canBulkTransitionTo("shipped")}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            void handleBulkStatusChange("shipped");
+                          }}
                         >
                           Initiate Dispatch
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="py-2"
-                          onClick={() => handleBulkStatusChange("delivered")}
+                          disabled={!canBulkTransitionTo("delivered")}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            void handleBulkStatusChange("delivered");
+                          }}
                         >
                           Confirm Delivery
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="py-2 text-rose-500"
-                          onClick={() => handleBulkStatusChange("cancelled")}
+                          disabled={!canBulkTransitionTo("cancelled")}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            void handleBulkStatusChange("cancelled");
+                          }}
                         >
                           Void Orders
                         </DropdownMenuItem>
@@ -589,8 +524,9 @@ const AdminOrders = () => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => setSelectedOrders([])}
+                      onClick={clearSelection}
                       className="h-10 w-10 text-muted-foreground hover:text-rose-500"
+                      aria-label="Clear order selection"
                     >
                       <Square className="h-5 w-5" />
                     </Button>
@@ -625,27 +561,25 @@ const AdminOrders = () => {
                 <Package className="h-12 w-12 text-muted-foreground dark:text-muted-foreground" />
               </div>
               <h3 className="text-2xl font-display font-black text-foreground mb-2">
-                Order Archive Empty
+                {hasActiveFilters
+                  ? "No Matching Segments"
+                  : "Order Archive Empty"}
               </h3>
               <p className="text-muted-foreground max-w-sm font-medium">
-                {searchQuery || statusFilter !== "all"
+                {hasActiveFilters
                   ? "We couldn't find any segments matching your current filtering parameters."
                   : "New orders will be displayed here as customers initiate purchase cycles."}
               </p>
               <Button
                 variant="outline"
                 className="mt-8 rounded-2xl border-border px-8 h-12 font-bold"
-                onClick={() => {
-                  setSearchQuery("");
-                  setStatusFilter("all");
-                  setDate(undefined);
-                }}
+                onClick={resetFilters}
               >
                 Reset Filter Parameters
               </Button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className={cn("overflow-x-auto transition-opacity", isFetching && "opacity-60")}>
               <table className="w-full">
                 <thead>
                   <tr className="bg-muted/50 dark:bg-card/50 border-b border-border dark:border-border">
@@ -658,6 +592,7 @@ const AdminOrders = () => {
                         onCheckedChange={(checked) =>
                           handleSelectAll(!!checked)
                         }
+                        aria-label="Select all orders on this page"
                       />
                     </th>
                     <th className="text-left py-6 px-4 font-black text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -685,204 +620,240 @@ const AdminOrders = () => {
                 </thead>
                 <tbody className="divide-y divide-border dark:divide-border">
                   <AnimatePresence mode="popLayout">
-                    {filteredOrders.map((order) => (
-                      <motion.tr
-                        layout
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        key={order.id}
-                        className={cn(
-                          "group transition-all duration-300 hover:bg-muted/80 dark:hover:bg-card/30",
-                          selectedOrders.includes(order.id) &&
-                            "bg-amber-50/30 dark:bg-amber-500/5",
-                        )}
-                      >
-                        <td className="py-6 px-8">
-                          <Checkbox
-                            checked={selectedOrders.includes(order.id)}
-                            onCheckedChange={(checked) =>
-                              handleSelectOrder(order.id, !!checked)
-                            }
-                          />
-                        </td>
-                        <td className="py-6 px-4">
-                          <p className="font-display font-black text-foreground tracking-widest">
-                            {order.order_number}
-                          </p>
-                        </td>
-                        <td className="py-6 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center font-black text-amber-600">
-                              {order.profile?.full_name?.[0]?.toUpperCase() ||
-                                "G"}
+                    {filteredOrders.map((order) => {
+                      const isTransitioning = transitioningIds.has(order.id);
+                      return (
+                        <motion.tr
+                          layout
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          key={order.id}
+                          className={cn(
+                            "group transition-all duration-300 hover:bg-muted/80 dark:hover:bg-card/30",
+                            selectedOrders.includes(order.id) &&
+                              "bg-amber-50/30 dark:bg-amber-500/5",
+                          )}
+                        >
+                          <td className="py-6 px-8">
+                            <Checkbox
+                              checked={selectedOrders.includes(order.id)}
+                              onCheckedChange={(checked) =>
+                                handleSelectOrder(order.id, !!checked)
+                              }
+                              aria-label={`Select order ${order.order_number}`}
+                            />
+                          </td>
+                          <td className="py-6 px-4">
+                            <p className="font-display font-black text-foreground tracking-widest">
+                              {order.order_number}
+                            </p>
+                          </td>
+                          <td className="py-6 px-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-amber-500/10 rounded-xl flex items-center justify-center font-black text-amber-600">
+                                {order.full_name?.[0]?.toUpperCase() || "G"}
+                              </div>
+                              <div>
+                                <p className="font-bold text-foreground capitalize text-sm">
+                                  {order.full_name || "Guest Segment"}
+                                </p>
+                                <p className="text-[11px] font-bold text-muted-foreground">
+                                  {order.email || "No contact info"}
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="font-bold text-foreground capitalize text-sm">
-                                {order.profile?.full_name || "Guest Segment"}
-                              </p>
-                              <p className="text-[11px] font-bold text-muted-foreground">
-                                {order.profile?.email || "No contact info"}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-6 px-4 text-center">
-                          <Badge
-                            variant="outline"
-                            className="rounded-lg font-black text-[10px] px-2 py-0.5 border-border text-muted-foreground"
-                          >
-                            {order.itemsCount} SKU
-                          </Badge>
-                        </td>
-                        <td className="py-6 px-4">
-                          <p className="font-display font-black text-foreground">
-                            {formatCurrency(order.total_amount)}
-                          </p>
-                          <p
-                            className={cn(
-                              "text-[10px] font-bold uppercase tracking-widest",
-                              order.payment_status === "paid" &&
-                                "text-emerald-600 dark:text-emerald-400",
-                              order.payment_status === "refunded" &&
-                                "text-orange-600 dark:text-orange-400",
-                              order.payment_status === "failed" &&
-                                "text-rose-600 dark:text-rose-400",
-                              (order.payment_status === "unpaid" ||
-                                !order.payment_status) &&
-                                "text-amber-600 dark:text-amber-400",
-                            )}
-                          >
-                            {order.payment_status === "paid"
-                              ? "Paid"
-                              : order.payment_status === "refunded"
-                                ? "Refunded"
-                                : order.payment_status === "failed"
-                                  ? "Payment Failed"
-                                  : "Unpaid"}
-                            {" · "}
-                            {order.payment_method === "stripe"
-                              ? "Stripe"
-                              : order.payment_method === "cod"
-                                ? "COD"
-                                : "—"}
-                          </p>
-                        </td>
-                        <td className="py-6 px-4">
-                          <StatusBadge status={order.status} />
-                        </td>
-                        <td className="py-6 px-4">
-                          <p className="text-sm font-bold text-foreground dark:text-muted-foreground">
-                            {format(new Date(order.created_at), "MMM dd, yyyy")}
-                          </p>
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
-                            {format(new Date(order.created_at), "HH:mm")}
-                          </p>
-                        </td>
-                        <td className="py-6 px-8 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-10 w-10 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-card rounded-xl transition-all"
-                              onClick={() => {
-                                setSelectedOrderId(order.id);
-                                setOrderDialogOpen(true);
-                              }}
+                          </td>
+                          <td className="py-6 px-4 text-center">
+                            <Badge
+                              variant="outline"
+                              className="rounded-lg font-black text-[10px] px-2 py-0.5 border-border text-muted-foreground"
                             >
-                              <Eye className="h-5 w-5" />
-                            </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-10 w-10 text-muted-foreground hover:text-foreground dark:hover:text-white rounded-xl transition-all cursor-pointer"
-                                >
-                                  <MoreVertical className="h-5 w-5" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className="rounded-xl border-border min-w-45 z-100"
+                              {order.items_count} SKU
+                            </Badge>
+                          </td>
+                          <td className="py-6 px-4">
+                            <p className="font-display font-black text-foreground">
+                              {formatCurrency(order.total_amount)}
+                            </p>
+                            <p
+                              className={cn(
+                                "text-[10px] font-bold uppercase tracking-widest",
+                                order.payment_status === "paid" &&
+                                  "text-emerald-600 dark:text-emerald-400",
+                                order.payment_status === "refunded" &&
+                                  "text-orange-600 dark:text-orange-400",
+                                order.payment_status === "failed" &&
+                                  "text-rose-600 dark:text-rose-400",
+                                (order.payment_status === "unpaid" ||
+                                  !order.payment_status) &&
+                                  "text-amber-600 dark:text-amber-400",
+                              )}
+                            >
+                              {order.payment_status === "paid"
+                                ? "Paid"
+                                : order.payment_status === "refunded"
+                                  ? "Refunded"
+                                  : order.payment_status === "failed"
+                                    ? "Payment Failed"
+                                    : "Unpaid"}
+                              {" · "}
+                              {order.payment_method === "stripe"
+                                ? "Stripe"
+                                : order.payment_method === "cod"
+                                  ? "COD"
+                                  : "—"}
+                            </p>
+                          </td>
+                          <td className="py-6 px-4">
+                            <StatusBadge status={order.status} />
+                          </td>
+                          <td className="py-6 px-4">
+                            <p className="text-sm font-bold text-foreground dark:text-muted-foreground">
+                              {format(
+                                new Date(order.created_at),
+                                "MMM dd, yyyy",
+                              )}
+                            </p>
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
+                              {format(new Date(order.created_at), "HH:mm")}
+                            </p>
+                          </td>
+                          <td className="py-6 px-8 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-10 w-10 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-card rounded-xl transition-all"
+                                onClick={() => {
+                                  setSelectedOrderId(order.id);
+                                  setOrderDialogOpen(true);
+                                }}
+                                aria-label={`View details for order ${order.order_number}`}
                               >
-                                <DropdownMenuItem
-                                  className="py-2.5 cursor-pointer"
-                                  onClick={() => {
-                                    setSelectedOrderId(order.id);
-                                    setOrderDialogOpen(true);
-                                  }}
+                                <Eye className="h-5 w-5" />
+                              </Button>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    disabled={isTransitioning}
+                                    className="h-10 w-10 text-muted-foreground hover:text-foreground dark:hover:text-white rounded-xl transition-all cursor-pointer"
+                                    aria-label={`Actions for order ${order.order_number}`}
+                                  >
+                                    {isTransitioning ? (
+                                      <Loader2 className="h-5 w-5 animate-spin" />
+                                    ) : (
+                                      <MoreVertical className="h-5 w-5" />
+                                    )}
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                  align="end"
+                                  className="rounded-xl border-border min-w-45 z-100"
                                 >
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  View Details
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  className="py-2.5 cursor-pointer"
-                                  onClick={() =>
-                                    handleBulkStatusChange("processing").then(
-                                      () => setSelectedOrders([]),
-                                    )
-                                  }
-                                  onSelect={(e) => {
-                                    e.preventDefault();
-                                    handleQuickStatus(order.id, "processing");
-                                  }}
-                                >
-                                  <Package className="mr-2 h-4 w-4" />
-                                  Mark Processing
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  className="py-2.5 cursor-pointer"
-                                  onSelect={(e) => {
-                                    e.preventDefault();
-                                    handleQuickStatus(
-                                      order.id,
-                                      "shipped",
-                                      order.tracking_number || undefined,
-                                    );
-                                  }}
-                                >
-                                  <ArrowUpDown className="mr-2 h-4 w-4" />
-                                  Mark Shipped
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  className="py-2.5 cursor-pointer"
-                                  onSelect={(e) => {
-                                    e.preventDefault();
-                                    setAssignOrderId(order.id);
-                                    setAssignOrderNumber(order.order_number);
-                                    setAssignDialogOpen(true);
-                                  }}
-                                >
-                                  <Truck className="mr-2 h-4 w-4" />
-                                  Assign Delivery
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  className="py-2.5 cursor-pointer"
-                                  onSelect={(e) => {
-                                    e.preventDefault();
-                                    handleQuickStatus(order.id, "delivered");
-                                  }}
-                                >
-                                  <CheckSquare className="mr-2 h-4 w-4" />
-                                  Mark Delivered
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  className="py-2.5 cursor-pointer text-rose-500 focus:text-rose-500"
-                                  onSelect={(e) => {
-                                    e.preventDefault();
-                                    handleQuickStatus(order.id, "cancelled");
-                                  }}
-                                >
-                                  <Square className="mr-2 h-4 w-4" />
-                                  Cancel Order
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    ))}
+                                  <DropdownMenuItem
+                                    className="py-2.5 cursor-pointer"
+                                    onSelect={() => {
+                                      setSelectedOrderId(order.id);
+                                      setOrderDialogOpen(true);
+                                    }}
+                                  >
+                                    <Eye className="mr-2 h-4 w-4" />
+                                    View Details
+                                  </DropdownMenuItem>
+                                  {canTransitionOrder(
+                                    order.status,
+                                    "processing",
+                                  ) && (
+                                    <DropdownMenuItem
+                                      className="py-2.5 cursor-pointer"
+                                      onSelect={(e) => {
+                                        e.preventDefault();
+                                        void handleQuickStatus(
+                                          order.id,
+                                          "processing",
+                                        );
+                                      }}
+                                    >
+                                      <Package className="mr-2 h-4 w-4" />
+                                      Mark Processing
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canTransitionOrder(
+                                    order.status,
+                                    "shipped",
+                                  ) && (
+                                    <DropdownMenuItem
+                                      className="py-2.5 cursor-pointer"
+                                      onSelect={(e) => {
+                                        e.preventDefault();
+                                        void handleQuickStatus(
+                                          order.id,
+                                          "shipped",
+                                        );
+                                      }}
+                                    >
+                                      <ArrowUpDown className="mr-2 h-4 w-4" />
+                                      Mark Shipped
+                                    </DropdownMenuItem>
+                                  )}
+                                  <DropdownMenuItem
+                                    className="py-2.5 cursor-pointer"
+                                    onSelect={(e) => {
+                                      e.preventDefault();
+                                      setAssignOrderId(order.id);
+                                      setAssignOrderNumber(order.order_number);
+                                      setAssignDialogOpen(true);
+                                    }}
+                                  >
+                                    <Truck className="mr-2 h-4 w-4" />
+                                    Assign Delivery
+                                  </DropdownMenuItem>
+                                  {canTransitionOrder(
+                                    order.status,
+                                    "delivered",
+                                  ) && (
+                                    <DropdownMenuItem
+                                      className="py-2.5 cursor-pointer"
+                                      onSelect={(e) => {
+                                        e.preventDefault();
+                                        void handleQuickStatus(
+                                          order.id,
+                                          "delivered",
+                                        );
+                                      }}
+                                    >
+                                      <CheckSquare className="mr-2 h-4 w-4" />
+                                      Mark Delivered
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canTransitionOrder(
+                                    order.status,
+                                    "cancelled",
+                                  ) && (
+                                    <DropdownMenuItem
+                                      className="py-2.5 cursor-pointer text-rose-500 focus:text-rose-500"
+                                      onSelect={(e) => {
+                                        e.preventDefault();
+                                        void handleQuickStatus(
+                                          order.id,
+                                          "cancelled",
+                                        );
+                                      }}
+                                    >
+                                      <Square className="mr-2 h-4 w-4" />
+                                      Cancel Order
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
                   </AnimatePresence>
                 </tbody>
               </table>
@@ -890,31 +861,28 @@ const AdminOrders = () => {
           )}
         </Card>
 
-        {totalOrderCount > ORDERS_PER_PAGE && (
-          <div className="flex items-center justify-between mt-6">
+        {totalOrderCount > 0 && (
+          <div className="flex items-center justify-between mt-6 flex-col sm:flex-row gap-4">
             <p className="text-sm text-muted-foreground">
-              Showing{" "}
-              {Math.min(
-                (ordersPage - 1) * ORDERS_PER_PAGE + 1,
-                totalOrderCount,
-              )}
-              -{Math.min(ordersPage * ORDERS_PER_PAGE, totalOrderCount)} of{" "}
-              {totalOrderCount}
+              Showing {pageStart}–{pageEnd} of {totalOrderCount} / Page{" "}
+              {ordersPage} of {totalPages}
             </p>
             <div className="flex gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                disabled={ordersPage <= 1}
-                onClick={() => setOrdersPage((p) => Math.max(1, p - 1))}
+                disabled={ordersPage <= 1 || isBulkTransitioning}
+                onClick={() => changePage(Math.max(1, ordersPage - 1))}
+                aria-label="Previous page"
               >
                 Previous
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                disabled={ordersPage * ORDERS_PER_PAGE >= totalOrderCount}
-                onClick={() => setOrdersPage((p) => p + 1)}
+                disabled={ordersPage >= totalPages || isBulkTransitioning}
+                onClick={() => changePage(Math.min(totalPages, ordersPage + 1))}
+                aria-label="Next page"
               >
                 Next
               </Button>

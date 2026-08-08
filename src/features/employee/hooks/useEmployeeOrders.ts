@@ -4,7 +4,7 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/app/providers/AuthContext";
 import { sendOrderStatusEmail } from "@/shared/lib/orderEmails";
-import type { Database } from "@/shared/lib/supabase/types";
+import { useAdminOrderActions } from "@/features/admin/hooks/useAdminOrderActions";
 
 interface Order {
   id: string;
@@ -30,6 +30,7 @@ interface OrderItem {
 export const useEmployeeOrders = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { transitionOrder } = useAdminOrderActions();
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -87,41 +88,30 @@ export const useEmployeeOrders = () => {
       orderId: string;
       newStatus: string;
     }) => {
-      // Phase 2: run inventory adjustment first; only update status on success
-      if (newStatus === "shipped") {
-        const { data, error } = await supabase.rpc("ship_order_stock", {
-          p_order_id: orderId,
-        });
-        if (error) throw error;
-        if (!data?.[0]?.success) {
-          throw new Error(data?.[0]?.error_message ?? "Stock update failed");
-        }
-      } else if (newStatus === "cancelled" || newStatus === "refunded") {
-        const { data, error } = await supabase.rpc("cancel_order_stock", {
-          p_order_id: orderId,
-        });
-        if (error) throw error;
-        if (!data?.[0]?.success) {
-          throw new Error(data?.[0]?.error_message ?? "Stock update failed");
-        }
+      // Read the live status so the canonical RPC validates against reality
+      // (the client-side matrix check inside transitionOrder is a fast-fail
+      // only; the DB is authoritative).
+      const { data: order } = await supabase
+        .from("orders")
+        .select("status")
+        .eq("id", orderId)
+        .maybeSingle();
+
+      const result = await transitionOrder(
+        orderId,
+        newStatus,
+        order?.status ?? "",
+      );
+
+      if (!result.success) {
+        throw new Error(result.error_message ?? "Transition failed");
       }
 
-      const updateData: Database["public"]["Tables"]["orders"]["Update"] = {
-        status: newStatus,
-      };
-      if (newStatus === "shipped")
-        updateData.shipped_at = new Date().toISOString();
-      if (newStatus === "delivered")
-        updateData.delivered_at = new Date().toISOString();
-
-      const { error } = await supabase
-        .from("orders")
-        .update(updateData)
-        .eq("id", orderId);
-
-      if (error) throw error;
-
-      const emailResult = await sendOrderStatusEmail(orderId, newStatus);
+      const emailResult = await sendOrderStatusEmail(
+        orderId,
+        newStatus,
+        result.tracking_number ?? undefined,
+      );
 
       return { orderId, newStatus, emailResult };
     },

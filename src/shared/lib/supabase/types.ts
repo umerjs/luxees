@@ -1948,7 +1948,39 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      admin_order_list: {
+        Row: {
+          created_at: string;
+          delivered_at: string | null;
+          discount_amount: number | null;
+          email: string | null;
+          full_name: string | null;
+          id: string;
+          items_count: number;
+          notes: string | null;
+          order_number: string;
+          payment_method: string | null;
+          payment_status: string;
+          shipped_at: string | null;
+          shipping_address_line1: string;
+          shipping_address_line2: string | null;
+          shipping_city: string;
+          shipping_cost: number | null;
+          shipping_country: string;
+          shipping_postal_code: string;
+          shipping_state: string;
+          status: string;
+          subtotal: number | null;
+          tax_amount: number | null;
+          total_amount: number;
+          tracking_number: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
     };
     Functions: {
       apply_discount_code: {
@@ -2093,6 +2125,32 @@ export type Database = {
         Returns: {
           success: boolean;
           error_message: string;
+        }[];
+      };
+      admin_transition_order_status: {
+        Args: {
+          p_order_id: string;
+          p_new_status: string;
+          p_tracking_number?: string;
+        };
+        Returns: {
+          success: boolean;
+          error_message: string;
+          tracking_number: string;
+          transitioned: boolean;
+        }[];
+      };
+      admin_bulk_transition_orders: {
+        Args: {
+          p_order_ids: string[];
+          p_new_status: string;
+          p_tracking_number?: string;
+        };
+        Returns: {
+          order_id: string;
+          success: boolean;
+          error_message: string;
+          tracking_number: string;
         }[];
       };
     };

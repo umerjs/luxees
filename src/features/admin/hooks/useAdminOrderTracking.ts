@@ -1,8 +1,8 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { formatCurrency } from "@/shared/lib/utils";
 import { toast } from "sonner";
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 export interface AdminOrderUpdate {
   id: string;
@@ -10,7 +10,7 @@ export interface AdminOrderUpdate {
   status: string;
   user_id: string;
   total_amount: number;
-  type: 'INSERT' | 'UPDATE' | 'INITIAL';
+  type: "INSERT" | "UPDATE" | "INITIAL";
   created_at?: string;
 }
 
@@ -18,19 +18,19 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ['admin-order-tracking'],
+    queryKey: ["admin-order-tracking"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('orders')
-        .select('id, order_number, status, user_id, total_amount, created_at')
-        .order('created_at', { ascending: false })
+        .from("orders")
+        .select("id, order_number, status, user_id, total_amount, created_at")
+        .order("created_at", { ascending: false })
         .limit(10);
-      
+
       if (error) throw error;
-      
-      return (data || []).map(order => ({
+
+      return (data || []).map((order) => ({
         ...order,
-        type: 'INITIAL' as const
+        type: "INITIAL" as const,
       })) as AdminOrderUpdate[];
     },
     enabled: isAdmin,
@@ -51,10 +51,11 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
         },
         (payload) => {
           const newOrder = payload.new as Record<string, unknown>;
-          toast('🛒 New Order Received', {
+          toast("🛒 New Order Received", {
             description: `Order ${newOrder.order_number} - ${formatCurrency(Number(newOrder.total_amount) || 0)}`,
           });
           queryClient.invalidateQueries({ queryKey: ["admin-order-tracking"] });
+          queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
         },
       )
       .on(
@@ -66,6 +67,7 @@ export const useAdminOrderTracking = (isAdmin: boolean) => {
         },
         () => {
           queryClient.invalidateQueries({ queryKey: ["admin-order-tracking"] });
+          queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
         },
       )
       .subscribe();
