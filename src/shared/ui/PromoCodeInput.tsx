@@ -39,9 +39,15 @@ export const PromoCodeInput = ({
   useEffect(() => {
     if (appliedDiscount) {
       let newAmount = 0;
-      if (appliedDiscount.type === 'percentage' && appliedDiscount.value != null) {
+      if (
+        appliedDiscount.type === "percentage" &&
+        appliedDiscount.value != null
+      ) {
         newAmount = (subtotal * appliedDiscount.value) / 100;
-      } else if (appliedDiscount.type === 'fixed' && appliedDiscount.value != null) {
+      } else if (
+        appliedDiscount.type === "fixed" &&
+        appliedDiscount.value != null
+      ) {
         newAmount = Math.min(appliedDiscount.value, subtotal);
       }
 
@@ -64,21 +70,21 @@ export const PromoCodeInput = ({
     setIsApplying(true);
 
     try {
-      const { data, error } = await supabase.rpc("apply_discount_code" as never, {
+      const { data, error } = await supabase.rpc("apply_discount_code", {
         p_code: promoCode.toUpperCase(),
         p_order_amount: subtotal,
-      } as never);
+      });
 
       if (error) throw error;
 
-      type DiscountResult = { 
-        discount_id: string; 
-        discount_amount: number; 
-        discount_type: string; 
-        discount_value: number; 
-        error_message: string | null 
+      type DiscountResult = {
+        discount_id: string;
+        discount_amount: number;
+        discount_type: string;
+        discount_value: number;
+        error_message: string | null;
       };
-      
+
       const results = data as DiscountResult[] | null;
       if (results && results.length > 0) {
         const result = results[0];
@@ -93,7 +99,9 @@ export const PromoCodeInput = ({
             value: result.discount_value,
             code: promoCode.toUpperCase(),
           });
-          toast.success(`Promo code applied! ${formatCurrency(result.discount_amount)} discount added.`);
+          toast.success(
+            `Promo code applied! ${formatCurrency(result.discount_amount)} discount added.`,
+          );
           setPromoCode("");
         }
       }
@@ -118,7 +126,9 @@ export const PromoCodeInput = ({
             <Tag className="w-4 h-4" />
           </div>
           <div>
-            <span className="font-semibold text-foreground tracking-wide">{appliedDiscount.code}</span>
+            <span className="font-semibold text-foreground tracking-wide">
+              {appliedDiscount.code}
+            </span>
             <div className="text-xs text-primary font-medium">
               -{formatCurrency(appliedDiscount.amount)} savings
             </div>

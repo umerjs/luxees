@@ -151,9 +151,18 @@ export function useDeleteProduct() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("products").delete().eq("id", id);
+      // Route through the admin-products edge function so Cloudinary assets are
+      // destroyed before the product row (and its cascaded images) are removed.
+      const { data, error } = await supabase.functions.invoke(
+        "admin-products",
+        {
+          body: { action: "delete", id },
+        },
+      );
 
-      if (error) throw error;
+      if (error || !data?.success) {
+        throw new Error(error?.message || "Failed to delete product");
+      }
     },
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: PRODUCTS_KEY });

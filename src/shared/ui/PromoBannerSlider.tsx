@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Zap, Gift, Percent, Clock, Sparkles, Tag } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
+import type { Database } from "@/shared/lib/supabase/types";
 import { formatCurrency } from "@/shared/lib/utils";
 import { logger } from "@/shared/lib/logger";
 
@@ -17,10 +18,6 @@ interface PromoBanner {
   icon_type: string;
 }
 
-interface SaleSettings {
-  sale_navbar_visible: boolean;
-}
-
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   zap: Zap,
   gift: Gift,
@@ -30,7 +27,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   tag: Tag,
 };
 
-// Upgraded to luxury palettes instead of generic bright neon
 const defaultPromos: PromoBanner[] = [
   {
     id: "1",
@@ -64,6 +60,22 @@ const defaultPromos: PromoBanner[] = [
   }
 ];
 
+type SaleBannerRow = Database["public"]["Tables"]["sale_banners"]["Row"];
+
+// Map DB rows to the component's strict PromoBanner shape, falling back to
+// safe defaults for the nullable columns.
+const toPromoBanner = (banner: SaleBannerRow): PromoBanner => ({
+  id: banner.id,
+  title: banner.title,
+  subtitle: banner.subtitle,
+  cta_text: banner.cta_text ?? "Shop Now",
+  cta_link: banner.cta_link ?? "/sale",
+  bg_gradient:
+    banner.bg_gradient ?? "from-[#292524] via-[#1c1917] to-[#0c0a09]",
+  badge: banner.badge,
+  icon_type: banner.icon_type ?? "sparkles",
+});
+
 export const PromoBannerSlider = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -75,23 +87,23 @@ export const PromoBannerSlider = () => {
     const fetchData = async () => {
       try {
         const { data: settingsData } = await supabase
-          .from("sale_settings" as never)
+          .from("sale_settings")
           .select("sale_navbar_visible")
           .limit(1)
           .single();
 
         if (settingsData) {
-          setIsVisible((settingsData as SaleSettings).sale_navbar_visible);
+          setIsVisible(settingsData.sale_navbar_visible ?? false);
         }
 
         const { data: bannersData } = await supabase
-          .from("sale_banners" as never)
+          .from("sale_banners")
           .select("*")
           .eq("active", true)
           .order("position", { ascending: true });
 
-        if (bannersData && (bannersData as PromoBanner[]).length > 0) {
-          setPromos(bannersData as PromoBanner[]);
+        if (bannersData && bannersData.length > 0) {
+          setPromos(bannersData.map(toPromoBanner));
         }
       } catch (error) {
         logger.error("Error fetching promo data", error);
@@ -115,13 +127,13 @@ export const PromoBannerSlider = () => {
       .channel('sale-banners-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sale_banners' }, () => {
         supabase
-          .from("sale_banners" as never)
+          .from("sale_banners")
           .select("*")
           .eq("active", true)
           .order("position", { ascending: true })
           .then(({ data }) => {
-            if (data && (data as PromoBanner[]).length > 0) {
-              setPromos(data as PromoBanner[]);
+            if (data && data.length > 0) {
+              setPromos(data.map(toPromoBanner));
             }
           });
       })

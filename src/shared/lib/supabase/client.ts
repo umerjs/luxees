@@ -52,12 +52,26 @@ type ExtendedTables = Database["public"]["Tables"] & {
       id: string;
       order_id: string;
       sender_id: string;
-      message: string;
+      content: string;
       is_read: boolean;
       created_at: string;
     };
-    Insert: Record<string, never>;
-    Update: Record<string, never>;
+    Insert: {
+      id?: string;
+      order_id: string;
+      sender_id: string;
+      content: string;
+      is_read?: boolean;
+      created_at?: string;
+    };
+    Update: {
+      id?: string;
+      order_id?: string;
+      sender_id?: string;
+      content?: string;
+      is_read?: boolean;
+      created_at?: string;
+    };
     Relationships: [];
   };
 };

@@ -186,6 +186,20 @@ serve(async (req: Request) => {
 
     logStep("Totals calculated", { subtotal, shipping, tax, total });
 
+    // Resolve the discount code (if any) so the order records the redemption
+    // exactly once via the orders INSERT trigger.
+    const discountCode = session.metadata?.discount_code;
+    let discountCodeId: string | null = null;
+    if (discountCode) {
+      const { data: discountRow } = await supabaseAdmin
+        .from("discount_codes")
+        .select("id")
+        .eq("code", discountCode)
+        .maybeSingle();
+      discountCodeId = discountRow?.id ?? null;
+      logStep("Discount code resolved", { code: discountCode, discountCodeId });
+    }
+
     // Get shipping address from Stripe session
     const shippingDetails =
       session.shipping_details || session.customer_details;
@@ -218,6 +232,7 @@ serve(async (req: Request) => {
         shipping_postal_code: address.postal_code || "",
         shipping_country: address.country || "",
         stripe_session_id: sessionId,
+        discount_code_id: discountCodeId,
         notes: `stripe_session:${sessionId}`,
       })
       .select()

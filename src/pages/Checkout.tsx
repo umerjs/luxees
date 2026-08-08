@@ -216,10 +216,7 @@ const Checkout = () => {
                     </div>
                   </div>
 
-                  <ContactInformation
-                    register={register}
-                    errors={errors}
-                  />
+                  <ContactInformation register={register} errors={errors} />
 
                   <div className="h-px bg-border my-6" />
 
@@ -380,7 +377,7 @@ const Checkout = () => {
           <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
             <div className="bg-background rounded-[32px] border border-border shadow-xl shadow-sm dark:shadow-none overflow-hidden">
               <OrderSummary
-                cartItems={cartItems as never}
+                cartItems={cartItems}
                 subtotal={subtotal}
                 shipping={shipping}
                 tax={tax}

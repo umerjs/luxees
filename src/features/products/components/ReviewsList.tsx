@@ -32,7 +32,7 @@ export const ReviewsList = ({
   const fetchReviews = useCallback(async () => {
     try {
       const { data, error } = await supabase
-        .from("reviews" as never)
+        .from("reviews")
         .select("*")
         .eq("product_id", productId)
         .order("created_at", { ascending: false });
@@ -53,7 +53,7 @@ export const ReviewsList = ({
       if (reviewsData && reviewsData.length > 0) {
         const userIds = [...new Set(reviewsData.map((r) => r.user_id))];
         const { data: profiles } = await supabase
-          .from("profiles" as never)
+          .from("profiles")
           .select("id, full_name")
           .in("id", userIds);
 

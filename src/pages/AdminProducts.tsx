@@ -181,8 +181,19 @@ const AdminProducts = () => {
 
   const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase.from("products").delete().in("id", ids);
-      if (error) throw error;
+      // Route through the admin-products edge function (same as single delete)
+      // so Cloudinary assets are destroyed before the product rows are removed.
+      for (const id of ids) {
+        const { data, error } = await supabase.functions.invoke(
+          "admin-products",
+          {
+            body: { action: "delete", id },
+          },
+        );
+        if (error || !data?.success) {
+          throw new Error(error?.message || "Failed to delete product");
+        }
+      }
     },
     onMutate: async (ids) => {
       await queryClient.cancelQueries({ queryKey: ["admin-products"] });

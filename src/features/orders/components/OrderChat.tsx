@@ -13,7 +13,7 @@ interface Message {
   id: string;
   order_id: string;
   sender_id: string;
-  message: string;
+  content: string;
   created_at: string;
   is_read: boolean;
 }
@@ -68,7 +68,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
           if (newMsg.sender_id !== currentUserId) {
             supabase
               .from("order_chat_messages")
-              .update({ is_read: true } as never)
+              .update({ is_read: true })
               .eq("id", newMsg.id)
               .then();
           }
@@ -80,7 +80,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     const markAsRead = async () => {
       const { error } = await supabase
         .from("order_chat_messages")
-        .update({ is_read: true } as never)
+        .update({ is_read: true })
         .eq("order_id", orderId)
         .neq("sender_id", currentUserId)
         .eq("is_read", false);
@@ -112,8 +112,8 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     const { error } = await supabase.from("order_chat_messages").insert({
       order_id: orderId,
       sender_id: currentUserId,
-      message: messageContent,
-    } as never);
+      content: messageContent,
+    });
 
     if (error) {
       logger.error("Error sending message:", error);
@@ -190,7 +190,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
                             : "bg-secondary text-muted-foreground rounded-tl-none"
                         }`}
                       >
-                        {msg.message}
+                        {msg.content}
                       </div>
                       <p
                         className={`text-[10px] mt-1 text-muted-foreground ${isMe ? "text-right" : "text-left"}`}

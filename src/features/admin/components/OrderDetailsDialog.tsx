@@ -108,7 +108,7 @@ export const OrderDetailsDialog = ({
       if (!orderId) return null;
 
       const { data: order, error: orderError } = await supabase
-        .from("orders" as never)
+        .from("orders")
         .select("*")
         .eq("id", orderId)
         .single();
@@ -118,7 +118,7 @@ export const OrderDetailsDialog = ({
       const typedOrder = order as OrderRow;
 
       const { data: profile, error: profileError } = await supabase
-        .from("profiles" as never)
+        .from("profiles")
         .select("*")
         .eq("id", typedOrder.user_id)
         .single();
@@ -126,7 +126,7 @@ export const OrderDetailsDialog = ({
       if (profileError) throw profileError;
 
       const { data: items, error: itemsError } = await supabase
-        .from("order_items" as never)
+        .from("order_items")
         .select("*")
         .eq("order_id", orderId);
 

@@ -228,7 +228,9 @@ async function handleCheckoutCompleted(
 
   // Calculate totals
   const subtotal = cartItems.reduce((sum: number, item: any) => {
-    return sum + getEffectiveUnitPrice(item.product, item.variant) * item.quantity;
+    return (
+      sum + getEffectiveUnitPrice(item.product, item.variant) * item.quantity
+    );
   }, 0);
 
   const shipping = subtotal > 100 ? 0 : 9.99;
@@ -239,6 +241,23 @@ async function handleCheckoutCompleted(
   const shippingDetails =
     fullSession.shipping_details || fullSession.customer_details;
   const address = shippingDetails?.address || {};
+
+  // Resolve the discount code (if any) so the order records the redemption
+  // exactly once via the orders INSERT trigger.
+  const discountCode = session.metadata?.discount_code;
+  let discountCodeId: string | null = null;
+  if (discountCode) {
+    const { data: discountRow } = await supabase
+      .from("discount_codes")
+      .select("id")
+      .eq("code", discountCode)
+      .maybeSingle();
+    discountCodeId = discountRow?.id ?? null;
+    logger.info("Discount code resolved", {
+      code: discountCode,
+      discountCodeId,
+    });
+  }
 
   // Generate order number
   const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
@@ -265,6 +284,7 @@ async function handleCheckoutCompleted(
       shipping_postal_code: address.postal_code || "",
       shipping_country: address.country || "",
       stripe_session_id: session.id, // Security: HIGH-002 fix - dedicated column for idempotency
+      discount_code_id: discountCodeId,
       notes: session.metadata?.delivery_notes || null,
     })
     .select()
