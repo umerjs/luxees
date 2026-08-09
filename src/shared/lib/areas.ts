@@ -20,9 +20,7 @@ export function findZoneForArea(areaName: string): string | null {
   for (const [zoneName, zoneData] of Object.entries(
     validatedAreas.deliveryZones,
   )) {
-    if (
-      zoneData.areas.some((a) => a.toLowerCase() === normalized)
-    ) {
+    if (zoneData.areas.some((a) => a.toLowerCase() === normalized)) {
       return zoneName;
     }
   }
@@ -40,9 +38,7 @@ export function fuzzyMatchArea(detected: string): AreaMatch {
     }
   }
 
-  for (const [canonical, aliasList] of Object.entries(
-    validatedAreas.aliases,
-  )) {
+  for (const [canonical, aliasList] of Object.entries(validatedAreas.aliases)) {
     if (aliasList.some((alias) => alias.toLowerCase() === normalized)) {
       const zone = findZoneForArea(canonical);
       return { area: canonical, zone, confidence: "high" };
@@ -75,10 +71,7 @@ export function fuzzyMatchArea(detected: string): AreaMatch {
   return { area: null, zone: null, confidence: "low" };
 }
 
-export function isWithinKarachiBounds(
-  lat: number,
-  lng: number,
-): boolean {
+export function isWithinKarachiBounds(lat: number, lng: number): boolean {
   const { karachi_bounds } = validatedAreas.coordinates;
   return (
     lat >= karachi_bounds.south &&

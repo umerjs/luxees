@@ -80,6 +80,9 @@ serve(async (req: Request): Promise<Response> => {
       html,
     });
 
+    if (emailResponse.error)
+      throw new Error(JSON.stringify(emailResponse.error));
+
     log.info("Welcome email sent successfully", { response: emailResponse });
 
     return new Response(

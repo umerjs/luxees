@@ -203,10 +203,6 @@ serve(async (req: Request) => {
             <td style="padding: 15px 0; color: #1a1a2e; font-size: 14px;">${item.product_name} <span style="color: #8a8a9a; font-size: 12px; margin-left: 8px;">× ${item.quantity}</span></td>
             <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">PKR ${(item.price * item.quantity).toFixed(0)}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #f2eee8;">
-            <td style="padding: 15px 0; color: #1a1a2e; font-size: 14px;">${item.product_name} <span style="color: #8a8a9a; font-size: 12px; margin-left: 8px;">× ${item.quantity}</span></td>
-            <td style="padding: 15px 0; text-align: right; color: #1a1a2e; font-weight: 600; font-size: 14px;">PKR ${(item.price * item.quantity).toFixed(0)}</td>
-          </tr>
         `,
           )
           .join("");
@@ -334,12 +330,14 @@ serve(async (req: Request) => {
       );
 
       for (const adminEmail of validatedData.adminEmails) {
-        await resend.emails.send({
+        const emailResponse = await resend.emails.send({
           from: `${storeName} Admin <${senderEmail}>`,
           to: [adminEmail],
           subject: s,
           html: h,
         });
+        if (emailResponse.error)
+          throw new Error(JSON.stringify(emailResponse.error));
       }
       return new Response(JSON.stringify({ success: true }), {
         headers: corsHeaders,
@@ -359,12 +357,14 @@ serve(async (req: Request) => {
       );
 
       for (const adminEmail of validatedData.adminEmails) {
-        await resend.emails.send({
+        const emailResponse = await resend.emails.send({
           from: `${storeName} Admin <${senderEmail}>`,
           to: [adminEmail],
           subject: s,
           html: h,
         });
+        if (emailResponse.error)
+          throw new Error(JSON.stringify(emailResponse.error));
       }
       return new Response(JSON.stringify({ success: true }), {
         headers: corsHeaders,

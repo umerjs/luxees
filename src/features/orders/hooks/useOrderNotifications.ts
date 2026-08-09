@@ -1,5 +1,4 @@
-import { useCallback, useRef } from "react";
-import { supabase } from "@/shared/lib/supabase/client";
+import { useRef } from "react";
 import { useAuth } from "@/app/providers/AuthContext";
 import { useRealtimeSubscription } from "@/features/products/hooks/useRealtimeSubscription";
 import { toast } from "sonner";

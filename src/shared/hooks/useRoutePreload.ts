@@ -7,7 +7,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/products": () => import("@/pages/Products"),
   "/new-arrivals": () => import("@/pages/NewArrivals"),
   "/cart": () => import("@/pages/Cart"),
-  "/checkout": () => import("@/pages/Checkout"),
+  "/checkout": () => import("@/pages/CheckoutPage"),
   "/wishlist": () => import("@/pages/Wishlist"),
   "/profile": () => import("@/pages/Profile"),
   "/auth": () => import("@/pages/Auth"),

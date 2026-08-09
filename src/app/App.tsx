@@ -22,9 +22,6 @@ const ProductDetail = lazy(
     import(/* webpackChunkName: "product-detail" */ "@/pages/ProductDetail"),
 );
 const Cart = lazy(() => import(/* webpackChunkName: "cart" */ "@/pages/Cart"));
-const Checkout = lazy(
-  () => import(/* webpackChunkName: "checkout" */ "@/pages/Checkout"),
-);
 const CheckoutPage = lazy(
   () => import(/* webpackChunkName: "checkout-page" */ "@/pages/CheckoutPage"),
 );
@@ -377,14 +374,6 @@ function AppRoutes() {
                   element={
                     <PageTransition>
                       <CheckoutPage />
-                    </PageTransition>
-                  }
-                />
-                <Route
-                  path="/checkout-legacy"
-                  element={
-                    <PageTransition>
-                      <Checkout />
                     </PageTransition>
                   }
                 />

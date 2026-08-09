@@ -10,9 +10,13 @@ type VercelResponse = {
   end: () => void;
 };
 
-const SUPABASE_URL = "https://ystppjnzvfewdbydsayu.supabase.co";
+const SUPABASE_URL =
+  process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
 const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtneWJ5ZXpiZWVpdmJxd3FhaWpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcyMzg3ODAsImV4cCI6MjA4MjgxNDc4MH0.gUaglsKng-X_DBRWnTPVTIgPdvyvlPgtu0oMbCJ8q9s";
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  "";
 
 const FALLBACK_IMAGE = "/og-image.jpg";
 const SITE_NAME = "LUXEES Premium Fashion";

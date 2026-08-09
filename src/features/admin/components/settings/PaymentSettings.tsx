@@ -156,8 +156,8 @@ export function PaymentSettings() {
 
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                <strong>Note:</strong> Stripe is configured via Lovable Cloud.
-                API keys are securely stored as environment secrets.
+                <strong>Note:</strong> Stripe is Not Configured Yet and stripe
+                Related Code is Not Authenticated or Cannot be Use Now.
               </p>
             </div>
           </div>

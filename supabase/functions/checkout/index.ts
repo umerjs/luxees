@@ -12,6 +12,8 @@ import { createLogger } from "../_shared/logger.ts";
 
 const log = createLogger("checkout");
 
+const INTERNAL_FUNCTION_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET");
+
 const getEffectivePrice = (product: {
   price: number;
   sale_price?: number | null;
@@ -561,10 +563,12 @@ const handler = async (
     // Send order confirmation email
     try {
       await supabaseService.functions.invoke("send-order-confirmation", {
+        headers: INTERNAL_FUNCTION_SECRET
+          ? { "x-internal-secret": INTERNAL_FUNCTION_SECRET }
+          : undefined,
         body: {
           type: "confirmation",
           order_id: orderData.id,
-          guest_email: isGuestCheckout ? shippingAddress.email : undefined,
         },
       });
     } catch (emailError) {
@@ -587,6 +591,9 @@ const handler = async (
 
         if (adminProfiles && adminProfiles.length > 0) {
           await supabaseService.functions.invoke("send-order-confirmation", {
+            headers: INTERNAL_FUNCTION_SECRET
+              ? { "x-internal-secret": INTERNAL_FUNCTION_SECRET }
+              : undefined,
             body: {
               type: "admin_order_notification",
               orderNumber: order_number,

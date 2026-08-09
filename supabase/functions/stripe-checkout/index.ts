@@ -156,7 +156,9 @@ serve(async (req: Request) => {
 
     // Calculate subtotal for discount validation
     const subtotal = cart.reduce((sum, item) => {
-      return sum + getEffectiveUnitPrice(item.product, item.variant) * item.quantity;
+      return (
+        sum + getEffectiveUnitPrice(item.product, item.variant) * item.quantity
+      );
     }, 0);
 
     let discountAmount = 0;
