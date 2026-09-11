@@ -3,8 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import { logger } from "@/shared/lib/logger";
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const SUPABASE_URL = import.meta.env.NEXT_PUBLIC_SUPABASE_URL as string;
+const SUPABASE_ANON_KEY =
+  (import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) as string;
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   logger.warn("Supabase credentials not configured via environment variables.");
