@@ -22,7 +22,6 @@ import {
   trackAddPaymentInfo,
 } from "@/shared/lib/analytics";
 import { useGeolocation } from "./useGeolocation";
-import { getCSRFToken } from "@/features/auth/lib/csrf";
 import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 const TAX_RATE = 0.17;
@@ -66,7 +65,7 @@ export const useCheckout = () => {
       }
     | undefined
   >();
-  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "cod">("cod");
+  const paymentMethod = "cod" as const;
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [selectedShippingMethod, setSelectedShippingMethod] =
     useState<ShippingMethod | null>(null);
@@ -115,27 +114,14 @@ export const useCheckout = () => {
   });
 
   useEffect(() => {
-    const methods = shippingQuery.data;
-    const fallback: ShippingMethod[] = [
-      {
-        id: "standard",
-        name: "Standard Delivery",
-        description: "Delivered to your doorstep",
-        base_cost: 0,
-        estimated_days_min: 3,
-        estimated_days_max: 5,
-        active: true,
-      },
-    ];
-
-    if (methods && methods.length > 0) {
-      setShippingMethods(methods);
-      setSelectedShippingMethod((prev) => prev ?? methods[0]);
-    } else if (!shippingQuery.isLoading) {
-      setShippingMethods(fallback);
-      setSelectedShippingMethod((prev) => prev ?? fallback[0]);
-    }
-  }, [shippingQuery.data, shippingQuery.isLoading]);
+    const methods = shippingQuery.data ?? [];
+    setShippingMethods(methods);
+    setSelectedShippingMethod((prev) =>
+      prev && methods.some((method) => method.id === prev.id)
+        ? prev
+        : methods[0] ?? null,
+    );
+  }, [shippingQuery.data]);
 
   const applyAddressToForm = useCallback(
     (address: CustomerAddress | null, email: string, phone: string) => {
@@ -291,111 +277,6 @@ export const useCheckout = () => {
 
   const isProcessingRef = useRef(false);
 
-  const handleStripeCheckout = async () => {
-    if (isProcessingRef.current) {
-      toast.error("Already processing your checkout. Please wait.");
-      return;
-    }
-    isProcessingRef.current = true;
-
-    setProcessing(true);
-
-    let isValid = false;
-    await handleSubmit(
-      () => {
-        isValid = true;
-      },
-      () => {
-        isValid = false;
-      },
-    )();
-    if (!isValid) {
-      setProcessing(false);
-      isProcessingRef.current = false;
-      return;
-    }
-
-    const snapshotItems = [...cartItems];
-    const snapshotTotal = total;
-
-    const items = snapshotItems.map((item, index) =>
-      formatProduct(
-        {
-          id: item.product?.id,
-          name: item.product?.name,
-          price: getEffectiveUnitPrice(item.product, item.variant),
-        },
-        item.quantity,
-        index,
-      ),
-    );
-    trackAddPaymentInfo(snapshotTotal, "Stripe", items);
-    trackAddShippingInfo(
-      snapshotTotal,
-      selectedShippingMethod?.name || "Standard",
-      items,
-    );
-
-    const formData = getValues();
-    const normalizedPhone =
-      normalizePhoneNumber(formData.phone) || formData.phone;
-
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        "stripe-checkout",
-        {
-          body: {
-            _csrf: getCSRFToken(),
-            discount_code: appliedDiscount?.code,
-            items: snapshotItems.map((item) => ({
-              product_id: item.product_id,
-              variant_id: item.variant_id,
-              quantity: item.quantity,
-              price: getEffectiveUnitPrice(item.product, item.variant),
-              name: item.product?.name,
-            })),
-            order_metadata: {
-              item_count: snapshotItems.length,
-              total_quantity: snapshotItems.reduce((s, i) => s + i.quantity, 0),
-              subtotal: snapshotTotal,
-            },
-            guest_shipping: {
-              email: formData.email,
-              phone: normalizedPhone,
-              full_name: `${formData.firstName} ${formData.lastName}`.trim(),
-              address_line1: `${formData.area}, ${formData.address}`,
-              address_line2: formData.apartment,
-              city: "Karachi",
-              state: "Sindh",
-              postal_code: formData.zip,
-              country: "Pakistan",
-              delivery_notes: formData.deliveryNotes,
-            },
-          },
-        },
-      );
-
-      if (error) throw error;
-      if (data?.url) {
-        window.location.href = data.url;
-        return;
-      }
-      toast.error("Payment session could not be started. Please try again.");
-    } catch (err: unknown) {
-      const message =
-        err &&
-        typeof err === "object" &&
-        "message" in err &&
-        typeof (err as { message: unknown }).message === "string"
-          ? (err as { message: string }).message
-          : "Stripe checkout failed. Please try again.";
-      toast.error(message);
-    } finally {
-      setProcessing(false);
-      isProcessingRef.current = false;
-    }
-  };
-
   const handlePlaceOrder = async () => {
     if (isProcessingRef.current) {
       toast.error("Already processing your checkout. Please wait.");
@@ -450,7 +331,6 @@ export const useCheckout = () => {
         product_id: item.product_id,
         variant_id: item.variant_id,
         quantity: item.quantity,
-        price: getEffectiveUnitPrice(item.product, item.variant),
       }));
 
       const { data, error } = await supabase.functions.invoke("checkout", {
@@ -518,7 +398,6 @@ export const useCheckout = () => {
     appliedDiscount,
     setAppliedDiscount,
     paymentMethod,
-    setPaymentMethod,
     shippingMethods,
     selectedShippingMethod,
     setSelectedShippingMethod,
