@@ -1,23 +1,19 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import { Providers } from "./providers";
+import type { Metadata } from "next"
+import type { ReactNode } from "react"
+import "./index.css"
+import { LegacyApp } from "./legacy-app"
 
 export const metadata: Metadata = {
-  title: "Luxee",
-  description: "A refined shopping experience by Luxee.",
-};
+  title: "LUXEES — Premium Fashion",
+  description: "Discover premium fashion from LUXEES.",
+}
 
-export const viewport: Viewport = {
-  themeColor: "#171411",
-  colorScheme: "dark light",
-};
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <LegacyApp>{children}</LegacyApp>
       </body>
     </html>
-  );
+  )
 }

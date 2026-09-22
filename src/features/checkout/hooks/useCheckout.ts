@@ -23,6 +23,7 @@ import {
 } from "@/shared/lib/analytics";
 import { useGeolocation } from "./useGeolocation";
 import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
+import { getCSRFToken } from "@/features/auth/lib/csrf";
 
 const TAX_RATE = 0.17;
 
@@ -406,7 +407,6 @@ export const useCheckout = () => {
     discountAmount,
     tax,
     total,
-    handleStripeCheckout,
     handlePlaceOrder,
     savedAddresses,
     selectedAddressId,

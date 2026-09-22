@@ -6,7 +6,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noImplicitAny": false,
-    "noUnusedLocals": true,
+    "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
       "@/*": [
@@ -40,8 +40,6 @@
       "esnext"
     ],
     "strict": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
     "noEmit": true,
     "incremental": true,
     "resolveJsonModule": true,
@@ -49,7 +47,8 @@
   },
   "include": [
     "next-env.d.ts",
-    "src/app/**/*.ts",
+    "vite-env.d.ts",
+    "src/**/*.ts",
     "src/app/**/*.tsx",
     "lib/**/*.ts",
     "lib/**/*.tsx",
