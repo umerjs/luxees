@@ -1350,6 +1350,7 @@ export type Database = {
           product_id: string;
           size: string | null;
           stock: number;
+          reserved: number;
         };
         Insert: {
           color?: string | null;
@@ -1359,6 +1360,7 @@ export type Database = {
           product_id: string;
           size?: string | null;
           stock?: number;
+          reserved?: number;
         };
         Update: {
           color?: string | null;
@@ -1368,6 +1370,7 @@ export type Database = {
           product_id?: string;
           size?: string | null;
           stock?: number;
+          reserved?: number;
         };
         Relationships: [
           {
@@ -1430,6 +1433,7 @@ export type Database = {
           sale_price: number | null;
           slug: string;
           stock: number;
+          reserved: number;
           stripe_enabled: boolean | null;
           updated_at: string;
         };
@@ -1448,6 +1452,7 @@ export type Database = {
           sale_price?: number | null;
           slug: string;
           stock?: number;
+          reserved?: number;
           stripe_enabled?: boolean | null;
           updated_at?: string;
         };
@@ -1466,6 +1471,7 @@ export type Database = {
           sale_price?: number | null;
           slug?: string;
           stock?: number;
+          reserved?: number;
           stripe_enabled?: boolean | null;
           updated_at?: string;
         };
