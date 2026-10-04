@@ -3,16 +3,16 @@ import { useLocation } from "react-router-dom";
 
 // Map routes to their lazy import functions for prefetching
 const routeImports: Record<string, () => Promise<unknown>> = {
-  "/": () => import("@/pages/Index"),
-  "/products": () => import("@/pages/Products"),
-  "/new-arrivals": () => import("@/pages/NewArrivals"),
-  "/cart": () => import("@/pages/Cart"),
-  "/checkout": () => import("@/pages/CheckoutPage"),
-  "/wishlist": () => import("@/pages/Wishlist"),
-  "/profile": () => import("@/pages/Profile"),
-  "/auth": () => import("@/pages/Auth"),
-  "/sale": () => import("@/pages/Sale"),
-  "/search": () => import("@/pages/Search"),
+  "/": () => import("@/legacy-pages/Index"),
+  "/products": () => import("@/legacy-pages/Products"),
+  "/new-arrivals": () => import("@/legacy-pages/NewArrivals"),
+  "/cart": () => import("@/legacy-pages/Cart"),
+  "/checkout": () => import("@/legacy-pages/CheckoutPage"),
+  "/wishlist": () => import("@/legacy-pages/Wishlist"),
+  "/profile": () => import("@/legacy-pages/Profile"),
+  "/auth": () => import("@/legacy-pages/Auth"),
+  "/sale": () => import("@/legacy-pages/Sale"),
+  "/search": () => import("@/legacy-pages/Search"),
 };
 
 // Preload routes that users are likely to visit next

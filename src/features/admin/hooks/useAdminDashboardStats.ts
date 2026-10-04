@@ -137,7 +137,7 @@ export const useAdminDashboardStats = () => {
             const categoryData = Object.entries(categoryCounts).map(([name, value]) => ({ name, value }));
 
             const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const revenueData = [];
+            const revenueData: Array<{ date: string; revenue: number; orders: number }> = [];
             for (let i = 6; i >= 0; i--) {
                 const date = new Date(today);
                 date.setDate(date.getDate() - i);

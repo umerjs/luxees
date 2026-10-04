@@ -31,7 +31,6 @@ const CheckoutItemSchema = z.object({
   product_id: uuidSchema("Invalid product ID"),
   variant_id: uuidSchema("Invalid variant ID").optional().nullable(),
   quantity: z.number().int().positive(),
-  price: z.number().positive(),
 });
 
 const GuestShippingSchema = z.object({
@@ -322,7 +321,7 @@ const handler = async (
         );
       }
 
-      // Verify price matches database (accounting for sale + variant adjustments)
+      // Prices are always derived from trusted product and variant records.
       let expectedPrice = getEffectivePrice(product);
       let variantSize: string | null = null;
       let variantColor: string | null = null;
@@ -367,18 +366,6 @@ const handler = async (
         }
       }
 
-      if (Math.abs(item.price - expectedPrice) > 0.01) {
-        return new Response(
-          JSON.stringify({
-            error: "Price mismatch detected. Please refresh and try again.",
-          }),
-          {
-            status: 400,
-            headers: { ...corsObj, "Content-Type": "application/json" },
-          },
-        );
-      }
-
       subtotal += expectedPrice * item.quantity;
       validatedItems.push({
         ...item,
@@ -416,20 +403,36 @@ const handler = async (
       }
     }
 
-    // Get shipping cost from shipping method or default
-    let shipping_cost = 9.99;
-    if (validatedData.shipping_method_id) {
+    // Shipping must come from an active database record; never silently guess.
+    if (!validatedData.shipping_method_id) {
+      return new Response(
+        JSON.stringify({ error: "Please select an available shipping method." }),
+        {
+          status: 400,
+          headers: { ...corsObj, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    let shipping_cost: number;
+    {
       const { data: shippingMethod } = await supabaseService
         .from("shipping_methods")
         .select("base_cost")
         .eq("id", validatedData.shipping_method_id)
+        .eq("active", true)
         .single();
 
-      if (shippingMethod) {
-        shipping_cost = shippingMethod.base_cost;
+      if (!shippingMethod) {
+        return new Response(
+          JSON.stringify({ error: "The selected shipping method is unavailable." }),
+          {
+            status: 400,
+            headers: { ...corsObj, "Content-Type": "application/json" },
+          },
+        );
       }
-    } else if (subtotal > 100) {
-      shipping_cost = 0;
+      shipping_cost = shippingMethod.base_cost;
     }
 
     const tax_rate = 0.08; // 8% tax rate

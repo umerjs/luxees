@@ -1350,6 +1350,7 @@ export type Database = {
           product_id: string;
           size: string | null;
           stock: number;
+          reserved: number;
         };
         Insert: {
           color?: string | null;
@@ -1359,6 +1360,7 @@ export type Database = {
           product_id: string;
           size?: string | null;
           stock?: number;
+          reserved?: number;
         };
         Update: {
           color?: string | null;
@@ -1368,6 +1370,7 @@ export type Database = {
           product_id?: string;
           size?: string | null;
           stock?: number;
+          reserved?: number;
         };
         Relationships: [
           {
@@ -1430,6 +1433,7 @@ export type Database = {
           sale_price: number | null;
           slug: string;
           stock: number;
+          reserved: number;
           stripe_enabled: boolean | null;
           updated_at: string;
         };
@@ -1448,6 +1452,7 @@ export type Database = {
           sale_price?: number | null;
           slug: string;
           stock?: number;
+          reserved?: number;
           stripe_enabled?: boolean | null;
           updated_at?: string;
         };
@@ -1466,12 +1471,40 @@ export type Database = {
           sale_price?: number | null;
           slug?: string;
           stock?: number;
+          reserved?: number;
           stripe_enabled?: boolean | null;
           updated_at?: string;
         };
         Relationships: [];
       };
-      profiles: {
+      order_chat_messages: {
+    Row: {
+      id: string;
+      order_id: string;
+      sender_id: string;
+      content: string;
+      is_read: boolean;
+      created_at: string;
+    };
+    Insert: {
+      id?: string;
+      order_id: string;
+      sender_id: string;
+      content: string;
+      is_read?: boolean;
+      created_at?: string;
+    };
+    Update: {
+      id?: string;
+      order_id?: string;
+      sender_id?: string;
+      content?: string;
+      is_read?: boolean;
+      created_at?: string;
+    };
+    Relationships: [];
+  };
+  profiles: {
         Row: {
           address_line1: string | null;
           address_line2: string | null;
@@ -1615,27 +1648,42 @@ export type Database = {
         Row: {
           created_at: string;
           id: string;
+          is_featured: boolean | null;
+          moderation_reason: string | null;
+          moderated_at: string | null;
+          moderated_by: string | null;
           product_id: string;
           rating: number;
           review_text: string | null;
+          status: string | null;
           updated_at: string;
           user_id: string;
         };
         Insert: {
           created_at?: string;
           id?: string;
+          is_featured?: boolean | null;
+          moderation_reason?: string | null;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
           product_id: string;
           rating: number;
           review_text?: string | null;
+          status?: string | null;
           updated_at?: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
           id?: string;
+          is_featured?: boolean | null;
+          moderation_reason?: string | null;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
           product_id?: string;
           rating?: number;
           review_text?: string | null;
+          status?: string | null;
           updated_at?: string;
           user_id?: string;
         };

@@ -12,197 +12,197 @@ import { ScrollToTop } from "@/app/components/ScrollToTop";
 
 // Lazy‑load all pages for route‑level code splitting
 const Index = lazy(
-  () => import(/* webpackChunkName: "index" */ "@/pages/Index"),
+  () => import(/* webpackChunkName: "index" */ "@/legacy-pages/Index"),
 );
 const Products = lazy(
-  () => import(/* webpackChunkName: "products" */ "@/pages/Products"),
+  () => import(/* webpackChunkName: "products" */ "@/legacy-pages/Products"),
 );
 const ProductDetail = lazy(
   () =>
-    import(/* webpackChunkName: "product-detail" */ "@/pages/ProductDetail"),
+    import(/* webpackChunkName: "product-detail" */ "@/legacy-pages/ProductDetail"),
 );
-const Cart = lazy(() => import(/* webpackChunkName: "cart" */ "@/pages/Cart"));
+const Cart = lazy(() => import(/* webpackChunkName: "cart" */ "@/legacy-pages/Cart"));
 const CheckoutPage = lazy(
-  () => import(/* webpackChunkName: "checkout-page" */ "@/pages/CheckoutPage"),
+  () => import(/* webpackChunkName: "checkout-page" */ "@/legacy-pages/CheckoutPage"),
 );
-const Auth = lazy(() => import(/* webpackChunkName: "auth" */ "@/pages/Auth"));
+const Auth = lazy(() => import(/* webpackChunkName: "auth" */ "@/legacy-pages/Auth"));
 const ForgotPassword = lazy(
   () =>
-    import(/* webpackChunkName: "forgot-password" */ "@/pages/ForgotPassword"),
+    import(/* webpackChunkName: "forgot-password" */ "@/legacy-pages/ForgotPassword"),
 );
 const AdminAuth = lazy(
-  () => import(/* webpackChunkName: "admin-auth" */ "@/pages/AdminAuth"),
+  () => import(/* webpackChunkName: "admin-auth" */ "@/legacy-pages/AdminAuth"),
 );
 const AdminDashboard = lazy(
   () =>
-    import(/* webpackChunkName: "admin-dashboard" */ "@/pages/AdminDashboard"),
+    import(/* webpackChunkName: "admin-dashboard" */ "@/legacy-pages/AdminDashboard"),
 );
 const AdminProducts = lazy(
   () =>
-    import(/* webpackChunkName: "admin-products" */ "@/pages/AdminProducts"),
+    import(/* webpackChunkName: "admin-products" */ "@/legacy-pages/AdminProducts"),
 );
 const AdminInventory = lazy(
   () =>
-    import(/* webpackChunkName: "admin-inventory" */ "@/pages/AdminInventory"),
+    import(/* webpackChunkName: "admin-inventory" */ "@/legacy-pages/AdminInventory"),
 );
 const AdminCategories = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-categories" */ "@/pages/AdminCategories"
+      /* webpackChunkName: "admin-categories" */ "@/legacy-pages/AdminCategories"
     ),
 );
 const AdminOrders = lazy(
-  () => import(/* webpackChunkName: "admin-orders" */ "@/pages/AdminOrders"),
+  () => import(/* webpackChunkName: "admin-orders" */ "@/legacy-pages/AdminOrders"),
 );
 const AdminDiscountCodes = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-discount-codes" */ "@/pages/AdminDiscountCodes"
+      /* webpackChunkName: "admin-discount-codes" */ "@/legacy-pages/AdminDiscountCodes"
     ),
 );
 const AdminAccountSettings = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-account-settings" */ "@/pages/AdminAccountSettings"
+      /* webpackChunkName: "admin-account-settings" */ "@/legacy-pages/AdminAccountSettings"
     ),
 );
 const AdminEmployees = lazy(
   () =>
-    import(/* webpackChunkName: "admin-employees" */ "@/pages/AdminEmployees"),
+    import(/* webpackChunkName: "admin-employees" */ "@/legacy-pages/AdminEmployees"),
 );
 const AdminEmails = lazy(
-  () => import(/* webpackChunkName: "admin-emails" */ "@/pages/AdminEmails"),
+  () => import(/* webpackChunkName: "admin-emails" */ "@/legacy-pages/AdminEmails"),
 );
 const AdminEmailTemplates = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-email-templates" */ "@/pages/AdminEmailTemplates"
+      /* webpackChunkName: "admin-email-templates" */ "@/legacy-pages/AdminEmailTemplates"
     ),
 );
 const AdminReviews = lazy(
-  () => import(/* webpackChunkName: "admin-reviews" */ "@/pages/AdminReviews"),
+  () => import(/* webpackChunkName: "admin-reviews" */ "@/legacy-pages/AdminReviews"),
 );
 const AdminJobPostings = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-job-postings" */ "@/pages/AdminJobPostings"
+      /* webpackChunkName: "admin-job-postings" */ "@/legacy-pages/AdminJobPostings"
     ),
 );
 const AdminJobApplications = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-job-applications" */ "@/pages/AdminJobApplications"
+      /* webpackChunkName: "admin-job-applications" */ "@/legacy-pages/AdminJobApplications"
     ),
 );
 const AdminReturns = lazy(
-  () => import(/* webpackChunkName: "admin-returns" */ "@/pages/AdminReturns"),
+  () => import(/* webpackChunkName: "admin-returns" */ "@/legacy-pages/AdminReturns"),
 );
 const AdminAnalytics = lazy(
   () =>
-    import(/* webpackChunkName: "admin-analytics" */ "@/pages/AdminAnalytics"),
+    import(/* webpackChunkName: "admin-analytics" */ "@/legacy-pages/AdminAnalytics"),
 );
 const AdminAbandonedCarts = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-abandoned-carts" */ "@/pages/AdminAbandonedCarts"
+      /* webpackChunkName: "admin-abandoned-carts" */ "@/legacy-pages/AdminAbandonedCarts"
     ),
 );
 const AdminSale = lazy(
-  () => import(/* webpackChunkName: "admin-sale" */ "@/pages/AdminSale"),
+  () => import(/* webpackChunkName: "admin-sale" */ "@/legacy-pages/AdminSale"),
 );
 const AdminAdvertisements = lazy(
   () =>
     import(
-      /* webpackChunkName: "admin-advertisements" */ "@/pages/AdminAdvertisements"
+      /* webpackChunkName: "admin-advertisements" */ "@/legacy-pages/AdminAdvertisements"
     ),
 );
 const AdminUsers = lazy(
-  () => import(/* webpackChunkName: "admin-users" */ "@/pages/AdminUsers"),
+  () => import(/* webpackChunkName: "admin-users" */ "@/legacy-pages/AdminUsers"),
 );
 const AdminBlog = lazy(
-  () => import(/* webpackChunkName: "admin-blog" */ "@/pages/AdminBlog"),
+  () => import(/* webpackChunkName: "admin-blog" */ "@/legacy-pages/AdminBlog"),
 );
 const AdminFAQ = lazy(
-  () => import(/* webpackChunkName: "admin-faq" */ "@/pages/AdminFAQ"),
+  () => import(/* webpackChunkName: "admin-faq" */ "@/legacy-pages/AdminFAQ"),
 );
 const AdminMessages = lazy(
   () =>
-    import(/* webpackChunkName: "admin-messages" */ "@/pages/AdminMessages"),
+    import(/* webpackChunkName: "admin-messages" */ "@/legacy-pages/AdminMessages"),
 );
 const NewArrivals = lazy(
-  () => import(/* webpackChunkName: "new-arrivals" */ "@/pages/NewArrivals"),
+  () => import(/* webpackChunkName: "new-arrivals" */ "@/legacy-pages/NewArrivals"),
 );
 const AboutUs = lazy(
-  () => import(/* webpackChunkName: "about" */ "@/pages/AboutUs"),
+  () => import(/* webpackChunkName: "about" */ "@/legacy-pages/AboutUs"),
 );
-const FAQ = lazy(() => import(/* webpackChunkName: "faq" */ "@/pages/FAQ"));
+const FAQ = lazy(() => import(/* webpackChunkName: "faq" */ "@/legacy-pages/FAQ"));
 const Careers = lazy(
-  () => import(/* webpackChunkName: "careers" */ "@/pages/Careers"),
+  () => import(/* webpackChunkName: "careers" */ "@/legacy-pages/Careers"),
 );
 const Returns = lazy(
-  () => import(/* webpackChunkName: "returns" */ "@/pages/Returns"),
+  () => import(/* webpackChunkName: "returns" */ "@/legacy-pages/Returns"),
 );
 const ShippingInfo = lazy(
-  () => import(/* webpackChunkName: "shipping-info" */ "@/pages/ShippingInfo"),
+  () => import(/* webpackChunkName: "shipping-info" */ "@/legacy-pages/ShippingInfo"),
 );
 const Contact = lazy(
-  () => import(/* webpackChunkName: "contact" */ "@/pages/Contact"),
+  () => import(/* webpackChunkName: "contact" */ "@/legacy-pages/Contact"),
 );
 const PrivacyPolicy = lazy(
   () =>
-    import(/* webpackChunkName: "privacy-policy" */ "@/pages/PrivacyPolicy"),
+    import(/* webpackChunkName: "privacy-policy" */ "@/legacy-pages/PrivacyPolicy"),
 );
 const NotFound = lazy(
-  () => import(/* webpackChunkName: "not-found" */ "@/pages/NotFound"),
+  () => import(/* webpackChunkName: "not-found" */ "@/legacy-pages/NotFound"),
 );
 const Wishlist = lazy(
-  () => import(/* webpackChunkName: "wishlist" */ "@/pages/Wishlist"),
+  () => import(/* webpackChunkName: "wishlist" */ "@/legacy-pages/Wishlist"),
 );
 const Profile = lazy(
-  () => import(/* webpackChunkName: "profile" */ "@/pages/Profile"),
+  () => import(/* webpackChunkName: "profile" */ "@/legacy-pages/Profile"),
 );
 const OrderHistory = lazy(
-  () => import(/* webpackChunkName: "order-history" */ "@/pages/OrderHistory"),
+  () => import(/* webpackChunkName: "order-history" */ "@/legacy-pages/OrderHistory"),
 );
 const Search = lazy(
-  () => import(/* webpackChunkName: "search" */ "@/pages/Search"),
+  () => import(/* webpackChunkName: "search" */ "@/legacy-pages/Search"),
 );
 const OrderSuccess = lazy(
-  () => import(/* webpackChunkName: "order-success" */ "@/pages/OrderSuccess"),
+  () => import(/* webpackChunkName: "order-success" */ "@/legacy-pages/OrderSuccess"),
 );
 const OrderConfirmationPage = lazy(
   () =>
     import(
-      /* webpackChunkName: "order-confirmation" */ "@/pages/OrderConfirmationPage"
+      /* webpackChunkName: "order-confirmation" */ "@/legacy-pages/OrderConfirmationPage"
     ),
 );
 const Terms = lazy(
-  () => import(/* webpackChunkName: "terms" */ "@/pages/Terms"),
+  () => import(/* webpackChunkName: "terms" */ "@/legacy-pages/Terms"),
 );
 const TrackOrder = lazy(
-  () => import(/* webpackChunkName: "track-order" */ "@/pages/TrackOrder"),
+  () => import(/* webpackChunkName: "track-order" */ "@/legacy-pages/TrackOrder"),
 );
 const AccountSettings = lazy(
   () =>
     import(
-      /* webpackChunkName: "account-settings" */ "@/pages/AccountSettings"
+      /* webpackChunkName: "account-settings" */ "@/legacy-pages/AccountSettings"
     ),
 );
 const Unsubscribe = lazy(
-  () => import(/* webpackChunkName: "unsubscribe" */ "@/pages/Unsubscribe"),
+  () => import(/* webpackChunkName: "unsubscribe" */ "@/legacy-pages/Unsubscribe"),
 );
 const SizeGuide = lazy(
-  () => import(/* webpackChunkName: "size-guide" */ "@/pages/SizeGuide"),
+  () => import(/* webpackChunkName: "size-guide" */ "@/legacy-pages/SizeGuide"),
 );
-const Blog = lazy(() => import(/* webpackChunkName: "blog" */ "@/pages/Blog"));
+const Blog = lazy(() => import(/* webpackChunkName: "blog" */ "@/legacy-pages/Blog"));
 const BlogPost = lazy(
-  () => import(/* webpackChunkName: "blog-post" */ "@/pages/BlogPost"),
+  () => import(/* webpackChunkName: "blog-post" */ "@/legacy-pages/BlogPost"),
 );
-const Sale = lazy(() => import(/* webpackChunkName: "sale" */ "@/pages/Sale"));
+const Sale = lazy(() => import(/* webpackChunkName: "sale" */ "@/legacy-pages/Sale"));
 const AddressOnboarding = lazy(
   () =>
     import(
-      /* webpackChunkName: "address-onboarding" */ "@/pages/AddressOnboarding"
+      /* webpackChunkName: "address-onboarding" */ "@/legacy-pages/AddressOnboarding"
     ),
 );
 const EmployeeLayout = lazy(
@@ -214,55 +214,55 @@ const EmployeeLayout = lazy(
 const EmployeeDashboard = lazy(
   () =>
     import(
-      /* webpackChunkName: "employee-dashboard" */ "@/pages/employee/Dashboard"
+      /* webpackChunkName: "employee-dashboard" */ "@/legacy-pages/employee/Dashboard"
     ),
 );
 const EmployeeOrders = lazy(
   () =>
     import(
-      /* webpackChunkName: "employee-orders" */ "@/pages/employee/EmployeeOrders"
+      /* webpackChunkName: "employee-orders" */ "@/legacy-pages/employee/EmployeeOrders"
     ),
 );
 const EmployeeInventory = lazy(
   () =>
     import(
-      /* webpackChunkName: "employee-inventory" */ "@/pages/employee/EmployeeInventory"
+      /* webpackChunkName: "employee-inventory" */ "@/legacy-pages/employee/EmployeeInventory"
     ),
 );
 const EmployeeCustomers = lazy(
   () =>
     import(
-      /* webpackChunkName: "employee-customers" */ "@/pages/employee/EmployeeCustomers"
+      /* webpackChunkName: "employee-customers" */ "@/legacy-pages/employee/EmployeeCustomers"
     ),
 );
 const DeliveryDashboard = lazy(
   () =>
     import(
-      /* webpackChunkName: "delivery-dashboard" */ "@/pages/employee/DeliveryDashboard"
+      /* webpackChunkName: "delivery-dashboard" */ "@/legacy-pages/employee/DeliveryDashboard"
     ),
 );
 const SupportDashboard = lazy(
   () =>
     import(
-      /* webpackChunkName: "support-dashboard" */ "@/pages/employee/SupportDashboard"
+      /* webpackChunkName: "support-dashboard" */ "@/legacy-pages/employee/SupportDashboard"
     ),
 );
 const WarehouseDashboard = lazy(
   () =>
     import(
-      /* webpackChunkName: "warehouse-dashboard" */ "@/pages/employee/WarehouseDashboard"
+      /* webpackChunkName: "warehouse-dashboard" */ "@/legacy-pages/employee/WarehouseDashboard"
     ),
 );
 const ProductManagerDashboard = lazy(
   () =>
     import(
-      /* webpackChunkName: "product-manager-dashboard" */ "@/pages/employee/ProductManagerDashboard"
+      /* webpackChunkName: "product-manager-dashboard" */ "@/legacy-pages/employee/ProductManagerDashboard"
     ),
 );
 const ContentCreatorDashboard = lazy(
   () =>
     import(
-      /* webpackChunkName: "content-creator-dashboard" */ "@/pages/employee/ContentCreatorDashboard"
+      /* webpackChunkName: "content-creator-dashboard" */ "@/legacy-pages/employee/ContentCreatorDashboard"
     ),
 );
 

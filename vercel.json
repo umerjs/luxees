@@ -1,28 +1,7 @@
 {
-  "framework": "vite",
+  "framework": "nextjs",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/admin/(.*)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/products/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(?i).*(facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|whatsapp|discordbot|pinterest|redditbot|bingbot|googlebot|google-inspectiontool|applebot|skypeuripreview|embedly|baiduspider|yandex).*"
-        }
-      ],
-      "destination": "/api/og/product?id=:id"
-    },
-    {
-      "source": "/((?!api/|assets/|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.(?:js|css|json|ico|png|jpg|jpeg|svg|webp|woff|woff2)).*)",
-      "destination": "/index.html"
-    }
-  ],
+  "outputDirectory": ".next",
   "headers": [
     {
       "source": "/assets/(.*)",

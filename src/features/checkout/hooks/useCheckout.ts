@@ -23,8 +23,9 @@ import {
 } from "@/shared/lib/analytics";
 import { useGeolocation } from "./useGeolocation";
 import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
+import { getCSRFToken } from "@/features/auth/lib/csrf";
 
-const TAX_RATE = 0.17;
+const TAX_RATE = 0.08;
 
 export interface CustomerAddress {
   id: string;
@@ -105,10 +106,8 @@ export const useCheckout = () => {
         .eq("active", true)
         .order("base_cost", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        return data as ShippingMethod[];
-      }
-      return null;
+      if (error) throw error;
+      return (data ?? []) as ShippingMethod[];
     },
     staleTime: 300_000,
   });
@@ -282,6 +281,14 @@ export const useCheckout = () => {
       toast.error("Already processing your checkout. Please wait.");
       return;
     }
+    if (shippingQuery.isLoading) {
+      toast.error("Shipping methods are still loading. Please try again.");
+      return;
+    }
+    if (shippingQuery.isError || !selectedShippingMethod) {
+      toast.error("Please select an available shipping method before placing your order.");
+      return;
+    }
     isProcessingRef.current = true;
 
     setProcessing(true);
@@ -318,7 +325,7 @@ export const useCheckout = () => {
     trackAddPaymentInfo(snapshotTotal, "Cash on Delivery", items);
     trackAddShippingInfo(
       snapshotTotal,
-      selectedShippingMethod?.name || "Standard",
+      selectedShippingMethod.name,
       items,
     );
 
@@ -406,7 +413,6 @@ export const useCheckout = () => {
     discountAmount,
     tax,
     total,
-    handleStripeCheckout,
     handlePlaceOrder,
     savedAddresses,
     selectedAddressId,
