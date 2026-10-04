@@ -1477,7 +1477,34 @@ export type Database = {
         };
         Relationships: [];
       };
-      profiles: {
+      order_chat_messages: {
+    Row: {
+      id: string;
+      order_id: string;
+      sender_id: string;
+      content: string;
+      is_read: boolean;
+      created_at: string;
+    };
+    Insert: {
+      id?: string;
+      order_id: string;
+      sender_id: string;
+      content: string;
+      is_read?: boolean;
+      created_at?: string;
+    };
+    Update: {
+      id?: string;
+      order_id?: string;
+      sender_id?: string;
+      content?: string;
+      is_read?: boolean;
+      created_at?: string;
+    };
+    Relationships: [];
+  };
+  profiles: {
         Row: {
           address_line1: string | null;
           address_line2: string | null;

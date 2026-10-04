@@ -3,6 +3,7 @@ import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/app/providers/AuthContext";
 import { logger } from "@/shared/lib/logger";
+import { findReturnOrder, submitReturnRequest as createReturnRequest } from "../../../../lib/returns/data";
 
 export interface ReturnRequestData {
   orderNumber: string;
@@ -23,21 +24,11 @@ export const useReturns = () => {
     async (orderNumber: string, email: string) => {
       try {
         setLoading(true);
-        const { data, error } = await supabase.rpc(
-          "track_order_by_credentials",
-          {
-            p_order_number: orderNumber,
-            p_email: email,
-          },
-        );
-
-        if (error) throw error;
-        if (!data || data.length === 0) {
+        const order = await findReturnOrder(supabase, orderNumber, email);
+        if (!order) {
           toast.error("Order not found or email mismatch");
           return null;
         }
-
-        const order = data[0];
 
         // Eligibility check: 30 days
         const createdAt = new Date(order.created_at);
@@ -66,44 +57,7 @@ export const useReturns = () => {
     try {
       setLoading(true);
 
-      // 1. Get the order ID first
-      const { data: orderData, error: orderError } = await supabase
-        .from("orders")
-        .select("id, user_id")
-        .eq("order_number", data.orderNumber)
-        .single();
-
-      if (orderError || !orderData) {
-        throw new Error("Order not found");
-      }
-
-      // 2. Create return request
-      const { data: request, error: requestError } = await supabase
-        .from("return_requests")
-        .insert({
-          order_id: orderData.id,
-          user_id: orderData.user_id,
-          reason: data.reason,
-          admin_notes: data.description,
-          status: "pending",
-        })
-        .select()
-        .single();
-
-      if (requestError) throw requestError;
-
-      // 3. Create return items
-      const returnItems = data.items.map((item) => ({
-        return_request_id: request.id,
-        order_item_id: item.order_item_id,
-        quantity: item.quantity,
-      }));
-
-      const { error: itemsError } = await supabase
-        .from("return_items")
-        .insert(returnItems);
-
-      if (itemsError) throw itemsError;
+      await createReturnRequest(supabase, data);
 
       toast.success("Return request submitted successfully!");
       return true;

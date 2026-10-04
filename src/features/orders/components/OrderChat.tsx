@@ -8,6 +8,7 @@ import { Send, User, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
+import { getOrderMessages, markOrderMessageRead, markOrderMessagesRead, sendOrderMessage } from "../../../../lib/order-chat/data";
 
 interface Message {
   id: string;
@@ -33,17 +34,12 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
   useEffect(() => {
     // Fetch initial messages
     const fetchMessages = async () => {
-      const { data, error } = await supabase
-        .from("order_chat_messages")
-        .select("*")
-        .eq("order_id", orderId)
-        .order("created_at", { ascending: true });
-
-      if (error) {
+      try {
+        const data = await getOrderMessages(supabase, orderId);
+        setMessages(data);
+      } catch (error) {
         logger.error("Error fetching messages:", error);
         toast.error("Failed to load messages");
-      } else {
-        setMessages((data as unknown as Message[]) || []);
       }
       setLoading(false);
     };
@@ -66,11 +62,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
 
           // If we receive a message while chat is open, mark it as read
           if (newMsg.sender_id !== currentUserId) {
-            supabase
-              .from("order_chat_messages")
-              .update({ is_read: true })
-              .eq("id", newMsg.id)
-              .then();
+            void markOrderMessageRead(supabase, newMsg.id);
           }
         },
       )
@@ -78,14 +70,11 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
 
     // Mark existing messages as read
     const markAsRead = async () => {
-      const { error } = await supabase
-        .from("order_chat_messages")
-        .update({ is_read: true })
-        .eq("order_id", orderId)
-        .neq("sender_id", currentUserId)
-        .eq("is_read", false);
-
-      if (error) logger.error("Error marking messages as read:", error);
+      try {
+        await markOrderMessagesRead(supabase, orderId, currentUserId);
+      } catch (error) {
+        logger.error("Error marking messages as read:", error);
+      }
     };
 
     markAsRead();
@@ -109,16 +98,12 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     const messageContent = newMessage.trim();
     setNewMessage("");
 
-    const { error } = await supabase.from("order_chat_messages").insert({
-      order_id: orderId,
-      sender_id: currentUserId,
-      content: messageContent,
-    });
-
-    if (error) {
+    try {
+      await sendOrderMessage(supabase, orderId, currentUserId, messageContent);
+    } catch (error) {
       logger.error("Error sending message:", error);
       toast.error("Failed to send message");
-      setNewMessage(messageContent); // Put it back if it failed
+      setNewMessage(messageContent);
     }
   };
 
