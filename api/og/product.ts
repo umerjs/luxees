@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 type VercelRequest = {
   query: Record<string, string | string[] | undefined>;
   headers: Record<string, string | string[] | undefined>;
@@ -10,14 +12,11 @@ type VercelResponse = {
   end: () => void;
 };
 
-const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
-const SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_ANON_KEY ||
-  "";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabasePublishableKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+
+export { supabaseUrl, supabasePublishableKey };
 
 const FALLBACK_IMAGE = "/og-image.jpg";
 const SITE_NAME = "LUXEES Premium Fashion";
@@ -122,10 +121,10 @@ const buildHtml = (params: {
 
 // Helper for clean fetch calls
 const fetchSupabase = async (endpoint: string) => {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+  const res = await fetch(`${supabaseUrl}/rest/v1/${endpoint}`, {
     headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: supabasePublishableKey,
+      Authorization: `Bearer ${supabasePublishableKey}`,
       Accept: "application/json",
     },
   });
