@@ -1,24 +1,14 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Prisma } from "../../generated/prisma/client";
-import { isPrismaConfigured, prisma } from "../prisma";
-import { createClient as createServerClient } from "../supabase/server";
-import type { Database } from "@/shared/lib/supabase/types";
+import { prisma } from "../prisma";
 import {
-  toProductListItem,
   type ProductListFilters,
   type ProductListItem,
   type ProductListResult,
-  type ProductRow,
   type ProductWithRelations,
 } from "./types";
 
-export type DatabaseClient = SupabaseClient<Database>;
-
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const PRODUCT_LIST_COLUMNS =
-  "id, name, slug, category, price, sale_price, sale_ends_at, image_url, main_image, stock, is_featured, is_new_arrival, created_at";
 
 type PrismaProductWithRelations = Prisma.ProductGetPayload<{
   include: { variants: true; images: true };
@@ -111,50 +101,6 @@ function mapPrismaProductWithRelations(
   };
 }
 
-export async function listProducts(
-  client: DatabaseClient,
-  filters: ProductListFilters = {},
-): Promise<ProductListResult> {
-  let query = client
-    .from("products")
-    .select(PRODUCT_LIST_COLUMNS, { count: "exact" });
-
-  if (filters.search?.trim()) {
-    const search = filters.search.trim().replace(/[%_]/g, "\\$&");
-    query = query.or(`name.ilike.%${search}%,category.ilike.%${search}%`);
-  }
-
-  if (filters.category && filters.category !== "All") {
-    query = query.eq("category", filters.category);
-  }
-
-  if (filters.featured !== undefined) {
-    query = query.eq("is_featured", filters.featured);
-  }
-
-  if (filters.newArrivals !== undefined) {
-    query = query.eq("is_new_arrival", filters.newArrivals);
-  }
-
-  if (filters.inStock) {
-    query = query.gt("stock", 0);
-  }
-
-  query = query.order("created_at", { ascending: false });
-
-  if (filters.limit !== undefined) {
-    query = query.limit(Math.max(1, Math.min(filters.limit, 100)));
-  }
-
-  const { data, error, count } = await query;
-  if (error) throw error;
-
-  return {
-    products: ((data ?? []) as ProductRow[]).map(toProductListItem),
-    count,
-  };
-}
-
 export async function listProductsPrisma(
   filters: ProductListFilters = {},
 ): Promise<ProductListResult> {
@@ -220,20 +166,6 @@ export async function listProductsPrisma(
   };
 }
 
-export async function getProductBySlug(
-  client: DatabaseClient,
-  slug: string,
-): Promise<ProductWithRelations | null> {
-  const { data, error } = await client
-    .from("products")
-    .select("*, product_variants(*), product_images(*)")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data as ProductWithRelations | null;
-}
-
 export async function getProductBySlugPrisma(
   slug: string,
 ): Promise<ProductWithRelations | null> {
@@ -246,20 +178,6 @@ export async function getProductBySlugPrisma(
   });
 
   return row ? mapPrismaProductWithRelations(row) : null;
-}
-
-export async function getProductById(
-  client: DatabaseClient,
-  id: string,
-): Promise<ProductWithRelations | null> {
-  const { data, error } = await client
-    .from("products")
-    .select("*, product_variants(*), product_images(*)")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data as ProductWithRelations | null;
 }
 
 export async function getProductByIdPrisma(
@@ -281,47 +199,27 @@ export async function getProductByIdPrisma(
 export async function listProductsServer(
   filters: ProductListFilters = {},
 ): Promise<ProductListResult> {
-  if (isPrismaConfigured()) {
-    return listProductsPrisma(filters);
-  }
-  const client = await createServerClient();
-  return listProducts(client, filters);
+  return listProductsPrisma(filters);
 }
 
 export async function getProductBySlugServer(
   slug: string,
 ): Promise<ProductWithRelations | null> {
-  if (isPrismaConfigured()) {
-    return getProductBySlugPrisma(slug);
-  }
-  const client = await createServerClient();
-  return getProductBySlug(client, slug);
+  return getProductBySlugPrisma(slug);
 }
 
 export async function getProductByIdServer(
   id: string,
 ): Promise<ProductWithRelations | null> {
-  if (isPrismaConfigured()) {
-    return getProductByIdPrisma(id);
-  }
-  const client = await createServerClient();
-  return getProductById(client, id);
+  return getProductByIdPrisma(id);
 }
 
 export async function getProductBySlugOrIdServer(
   slugOrId: string,
 ): Promise<ProductWithRelations | null> {
-  if (isPrismaConfigured()) {
-    const bySlug = await getProductBySlugPrisma(slugOrId);
-    if (bySlug) return bySlug;
-    return getProductByIdPrisma(slugOrId);
-  }
-
-  const client = await createServerClient();
-  const bySlug = await getProductBySlug(client, slugOrId);
+  const bySlug = await getProductBySlugPrisma(slugOrId);
   if (bySlug) return bySlug;
-  if (!UUID_RE.test(slugOrId)) return null;
-  return getProductById(client, slugOrId);
+  return getProductByIdPrisma(slugOrId);
 }
 
 export async function getFeaturedProducts(limit = 6) {

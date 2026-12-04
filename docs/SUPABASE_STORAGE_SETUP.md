@@ -3,7 +3,7 @@
 Step-by-step guide to set up Supabase Storage for product images.
 
 > **Prerequisites:** Node.js + npm installed, Vite + React + TypeScript project, Supabase account.  
-> **Supabase project ref:** `ystppjnzvfewdbydsayu`
+> **Supabase project ref:** `sburayooxkrtspryhlhg`
 
 ---
 
@@ -41,7 +41,7 @@ Creates a `supabase/` directory with:
 ## Step 4 — Link to Your Remote Project
 
 ```bash
-supabase link --project-ref ystppjnzvfewdbydsayu
+supabase link --project-ref sburayooxkrtspryhlhg
 ```
 
 Confirm the link:
@@ -53,8 +53,8 @@ supabase status
 Expected output:
 
 ```
-Linked project: ystppjnzvfewdbydsayu
-Project URL: https://ystppjnzvfewdbydsayu.supabase.co
+Linked project: sburayooxkrtspryhlhg
+Project URL: https://sburayooxkrtspryhlhg.supabase.co
 Anon key: eyJhbG...
 Service role key: eyJhbG...
 ```
@@ -350,7 +350,7 @@ supabase storage cp /tmp/test.webp ss:///product-images/products/test/test.webp
 Verify the public URL resolves:
 
 ```bash
-curl -I "https://ystppjnzvfewdbydsayu.supabase.co/storage/v1/object/public/product-images/products/test/test.webp"
+curl -I "https://sburayooxkrtspryhlhg.supabase.co/storage/v1/object/public/product-images/products/test/test.webp"
 ```
 
 Expected: `HTTP/2 200` or `HTTP/1.1 200 OK`.
@@ -375,7 +375,7 @@ VITE_SUPABASE_ANON_KEY=<key from supabase start output>
 
 **.env.production** (or Vercel env vars):
 ```
-VITE_SUPABASE_URL=https://ystppjnzvfewdbydsayu.supabase.co
+VITE_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 ```
 
@@ -453,7 +453,7 @@ supabase db query "SELECT id, name, public, file_size_limit, allowed_mime_types 
 supabase db query "SELECT schemaname, tablename, policyname, permissive, roles, cmd, qual FROM pg_policies WHERE tablename = 'objects';"
 
 # Test public URL
-curl -s -o /dev/null -w "%{http_code}" "https://ystppjnzvfewdbydsayu.supabase.co/storage/v1/object/public/product-images/products/test/test.webp"
+curl -s -o /dev/null -w "%{http_code}" "https://sburayooxkrtspryhlhg.supabase.co/storage/v1/object/public/product-images/products/test/test.webp"
 ```
 
 ---

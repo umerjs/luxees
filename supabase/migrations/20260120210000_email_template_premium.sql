@@ -16,6 +16,7 @@ ADD COLUMN IF NOT EXISTS layout_id uuid REFERENCES public.email_layouts(id);
 ALTER TABLE public.email_layouts ENABLE ROW LEVEL SECURITY;
 
 -- Admin-only RLS Policies
+DROP POLICY IF EXISTS "Admins can manage email layouts" ON public.email_layouts;
 CREATE POLICY "Admins can manage email layouts" 
 ON public.email_layouts 
 TO authenticated 
@@ -24,6 +25,7 @@ WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
 -- Ensure email_templates is also locked to admins
 -- Note: SELECT might be needed by Edge Functions using service_role, handled automatically
+DROP POLICY IF EXISTS "Admins can manage email templates" ON public.email_templates;
 CREATE POLICY "Admins can manage email templates" 
 ON public.email_templates 
 TO authenticated 

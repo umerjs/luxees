@@ -1,5 +1,4 @@
 import { useState, useCallback } from "react";
-import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/app/providers/AuthContext";
 import { logger } from "@/shared/lib/logger";
@@ -24,7 +23,7 @@ export const useReturns = () => {
     async (orderNumber: string, email: string) => {
       try {
         setLoading(true);
-        const order = await findReturnOrder(supabase, orderNumber, email);
+        const order = await findReturnOrder(orderNumber, email);
         if (!order) {
           toast.error("Order not found or email mismatch");
           return null;
@@ -57,7 +56,7 @@ export const useReturns = () => {
     try {
       setLoading(true);
 
-      await createReturnRequest(supabase, data);
+      await createReturnRequest(data);
 
       toast.success("Return request submitted successfully!");
       return true;

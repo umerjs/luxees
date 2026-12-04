@@ -367,7 +367,7 @@ Content lives in the DB here — these are the **correct** homes for admin-edita
 - `20260204183000` — superseded columnar `store_settings` (`'Luxee Store'`, `'PKR'`, `tax_rate 0`) + `payment_methods` seeds (`'Cash on Delivery'`, `'Stripe'` disabled).
 - `20260203000004` — support-ticket demo seeds with hardcoded admin UUID `5a45818e-...` — remove/guard.
 - `20260101124543` — hardcoded defaults `DEFAULT 5/15` etc. in rate-limit SQL functions.
-- `20260123154515:16`, `20260124195338:33` — hardcoded project URL `https://ystppjnzvfewdbydsayu.supabase.co` in triggers.
+- `20260123154515:16`, `20260124195338:33` — hardcoded project URL `https://sburayooxkrtspryhlhg.supabase.co` in triggers.
 - `20260522000000:7` vs `20260523000001:12` — conflicting 10MB vs 5MB file limits for `product-images`.
 - `20260521000006:10` — auto-created category description `'Auto-created from existing product data'`.
 - `20260224000000` — `require_2fa_for_admin DEFAULT TRUE` + `security_settings` seed (config).
@@ -382,7 +382,7 @@ Content lives in the DB here — these are the **correct** homes for admin-edita
 4. **Shipping inconsistency** — client fallback "Standard Delivery" vs backend `9.99`/free>100 vs `shipping_methods` table.
 5. **Low-stock threshold** — `20` (AdminInventory.tsx / admin-inventory fn) vs `10` (get-dashboard-stats fn).
 6. **Brand drift** — LUXEE / Luxee Store / Luxe Store / LUXE / Luxurious Store across DB seeds, code, legacy templates.
-7. **Stale project URLs** — `luxurious-store.vercel.app` in structuredData.ts:103, legacy `_templates/*.tsx`, `ystppjnzvfewdbydsayu.supabase.co` in migrations; `noreply@luxe.com` wrong domain.
+7. **Stale project URLs** — `luxurious-store.vercel.app` in structuredData.ts:103, legacy `_templates/*.tsx`, `sburayooxkrtspryhlhg.supabase.co` in migrations; `noreply@luxe.com` wrong domain.
 8. **Hardcoded years** — `© 2026 LUXE` in send-review-notification (goes stale).
 9. **Test residue** — `delivered@resend.dev` admin recipient; `onboarding@resend.dev` default sender.
 

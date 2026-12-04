@@ -1,71 +1,272 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { createClient as createServerClient } from "../supabase/server";
-import type { Database } from "@/shared/lib/supabase/types";
-import type { OrderStatusTransitionResult, BulkOrderTransitionResult } from "./types";
-import { OrderError } from "./types";
+import { randomUUID } from 'node:crypto';
+import type { Prisma } from '../../generated/prisma/client';
+import { prisma } from '../prisma';
+import { createClient as createServerClient } from '../supabase/server';
+import {
+  cancelOrderInTransaction,
+  InventoryTransactionError,
+  shipOrderInTransaction,
+} from '../inventory/mutations';
+import type {
+  BulkOrderTransitionResult,
+  OrderStatusTransitionResult,
+} from './types';
+import { OrderError } from './types';
 
-export type OrderMutationClient = SupabaseClient<Database>;
+const VALID_STATUSES = [
+  'pending',
+  'processing',
+  'shipped',
+  'out_for_delivery',
+  'delivered',
+  'cancelled',
+] as const;
 
-/**
- * Admin: Transition single order status via RPC.
- * The RPC enforces:
- * - Staff authorization check (is_employee)
- * - Valid status value
- * - Valid state transition rules
- * - Inventory operations (ship/cancel)
- * - Tracking number generation
- */
-export async function transitionOrderStatus(
-  client: OrderMutationClient,
-  orderId: string,
-  newStatus: string,
-  trackingNumber?: string,
-): Promise<OrderStatusTransitionResult> {
-  const { data, error } = await client.rpc(
-    "admin_transition_order_status",
-    {
-      p_order_id: orderId,
-      p_new_status: newStatus,
-      ...(trackingNumber ? { p_tracking_number: trackingNumber } : {}),
-    },
+type ValidStatus = (typeof VALID_STATUSES)[number];
+
+const STAFF_ROLES = [
+  'admin',
+  'employee',
+  'delivery',
+  'warehouse',
+  'support',
+  'product_manager',
+  'content_creator',
+] as const;
+
+const ALLOWED_TRANSITIONS: Record<string, readonly ValidStatus[]> = {
+  pending: ['processing', 'shipped', 'cancelled'],
+  paid: ['processing', 'shipped', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['out_for_delivery', 'delivered', 'cancelled'],
+  out_for_delivery: ['delivered'],
+  delivered: [],
+  cancelled: [],
+  refunded: [],
+};
+
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value,
   );
+}
+
+async function requireStaffUserId(): Promise<string> {
+  const client = await createServerClient();
+  const {
+    data: { user },
+    error,
+  } = await client.auth.getUser();
 
   if (error) {
-    // RPC error could indicate auth failure (not staff), invalid input, or DB issue
-    if (error.message?.includes("Forbidden")) {
-      throw new OrderError(
-        "UNAUTHORIZED",
-        "You do not have permission to update order status.",
-      );
-    }
     throw new OrderError(
-      "DATABASE_ERROR",
-      error.message || "Failed to transition order status.",
+      'DATABASE_ERROR',
+      error.message || 'Unable to verify your session.',
+    );
+  }
+  if (!user) {
+    throw new OrderError(
+      'UNAUTHENTICATED',
+      'You must be signed in to update order statuses.',
     );
   }
 
-  if (!data || data.length === 0) {
+  const role = await prisma.userRole.findFirst({
+    where: {
+      userId: user.id,
+      active: true,
+      role: { in: [...STAFF_ROLES] },
+    },
+    select: { id: true },
+  });
+
+  if (!role) {
     throw new OrderError(
-      "DATABASE_ERROR",
-      "Order status transition returned unexpected result.",
+      'UNAUTHORIZED',
+      'You do not have permission to update order statuses.',
     );
   }
 
-  const result = data[0];
+  return user.id;
+}
+
+async function generateTrackingNumber(
+  tx: Prisma.TransactionClient,
+): Promise<string> {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const suffix = randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+    const code = `LUX-TR-${suffix}`;
+    const existing = await tx.order.findFirst({
+      where: { trackingNumber: code },
+      select: { id: true },
+    });
+    if (!existing) return code;
+  }
+
+  throw new OrderError(
+    'DATABASE_ERROR',
+    'Unable to generate a unique tracking number.',
+  );
+}
+
+interface TransitionContext {
+  status: string;
+  trackingNumber: string | null;
+}
+
+async function lockOrder(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+): Promise<TransitionContext | null> {
+  const rows = await tx.$queryRaw<
+    Array<{ status: string; tracking_number: string | null }>
+  >`SELECT status, tracking_number
+      FROM orders
+     WHERE id = ${orderId}::uuid
+       FOR UPDATE`;
+
+  if (!rows.length) return null;
+
   return {
-    success: result.success,
-    errorMessage: result.error_message,
-    trackingNumber: result.tracking_number,
-    transitioned: result.transitioned,
+    status: rows[0].status,
+    trackingNumber: rows[0].tracking_number,
   };
 }
 
 /**
- * Admin: Transition multiple orders in one call.
+ * Admin: transition a single order status.
+ * Enforces staff authorization, valid statuses, the canonical transition
+ * matrix and the inventory side effects for shipped/cancelled orders.
+ */
+export async function transitionOrderStatus(
+  orderId: string,
+  newStatus: string,
+  trackingNumber?: string,
+): Promise<OrderStatusTransitionResult> {
+  await requireStaffUserId();
+
+  if (!isUuid(orderId)) {
+    return {
+      success: false,
+      errorMessage: 'Order not found',
+      trackingNumber: null,
+      transitioned: false,
+    };
+  }
+
+  if (!VALID_STATUSES.includes(newStatus as ValidStatus)) {
+    return {
+      success: false,
+      errorMessage: `Invalid status: ${newStatus}`,
+      trackingNumber: null,
+      transitioned: false,
+    };
+  }
+
+  const targetStatus = newStatus as ValidStatus;
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const current = await lockOrder(tx, orderId);
+
+      if (!current) {
+        return {
+          success: false,
+          errorMessage: 'Order not found',
+          trackingNumber: null,
+          transitioned: false,
+        };
+      }
+
+      if (current.status === targetStatus) {
+        return {
+          success: false,
+          errorMessage: `Order is already ${current.status}`,
+          trackingNumber: current.trackingNumber,
+          transitioned: false,
+        };
+      }
+
+      const allowed = ALLOWED_TRANSITIONS[current.status] ?? [];
+      if (!allowed.includes(targetStatus)) {
+        return {
+          success: false,
+          errorMessage: `Invalid status transition: ${current.status} -> ${targetStatus}`,
+          trackingNumber: current.trackingNumber,
+          transitioned: false,
+        };
+      }
+
+      let finalTracking = current.trackingNumber;
+
+      if (targetStatus === 'shipped') {
+        await shipOrderInTransaction(tx, orderId);
+
+        const explicit = trackingNumber?.trim();
+        if (explicit) {
+          finalTracking = explicit;
+        } else if (!current.trackingNumber?.trim()) {
+          finalTracking = await generateTrackingNumber(tx);
+        }
+
+        await tx.order.update({
+          where: { id: orderId },
+          data: {
+            status: 'shipped',
+            shippedAt: new Date(),
+            trackingNumber: current.trackingNumber ?? finalTracking ?? undefined,
+          },
+        });
+      } else if (targetStatus === 'cancelled') {
+        await cancelOrderInTransaction(tx, orderId);
+        await tx.order.update({
+          where: { id: orderId },
+          data: { status: 'cancelled' },
+        });
+      } else if (targetStatus === 'delivered') {
+        await tx.order.update({
+          where: { id: orderId },
+          data: { status: 'delivered', deliveredAt: new Date() },
+        });
+      } else if (targetStatus === 'out_for_delivery') {
+        await tx.order.update({
+          where: { id: orderId },
+          data: { status: 'out_for_delivery' },
+        });
+      } else if (targetStatus === 'processing') {
+        await tx.order.update({
+          where: { id: orderId },
+          data: { status: 'processing' },
+        });
+      }
+
+      return {
+        success: true,
+        errorMessage: null,
+        trackingNumber: finalTracking,
+        transitioned: true,
+      };
+    });
+  } catch (error) {
+    if (error instanceof OrderError) throw error;
+
+    return {
+      success: false,
+      errorMessage:
+        error instanceof InventoryTransactionError
+          ? error.message
+          : 'Failed to transition order status.',
+      trackingNumber: null,
+      transitioned: false,
+    };
+  }
+}
+
+/**
+ * Admin: transition multiple orders in one call.
  * Each order is processed independently so one failure does not abort others.
  */
 export async function bulkTransitionOrderStatus(
-  client: OrderMutationClient,
   orderIds: string[],
   newStatus: string,
   trackingNumber?: string,
@@ -74,57 +275,61 @@ export async function bulkTransitionOrderStatus(
     return [];
   }
 
-  const { data, error } = await client.rpc(
-    "admin_bulk_transition_orders",
-    {
-      p_order_ids: orderIds,
-      p_new_status: newStatus,
-      ...(trackingNumber ? { p_tracking_number: trackingNumber } : {}),
-    },
-  );
+  await requireStaffUserId();
 
-  if (error) {
-    if (error.message?.includes("Forbidden")) {
-      throw new OrderError(
-        "UNAUTHORIZED",
-        "You do not have permission to update order statuses.",
-      );
-    }
-    throw new OrderError(
-      "DATABASE_ERROR",
-      error.message || "Failed to transition order statuses.",
-    );
+  if (!VALID_STATUSES.includes(newStatus as ValidStatus)) {
+    throw new OrderError('INVALID_STATUS', `Invalid status: ${newStatus}`);
   }
 
-  return (data || []).map((row: any) => ({
-    orderId: row.order_id,
-    success: row.success,
-    errorMessage: row.error_message,
-    trackingNumber: row.tracking_number,
-  }));
+  const results: BulkOrderTransitionResult[] = [];
+
+  for (const orderId of orderIds) {
+    try {
+      const result = await transitionOrderStatus(
+        orderId,
+        newStatus,
+        trackingNumber,
+      );
+      results.push({
+        orderId,
+        success: result.success,
+        errorMessage: result.errorMessage,
+        trackingNumber: result.trackingNumber,
+      });
+    } catch (error) {
+      results.push({
+        orderId,
+        success: false,
+        errorMessage:
+          error instanceof Error
+            ? error.message
+            : 'Failed to transition order status.',
+        trackingNumber: null,
+      });
+    }
+  }
+
+  return results;
 }
 
 /**
- * Server action: Transition order status as admin/staff.
+ * Server action: transition order status as admin/staff.
  */
 export async function transitionOrderStatusAsAdmin(
   orderId: string,
   newStatus: string,
   trackingNumber?: string,
 ): Promise<OrderStatusTransitionResult> {
-  const client = await createServerClient();
-  return transitionOrderStatus(client, orderId, newStatus, trackingNumber);
+  return transitionOrderStatus(orderId, newStatus, trackingNumber);
 }
 
 /**
- * Server action: Bulk transition order statuses as admin/staff.
+ * Server action: bulk transition order statuses as admin/staff.
  */
 export async function bulkTransitionOrderStatusAsAdmin(
   orderIds: string[],
   newStatus: string,
   trackingNumber?: string,
 ): Promise<BulkOrderTransitionResult[]> {
-  const client = await createServerClient();
-  return bulkTransitionOrderStatus(client, orderIds, newStatus, trackingNumber);
+  return bulkTransitionOrderStatus(orderIds, newStatus, trackingNumber);
 }
-

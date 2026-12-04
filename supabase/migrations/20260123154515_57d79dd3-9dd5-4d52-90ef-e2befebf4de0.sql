@@ -13,7 +13,7 @@ BEGIN
   
   -- Use default if not set
   IF v_supabase_url IS NULL THEN
-    v_supabase_url := 'https://ystppjnzvfewdbydsayu.supabase.co';
+    v_supabase_url := 'https://sburayooxkrtspryhlhg.supabase.co';
   END IF;
 
   -- Make async HTTP request to send welcome email

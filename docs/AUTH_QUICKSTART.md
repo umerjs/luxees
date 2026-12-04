@@ -12,7 +12,7 @@ In `Google Auth Platform -> Clients` for your Web OAuth client:
   - `https://luxee-store.vercel.app`
   - `http://localhost:5000`
 - Authorized redirect URI:
-  - `https://ystppjnzvfewdbydsayu.supabase.co/auth/v1/callback`
+  - `https://sburayooxkrtspryhlhg.supabase.co/auth/v1/callback`
 
 ## 2) Supabase Provider
 
@@ -38,9 +38,9 @@ In `Authentication -> URL Configuration`:
 Set:
 
 ```env
-VITE_SUPABASE_URL=https://ystppjnzvfewdbydsayu.supabase.co
+VITE_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
-VITE_SUPABASE_PROJECT_ID=ystppjnzvfewdbydsayu
+VITE_SUPABASE_PROJECT_ID=sburayooxkrtspryhlhg
 ```
 
 Recommended local sync from Vercel:

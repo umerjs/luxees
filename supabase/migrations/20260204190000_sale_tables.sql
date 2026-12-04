@@ -12,15 +12,15 @@ CREATE TABLE IF NOT EXISTS sale_settings (
 ALTER TABLE sale_settings ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for sale_settings
+DROP POLICY IF EXISTS "Public read access for sale_settings" ON sale_settings;
 CREATE POLICY "Public read access for sale_settings" ON sale_settings
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Admin full access for sale_settings" ON sale_settings;
 CREATE POLICY "Admin full access for sale_settings" ON sale_settings
-  FOR ALL USING (
-    auth.uid() IN (
-      SELECT id FROM profiles WHERE role = 'admin'
-    )
-  );
+  FOR ALL TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- Seed default sale settings
 INSERT INTO sale_settings (sale_navbar_visible, sale_active, sale_title, sale_subtitle)
@@ -47,15 +47,15 @@ CREATE TABLE IF NOT EXISTS sale_banners (
 ALTER TABLE sale_banners ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for sale_banners
+DROP POLICY IF EXISTS "Public read access for sale_banners" ON sale_banners;
 CREATE POLICY "Public read access for sale_banners" ON sale_banners
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Admin full access for sale_banners" ON sale_banners;
 CREATE POLICY "Admin full access for sale_banners" ON sale_banners
-  FOR ALL USING (
-    auth.uid() IN (
-      SELECT id FROM profiles WHERE role = 'admin'
-    )
-  );
+  FOR ALL TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::public.app_role))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role));
 
 -- Add stripe_enabled column to products if not exists
 DO $$

@@ -92,7 +92,7 @@ Set server-only secrets in Supabase (not Vercel):
 You can push local values to Supabase with:
 
 ```bash
-npx supabase secrets set --project-ref ystppjnzvfewdbydsayu --env-file .env.local
+npx supabase secrets set --project-ref sburayooxkrtspryhlhg --env-file .env.local
 ```
 
 Supabase-managed reserved vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are provided automatically.

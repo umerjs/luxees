@@ -30,7 +30,7 @@ BEGIN
 
     -- Use current project URL if setting not available
     IF v_supabase_url IS NULL OR v_supabase_url = '' THEN
-      v_supabase_url := 'https://ystppjnzvfewdbydsayu.supabase.co';
+      v_supabase_url := 'https://sburayooxkrtspryhlhg.supabase.co';
     END IF;
 
     -- Make async HTTP request to edge function

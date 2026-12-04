@@ -29,7 +29,7 @@ Add these origins (URIs with no path):
 ```
 https://luxee-store.vercel.app
 http://localhost:5000
-https://ystppjnzvfewdbydsayu.supabase.co
+https://sburayooxkrtspryhlhg.supabase.co
 ```
 
 ### Configure Authorized Redirect URIs
@@ -37,7 +37,7 @@ https://ystppjnzvfewdbydsayu.supabase.co
 Add these redirect URIs (pointing to Supabase, not your app):
 
 ```
-https://ystppjnzvfewdbydsayu.supabase.co/auth/v1/callback
+https://sburayooxkrtspryhlhg.supabase.co/auth/v1/callback
 ```
 
 > **Note:** The redirect URI must point to your Supabase project's `/auth/v1/callback` endpoint — NOT your frontend URL. Supabase handles the OAuth code exchange.
@@ -54,7 +54,7 @@ After creation, save:
 
 ### Enable Google Provider
 
-1. Go to your [Supabase Dashboard](https://supabase.com/dashboard/project/ystppjnzvfewdbydsayu)
+1. Go to your [Supabase Dashboard](https://supabase.com/dashboard/project/sburayooxkrtspryhlhg)
 2. Navigate to **Authentication > Providers**
 3. Find **Google** and toggle **Enable**
 4. Paste the **Client ID** and **Client Secret** from Google Cloud
@@ -79,9 +79,9 @@ The wildcard `https://*-.vercel.app/auth` ensures preview deployments also work.
 Ensure these variables are set (in `.env.local` or Vercel):
 
 ```env
-VITE_SUPABASE_URL=https://ystppjnzvfewdbydsayu.supabase.co
+VITE_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-VITE_SUPABASE_PROJECT_ID=ystppjnzvfewdbydsayu
+VITE_SUPABASE_PROJECT_ID=sburayooxkrtspryhlhg
 ```
 
 Sync from Vercel if already configured:
@@ -140,7 +140,7 @@ The `resolve-auth-gate` edge function (in `supabase/functions/resolve-auth-gate/
 
 **Cause:** The redirect URI in Google Cloud doesn't match what Supabase sent.
 
-**Fix:** Ensure the exact URI `https://ystppjnzvfewdbydsayu.supabase.co/auth/v1/callback` is listed in Google Cloud Console > Authorized Redirect URIs.
+**Fix:** Ensure the exact URI `https://sburayooxkrtspryhlhg.supabase.co/auth/v1/callback` is listed in Google Cloud Console > Authorized Redirect URIs.
 
 ### "provider not enabled" Error
 

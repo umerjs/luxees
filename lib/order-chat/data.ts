@@ -1,45 +1,55 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '../../src/shared/lib/supabase/types';
+"use client";
 
-export type OrderChatClient = SupabaseClient<Database>;
-export type OrderChatMessage = Database['public']['Tables']['order_chat_messages']['Row'];
+import type { OrderChatMessageRow } from "./server";
 
-export async function getOrderMessages(client: OrderChatClient, orderId: string) {
-  const { data, error } = await client
-    .from('order_chat_messages')
-    .select('*')
-    .eq('order_id', orderId)
-    .order('created_at', { ascending: true });
-  if (error) throw error;
-  return data ?? [];
+async function readError(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { error?: string };
+    return body.error || "Request failed";
+  } catch {
+    return "Request failed";
+  }
 }
 
-export async function markOrderMessagesRead(client: OrderChatClient, orderId: string, userId: string) {
-  const { error } = await client
-    .from('order_chat_messages')
-    .update({ is_read: true })
-    .eq('order_id', orderId)
-    .neq('sender_id', userId)
-    .eq('is_read', false);
-  if (error) throw error;
+export async function getOrderMessages(
+  orderId: string,
+): Promise<OrderChatMessageRow[]> {
+  const response = await fetch(`/api/orders/${orderId}/messages`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(await readError(response));
+  const body = (await response.json()) as { messages: OrderChatMessageRow[] };
+  return body.messages ?? [];
 }
 
-export async function markOrderMessageRead(client: OrderChatClient, messageId: string) {
-  const { error } = await client
-    .from('order_chat_messages')
-    .update({ is_read: true })
-    .eq('id', messageId);
-  if (error) throw error;
+export async function markOrderMessagesRead(orderId: string): Promise<void> {
+  const response = await fetch(`/api/orders/${orderId}/messages`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ markAllRead: true }),
+  });
+  if (!response.ok) throw new Error(await readError(response));
 }
 
-export async function sendOrderMessage(client: OrderChatClient, orderId: string, senderId: string, content: string) {
-  const message = content.trim();
-  if (!message || message.length > 2000) throw new Error('Message must be between 1 and 2,000 characters.');
-  const { data, error } = await client
-    .from('order_chat_messages')
-    .insert({ order_id: orderId, sender_id: senderId, content: message })
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
+export async function markOrderMessageRead(messageId: string): Promise<void> {
+  const response = await fetch("/api/messages/read", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messageId }),
+  });
+  if (!response.ok) throw new Error(await readError(response));
+}
+
+export async function sendOrderMessage(
+  orderId: string,
+  content: string,
+): Promise<OrderChatMessageRow> {
+  const response = await fetch(`/api/orders/${orderId}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) throw new Error(await readError(response));
+  const body = (await response.json()) as { message: OrderChatMessageRow };
+  return body.message;
 }

@@ -21,6 +21,16 @@ async function main() {
         slug: "accessories",
         description: "Silk scarves, leather goods, and fine accents",
       },
+      {
+        name: "Shoes",
+        slug: "shoes",
+        description: "Handcrafted leather footwear and heels",
+      },
+      {
+        name: "Kids",
+        slug: "kids",
+        description: "Curated luxury essentials for kids",
+      },
     ];
 
     for (const category of categories) {
@@ -33,6 +43,34 @@ async function main() {
         },
         create: {
           ...category,
+          active: true,
+        },
+      });
+    }
+
+    const collections = [
+      {
+        name: "Signature Edit",
+        slug: "signature-edit",
+        description: "Timeless LUXEES seasonal staples",
+      },
+      {
+        name: "Evening Couture",
+        slug: "evening-couture",
+        description: "Refined silhouettes for formal occasions",
+      },
+    ];
+
+    for (const collection of collections) {
+      await tx.collection.upsert({
+        where: { slug: collection.slug },
+        update: {
+          name: collection.name,
+          description: collection.description,
+          active: true,
+        },
+        create: {
+          ...collection,
           active: true,
         },
       });
@@ -65,6 +103,18 @@ async function main() {
           estimatedDaysMin: 3,
           estimatedDaysMax: 5,
           active: true,
+        },
+      });
+    }
+
+    const existingSale = await tx.saleSetting.findFirst();
+    if (!existingSale) {
+      await tx.saleSetting.create({
+        data: {
+          saleNavbarVisible: false,
+          saleActive: false,
+          saleTitle: "Seasonal Edit",
+          saleSubtitle: "Curated luxury offers",
         },
       });
     }

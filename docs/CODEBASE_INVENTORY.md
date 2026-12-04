@@ -347,7 +347,7 @@ The app makes direct Supabase REST API calls for:
 
 - Configured via Google Cloud OAuth 2.0 (Client ID + Secret)
 - Supabase Provider (Google) enabled
-- Redirect URI: `https://ystppjnzvfewdbydsayu.supabase.co/auth/v1/callback`
+- Redirect URI: `https://sburayooxkrtspryhlhg.supabase.co/auth/v1/callback`
 - Frontend URLs: `http://localhost:5000` and `https://luxee-store.vercel.app`
 
 **Two-Factor Authentication (2FA):**

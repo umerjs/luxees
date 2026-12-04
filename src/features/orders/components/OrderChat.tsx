@@ -35,7 +35,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     // Fetch initial messages
     const fetchMessages = async () => {
       try {
-        const data = await getOrderMessages(supabase, orderId);
+        const data = await getOrderMessages(orderId);
         setMessages(data);
       } catch (error) {
         logger.error("Error fetching messages:", error);
@@ -62,7 +62,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
 
           // If we receive a message while chat is open, mark it as read
           if (newMsg.sender_id !== currentUserId) {
-            void markOrderMessageRead(supabase, newMsg.id);
+            void markOrderMessageRead(newMsg.id);
           }
         },
       )
@@ -71,7 +71,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     // Mark existing messages as read
     const markAsRead = async () => {
       try {
-        await markOrderMessagesRead(supabase, orderId, currentUserId);
+        await markOrderMessagesRead(orderId);
       } catch (error) {
         logger.error("Error marking messages as read:", error);
       }
@@ -99,7 +99,7 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
     setNewMessage("");
 
     try {
-      await sendOrderMessage(supabase, orderId, currentUserId, messageContent);
+      await sendOrderMessage(orderId, messageContent);
     } catch (error) {
       logger.error("Error sending message:", error);
       toast.error("Failed to send message");

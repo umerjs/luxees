@@ -247,7 +247,7 @@ const handleEmailSignup = async (email: string, password: string) => {
    - Add redirect URIs:
      * http://localhost:5000/auth/callback
      * https://luxee-store.vercel.app/auth/callback
-     * https://ystppjnzvfewdbydsayu.supabase.co/auth/v1/callback
+     * https://sburayooxkrtspryhlhg.supabase.co/auth/v1/callback
 
 2. Supabase Dashboard
    - Enable Google provider

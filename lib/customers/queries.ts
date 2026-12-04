@@ -1,4 +1,4 @@
-import { isPrismaConfigured, prisma } from "../prisma";
+import { prisma } from "../prisma";
 import { createClient } from "../supabase/server";
 import {
   CustomerDataError,
@@ -86,47 +86,13 @@ export async function getAddressesByUserIdPrisma(
 }
 
 export async function getCurrentProfile(): Promise<Profile | null> {
-  const { supabase, user } = await getAuthenticatedUser();
-
-  if (isPrismaConfigured()) {
-    return getProfileByIdPrisma(user.id);
-  }
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select(
-      "id, email, full_name, phone, address_line1, address_line2, city, state, postal_code, country, created_at, updated_at, last_email_verified_at, last_known_lat, last_known_lng, skip_onboarding",
-    )
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error)
-    throw new CustomerDataError("Unable to load your profile.", "database");
-  return data;
+  const { user } = await getAuthenticatedUser();
+  return getProfileByIdPrisma(user.id);
 }
 
 export async function getCustomerAddresses(): Promise<CustomerAddress[]> {
-  const { supabase, user } = await getAuthenticatedUser();
-
-  if (isPrismaConfigured()) {
-    return getAddressesByUserIdPrisma(user.id);
-  }
-
-  const { data, error } = await supabase
-    .from("customer_addresses")
-    .select(
-      "id, user_id, full_name, phone, address_line1, address_line2, city, state, postal_code, country, address_type, is_default, created_at, updated_at",
-    )
-    .eq("user_id", user.id)
-    .order("is_default", { ascending: false })
-    .order("created_at", { ascending: false });
-
-  if (error)
-    throw new CustomerDataError(
-      "Unable to load your saved addresses.",
-      "database",
-    );
-  return data ?? [];
+  const { user } = await getAuthenticatedUser();
+  return getAddressesByUserIdPrisma(user.id);
 }
 
 export async function getCurrentCustomerProfile(): Promise<CustomerProfile> {

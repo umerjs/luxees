@@ -1,53 +1,12 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { isPrismaConfigured, prisma } from "../prisma";
+import { prisma } from "../prisma";
 import { createClient as createServerClient } from "../supabase/server";
-import type { Database } from "@/shared/lib/supabase/types";
 import {
-  CART_ITEM_SELECT,
   summarizeCart,
   type CartItem,
   type CartSummary,
 } from "./types";
 
-export type CartDatabaseClient = SupabaseClient<Database>;
-
-type CartItemResponse = Omit<CartItem, "product" | "variant"> & {
-  product: CartItem["product"] | CartItem["product"][];
-  variant: CartItem["variant"] | CartItem["variant"][];
-};
-
-function normalizeItems(rows: CartItemResponse[] | null): CartItem[] {
-  return (rows ?? []).map((row) => ({
-    ...row,
-    product: Array.isArray(row.product) ? row.product[0] ?? null : row.product,
-    variant: Array.isArray(row.variant) ? row.variant[0] ?? null : row.variant,
-  }));
-}
-
-export async function getCartItems(
-  client: CartDatabaseClient,
-  userId: string,
-): Promise<CartItem[]> {
-  const { data, error } = await client
-    .from("cart_items")
-    .select(CART_ITEM_SELECT)
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true });
-
-  if (error) throw error;
-  return normalizeItems(data as unknown as CartItemResponse[] | null);
-}
-
-export async function getCartSummary(
-  client: CartDatabaseClient,
-  userId: string,
-): Promise<CartSummary> {
-  return summarizeCart(await getCartItems(client, userId));
-}
-
-export async function getCartSummaryPrisma(
-  userId: string,
-): Promise<CartSummary> {
+export async function getCartItemsPrisma(userId: string): Promise<CartItem[]> {
   const rows = await prisma.cartItem.findMany({
     where: { userId },
     include: {
@@ -77,7 +36,7 @@ export async function getCartSummaryPrisma(
     orderBy: { createdAt: "asc" },
   });
 
-  const items: CartItem[] = rows.map((row) => ({
+  return rows.map((row) => ({
     id: row.id,
     user_id: row.userId,
     product_id: row.productId,
@@ -116,8 +75,12 @@ export async function getCartSummaryPrisma(
         }
       : null,
   }));
+}
 
-  return summarizeCart(items);
+export async function getCartSummaryPrisma(
+  userId: string,
+): Promise<CartSummary> {
+  return summarizeCart(await getCartItemsPrisma(userId));
 }
 
 export async function getCurrentUserCart(): Promise<CartSummary> {
@@ -128,10 +91,6 @@ export async function getCurrentUserCart(): Promise<CartSummary> {
   } = await client.auth.getUser();
   if (error) throw error;
   if (!user) return { items: [], itemCount: 0, subtotal: 0 };
-
-  if (!isPrismaConfigured()) {
-    return getCartSummary(client, user.id);
-  }
 
   return getCartSummaryPrisma(user.id);
 }

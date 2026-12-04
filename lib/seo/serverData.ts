@@ -1,12 +1,15 @@
 import { QueryClient } from "@tanstack/react-query";
+import {
+  getBlogPostBySlugServer,
+  listPublishedBlogPostsServer,
+} from "../blog/queries";
 import { withCache } from "../cache/redis";
-import { isPrismaConfigured, prisma } from "../prisma";
+import { prisma } from "../prisma";
 import {
   getProductBySlugOrIdServer,
   listProductsServer,
 } from "../products/queries";
 import { getReviewSummaryServer } from "../reviews/queries";
-import { createClient as createServerClient } from "../supabase/server";
 
 export function createServerQueryClient(): QueryClient {
   return new QueryClient({
@@ -50,23 +53,12 @@ export async function getCategoriesSSR(): Promise<
     const cached = await withCache(
       "ssr:categories",
       async () => {
-        if (isPrismaConfigured()) {
-          return prisma.category.findMany({
-            where: { active: true },
-            select: { name: true, slug: true, description: true },
-            orderBy: { name: "asc" },
-            take: 200,
-          });
-        }
-        const supabase = await createServerClient();
-        const { data, error } = await supabase
-          .from("categories")
-          .select("name, slug, description")
-          .eq("active", true)
-          .order("name")
-          .limit(200);
-        if (error) return [];
-        return data ?? [];
+        return prisma.category.findMany({
+          where: { active: true },
+          select: { name: true, slug: true, description: true },
+          orderBy: { name: "asc" },
+          take: 200,
+        });
       },
       {
         namespace: "ssr",
@@ -136,18 +128,7 @@ export async function getBlogPostsSSR() {
   try {
     const cached = await withCache(
       "ssr:blog-posts",
-      async () => {
-        const supabase = await createServerClient();
-        const { data, error } = await supabase
-          .from("blog_posts")
-          .select("*")
-          .eq("published", true)
-          .order("published_at", { ascending: false, nullsFirst: false })
-          .order("created_at", { ascending: false })
-          .limit(50);
-        if (error) return [];
-        return data ?? [];
-      },
+      () => listPublishedBlogPostsServer(50),
       {
         namespace: "ssr",
         shardKey: "blog",
@@ -170,17 +151,11 @@ export async function getBlogPostBySlugSSR(slug: string) {
     const cached = await withCache(
       `ssr:blog:${trimmed.toLowerCase()}`,
       async () => {
-        const supabase = await createServerClient();
-        const { data, error } = await supabase
-          .from("blog_posts")
-          .select("*")
-          .eq("slug", trimmed)
-          .eq("published", true)
-          .maybeSingle();
-        if (error || !data) {
+        const post = await getBlogPostBySlugServer(trimmed);
+        if (!post) {
           throw new Error("__NOT_FOUND__");
         }
-        return data;
+        return post;
       },
       {
         namespace: "ssr:blog",
@@ -218,66 +193,32 @@ export async function getSitemapEntriesData(): Promise<{
   };
 
   try {
-    if (isPrismaConfigured()) {
-      const [products, categories] = await Promise.all([
-        prisma.product.findMany({
-          select: { id: true, slug: true, updatedAt: true },
-          orderBy: { updatedAt: "desc" },
-          take: 1000,
-        }),
-        prisma.category.findMany({
-          where: { active: true },
-          select: { slug: true, updatedAt: true },
-          take: 200,
-        }),
-      ]);
-      result.products = products;
-      result.categories = categories;
-    } else if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
-      const supabase = await createServerClient();
-      const [prodRes, catRes] = await Promise.all([
-        supabase
-          .from("products")
-          .select("id, slug, updated_at")
-          .order("updated_at", { ascending: false })
-          .limit(1000),
-        supabase
-          .from("categories")
-          .select("slug, updated_at")
-          .eq("active", true)
-          .limit(200),
-      ]);
-      result.products = (prodRes.data ?? []).map((p) => ({
-        id: p.id,
-        slug: p.slug,
-        updatedAt: p.updated_at ? new Date(p.updated_at) : new Date(),
-      }));
-      result.categories = (catRes.data ?? []).map((c) => ({
-        slug: c.slug,
-        updatedAt: c.updated_at ? new Date(c.updated_at) : new Date(),
-      }));
-    }
+    const [products, categories, posts] = await Promise.all([
+      prisma.product.findMany({
+        select: { id: true, slug: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: 1000,
+      }),
+      prisma.category.findMany({
+        where: { active: true },
+        select: { slug: true, updatedAt: true },
+        take: 200,
+      }),
+      prisma.blogPost.findMany({
+        where: { published: true },
+        select: { slug: true, updatedAt: true, publishedAt: true },
+        take: 500,
+      }),
+    ]);
+    result.products = products;
+    result.categories = categories;
+    result.posts = posts.map((post) => ({
+      slug: post.slug,
+      updatedAt: post.updatedAt || post.publishedAt || new Date(),
+    }));
+    return result;
   } catch {
     // Graceful fallback during offline static builds
-  }
-
-  try {
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
-      const supabase = await createServerClient();
-      const { data } = await supabase
-        .from("blog_posts")
-        .select("slug, updated_at, published_at")
-        .eq("published", true)
-        .limit(500);
-      result.posts = (data ?? [])
-        .filter((post) => Boolean(post.slug))
-        .map((post) => ({
-          slug: post.slug,
-          updatedAt: new Date(post.updated_at || post.published_at || Date.now()),
-        }));
-    }
-  } catch {
-    // Graceful fallback
   }
 
   return result;

@@ -4,6 +4,7 @@ CREATE OR REPLACE FUNCTION public.get_shard_id(p_key uuid, p_shard_count integer
 RETURNS integer
 LANGUAGE sql
 IMMUTABLE
+SET search_path = public
 AS $$
   SELECT CASE
     WHEN p_shard_count <= 1 THEN 0
@@ -56,3 +57,12 @@ CREATE TABLE IF NOT EXISTS public.sharded_analytics_events_p2
   PARTITION OF public.sharded_analytics_events FOR VALUES WITH (MODULUS 4, REMAINDER 2);
 CREATE TABLE IF NOT EXISTS public.sharded_analytics_events_p3
   PARTITION OF public.sharded_analytics_events FOR VALUES WITH (MODULUS 4, REMAINDER 3);
+
+ALTER TABLE public.sharded_analytics_events ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Admins can view sharded analytics events" ON public.sharded_analytics_events;
+CREATE POLICY "Admins can view sharded analytics events"
+  ON public.sharded_analytics_events
+  FOR SELECT
+  TO authenticated
+  USING (public.has_role((select auth.uid()), 'admin'::public.app_role));
