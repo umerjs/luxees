@@ -31,7 +31,8 @@ export async function generateMetadata({
   return buildPageMetadata({
     title: post.title,
     description:
-      post.excerpt?.trim() || `${post.title} — editorial story on ${SITE_NAME}.`,
+      post.excerpt?.trim() ||
+      `${post.title} — editorial story on ${SITE_NAME}.`,
     path: `/blog/${encodeURIComponent(post.slug)}`,
     image: post.image_url,
     type: "article",

@@ -14,7 +14,7 @@ interface VirtualizedItem<T> {
 
 export function useVirtualization<T>(
   items: T[],
-  options: VirtualizationOptions
+  options: VirtualizationOptions,
 ) {
   const { itemHeight, overscan = 3, containerHeight = 800 } = options;
   const [scrollTop, setScrollTop] = useState(0);
@@ -23,7 +23,10 @@ export function useVirtualization<T>(
   // Calculate visible range
   const { startIndex, endIndex, visibleItems, totalHeight } = useMemo(() => {
     const totalHeight = items.length * itemHeight;
-    const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+    const startIndex = Math.max(
+      0,
+      Math.floor(scrollTop / itemHeight) - overscan,
+    );
     const visibleCount = Math.ceil(containerHeight / itemHeight) + overscan * 2;
     const endIndex = Math.min(items.length - 1, startIndex + visibleCount);
 
@@ -89,7 +92,7 @@ interface GridVirtualizationOptions {
 
 export function useGridVirtualization<T>(
   items: T[],
-  options: GridVirtualizationOptions
+  options: GridVirtualizationOptions,
 ) {
   const { itemHeight, columns, overscan = 2, gap = 24 } = options;
   const [scrollTop, setScrollTop] = useState(0);
@@ -103,7 +106,7 @@ export function useGridVirtualization<T>(
         setContainerHeight(window.innerHeight);
       }
     };
-    
+
     updateHeight();
     window.addEventListener("resize", updateHeight, { passive: true });
     return () => window.removeEventListener("resize", updateHeight);
@@ -114,13 +117,14 @@ export function useGridVirtualization<T>(
     const rowCount = Math.ceil(items.length / columns);
     const rowHeight = itemHeight + gap;
     const totalHeight = rowCount * rowHeight;
-    
+
     const startRow = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
-    const visibleRowCount = Math.ceil(containerHeight / rowHeight) + overscan * 2;
+    const visibleRowCount =
+      Math.ceil(containerHeight / rowHeight) + overscan * 2;
     const endRow = Math.min(rowCount - 1, startRow + visibleRowCount);
 
     const visibleItems: VirtualizedItem<T>[] = [];
-    
+
     for (let row = startRow; row <= endRow; row++) {
       for (let col = 0; col < columns; col++) {
         const index = row * columns + col;

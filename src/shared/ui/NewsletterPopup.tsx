@@ -2,7 +2,15 @@ import { useState, useEffect } from "react";
 import { Input } from "@/shared/ui/input";
 import { toast } from "sonner";
 import {
-  Mail, ArrowRight, CheckCircle2, X, Crown, Sparkles, Gift, Star, Lock,
+  Mail,
+  ArrowRight,
+  CheckCircle2,
+  X,
+  Crown,
+  Sparkles,
+  Gift,
+  Star,
+  Lock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/shared/lib/supabase/client";
@@ -38,9 +46,12 @@ export const NewsletterPopup = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.functions.invoke("newsletter-subscribe", {
-        body: { email },
-      });
+      const { error } = await supabase.functions.invoke(
+        "newsletter-subscribe",
+        {
+          body: { email },
+        },
+      );
       if (error) throw error;
       setIsSuccess(true);
       localStorage.setItem("newsletter-popup-seen", "true");
@@ -86,16 +97,29 @@ export const NewsletterPopup = () => {
                 }}
               >
                 {/* Blobs */}
-                <div className="absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-20"
-                  style={{ background: "radial-gradient(circle, white 0%, transparent 70%)" }} />
-                <div className="absolute -bottom-16 -right-10 w-60 h-60 rounded-full opacity-15"
-                  style={{ background: "radial-gradient(circle, white 0%, transparent 70%)" }} />
-                {/* Dot grid */}
-                <div className="absolute inset-0 opacity-[0.07]"
+                <div
+                  className="absolute -top-12 -left-12 w-52 h-52 rounded-full opacity-20"
                   style={{
-                    backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
+                    background:
+                      "radial-gradient(circle, white 0%, transparent 70%)",
+                  }}
+                />
+                <div
+                  className="absolute -bottom-16 -right-10 w-60 h-60 rounded-full opacity-15"
+                  style={{
+                    background:
+                      "radial-gradient(circle, white 0%, transparent 70%)",
+                  }}
+                />
+                {/* Dot grid */}
+                <div
+                  className="absolute inset-0 opacity-[0.07]"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle, white 1px, transparent 1px)",
                     backgroundSize: "20px 20px",
-                  }} />
+                  }}
+                />
 
                 {/* VIP label */}
                 <div className="relative z-10 flex items-center gap-2">
@@ -115,11 +139,19 @@ export const NewsletterPopup = () => {
                     </p>
                     <div
                       className="text-white font-black"
-                      style={{ fontSize: "clamp(3.5rem, 7vw, 5rem)", lineHeight: 1 }}
+                      style={{
+                        fontSize: "clamp(3.5rem, 7vw, 5rem)",
+                        lineHeight: 1,
+                      }}
                     >
-                      15<span className="text-4xl align-top mt-2 inline-block">%</span>
+                      15
+                      <span className="text-4xl align-top mt-2 inline-block">
+                        %
+                      </span>
                     </div>
-                    <p className="text-white/90 text-base font-bold -mt-1">OFF YOUR FIRST ORDER</p>
+                    <p className="text-white/90 text-base font-bold -mt-1">
+                      OFF YOUR FIRST ORDER
+                    </p>
                   </div>
 
                   <div className="space-y-2.5 text-left w-full mt-2">
@@ -137,9 +169,14 @@ export const NewsletterPopup = () => {
                 {/* Stars */}
                 <div className="relative z-10 flex items-center justify-center gap-1">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 text-white fill-white" />
+                    <Star
+                      key={i}
+                      className="w-3.5 h-3.5 text-white fill-white"
+                    />
                   ))}
-                  <span className="text-white/70 text-xs ml-1.5">12,400+ happy members</span>
+                  <span className="text-white/70 text-xs ml-1.5">
+                    12,400+ happy members
+                  </span>
                 </div>
               </div>
 
@@ -205,8 +242,8 @@ export const NewsletterPopup = () => {
                           </span>
                         </h2>
                         <p className="text-neutral-500 dark:text-neutral-400 text-sm leading-relaxed">
-                          Get your exclusive welcome discount plus early access to sales, new drops,
-                          and members-only events.
+                          Get your exclusive welcome discount plus early access
+                          to sales, new drops, and members-only events.
                         </p>
                       </div>
 
@@ -252,7 +289,9 @@ export const NewsletterPopup = () => {
                         </button>
                         <div className="flex items-center gap-1.5 text-neutral-400">
                           <Lock className="w-3 h-3" />
-                          <span className="text-xs">No spam, unsubscribe anytime</span>
+                          <span className="text-xs">
+                            No spam, unsubscribe anytime
+                          </span>
                         </div>
                       </div>
                     </motion.div>
@@ -261,7 +300,11 @@ export const NewsletterPopup = () => {
                       key="success"
                       initial={{ opacity: 0, scale: 0.92 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      transition={{ type: "spring", damping: 22, stiffness: 280 }}
+                      transition={{
+                        type: "spring",
+                        damping: 22,
+                        stiffness: 280,
+                      }}
                       className="flex flex-col items-center text-center py-4"
                     >
                       <div className="relative mb-5">
@@ -277,7 +320,11 @@ export const NewsletterPopup = () => {
                         <motion.div
                           initial={{ scale: 0.8, opacity: 0.6 }}
                           animate={{ scale: 1.5, opacity: 0 }}
-                          transition={{ duration: 1, repeat: 2, repeatDelay: 0.3 }}
+                          transition={{
+                            duration: 1,
+                            repeat: 2,
+                            repeatDelay: 0.3,
+                          }}
                           className="absolute inset-0 rounded-full border-2 border-orange-400"
                         />
                       </div>
@@ -292,12 +339,16 @@ export const NewsletterPopup = () => {
                       </h3>
                       <p className="text-neutral-500 dark:text-neutral-400 text-sm leading-relaxed max-w-xs">
                         Your{" "}
-                        <span className="font-bold text-orange-500">15% discount code</span> is on
-                        its way to your inbox.
+                        <span className="font-bold text-orange-500">
+                          15% discount code
+                        </span>{" "}
+                        is on its way to your inbox.
                       </p>
 
                       <div className="mt-6 w-full p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800">
-                        <p className="text-xs text-neutral-400 mb-1">Your welcome code</p>
+                        <p className="text-xs text-neutral-400 mb-1">
+                          Your welcome code
+                        </p>
                         <p className="font-mono font-black text-2xl text-neutral-900 dark:text-white tracking-widest">
                           LUXE15
                         </p>

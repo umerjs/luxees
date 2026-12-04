@@ -15,7 +15,7 @@ export const Pagination = ({
   totalPages,
   onPageChange,
   pageSize,
-  onPageSizeChange
+  onPageSizeChange,
 }: PaginationProps) => {
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
@@ -30,7 +30,7 @@ export const Pagination = ({
       pages.push(1);
 
       if (currentPage > 3) {
-        pages.push('...');
+        pages.push("...");
       }
 
       // Show pages around current page
@@ -42,7 +42,7 @@ export const Pagination = ({
       }
 
       if (currentPage < totalPages - 2) {
-        pages.push('...');
+        pages.push("...");
       }
 
       // Always show last page
@@ -86,15 +86,15 @@ export const Pagination = ({
 
         {getPageNumbers().map((page, index) => (
           <div key={index}>
-            {page === '...' ? (
+            {page === "..." ? (
               <span className="px-3 text-muted-foreground">...</span>
             ) : (
               <Button
-                variant={currentPage === page ? 'default' : 'outline'}
+                variant={currentPage === page ? "default" : "outline"}
                 size="icon"
                 onClick={() => onPageChange(page as number)}
                 aria-label={`Go to page ${page}`}
-                aria-current={currentPage === page ? 'page' : undefined}
+                aria-current={currentPage === page ? "page" : undefined}
               >
                 {page}
               </Button>

@@ -62,9 +62,7 @@ import {
   useAdminOrderActions,
   sendTransitionEmails,
 } from "@/features/admin/hooks/useAdminOrderActions";
-import {
-  canTransitionOrder,
-} from "@/features/admin/lib/orderStatus";
+import { canTransitionOrder } from "@/features/admin/lib/orderStatus";
 import { getDateRange } from "@/features/admin/lib/orderFilters";
 import {
   buildOrdersCsv,
@@ -109,8 +107,12 @@ const AdminOrders = () => {
     refetch,
   } = useAdminOrders(filters, ordersPage);
 
-  const { transitioningIds, isBulkTransitioning, transitionOrder, bulkTransition } =
-    useAdminOrderActions();
+  const {
+    transitioningIds,
+    isBulkTransitioning,
+    transitionOrder,
+    bulkTransition,
+  } = useAdminOrderActions();
 
   const filteredOrders = ordersData?.orders || [];
   const totalOrderCount = ordersData?.totalCount || 0;
@@ -165,9 +167,7 @@ const AdminOrders = () => {
 
   const handleSelectOrder = (orderId: string, checked: boolean) => {
     setSelectedOrders((prev) =>
-      checked
-        ? [...prev, orderId]
-        : prev.filter((id) => id !== orderId),
+      checked ? [...prev, orderId] : prev.filter((id) => id !== orderId),
     );
   };
 
@@ -176,11 +176,7 @@ const AdminOrders = () => {
     if (!order) return;
 
     try {
-      const result = await transitionOrder(
-        orderId,
-        newStatus,
-        order.status,
-      );
+      const result = await transitionOrder(orderId, newStatus, order.status);
 
       if (!result.success) {
         toast.error(
@@ -301,10 +297,7 @@ const AdminOrders = () => {
         toast.info("No orders match the current filters to export.");
         return;
       }
-      downloadOrdersCsv(
-        buildOrdersCsv(allOrders),
-        formatExportFilename(),
-      );
+      downloadOrdersCsv(buildOrdersCsv(allOrders), formatExportFilename());
       toast.success(`Exported ${allOrders.length} orders`);
     } catch (err) {
       logger.error("CSV export failed", err, {
@@ -585,7 +578,12 @@ const AdminOrders = () => {
               </Button>
             </div>
           ) : (
-            <div className={cn("overflow-x-auto transition-opacity", isFetching && "opacity-60")}>
+            <div
+              className={cn(
+                "overflow-x-auto transition-opacity",
+                isFetching && "opacity-60",
+              )}
+            >
               <table className="w-full">
                 <thead>
                   <tr className="bg-muted/50 dark:bg-card/50 border-b border-border dark:border-border">

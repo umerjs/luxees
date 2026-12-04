@@ -1,13 +1,13 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback } from "react";
 
 interface PaginationOptions {
   initialPage?: number;
   initialPageSize?: number;
 }
 
-export const usePagination = ({ 
-  initialPage = 1, 
-  initialPageSize = 12 
+export const usePagination = ({
+  initialPage = 1,
+  initialPageSize = 12,
 }: PaginationOptions = {}) => {
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(initialPageSize);
@@ -17,11 +17,11 @@ export const usePagination = ({
   }, []);
 
   const nextPage = useCallback(() => {
-    setCurrentPage(prev => prev + 1);
+    setCurrentPage((prev) => prev + 1);
   }, []);
 
   const prevPage = useCallback(() => {
-    setCurrentPage(prev => Math.max(1, prev - 1));
+    setCurrentPage((prev) => Math.max(1, prev - 1));
   }, []);
 
   const changePageSize = useCallback((newSize: number) => {
@@ -45,6 +45,6 @@ export const usePagination = ({
     prevPage,
     changePageSize,
     getOffset,
-    getLimit
+    getLimit,
   };
 };

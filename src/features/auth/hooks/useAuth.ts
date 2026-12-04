@@ -5,7 +5,10 @@ import type { User, Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/shared/lib/supabase/client";
 import { logger } from "@/shared/lib/logger";
-import { invalidateAllQueries, clearQueryCache } from "@/shared/lib/queryClient";
+import {
+  invalidateAllQueries,
+  clearQueryCache,
+} from "@/shared/lib/queryClient";
 
 interface UseAuthReturn {
   user: User | null;

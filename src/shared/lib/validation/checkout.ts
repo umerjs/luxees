@@ -4,18 +4,21 @@ import { getAllAreaNames } from "@/shared/lib/areas";
 
 const validAreaNames = getAllAreaNames().map((area) => area.toLowerCase());
 
-const areaValidator = z.string().min(2, "Area name is required").refine(
-  (value) => {
-    const normalized = value.toLowerCase().trim();
-    if (validAreaNames.includes(normalized)) return true;
-    return validAreaNames.some(
-      (area) => area.includes(normalized) || normalized.includes(area),
-    );
-  },
-  {
-    message: "Please select a valid Karachi area from the suggestions",
-  },
-);
+const areaValidator = z
+  .string()
+  .min(2, "Area name is required")
+  .refine(
+    (value) => {
+      const normalized = value.toLowerCase().trim();
+      if (validAreaNames.includes(normalized)) return true;
+      return validAreaNames.some(
+        (area) => area.includes(normalized) || normalized.includes(area),
+      );
+    },
+    {
+      message: "Please select a valid Karachi area from the suggestions",
+    },
+  );
 
 export const checkoutSchema = z.object({
   email: z

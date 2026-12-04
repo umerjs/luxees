@@ -109,7 +109,7 @@ const ContentCreatorDashboard = () => {
 
       setBlogs(blogsRes.data || []);
       setFaqs((faqsRes.data as FAQ[]) || []);
-      setJobs(((jobsRes.data as unknown) as JobPosting[]) || []);
+      setJobs((jobsRes.data as unknown as JobPosting[]) || []);
     } catch (error) {
       toast.error("Failed to load content: " + getErrorMessage(error));
     } finally {
@@ -175,7 +175,11 @@ const ContentCreatorDashboard = () => {
       if (editingFaq?.id) {
         const { error } = await supabase
           .from("faq_items")
-          .update({ question: faqQuestion, answer: faqAnswer, category_id: faqCategory || null })
+          .update({
+            question: faqQuestion,
+            answer: faqAnswer,
+            category_id: faqCategory || null,
+          })
           .eq("id", editingFaq.id);
         if (error) throw error;
         toast.success("FAQ updated");
@@ -183,7 +187,12 @@ const ContentCreatorDashboard = () => {
         const sortOrder = await getNextSortOrder();
         const { error } = await supabase
           .from("faq_items")
-          .insert({ question: faqQuestion, answer: faqAnswer, category_id: faqCategory || null, sort_order: sortOrder });
+          .insert({
+            question: faqQuestion,
+            answer: faqAnswer,
+            category_id: faqCategory || null,
+            sort_order: sortOrder,
+          });
         if (error) throw error;
         toast.success("FAQ created");
       }
@@ -204,19 +213,19 @@ const ContentCreatorDashboard = () => {
     (b) =>
       !search ||
       b.title.toLowerCase().includes(search.toLowerCase()) ||
-      b.excerpt?.toLowerCase().includes(search.toLowerCase())
+      b.excerpt?.toLowerCase().includes(search.toLowerCase()),
   );
   const filteredFaqs = faqs.filter(
     (f) =>
       !search ||
       f.question.toLowerCase().includes(search.toLowerCase()) ||
-      (f.category_id || "").toLowerCase().includes(search.toLowerCase())
+      (f.category_id || "").toLowerCase().includes(search.toLowerCase()),
   );
   const filteredJobs = jobs.filter(
     (j) =>
       !search ||
       j.title.toLowerCase().includes(search.toLowerCase()) ||
-      (j.department || "").toLowerCase().includes(search.toLowerCase())
+      (j.department || "").toLowerCase().includes(search.toLowerCase()),
   );
 
   if (loading) {
@@ -224,7 +233,9 @@ const ContentCreatorDashboard = () => {
       <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
         <Skeleton className="h-9 w-64" />
         <div className="grid grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-24 rounded-xl" />
+          ))}
         </div>
         <Skeleton className="h-96 rounded-xl" />
       </div>
@@ -244,7 +255,12 @@ const ContentCreatorDashboard = () => {
             Manage blog posts, FAQs, and job listings
           </p>
         </div>
-        <Button variant="outline" size="icon" onClick={fetchAll} className="rounded-xl">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={fetchAll}
+          className="rounded-xl"
+        >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
@@ -252,18 +268,46 @@ const ContentCreatorDashboard = () => {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Published Posts", value: publishedCount, icon: Globe, color: "text-emerald-700", bg: "bg-emerald-50" },
-          { label: "Drafts", value: draftCount, icon: Clock, color: "text-amber-700", bg: "bg-amber-50" },
-          { label: "FAQs", value: faqs.length, icon: HelpCircle, color: "text-foreground", bg: "bg-muted" },
-          { label: "Active Jobs", value: activeJobsCount, icon: Briefcase, color: "text-amber-700", bg: "bg-amber-50" },
+          {
+            label: "Published Posts",
+            value: publishedCount,
+            icon: Globe,
+            color: "text-emerald-700",
+            bg: "bg-emerald-50",
+          },
+          {
+            label: "Drafts",
+            value: draftCount,
+            icon: Clock,
+            color: "text-amber-700",
+            bg: "bg-amber-50",
+          },
+          {
+            label: "FAQs",
+            value: faqs.length,
+            icon: HelpCircle,
+            color: "text-foreground",
+            bg: "bg-muted",
+          },
+          {
+            label: "Active Jobs",
+            value: activeJobsCount,
+            icon: Briefcase,
+            color: "text-amber-700",
+            bg: "bg-amber-50",
+          },
         ].map((stat) => (
           <Card key={stat.label}>
             <CardContent className="p-4">
-              <div className={`w-9 h-9 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
+              <div
+                className={`w-9 h-9 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}
+              >
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </div>
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{stat.label}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {stat.label}
+              </p>
             </CardContent>
           </Card>
         ))}
@@ -326,7 +370,9 @@ const ContentCreatorDashboard = () => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-sm truncate">{post.title}</p>
+                          <p className="font-semibold text-sm truncate">
+                            {post.title}
+                          </p>
                           {post.excerpt && (
                             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
                               {post.excerpt}
@@ -357,9 +403,13 @@ const ContentCreatorDashboard = () => {
                           onClick={() => toggleBlogPublish(post)}
                         >
                           {post.published ? (
-                            <><EyeOff className="h-3.5 w-3.5 mr-1" /> Unpublish</>
+                            <>
+                              <EyeOff className="h-3.5 w-3.5 mr-1" /> Unpublish
+                            </>
                           ) : (
-                            <><Eye className="h-3.5 w-3.5 mr-1" /> Publish</>
+                            <>
+                              <Eye className="h-3.5 w-3.5 mr-1" /> Publish
+                            </>
                           )}
                         </Button>
                       </div>
@@ -393,7 +443,10 @@ const ContentCreatorDashboard = () => {
                           {faq.answer}
                         </p>
                         {faq.category_id && (
-                          <Badge variant="outline" className="mt-1.5 text-xs capitalize">
+                          <Badge
+                            variant="outline"
+                            className="mt-1.5 text-xs capitalize"
+                          >
                             {faq.category_id}
                           </Badge>
                         )}
@@ -446,7 +499,9 @@ const ContentCreatorDashboard = () => {
                     {filteredJobs.length > 0 ? (
                       filteredJobs.map((job) => (
                         <TableRow key={job.id}>
-                          <TableCell className="font-medium">{job.title}</TableCell>
+                          <TableCell className="font-medium">
+                            {job.title}
+                          </TableCell>
                           <TableCell className="text-muted-foreground capitalize">
                             {job.department || "—"}
                           </TableCell>
@@ -466,7 +521,10 @@ const ContentCreatorDashboard = () => {
                               }
                             >
                               {job.active ? (
-                                <><CheckCircle className="h-3 w-3 mr-1" /> Active</>
+                                <>
+                                  <CheckCircle className="h-3 w-3 mr-1" />{" "}
+                                  Active
+                                </>
                               ) : (
                                 "Closed"
                               )}
@@ -480,9 +538,13 @@ const ContentCreatorDashboard = () => {
                               onClick={() => toggleJobActive(job)}
                             >
                               {job.active ? (
-                                <><EyeOff className="h-3.5 w-3.5 mr-1" /> Close</>
+                                <>
+                                  <EyeOff className="h-3.5 w-3.5 mr-1" /> Close
+                                </>
                               ) : (
-                                <><Eye className="h-3.5 w-3.5 mr-1" /> Reopen</>
+                                <>
+                                  <Eye className="h-3.5 w-3.5 mr-1" /> Reopen
+                                </>
                               )}
                             </Button>
                           </TableCell>
@@ -490,7 +552,10 @@ const ContentCreatorDashboard = () => {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                        <TableCell
+                          colSpan={6}
+                          className="text-center py-12 text-muted-foreground"
+                        >
                           <Briefcase className="h-10 w-10 mx-auto mb-2 opacity-20" />
                           No job postings found
                         </TableCell>
@@ -508,9 +573,7 @@ const ContentCreatorDashboard = () => {
       <Dialog open={!!editingFaq} onOpenChange={() => setEditingFaq(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <            DialogTitle>
-              {editingFaq?.id ? "Edit FAQ" : "New FAQ"}
-            </DialogTitle>
+            <DialogTitle>{editingFaq?.id ? "Edit FAQ" : "New FAQ"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">

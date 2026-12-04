@@ -72,8 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const emailVerifyHandled = useRef(false);
-  const hasInitialized = useRef(false);
-  const resolvingToken = useRef<string | null>(null);
+  const authResolutionId = useRef(0);
   const lastVisibilityRefresh = useRef(0);
   const mountedRef = useRef(true);
   const initialSessionResolved = useRef(false);
@@ -163,6 +162,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const handleAuthState = useCallback(async function handleAuthState(
     currentSession: Session | null,
   ) {
+    const resolutionId = ++authResolutionId.current;
+
     if (!currentSession?.user) {
       setState({
         user: null,
@@ -180,9 +181,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const token = currentSession.access_token;
-    resolvingToken.current = token;
-
     setState((prev) => ({
       ...prev,
       user: currentSession.user,
@@ -194,35 +192,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let role: UserRole;
     let rawRole: string | null;
     let gateStatus: AuthGateStatus;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
-
       setState((prev) => ({
         ...prev,
         loadingMessage: "Verifying role and gate...",
       }));
 
-      const results = await Promise.all([
-        fetchRole(currentSession.user.id),
-        resolveGate(currentSession),
+      const results = await Promise.race([
+        Promise.all([
+          fetchRole(currentSession.user.id),
+          resolveGate(currentSession),
+        ]),
+        new Promise<never>((_, reject) => {
+          timeoutId = setTimeout(
+            () => reject(new Error("Timed out resolving authentication state")),
+            10000,
+          );
+        }),
       ]);
 
-      clearTimeout(timeoutId);
-
-      if (!mountedRef.current || controller.signal.aborted) return;
+      if (
+        !mountedRef.current ||
+        resolutionId !== authResolutionId.current
+      ) {
+        return;
+      }
       role = results[0].role;
       rawRole = results[0].rawRole;
       gateStatus = results[1];
-    } catch {
-      if (!mountedRef.current) return;
+    } catch (error) {
+      if (
+        !mountedRef.current ||
+        resolutionId !== authResolutionId.current
+      ) {
+        return;
+      }
+      logger.error("Authentication state resolution failed", error);
       role = "customer";
       rawRole = null;
       gateStatus = "error";
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
 
-    if (!mountedRef.current) return;
+    if (
+      !mountedRef.current ||
+      resolutionId !== authResolutionId.current
+    ) {
+      return;
+    }
 
     if (gateStatus === "email_verify" && !emailVerifyHandled.current) {
       emailVerifyHandled.current = true;
@@ -242,7 +262,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         logger.error("signOut during email_verify failed", err);
       } finally {
-        if (mountedRef.current) {
+        if (
+          mountedRef.current &&
+          resolutionId === authResolutionId.current
+        ) {
           setState((prev) => ({
             ...prev,
             isLoading: false,
@@ -293,6 +316,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [handleAuthState]);
 
   const signOut = useCallback(async () => {
+    const resolutionId = ++authResolutionId.current;
     clearQueryCache();
     emailVerifyHandled.current = false;
     try {
@@ -300,24 +324,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       logger.error("Error signing out");
     }
-    setState({
-      user: null,
-      session: null,
-      role: null,
-      rawRole: null,
-      gateStatus: "none",
-      isLoading: false,
-      loadingMessage: "",
-      isAdmin: false,
-      isEmployee: false,
-      isAuthenticated: false,
-    });
+    if (resolutionId === authResolutionId.current) {
+      setState({
+        user: null,
+        session: null,
+        role: null,
+        rawRole: null,
+        gateStatus: "none",
+        isLoading: false,
+        loadingMessage: "",
+        isAdmin: false,
+        isEmployee: false,
+        isAuthenticated: false,
+      });
+    }
   }, []);
 
   useEffect(() => {
     mountedRef.current = true;
-    if (hasInitialized.current) return;
-    hasInitialized.current = true;
 
     const pendingGetSession = supabase.auth
       .getSession()
@@ -340,6 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (event === "SIGNED_OUT") {
+        authResolutionId.current += 1;
         clearQueryCache();
         emailVerifyHandled.current = false;
         setState({
@@ -364,6 +389,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mountedRef.current = false;
+      authResolutionId.current += 1;
       subscription.unsubscribe();
     };
   }, [handleAuthState]);

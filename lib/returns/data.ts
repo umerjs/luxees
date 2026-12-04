@@ -2,7 +2,11 @@
 
 import type { ReturnOrder } from "./server";
 
-export type { ReturnOrder, ReturnOrderItem, ReturnRequestInput } from "./server";
+export type {
+  ReturnOrder,
+  ReturnOrderItem,
+  ReturnRequestInput,
+} from "./server";
 
 export interface ReturnRequestResult {
   id: string;

@@ -2,11 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import { KeyRound, Loader2, ArrowRight, RefreshCw, LogOut } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/shared/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useAuth } from "@/app/providers/AuthContext";
 import { invokeEdgeFunction } from "@/shared/lib/invokeEdgeFunction";
@@ -77,7 +73,8 @@ export const Login2FAView = ({
       setVerifyError(
         otp.length === 0
           ? "Please enter the 6-digit verification code."
-          : first?.message ?? "Verification code must contain exactly 6 digits.",
+          : (first?.message ??
+              "Verification code must contain exactly 6 digits."),
       );
       return;
     }
@@ -134,9 +131,11 @@ export const Login2FAView = ({
           errorCode === "err_env" ||
           errorCode === "err_unhandled"
         ) {
-          message = "A system error occurred. Please try again or contact support.";
+          message =
+            "A system error occurred. Please try again or contact support.";
         } else if (lower.includes("network") || lower.includes("connection")) {
-          message = "Unable to verify code. Check your connection and try again.";
+          message =
+            "Unable to verify code. Check your connection and try again.";
         } else {
           message = "Verification failed. Please try again.";
         }
@@ -162,7 +161,9 @@ export const Login2FAView = ({
       toast.success("Identity verified successfully!");
       onVerified();
     } catch {
-      setVerifyError("Unable to verify code. Check your connection and try again.");
+      setVerifyError(
+        "Unable to verify code. Check your connection and try again.",
+      );
       setOtp("");
     } finally {
       verifyingRef.current = false;
@@ -220,7 +221,11 @@ export const Login2FAView = ({
             </InputOTPGroup>
           </InputOTP>
           {verifyError && (
-            <p role="alert" aria-live="polite" className="text-sm font-medium text-destructive">
+            <p
+              role="alert"
+              aria-live="polite"
+              className="text-sm font-medium text-destructive"
+            >
               {verifyError}
             </p>
           )}

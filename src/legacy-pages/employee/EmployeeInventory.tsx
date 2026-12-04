@@ -43,7 +43,12 @@ const EmployeeInventory = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [newStock, setNewStock] = useState(0);
 
-  const { data: products = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: products = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["employee", "inventory"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -86,7 +91,9 @@ const EmployeeInventory = () => {
     setNewStock(product.stock);
   };
 
-  const lowStockCount = products.filter((p) => p.stock > 0 && p.stock < 10).length;
+  const lowStockCount = products.filter(
+    (p) => p.stock > 0 && p.stock < 10,
+  ).length;
   const outOfStockCount = products.filter((p) => p.stock === 0).length;
 
   const filteredProducts = products.filter((p) => {
@@ -102,8 +109,12 @@ const EmployeeInventory = () => {
   if (isError) {
     return (
       <div className="flex flex-col items-center justify-center p-16 text-center">
-        <p className="text-destructive font-medium mb-4">Failed to load inventory</p>
-        <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+        <p className="text-destructive font-medium mb-4">
+          Failed to load inventory
+        </p>
+        <Button variant="outline" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -119,8 +130,12 @@ const EmployeeInventory = () => {
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Inventory</h1>
-        <p className="text-muted-foreground mt-1">View stock levels and update quantities</p>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+          Inventory
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          View stock levels and update quantities
+        </p>
       </div>
 
       {/* Summary cards */}
@@ -151,7 +166,9 @@ const EmployeeInventory = () => {
         >
           <CardContent className="p-4 text-center">
             <Package className="h-6 w-6 mx-auto mb-1 text-destructive" />
-            <p className="text-2xl font-bold text-destructive">{outOfStockCount}</p>
+            <p className="text-2xl font-bold text-destructive">
+              {outOfStockCount}
+            </p>
             <p className="text-xs text-muted-foreground">Out of Stock</p>
           </CardContent>
         </Card>
@@ -203,20 +220,38 @@ const EmployeeInventory = () => {
                           <span className="font-medium">{product.name}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="capitalize text-muted-foreground">{product.category}</TableCell>
+                      <TableCell className="capitalize text-muted-foreground">
+                        {product.category}
+                      </TableCell>
                       <TableCell>{formatCurrency(product.price)}</TableCell>
-                      <TableCell className="font-mono font-medium">{product.stock}</TableCell>
+                      <TableCell className="font-mono font-medium">
+                        {product.stock}
+                      </TableCell>
                       <TableCell>
                         {product.stock === 0 ? (
                           <Badge variant="destructive">Out of Stock</Badge>
                         ) : product.stock < 10 ? (
-                          <Badge variant="secondary" className="bg-amber-100 text-amber-800">Low Stock</Badge>
+                          <Badge
+                            variant="secondary"
+                            className="bg-amber-100 text-amber-800"
+                          >
+                            Low Stock
+                          </Badge>
                         ) : (
-                          <Badge variant="secondary" className="bg-green-100 text-green-800">In Stock</Badge>
+                          <Badge
+                            variant="secondary"
+                            className="bg-green-100 text-green-800"
+                          >
+                            In Stock
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="sm" variant="outline" onClick={() => openStockEditor(product)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openStockEditor(product)}
+                        >
                           Update Stock
                         </Button>
                       </TableCell>
@@ -224,7 +259,10 @@ const EmployeeInventory = () => {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                    <TableCell
+                      colSpan={6}
+                      className="text-center py-12 text-muted-foreground"
+                    >
                       No products match your search
                     </TableCell>
                   </TableRow>
@@ -236,14 +274,19 @@ const EmployeeInventory = () => {
       </Card>
 
       {/* Stock Update Dialog */}
-      <Dialog open={!!editingProduct} onOpenChange={() => setEditingProduct(null)}>
+      <Dialog
+        open={!!editingProduct}
+        onOpenChange={() => setEditingProduct(null)}
+      >
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Update Stock</DialogTitle>
           </DialogHeader>
           {editingProduct && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">{editingProduct.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {editingProduct.name}
+              </p>
               <div className="flex items-center justify-center gap-4">
                 <Button
                   size="icon"
@@ -257,10 +300,16 @@ const EmployeeInventory = () => {
                   type="number"
                   min={0}
                   value={newStock}
-                  onChange={(e) => setNewStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  onChange={(e) =>
+                    setNewStock(Math.max(0, parseInt(e.target.value, 10) || 0))
+                  }
                   className="w-24 text-center text-lg font-mono"
                 />
-                <Button size="icon" variant="outline" onClick={() => setNewStock(newStock + 1)}>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onClick={() => setNewStock(newStock + 1)}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -273,8 +322,13 @@ const EmployeeInventory = () => {
             <Button variant="outline" onClick={() => setEditingProduct(null)}>
               Cancel
             </Button>
-            <Button onClick={handleUpdateStock} disabled={updateStockMutation.isPending}>
-              {updateStockMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            <Button
+              onClick={handleUpdateStock}
+              disabled={updateStockMutation.isPending}
+            >
+              {updateStockMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : null}
               Save
             </Button>
           </DialogFooter>

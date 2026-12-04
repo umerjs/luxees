@@ -7,7 +7,7 @@ import { useRealtimeSubscription } from "@/features/products/hooks/useRealtimeSu
 import { logger } from "@/shared/lib/logger";
 import { uuidSchema } from "@/shared/lib/validation/schemas";
 import { trackAddToWishlist, formatProduct } from "@/shared/lib/analytics";
-  
+
 interface Favorite {
   id: string;
   user_id: string;

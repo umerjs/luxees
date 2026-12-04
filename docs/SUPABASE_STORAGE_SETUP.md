@@ -2,7 +2,7 @@
 
 Step-by-step guide to set up Supabase Storage for product images.
 
-> **Prerequisites:** Node.js + npm installed, Vite + React + TypeScript project, Supabase account.  
+> **Prerequisites:** Node.js + npm installed, Next.js + React + TypeScript project, Supabase account.  
 > **Supabase project ref:** `sburayooxkrtspryhlhg`
 
 ---
@@ -34,6 +34,7 @@ supabase init
 ```
 
 Creates a `supabase/` directory with:
+
 - `config.toml` — project configuration
 - `migrations/` — database migrations folder
 - `functions/` — Edge Functions folder (if applicable)
@@ -245,6 +246,7 @@ CREATE POLICY "product_images_auth_delete"
 ```
 
 > **Note for admin-only access:** Replace `TO authenticated` with an admin role check:
+>
 > ```sql
 > CREATE POLICY "product_images_admin_insert"
 >   ON public.product_images FOR INSERT
@@ -256,6 +258,7 @@ CREATE POLICY "product_images_auth_delete"
 >     )
 >   );
 > ```
+>
 > Apply the same pattern for UPDATE and DELETE policies.
 
 ### Migration 5c — Create storage bucket
@@ -368,15 +371,17 @@ This gives you local Postgres + Storage + Auth + Edge Functions at `http://local
 Set environment variables:
 
 **.env.local** (local):
+
 ```
-VITE_SUPABASE_URL=http://localhost:54321
-VITE_SUPABASE_ANON_KEY=<key from supabase start output>
+NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<key from supabase start output>
 ```
 
 **.env.production** (or Vercel env vars):
+
 ```
-VITE_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
+NEXT_PUBLIC_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 ```
 
 The client in `src/integrations/supabase/client.ts` reads these env vars and falls back to bundled values.
@@ -423,25 +428,25 @@ const storagePath = `products/${productId}/${fileName}`;
 
 **What NOT to do:**
 
-| Anti-pattern | Why it breaks |
-|-------------|---------------|
+| Anti-pattern                                                                             | Why it breaks                                                       |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | String concatenation: `` `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}` `` | Breaks if Supabase changes URL format. Always use `getPublicUrl()`. |
-| `createSignedUrl()` on a public bucket | Unnecessary. `getPublicUrl()` is instant and free. |
-| Leading slash: `/products/uuid/file.webp` | Causes **400**. SDK double-encodes the leading slash. |
-| Double slashes: `products//uuid//file.webp` | Causes **400**. Supabase treats `//` as path traversal. |
+| `createSignedUrl()` on a public bucket                                                   | Unnecessary. `getPublicUrl()` is instant and free.                  |
+| Leading slash: `/products/uuid/file.webp`                                                | Causes **400**. SDK double-encodes the leading slash.               |
+| Double slashes: `products//uuid//file.webp`                                              | Causes **400**. Supabase treats `//` as path traversal.             |
 
 ## Step 10 — Troubleshooting
 
-| # | Symptom | Root Cause | Fix |
-|---|---------|------------|-----|
-| 1 | `"Bucket not found"` or 404 | Bucket doesn't exist or isn't public | Run `supabase storage ls`. Check `storage.buckets` has `public = true`. |
-| 2 | `"new row violates row-level security policy"` | RLS policy missing or wrong bucket_id | `SELECT * FROM pg_policies WHERE tablename = 'objects'`. Confirm bucket_id matches. |
-| 3 | 400 — `storage_path` has leading `/` | Path starts with `/products/...` | Remove leading slash. |
-| 4 | 400 — double slashes in path | `products//uuid//file.webp` | Sanitize path before upload. Log `storagePath` to verify. |
-| 5 | `"MIME type not allowed"` | File type not in `allowed_mime_types` | Update bucket's `allowed_mime_types` or convert file. |
-| 6 | `"File too large"` / 413 | File exceeds `file_size_limit` (5MB) | Compress image or increase limit via migration. |
-| 7 | `"JWT token is missing"` / 401 | Auth token missing or expired | `const { data: { session } } = await supabase.auth.getSession()` before upload. |
-| 8 | Upload succeeds, file not visible | Bucket name mismatch in code vs DB | Check `BUCKET` constant matches `storage.buckets.id`. Case-sensitive. |
+| #   | Symptom                                        | Root Cause                            | Fix                                                                                 |
+| --- | ---------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | `"Bucket not found"` or 404                    | Bucket doesn't exist or isn't public  | Run `supabase storage ls`. Check `storage.buckets` has `public = true`.             |
+| 2   | `"new row violates row-level security policy"` | RLS policy missing or wrong bucket_id | `SELECT * FROM pg_policies WHERE tablename = 'objects'`. Confirm bucket_id matches. |
+| 3   | 400 — `storage_path` has leading `/`           | Path starts with `/products/...`      | Remove leading slash.                                                               |
+| 4   | 400 — double slashes in path                   | `products//uuid//file.webp`           | Sanitize path before upload. Log `storagePath` to verify.                           |
+| 5   | `"MIME type not allowed"`                      | File type not in `allowed_mime_types` | Update bucket's `allowed_mime_types` or convert file.                               |
+| 6   | `"File too large"` / 413                       | File exceeds `file_size_limit` (5MB)  | Compress image or increase limit via migration.                                     |
+| 7   | `"JWT token is missing"` / 401                 | Auth token missing or expired         | `const { data: { session } } = await supabase.auth.getSession()` before upload.     |
+| 8   | Upload succeeds, file not visible              | Bucket name mismatch in code vs DB    | Check `BUCKET` constant matches `storage.buckets.id`. Case-sensitive.               |
 
 ### Debugging Commands
 
@@ -460,12 +465,12 @@ curl -s -o /dev/null -w "%{http_code}" "https://sburayooxkrtspryhlhg.supabase.co
 
 ## Key Files Reference
 
-| File | Purpose |
-|------|---------|
-| `src/lib/productStorage.ts` | Upload, delete, reorder, URL generation |
-| `src/integrations/supabase/client.ts` | Supabase client initialization |
-| `src/integrations/supabase/types.ts` | TypeScript types (Database, Tables) |
-| `src/types/product.ts` | Product and ProductImage domain types |
-| `src/types/database.ts` | StorageUploadResult type |
-| `supabase/migrations/*.sql` | All migration files |
-| `supabase/config.toml` | Supabase project configuration |
+| File                                  | Purpose                                 |
+| ------------------------------------- | --------------------------------------- |
+| `src/lib/productStorage.ts`           | Upload, delete, reorder, URL generation |
+| `src/integrations/supabase/client.ts` | Supabase client initialization          |
+| `src/integrations/supabase/types.ts`  | TypeScript types (Database, Tables)     |
+| `src/types/product.ts`                | Product and ProductImage domain types   |
+| `src/types/database.ts`               | StorageUploadResult type                |
+| `supabase/migrations/*.sql`           | All migration files                     |
+| `supabase/config.toml`                | Supabase project configuration          |

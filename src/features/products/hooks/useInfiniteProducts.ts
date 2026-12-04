@@ -114,9 +114,7 @@ export const useInfiniteProducts = (options: UseInfiniteProductsOptions) => {
       }
 
       // ── Build main products query ──
-      let query = supabase
-        .from("products")
-        .select("*", { count: "exact" });
+      let query = supabase.from("products").select("*", { count: "exact" });
 
       // Category filter: ilike with trailing wildcard handles "Men" → "Mens" etc.
       if (activeCategories.length > 0) {

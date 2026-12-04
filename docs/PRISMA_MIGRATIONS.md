@@ -5,12 +5,12 @@ all application data access goes through Prisma.
 
 ## Connection URLs
 
-| Variable | Used by | Notes |
-| --- | --- | --- |
-| `POSTGRES_PRISMA_URL` (or `DATABASE_URL`) | Application runtime | Pooled connection (Supabase pooler). |
-| `DIRECT_URL` (or `PRISMA_MIGRATE_URL`) | Prisma Migrate / introspection | Direct, non-pooled connection on port 5432. |
-| `DATABASE_READ_URLS` | Optional read replicas | Comma-separated pooled URLs. |
-| `DATABASE_SHARD_URLS` | Optional logical shards | Comma-separated pooled URLs. |
+| Variable                                  | Used by                        | Notes                                       |
+| ----------------------------------------- | ------------------------------ | ------------------------------------------- |
+| `POSTGRES_PRISMA_URL` (or `DATABASE_URL`) | Application runtime            | Pooled connection (Supabase pooler).        |
+| `DIRECT_URL` (or `PRISMA_MIGRATE_URL`)    | Prisma Migrate / introspection | Direct, non-pooled connection on port 5432. |
+| `DATABASE_READ_URLS`                      | Optional read replicas         | Comma-separated pooled URLs.                |
+| `DATABASE_SHARD_URLS`                     | Optional logical shards        | Comma-separated pooled URLs.                |
 
 `prisma.config.ts` resolves migrations with
 `DIRECT_URL` → `PRISMA_MIGRATE_URL` → `POSTGRES_PRISMA_URL` → `DATABASE_URL`.

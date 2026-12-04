@@ -17,7 +17,11 @@ interface BreadcrumbItem {
   isLast: boolean;
 }
 
-export const Breadcrumbs = ({ productName, category, loading = false }: BreadcrumbsProps) => {
+export const Breadcrumbs = ({
+  productName,
+  category,
+  loading = false,
+}: BreadcrumbsProps) => {
   const pathname = usePathname() || "/";
 
   // Generate breadcrumb items based on props or pathname
@@ -28,7 +32,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
     items.push({
       label: "Home",
       href: "/",
-      isLast: false
+      isLast: false,
     });
 
     // If we have explicit product info, use that for structured breadcrumbs
@@ -37,16 +41,16 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
       items.push({
         label: "Products",
         href: "/products",
-        isLast: false
+        isLast: false,
       });
 
       // Add Category if provided
       if (category) {
-        const categorySlug = category.toLowerCase().replace(/\s+/g, '-');
+        const categorySlug = category.toLowerCase().replace(/\s+/g, "-");
         items.push({
           label: category,
           href: `/products?category=${categorySlug}`,
-          isLast: !productName
+          isLast: !productName,
         });
       }
 
@@ -55,27 +59,27 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
         items.push({
           label: productName,
           href: undefined,
-          isLast: true
+          isLast: true,
         });
       }
     } else {
       // Fallback to auto-generating from pathname
-      const pathnames = pathname.split('/').filter((x) => x);
+      const pathnames = pathname.split("/").filter((x) => x);
 
       pathnames.forEach((name, index) => {
-        const routeTo = `/${pathnames.slice(0, index + 1).join('/')}`;
+        const routeTo = `/${pathnames.slice(0, index + 1).join("/")}`;
         const isLast = index === pathnames.length - 1;
 
         // Format the name: capitalize and replace hyphens with spaces
         const formattedName = name
-          .split('-')
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' ');
+          .split("-")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
 
         items.push({
           label: formattedName,
           href: isLast ? undefined : routeTo,
-          isLast
+          isLast,
         });
       });
     }
@@ -85,17 +89,17 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
 
   // Generate JSON-LD structured data for SEO
   const structuredData = useMemo(() => {
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
 
     return {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      "itemListElement": breadcrumbItems.map((item, index) => ({
+      itemListElement: breadcrumbItems.map((item, index) => ({
         "@type": "ListItem",
-        "position": index + 1,
-        "name": item.label,
-        ...(item.href && { "item": `${baseUrl}${item.href}` })
-      }))
+        position: index + 1,
+        name: item.label,
+        ...(item.href && { item: `${baseUrl}${item.href}` }),
+      })),
     };
   }, [breadcrumbItems]);
 
@@ -109,14 +113,13 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
       {/* JSON-LD Structured Data for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
       />
 
       {/* Breadcrumb Navigation */}
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-6"
-      >
+      <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center flex-wrap gap-2 text-sm text-muted-foreground">
           {breadcrumbItems.map((item, index) => (
             <li
@@ -125,10 +128,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
             >
               {/* Separator (skip for first item) */}
               {index > 0 && (
-                <ChevronRight
-                  className="h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
+                <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
 
               {/* Breadcrumb Item */}
@@ -144,7 +144,9 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
                   className="hover:text-foreground transition-colors flex items-center gap-1.5 hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm px-1"
                   aria-current={item.isLast ? "page" : undefined}
                 >
-                  {index === 0 && <Home className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  {index === 0 && (
+                    <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
                   <span className={index === 0 ? "sr-only sm:not-sr-only" : ""}>
                     {item.label}
                   </span>
@@ -156,11 +158,15 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
                   aria-current="page"
                   title={item.label}
                 >
-                  {index === 0 && <Home className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  <span className={`
+                  {index === 0 && (
+                    <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span
+                    className={`
                     ${index === 0 ? "sr-only sm:not-sr-only" : ""}
                     ${item.label.length > 30 ? "truncate max-w-[150px] sm:max-w-[250px] md:max-w-[300px]" : ""}
-                  `}>
+                  `}
+                  >
                     {item.label}
                   </span>
                 </span>

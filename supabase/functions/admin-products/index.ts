@@ -490,7 +490,7 @@ const handler = async (
         "Invalid product data",
         corsObj,
         400,
-        error.issues.map((i:any) => ({
+        error.issues.map((i: any) => ({
           path: i.path.join("."),
           message: i.message,
         })),

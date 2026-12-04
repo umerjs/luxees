@@ -93,7 +93,9 @@ function getRedisShardConfigs(): Array<{ url: string; token: string }> {
 
 export function getRedisShards(): Redis[] {
   const configs = getRedisShardConfigs();
-  const signature = configs.map((c) => `${c.url}:${c.token.slice(0, 6)}`).join(",");
+  const signature = configs
+    .map((c) => `${c.url}:${c.token.slice(0, 6)}`)
+    .join(",");
 
   if (
     globalForCache.luxeesRedisShards &&
@@ -125,7 +127,12 @@ export function getShardedRedis(routingKey: string): {
   };
 }
 
-function setL1<T>(key: string, value: T, ttlSeconds: number, tags: string[]): void {
+function setL1<T>(
+  key: string,
+  value: T,
+  ttlSeconds: number,
+  tags: string[],
+): void {
   const l1 = getL1Store();
   if (l1.size >= MAX_L1_ENTRIES && !l1.has(key)) {
     const oldestKey = l1.keys().next().value;

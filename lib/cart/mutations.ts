@@ -176,9 +176,7 @@ export async function updateCurrentUserCartItem(
   return updateCartItem(input);
 }
 
-export async function removeCurrentUserCartItem(
-  itemId: string,
-): Promise<void> {
+export async function removeCurrentUserCartItem(itemId: string): Promise<void> {
   return removeCartItem(itemId);
 }
 

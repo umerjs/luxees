@@ -7,31 +7,35 @@ interface StockIndicatorProps {
   size?: "sm" | "default" | "lg";
 }
 
-export const StockIndicator = ({ stock, showIcon = true, size = "default" }: StockIndicatorProps) => {
+export const StockIndicator = ({
+  stock,
+  showIcon = true,
+  size = "default",
+}: StockIndicatorProps) => {
   const getStockStatus = () => {
     if (stock === 0) {
       return {
         label: "Out of Stock",
         variant: "destructive" as const,
-        icon: <XCircle className="h-3 w-3" />
+        icon: <XCircle className="h-3 w-3" />,
       };
     } else if (stock <= 10) {
       return {
         label: stock < 5 ? `Only ${stock} left!` : "Low Stock",
         variant: "destructive" as const,
-        icon: <AlertCircle className="h-3 w-3" />
+        icon: <AlertCircle className="h-3 w-3" />,
       };
     } else if (stock <= 50) {
       return {
         label: "Limited Stock",
         variant: "warning" as const,
-        icon: <AlertCircle className="h-3 w-3" />
+        icon: <AlertCircle className="h-3 w-3" />,
       };
     } else {
       return {
         label: "In Stock",
         variant: "success" as const,
-        icon: <CheckCircle className="h-3 w-3" />
+        icon: <CheckCircle className="h-3 w-3" />,
       };
     }
   };

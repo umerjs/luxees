@@ -43,7 +43,7 @@ export const StarRating = ({
             disabled={!interactive}
             className={cn(
               "relative transition-transform",
-              interactive && "hover:scale-110 cursor-pointer"
+              interactive && "hover:scale-110 cursor-pointer",
             )}
           >
             <Star
@@ -52,8 +52,8 @@ export const StarRating = ({
                 isFilled
                   ? "fill-accent text-accent"
                   : isPartial
-                  ? "fill-accent/50 text-accent"
-                  : "text-muted-foreground"
+                    ? "fill-accent/50 text-accent"
+                    : "text-muted-foreground",
               )}
             />
           </button>

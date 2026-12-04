@@ -101,6 +101,9 @@ export async function getCurrentCustomerProfile(): Promise<CustomerProfile> {
     getCustomerAddresses(),
   ]);
   if (!profile)
-    throw new CustomerDataError("Your profile could not be found.", "not_found");
+    throw new CustomerDataError(
+      "Your profile could not be found.",
+      "not_found",
+    );
   return { profile, addresses };
 }

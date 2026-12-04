@@ -39,9 +39,13 @@ export const PaymentMethod = ({
     </button>
 
     <Alert className="rounded-2xl border border-emerald-100 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/20">
-      <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+      <CheckCircle2
+        className="h-5 w-5 text-emerald-600 dark:text-emerald-400"
+        aria-hidden="true"
+      />
       <AlertDescription className="ml-3 font-medium text-emerald-800 dark:text-emerald-200">
-        Hand over the exact amount to the delivery partner upon receiving your package.
+        Hand over the exact amount to the delivery partner upon receiving your
+        package.
       </AlertDescription>
     </Alert>
 

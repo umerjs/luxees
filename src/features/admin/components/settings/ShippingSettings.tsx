@@ -1,9 +1,23 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/shared/ui/dialog";
 import { Badge } from "@/shared/ui/badge";
 import { Switch } from "@/shared/ui/switch";
 import { supabase } from "@/shared/lib/supabase/client";
@@ -32,7 +46,7 @@ export function ShippingSettings() {
     base_cost: 0,
     estimated_days_min: 3,
     estimated_days_max: 7,
-    active: true
+    active: true,
   });
 
   useEffect(() => {
@@ -73,29 +87,36 @@ export function ShippingSettings() {
             base_cost: editingMethod.base_cost || 0,
             estimated_days_min: editingMethod.estimated_days_min,
             estimated_days_max: editingMethod.estimated_days_max,
-            active: editingMethod.active
+            active: editingMethod.active,
           })
           .eq("id", editingMethod.id);
         if (error) throw error;
         toast.success("Shipping method updated");
       } else {
-        const { error } = await supabase
-          .from("shipping_methods")
-          .insert([{
+        const { error } = await supabase.from("shipping_methods").insert([
+          {
             name: editingMethod.name,
             description: editingMethod.description,
             base_cost: editingMethod.base_cost || 0,
             estimated_days_min: editingMethod.estimated_days_min,
             estimated_days_max: editingMethod.estimated_days_max,
-            active: editingMethod.active ?? true
-          }]);
+            active: editingMethod.active ?? true,
+          },
+        ]);
         if (error) throw error;
         toast.success("Shipping method created");
       }
 
       setDialogOpen(false);
       fetchMethods();
-      setEditingMethod({ name: "", description: "", base_cost: 0, estimated_days_min: 3, estimated_days_max: 7, active: true });
+      setEditingMethod({
+        name: "",
+        description: "",
+        base_cost: 0,
+        estimated_days_min: 3,
+        estimated_days_max: 7,
+        active: true,
+      });
     } catch (error) {
       logger.error("Error saving shipping method", error);
       toast.error("Failed to save shipping method");
@@ -103,10 +124,14 @@ export function ShippingSettings() {
   };
 
   const handleDeleteMethod = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this shipping method?")) return;
+    if (!confirm("Are you sure you want to delete this shipping method?"))
+      return;
 
     try {
-      const { error } = await supabase.from("shipping_methods").delete().eq("id", id);
+      const { error } = await supabase
+        .from("shipping_methods")
+        .delete()
+        .eq("id", id);
       if (error) throw error;
       toast.success("Shipping method deleted");
       fetchMethods();
@@ -122,8 +147,8 @@ export function ShippingSettings() {
         .update({ active })
         .eq("id", id);
       if (error) throw error;
-      setMethods(methods.map(m => m.id === id ? { ...m, active } : m));
-      toast.success(`Shipping method ${active ? 'enabled' : 'disabled'}`);
+      setMethods(methods.map((m) => (m.id === id ? { ...m, active } : m)));
+      toast.success(`Shipping method ${active ? "enabled" : "disabled"}`);
     } catch (error) {
       toast.error("Failed to update shipping method");
     }
@@ -145,22 +170,41 @@ export function ShippingSettings() {
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={() => setEditingMethod({ name: "", description: "", base_cost: 0, estimated_days_min: 3, estimated_days_max: 7, active: true })}>
+            <Button
+              onClick={() =>
+                setEditingMethod({
+                  name: "",
+                  description: "",
+                  base_cost: 0,
+                  estimated_days_min: 3,
+                  estimated_days_max: 7,
+                  active: true,
+                })
+              }
+            >
               <Plus className="h-4 w-4 mr-2" />
               Add Method
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editingMethod.id ? "Edit Shipping Method" : "New Shipping Method"}</DialogTitle>
-              <DialogDescription>Configure shipping rates and delivery times.</DialogDescription>
+              <DialogTitle>
+                {editingMethod.id
+                  ? "Edit Shipping Method"
+                  : "New Shipping Method"}
+              </DialogTitle>
+              <DialogDescription>
+                Configure shipping rates and delivery times.
+              </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-2">
                 <Label>Method Name</Label>
                 <Input
                   value={editingMethod.name || ""}
-                  onChange={(e) => setEditingMethod({ ...editingMethod, name: e.target.value })}
+                  onChange={(e) =>
+                    setEditingMethod({ ...editingMethod, name: e.target.value })
+                  }
                   placeholder="e.g. Standard Shipping, Express"
                 />
               </div>
@@ -168,7 +212,12 @@ export function ShippingSettings() {
                 <Label>Description</Label>
                 <Input
                   value={editingMethod.description || ""}
-                  onChange={(e) => setEditingMethod({ ...editingMethod, description: e.target.value })}
+                  onChange={(e) =>
+                    setEditingMethod({
+                      ...editingMethod,
+                      description: e.target.value,
+                    })
+                  }
                   placeholder="e.g. Free shipping on orders over PKR 5000"
                 />
               </div>
@@ -180,7 +229,12 @@ export function ShippingSettings() {
                     min="0"
                     step="0.01"
                     value={editingMethod.base_cost || 0}
-                    onChange={(e) => setEditingMethod({ ...editingMethod, base_cost: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditingMethod({
+                        ...editingMethod,
+                        base_cost: Number(e.target.value),
+                      })
+                    }
                   />
                 </div>
                 <div className="space-y-2">
@@ -189,7 +243,12 @@ export function ShippingSettings() {
                     type="number"
                     min="1"
                     value={editingMethod.estimated_days_min || ""}
-                    onChange={(e) => setEditingMethod({ ...editingMethod, estimated_days_min: Number(e.target.value) || null })}
+                    onChange={(e) =>
+                      setEditingMethod({
+                        ...editingMethod,
+                        estimated_days_min: Number(e.target.value) || null,
+                      })
+                    }
                   />
                 </div>
                 <div className="space-y-2">
@@ -198,7 +257,12 @@ export function ShippingSettings() {
                     type="number"
                     min="1"
                     value={editingMethod.estimated_days_max || ""}
-                    onChange={(e) => setEditingMethod({ ...editingMethod, estimated_days_max: Number(e.target.value) || null })}
+                    onChange={(e) =>
+                      setEditingMethod({
+                        ...editingMethod,
+                        estimated_days_max: Number(e.target.value) || null,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -206,13 +270,17 @@ export function ShippingSettings() {
                 <Switch
                   id="method-active"
                   checked={editingMethod.active ?? true}
-                  onCheckedChange={(checked) => setEditingMethod({ ...editingMethod, active: checked })}
+                  onCheckedChange={(checked) =>
+                    setEditingMethod({ ...editingMethod, active: checked })
+                  }
                 />
                 <Label htmlFor="method-active">Active</Label>
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
               <Button onClick={handleSaveMethod}>Save Method</Button>
             </DialogFooter>
           </DialogContent>
@@ -221,7 +289,10 @@ export function ShippingSettings() {
       <CardContent>
         <div className="space-y-4">
           {methods.map((method) => (
-            <div key={method.id} className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
+            <div
+              key={method.id}
+              className="flex items-center justify-between p-4 border rounded-lg bg-muted/50"
+            >
               <div className="flex items-center gap-4">
                 <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
                   <Package className="h-5 w-5 text-amber-600 dark:text-amber-400" />
@@ -233,23 +304,31 @@ export function ShippingSettings() {
                       {formatCurrency(method.base_cost)}
                     </Badge>
                     {!method.active && (
-                      <Badge variant="outline" className="text-xs">Disabled</Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Disabled
+                      </Badge>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {method.description || `${method.estimated_days_min}-${method.estimated_days_max} business days`}
+                    {method.description ||
+                      `${method.estimated_days_min}-${method.estimated_days_max} business days`}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Switch
                   checked={method.active ?? true}
-                  onCheckedChange={(checked) => handleToggleActive(method.id, checked)}
+                  onCheckedChange={(checked) =>
+                    handleToggleActive(method.id, checked)
+                  }
                 />
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => { setEditingMethod(method); setDialogOpen(true); }}
+                  onClick={() => {
+                    setEditingMethod(method);
+                    setDialogOpen(true);
+                  }}
                 >
                   <Edit className="h-4 w-4" />
                 </Button>

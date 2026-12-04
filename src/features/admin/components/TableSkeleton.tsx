@@ -1,6 +1,6 @@
 // Re-export from centralized loading components
-export { 
+export {
   TableSkeleton,
   TableRowSkeleton,
-  StatCardSkeleton
+  StatCardSkeleton,
 } from "@/shared/ui/loading";

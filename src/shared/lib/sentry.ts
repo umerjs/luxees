@@ -1,8 +1,7 @@
 import * as Sentry from "@sentry/react";
 
 const isDevelopment = process.env.NODE_ENV === "development";
-const SENTRY_DSN =
-  process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.VITE_SENTRY_DSN;
+const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 export function initSentry() {
   if (!SENTRY_DSN || isDevelopment) {

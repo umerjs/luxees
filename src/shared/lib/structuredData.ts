@@ -59,8 +59,7 @@ interface BreadcrumbSchema {
 export const generateOrganizationSchema = (
   settings?: any,
 ): OrganizationSchema => {
-  const baseUrl =
-    typeof window !== "undefined" ? window.location.origin : "";
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
   const storeName = settings?.store_name || "Luxee Premium Fashion";
   const storeEmail = settings?.support_email || "contact@luxefashion.com";
   const storePhone = settings?.store_phone || "+1-555-LUXE-SHOP";

@@ -106,7 +106,8 @@ export const ProductFilters = React.memo(
                   const isSelected =
                     selectedCategories.some(
                       (c) => c.toLowerCase() === cat.toLowerCase(),
-                    ) || (cat === "All" && selectedCategories.length === 0);
+                    ) ||
+                    (cat === "All" && selectedCategories.length === 0);
                   return (
                     <button
                       key={cat}

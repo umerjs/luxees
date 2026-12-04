@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -11,10 +16,22 @@ import { Loader2, Upload, X } from "lucide-react";
 import { z } from "zod";
 
 const applicationSchema = z.object({
-  fullName: z.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name too long"),
-  email: z.string().trim().email("Invalid email address").max(255, "Email too long"),
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name too long"),
+  email: z
+    .string()
+    .trim()
+    .email("Invalid email address")
+    .max(255, "Email too long"),
   phone: z.string().trim().max(20, "Phone number too long").optional(),
-  coverLetter: z.string().trim().max(2000, "Cover letter must be less than 2000 characters").optional(),
+  coverLetter: z
+    .string()
+    .trim()
+    .max(2000, "Cover letter must be less than 2000 characters")
+    .optional(),
 });
 
 interface JobApplicationDialogProps {
@@ -24,7 +41,12 @@ interface JobApplicationDialogProps {
   jobTitle: string;
 }
 
-export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: JobApplicationDialogProps) {
+export function JobApplicationDialog({
+  open,
+  onOpenChange,
+  jobId,
+  jobTitle,
+}: JobApplicationDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
@@ -38,24 +60,26 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
 
   useEffect(() => {
     const fetchUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (session) {
         setApplicantId(session.user.id);
         const { data: profile } = await supabase
-          .from('profiles')
-          .select('full_name, email, phone')
-          .eq('id', session.user.id)
+          .from("profiles")
+          .select("full_name, email, phone")
+          .eq("id", session.user.id)
           .maybeSingle();
 
         if (profile) {
-          setFormData(prev => ({
+          setFormData((prev) => ({
             ...prev,
             fullName: profile.full_name || prev.fullName,
             email: profile.email || prev.email,
             phone: profile.phone || prev.phone,
           }));
         } else {
-          setFormData(prev => ({
+          setFormData((prev) => ({
             ...prev,
             email: session.user.email || prev.email,
           }));
@@ -64,8 +88,8 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
     };
     if (open) {
       fetchUser();
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'job_application_started', {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "job_application_started", {
           job_id: jobId,
           job_title: jobTitle,
         });
@@ -79,9 +103,9 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
 
     // Validate file type
     const allowedTypes = [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ];
 
     if (!allowedTypes.includes(file.type)) {
@@ -102,7 +126,7 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
 
   const removeFile = () => {
     setResumeFile(null);
-    const fileInput = document.getElementById('resume') as HTMLInputElement;
+    const fileInput = document.getElementById("resume") as HTMLInputElement;
     if (fileInput) fileInput.value = "";
   };
 
@@ -115,7 +139,7 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
     });
     setResumeFile(null);
     setErrors({});
-    const fileInput = document.getElementById('resume') as HTMLInputElement;
+    const fileInput = document.getElementById("resume") as HTMLInputElement;
     if (fileInput) fileInput.value = "";
   };
 
@@ -150,7 +174,7 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
       const fileData = await new Promise<string>((resolve, reject) => {
         reader.onload = () => {
           const base64 = reader.result as string;
-          resolve(base64.split(',')[1]); // Remove data:mime;base64, prefix
+          resolve(base64.split(",")[1]); // Remove data:mime;base64, prefix
         };
         reader.onerror = reject;
         reader.readAsDataURL(resumeFile);
@@ -158,39 +182,48 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
 
       // Submit application via edge function
       const isGeneral = jobId === "general";
-      const { data, error } = await supabase.functions.invoke('submit-job-application', {
-        body: {
-          jobPostingId: isGeneral ? null : jobId,
-          jobTitle: jobTitle,
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone || undefined,
-          coverLetter: formData.coverLetter || undefined,
-          resumeFile: {
-            name: resumeFile.name,
-            type: resumeFile.type,
-            data: fileData,
+      const { data, error } = await supabase.functions.invoke(
+        "submit-job-application",
+        {
+          body: {
+            jobPostingId: isGeneral ? null : jobId,
+            jobTitle: jobTitle,
+            fullName: formData.fullName,
+            email: formData.email,
+            phone: formData.phone || undefined,
+            coverLetter: formData.coverLetter || undefined,
+            resumeFile: {
+              name: resumeFile.name,
+              type: resumeFile.type,
+              data: fileData,
+            },
+            applicantId,
           },
-          applicantId,
         },
-      });
+      );
 
       if (error) throw error;
 
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'job_application_submitted', {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "job_application_submitted", {
           job_id: jobId,
           job_title: jobTitle,
           applicant_id: applicantId,
         });
       }
 
-      toast.success("Application submitted successfully! We'll be in touch soon.");
+      toast.success(
+        "Application submitted successfully! We'll be in touch soon.",
+      );
       resetForm();
       onOpenChange(false);
     } catch (error: unknown) {
       logger.error("Application submission error", error);
-      toast.error(error instanceof Error ? error.message : "Failed to submit application. Please try again.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to submit application. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -209,11 +242,15 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
             <Input
               id="fullName"
               value={formData.fullName}
-              onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, fullName: e.target.value })
+              }
               placeholder="John Doe"
               required
             />
-            {errors.fullName && <p className="text-sm text-destructive mt-1">{errors.fullName}</p>}
+            {errors.fullName && (
+              <p className="text-sm text-destructive mt-1">{errors.fullName}</p>
+            )}
           </div>
 
           <div>
@@ -222,11 +259,15 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
               id="email"
               type="email"
               value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
               placeholder="john@example.com"
               required
             />
-            {errors.email && <p className="text-sm text-destructive mt-1">{errors.email}</p>}
+            {errors.email && (
+              <p className="text-sm text-destructive mt-1">{errors.email}</p>
+            )}
           </div>
 
           <div>
@@ -235,10 +276,14 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
               id="phone"
               type="tel"
               value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, phone: e.target.value })
+              }
               placeholder="+1 (555) 123-4567"
             />
-            {errors.phone && <p className="text-sm text-destructive mt-1">{errors.phone}</p>}
+            {errors.phone && (
+              <p className="text-sm text-destructive mt-1">{errors.phone}</p>
+            )}
           </div>
 
           <div>
@@ -294,7 +339,9 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
             <Textarea
               id="coverLetter"
               value={formData.coverLetter}
-              onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, coverLetter: e.target.value })
+              }
               placeholder="Tell us why you're interested in this position..."
               rows={6}
               maxLength={2000}
@@ -302,7 +349,11 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
             <p className="text-xs text-muted-foreground mt-1">
               {formData.coverLetter.length}/2000 characters
             </p>
-            {errors.coverLetter && <p className="text-sm text-destructive mt-1">{errors.coverLetter}</p>}
+            {errors.coverLetter && (
+              <p className="text-sm text-destructive mt-1">
+                {errors.coverLetter}
+              </p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
@@ -318,7 +369,9 @@ export function JobApplicationDialog({ open, onOpenChange, jobId, jobTitle }: Jo
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {isSubmitting && (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              )}
               Submit Application
             </Button>
           </div>

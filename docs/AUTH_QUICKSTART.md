@@ -38,9 +38,9 @@ In `Authentication -> URL Configuration`:
 Set:
 
 ```env
-VITE_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
-VITE_SUPABASE_PROJECT_ID=sburayooxkrtspryhlhg
+NEXT_PUBLIC_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
+NEXT_PUBLIC_SUPABASE_PROJECT_ID=sburayooxkrtspryhlhg
 ```
 
 Recommended local sync from Vercel:
@@ -65,5 +65,5 @@ npm run env:sync
 ## Security
 
 - Never put Google Client Secret in frontend env files
-- Never put server secrets in `VITE_*` variables
+- Never put server secrets in `NEXT_PUBLIC_*` variables
 - If secret was ever exposed, rotate it in Google Cloud and update Supabase

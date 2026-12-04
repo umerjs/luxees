@@ -111,7 +111,11 @@ export default function Profile() {
     setLoading(false);
   };
 
-  const fetchProfile = async (userId: string, email?: string, attempt: number = 1) => {
+  const fetchProfile = async (
+    userId: string,
+    email?: string,
+    attempt: number = 1,
+  ) => {
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
@@ -256,7 +260,9 @@ export default function Profile() {
       return true;
     } catch (error: unknown) {
       logger.error("Error updating profile", error);
-      toast.error(error instanceof Error ? error.message : "Failed to save changes");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to save changes",
+      );
       return false;
     } finally {
       setSaving(false);
@@ -295,8 +301,10 @@ export default function Profile() {
       pending: "bg-muted text-muted-foreground border-border",
       processing: "bg-primary/15 text-primary border border-primary/20",
       shipped: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
-      delivered: "bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
-      cancelled: "bg-red-50 text-red-700 border-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20",
+      delivered:
+        "bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+      cancelled:
+        "bg-red-50 text-red-700 border-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20",
     };
     return colors[status] || "bg-muted text-muted-foreground border-border";
   };
@@ -317,7 +325,9 @@ export default function Profile() {
             <div className="w-16 h-16 rounded-full bg-primary/15 animate-pulse" />
             <Loader2 className="h-8 w-8 animate-spin text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
           </div>
-          <p className="text-muted-foreground font-medium">Loading your profile...</p>
+          <p className="text-muted-foreground font-medium">
+            Loading your profile...
+          </p>
         </motion.div>
       </div>
     );

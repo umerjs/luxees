@@ -8,7 +8,12 @@ import { Send, User, Truck } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
-import { getOrderMessages, markOrderMessageRead, markOrderMessagesRead, sendOrderMessage } from "../../../../lib/order-chat/data";
+import {
+  getOrderMessages,
+  markOrderMessageRead,
+  markOrderMessagesRead,
+  sendOrderMessage,
+} from "../../../../lib/order-chat/data";
 
 interface Message {
   id: string;

@@ -6,8 +6,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: "Cormorant Garamond", "Cormorant", "Georgia", "Times New Roman", serif;
-  --font-sans: "Inter var", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display:
+    "Cormorant Garamond", "Cormorant", "Georgia", "Times New Roman", serif;
+  --font-sans:
+    "Inter var", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
 
   --breakpoint-xs: 475px;
   --breakpoint-2xl: 1400px;
@@ -240,19 +243,24 @@
 
     /* ── Light Shadows — warm-toned for the ivory palette ── */
     --shadow-xs: 0 1px 2px hsl(30 20% 0% / 0.07);
-    --shadow-sm: 0 1px 3px hsl(30 20% 0% / 0.10), 0 1px 2px hsl(30 20% 0% / 0.07);
+    --shadow-sm:
+      0 1px 3px hsl(30 20% 0% / 0.1), 0 1px 2px hsl(30 20% 0% / 0.07);
     --shadow-md:
-      0 4px 6px -1px hsl(30 20% 0% / 0.10), 0 2px 4px -2px hsl(30 20% 0% / 0.08);
+      0 4px 6px -1px hsl(30 20% 0% / 0.1), 0 2px 4px -2px hsl(30 20% 0% / 0.08);
     --shadow-lg:
-      0 10px 15px -3px hsl(30 20% 0% / 0.10), 0 4px 6px -4px hsl(30 20% 0% / 0.08);
+      0 10px 15px -3px hsl(30 20% 0% / 0.1),
+      0 4px 6px -4px hsl(30 20% 0% / 0.08);
     --shadow-xl:
-      0 20px 25px -5px hsl(30 20% 0% / 0.12), 0 8px 10px -6px hsl(30 20% 0% / 0.10);
-    --shadow-soft: 0 4px 20px hsl(30 20% 0% / 0.10);
-    --shadow-card: 0 1px 4px hsl(30 20% 0% / 0.09), 0 1px 2px hsl(30 20% 0% / 0.06);
+      0 20px 25px -5px hsl(30 20% 0% / 0.12),
+      0 8px 10px -6px hsl(30 20% 0% / 0.1);
+    --shadow-soft: 0 4px 20px hsl(30 20% 0% / 0.1);
+    --shadow-card:
+      0 1px 4px hsl(30 20% 0% / 0.09), 0 1px 2px hsl(30 20% 0% / 0.06);
     --shadow-dropdown:
       0 4px 8px -1px hsl(30 20% 0% / 0.12), 0 2px 4px -2px hsl(30 20% 0% / 0.08);
     --shadow-modal:
-      0 20px 30px -5px hsl(30 20% 0% / 0.14), 0 8px 12px -6px hsl(30 20% 0% / 0.10);
+      0 20px 30px -5px hsl(30 20% 0% / 0.14),
+      0 8px 12px -6px hsl(30 20% 0% / 0.1);
 
     /* ── Transitions ── */
     --transition-fast: all 0.15s ease-out;
@@ -265,7 +273,7 @@
 
     /* ── Admin Panel (Light) ── */
     --admin-card: hsl(36 22% 99%);
-    --admin-shadow: 0 4px 20px hsl(30 20% 0% / 0.10);
+    --admin-shadow: 0 4px 20px hsl(30 20% 0% / 0.1);
     --admin-shadow-lg: 0 12px 40px hsl(30 20% 0% / 0.14);
   }
 }

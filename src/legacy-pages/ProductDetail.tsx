@@ -27,7 +27,12 @@ import {
   Package,
 } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useParams, useRouter, usePathname, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  useRouter,
+  usePathname,
+  useSearchParams,
+} from "next/navigation";
 import { toast } from "sonner";
 import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";

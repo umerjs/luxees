@@ -19,40 +19,40 @@ export const BlogPostSchema = ({
   post,
   siteUrl,
   publisherName,
-  publisherLogo = 'https://yourstore.com/logo-512.png', // fallback
+  publisherLogo = "https://yourstore.com/logo-512.png", // fallback
 }: BlogPostSchemaProps) => {
   const postUrl = `${siteUrl}/blog/${post.slug}`;
   const publishDate = post.published_at || new Date().toISOString(); // fallback to now if no publish date
   const modifiedDate = post.updated_at || publishDate;
 
   const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt || post.title, // fallback to title if no excerpt
     url: postUrl,
     mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': postUrl,
+      "@type": "WebPage",
+      "@id": postUrl,
     },
     datePublished: publishDate,
     dateModified: modifiedDate,
     author: {
-      '@type': 'Person',
-      name: post.author || 'Admin', // fallback
+      "@type": "Person",
+      name: post.author || "Admin", // fallback
       // Optional: add @id or sameAs if you have author profiles
     },
     publisher: {
-      '@type': 'Organization',
+      "@type": "Organization",
       name: publisherName,
       logo: {
-        '@type': 'ImageObject',
+        "@type": "ImageObject",
         url: publisherLogo,
       },
     },
     image: post.image_url
       ? {
-          '@type': 'ImageObject',
+          "@type": "ImageObject",
           url: post.image_url,
           width: 1200, // optional — add real dimensions if known
           height: 630,

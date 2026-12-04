@@ -9,28 +9,65 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Separator } from "@/shared/ui/separator";
 import {
-  Users, Shield, UserPlus, Trash2, Truck, Package, MessageSquare,
-  Briefcase, Mail, Phone, Calendar, StickyNote, Power, PowerOff,
-  UserCheck, Pen, Clock, Eye, ChevronRight,
+  Users,
+  Shield,
+  UserPlus,
+  Trash2,
+  Truck,
+  Package,
+  MessageSquare,
+  Briefcase,
+  Mail,
+  Phone,
+  Calendar,
+  StickyNote,
+  Power,
+  PowerOff,
+  UserCheck,
+  Pen,
+  Clock,
+  Eye,
+  ChevronRight,
 } from "lucide-react";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { toast } from "sonner";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/shared/ui/alert-dialog";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/shared/ui/dialog";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/shared/ui/select";
 import { format } from "date-fns";
 
@@ -57,14 +94,41 @@ interface Employee {
   notes: EmployeeNote[];
 }
 
-const ROLE_CONFIG: Record<string, { icon: React.ElementType; label: string; description: string }> = {
+const ROLE_CONFIG: Record<
+  string,
+  { icon: React.ElementType; label: string; description: string }
+> = {
   admin: { icon: Shield, label: "Admin", description: "Full system access" },
-  delivery: { icon: Truck, label: "Delivery", description: "Manage shipments & deliveries" },
-  warehouse: { icon: Package, label: "Warehouse", description: "Inventory & stock management" },
-  support: { icon: MessageSquare, label: "Support", description: "Customer support & tickets" },
-  product_manager: { icon: Briefcase, label: "Product Manager", description: "Products, collections & pricing" },
-  content_creator: { icon: Pen, label: "Content Creator", description: "Blog, content & media" },
-  employee: { icon: UserCheck, label: "Employee", description: "General employee access" },
+  delivery: {
+    icon: Truck,
+    label: "Delivery",
+    description: "Manage shipments & deliveries",
+  },
+  warehouse: {
+    icon: Package,
+    label: "Warehouse",
+    description: "Inventory & stock management",
+  },
+  support: {
+    icon: MessageSquare,
+    label: "Support",
+    description: "Customer support & tickets",
+  },
+  product_manager: {
+    icon: Briefcase,
+    label: "Product Manager",
+    description: "Products, collections & pricing",
+  },
+  content_creator: {
+    icon: Pen,
+    label: "Content Creator",
+    description: "Blog, content & media",
+  },
+  employee: {
+    icon: UserCheck,
+    label: "Employee",
+    description: "General employee access",
+  },
 };
 
 const NOTE_TYPES = [
@@ -77,22 +141,33 @@ const NOTE_TYPES = [
 function getRoleBadgeClasses(role: string, active: boolean): string {
   if (!active) return "bg-muted text-muted-foreground border-border";
   switch (role) {
-    case "admin": return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";
-    case "delivery": return "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30";
-    case "warehouse": return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
-    case "support": return "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30";
-    case "product_manager": return "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30";
-    case "content_creator": return "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30";
-    default: return "bg-primary/10 text-primary border-primary/20";
+    case "admin":
+      return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";
+    case "delivery":
+      return "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30";
+    case "warehouse":
+      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
+    case "support":
+      return "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30";
+    case "product_manager":
+      return "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30";
+    case "content_creator":
+      return "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30";
+    default:
+      return "bg-primary/10 text-primary border-primary/20";
   }
 }
 
 function getNoteTypeBadge(type: string): string {
   switch (type) {
-    case "warning": return "bg-destructive/15 text-destructive border-destructive/30";
-    case "praise": return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
-    case "performance": return "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30";
-    default: return "bg-muted text-muted-foreground border-border";
+    case "warning":
+      return "bg-destructive/15 text-destructive border-destructive/30";
+    case "praise":
+      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
+    case "performance":
+      return "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30";
+    default:
+      return "bg-muted text-muted-foreground border-border";
   }
 }
 
@@ -100,40 +175,58 @@ export default function AdminEmployees() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("active");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
+    null,
+  );
   const [detailOpen, setDetailOpen] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState("delivery");
   const [noteText, setNoteText] = useState("");
-  const [noteType, setNoteType] = useState("general");
+  const [noteType, setNoteType] = useState("general");
+
   const queryClient = useQueryClient();
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ["admin-employees"],
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke("get-admin-users");
+      const { data, error } =
+        await supabase.functions.invoke("get-admin-users");
       if (error) throw error;
       // Normalize data for backward compatibility with older edge function
-      return ((data || []) as Record<string, unknown>[]).map((emp): Employee => ({
-        id: emp.id as string,
-        email: emp.email as string,
-        full_name: (emp.full_name as string | null) ?? null,
-        phone: (emp.phone as string | null) ?? null,
-        role: (emp.role as string) || "user",
-        active: (emp.active as boolean) ?? true,
-        hired_at: (emp.hired_at as string | null) ?? null,
-        hired_from_application_id: (emp.hired_from_application_id as string | null) ?? null,
-        profile_created_at: (emp.profile_created_at as string) || "",
-        notes: (emp.notes as EmployeeNote[]) || [],
-      }));
+      return ((data || []) as Record<string, unknown>[]).map(
+        (emp): Employee => ({
+          id: emp.id as string,
+          email: emp.email as string,
+          full_name: (emp.full_name as string | null) ?? null,
+          phone: (emp.phone as string | null) ?? null,
+          role: (emp.role as string) || "user",
+          active: (emp.active as boolean) ?? true,
+          hired_at: (emp.hired_at as string | null) ?? null,
+          hired_from_application_id:
+            (emp.hired_from_application_id as string | null) ?? null,
+          profile_created_at: (emp.profile_created_at as string) || "",
+          notes: (emp.notes as EmployeeNote[]) || [],
+        }),
+      );
     },
   });
 
   const manageRoleMutation = useMutation({
-    mutationFn: async ({ userId, email, role }: { userId?: string; email?: string; role: string }) => {
-      const { data, error } = await supabase.functions.invoke("manage-employee-role", {
-        body: { userId, email, role },
-      });
+    mutationFn: async ({
+      userId,
+      email,
+      role,
+    }: {
+      userId?: string;
+      email?: string;
+      role: string;
+    }) => {
+      const { data, error } = await supabase.functions.invoke(
+        "manage-employee-role",
+        {
+          body: { userId, email, role },
+        },
+      );
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       return data;
@@ -150,7 +243,13 @@ export default function AdminEmployees() {
   });
 
   const toggleActiveMutation = useMutation({
-    mutationFn: async ({ userId, active }: { userId: string; active: boolean }) => {
+    mutationFn: async ({
+      userId,
+      active,
+    }: {
+      userId: string;
+      active: boolean;
+    }) => {
       const { error } = await supabase
         .from("user_roles")
         .update({ active })
@@ -160,7 +259,9 @@ export default function AdminEmployees() {
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
       toast(vars.active ? "Employee Activated" : "Employee Deactivated", {
-        description: vars.active ? "Employee access restored." : "Employee access suspended.",
+        description: vars.active
+          ? "Employee access restored."
+          : "Employee access suspended.",
       });
       if (selectedEmployee) {
         setSelectedEmployee({ ...selectedEmployee, active: vars.active });
@@ -172,12 +273,27 @@ export default function AdminEmployees() {
   });
 
   const addNoteMutation = useMutation({
-    mutationFn: async ({ employeeId, note, noteType: type }: { employeeId: string; note: string; noteType: string }) => {
-      const { data: { user } } = await supabase.auth.getUser();
+    mutationFn: async ({
+      employeeId,
+      note,
+      noteType: type,
+    }: {
+      employeeId: string;
+      note: string;
+      noteType: string;
+    }) => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("employee_notes")
-        .insert({ employee_user_id: employeeId, author_user_id: user.id, note, note_type: type });
+        .insert({
+          employee_user_id: employeeId,
+          author_user_id: user.id,
+          note,
+          note_type: type,
+        });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -193,7 +309,10 @@ export default function AdminEmployees() {
 
   const deleteNoteMutation = useMutation({
     mutationFn: async (noteId: string) => {
-      const { error } = await supabase.from("employee_notes").delete().eq("id", noteId);
+      const { error } = await supabase
+        .from("employee_notes")
+        .delete()
+        .eq("id", noteId);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -220,9 +339,11 @@ export default function AdminEmployees() {
     const active = employees.filter((e) => e.active).length;
     const inactive = employees.filter((e) => !e.active).length;
     const roleBreakdown: Record<string, number> = {};
-    employees.filter(e => e.active).forEach((e) => {
-      roleBreakdown[e.role] = (roleBreakdown[e.role] || 0) + 1;
-    });
+    employees
+      .filter((e) => e.active)
+      .forEach((e) => {
+        roleBreakdown[e.role] = (roleBreakdown[e.role] || 0) + 1;
+      });
     return { active, inactive, total: employees.length, roleBreakdown };
   }, [employees]);
 
@@ -259,7 +380,8 @@ export default function AdminEmployees() {
                 <DialogHeader>
                   <DialogTitle>Add New Employee</DialogTitle>
                   <DialogDescription>
-                    Enter the email of an existing user to assign them an employee role.
+                    Enter the email of an existing user to assign them an
+                    employee role.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
@@ -289,17 +411,31 @@ export default function AdminEmployees() {
                       </SelectContent>
                     </Select>
                     {ROLE_CONFIG[newRole] && (
-                      <p className="text-xs text-muted-foreground">{ROLE_CONFIG[newRole].description}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {ROLE_CONFIG[newRole].description}
+                      </p>
                     )}
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
                   <Button
-                    onClick={() => manageRoleMutation.mutate({ email: newEmail, role: newRole })}
+                    variant="outline"
+                    onClick={() => setIsAddDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() =>
+                      manageRoleMutation.mutate({
+                        email: newEmail,
+                        role: newRole,
+                      })
+                    }
                     disabled={!newEmail || manageRoleMutation.isPending}
                   >
-                    {manageRoleMutation.isPending ? "Adding..." : "Add Employee"}
+                    {manageRoleMutation.isPending
+                      ? "Adding..."
+                      : "Add Employee"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -311,25 +447,33 @@ export default function AdminEmployees() {
             <Card>
               <CardContent className="p-4">
                 <p className="text-sm text-muted-foreground">Total Staff</p>
-                <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {stats.total}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
                 <p className="text-sm text-muted-foreground">Active</p>
-                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{stats.active}</p>
+                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                  {stats.active}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
                 <p className="text-sm text-muted-foreground">Inactive</p>
-                <p className="text-2xl font-bold text-destructive">{stats.inactive}</p>
+                <p className="text-2xl font-bold text-destructive">
+                  {stats.inactive}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
                 <p className="text-sm text-muted-foreground">Roles</p>
-                <p className="text-2xl font-bold text-foreground">{Object.keys(stats.roleBreakdown).length}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {Object.keys(stats.roleBreakdown).length}
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -342,7 +486,11 @@ export default function AdminEmployees() {
                 if (!config) return null;
                 const Icon = config.icon;
                 return (
-                  <Badge key={role} variant="outline" className={`gap-1.5 px-3 py-1.5 ${getRoleBadgeClasses(role, true)}`}>
+                  <Badge
+                    key={role}
+                    variant="outline"
+                    className={`gap-1.5 px-3 py-1.5 ${getRoleBadgeClasses(role, true)}`}
+                  >
                     <Icon className="h-3.5 w-3.5" />
                     {config.label}: {count}
                   </Badge>
@@ -377,7 +525,9 @@ export default function AdminEmployees() {
               <Card>
                 <CardContent className="p-0">
                   {isLoading ? (
-                    <div className="text-center py-12 text-muted-foreground">Loading employees...</div>
+                    <div className="text-center py-12 text-muted-foreground">
+                      Loading employees...
+                    </div>
                   ) : filteredEmployees.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground">
                       <Users className="h-10 w-10 mx-auto mb-3 opacity-30" />
@@ -386,7 +536,11 @@ export default function AdminEmployees() {
                   ) : (
                     <div className="divide-y divide-border">
                       {filteredEmployees.map((employee) => {
-                        const config = ROLE_CONFIG[employee.role] || { icon: Users, label: employee.role, description: "" };
+                        const config = ROLE_CONFIG[employee.role] || {
+                          icon: Users,
+                          label: employee.role,
+                          description: "",
+                        };
                         const Icon = config.icon;
                         return (
                           <div
@@ -395,33 +549,50 @@ export default function AdminEmployees() {
                             onClick={() => openDetail(employee)}
                           >
                             <div className="flex items-center gap-4 min-w-0">
-                              <div className={`h-11 w-11 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                                employee.active
-                                  ? "bg-primary/10 text-primary"
-                                  : "bg-muted text-muted-foreground"
-                              }`}>
-                                {(employee.full_name || employee.email).slice(0, 2).toUpperCase()}
+                              <div
+                                className={`h-11 w-11 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
+                                  employee.active
+                                    ? "bg-primary/10 text-primary"
+                                    : "bg-muted text-muted-foreground"
+                                }`}
+                              >
+                                {(employee.full_name || employee.email)
+                                  .slice(0, 2)
+                                  .toUpperCase()}
                               </div>
                               <div className="min-w-0">
-                                <p className={`font-medium truncate ${!employee.active ? "text-muted-foreground" : "text-foreground"}`}>
+                                <p
+                                  className={`font-medium truncate ${!employee.active ? "text-muted-foreground" : "text-foreground"}`}
+                                >
                                   {employee.full_name || "No Name Set"}
                                 </p>
-                                <p className="text-sm text-muted-foreground truncate">{employee.email}</p>
+                                <p className="text-sm text-muted-foreground truncate">
+                                  {employee.email}
+                                </p>
                               </div>
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
                               {employee.notes.length > 0 && (
-                                <Badge variant="outline" className="gap-1 text-xs">
+                                <Badge
+                                  variant="outline"
+                                  className="gap-1 text-xs"
+                                >
                                   <StickyNote className="h-3 w-3" />
                                   {employee.notes.length}
                                 </Badge>
                               )}
-                              <Badge variant="outline" className={`gap-1.5 ${getRoleBadgeClasses(employee.role, employee.active)}`}>
+                              <Badge
+                                variant="outline"
+                                className={`gap-1.5 ${getRoleBadgeClasses(employee.role, employee.active)}`}
+                              >
                                 <Icon className="h-3.5 w-3.5" />
                                 {config.label}
                               </Badge>
                               {!employee.active && (
-                                <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20 text-xs">
+                                <Badge
+                                  variant="outline"
+                                  className="bg-destructive/10 text-destructive border-destructive/20 text-xs"
+                                >
                                   Inactive
                                 </Badge>
                               )}
@@ -444,15 +615,26 @@ export default function AdminEmployees() {
                 <>
                   <DialogHeader>
                     <DialogTitle className="flex items-center gap-3">
-                      <div className={`h-10 w-10 rounded-full flex items-center justify-center text-sm font-bold ${
-                        selectedEmployee.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                      }`}>
-                        {(selectedEmployee.full_name || selectedEmployee.email).slice(0, 2).toUpperCase()}
+                      <div
+                        className={`h-10 w-10 rounded-full flex items-center justify-center text-sm font-bold ${
+                          selectedEmployee.active
+                            ? "bg-primary/10 text-primary"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {(selectedEmployee.full_name || selectedEmployee.email)
+                          .slice(0, 2)
+                          .toUpperCase()}
                       </div>
                       <div>
-                        <span>{selectedEmployee.full_name || "No Name Set"}</span>
+                        <span>
+                          {selectedEmployee.full_name || "No Name Set"}
+                        </span>
                         {!selectedEmployee.active && (
-                          <Badge variant="outline" className="ml-2 bg-destructive/10 text-destructive border-destructive/20 text-xs">
+                          <Badge
+                            variant="outline"
+                            className="ml-2 bg-destructive/10 text-destructive border-destructive/20 text-xs"
+                          >
                             Inactive
                           </Badge>
                         )}
@@ -476,7 +658,8 @@ export default function AdminEmployees() {
                       {selectedEmployee.hired_at && (
                         <span className="flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5" />
-                          Hired {format(new Date(selectedEmployee.hired_at), "PPP")}
+                          Hired{" "}
+                          {format(new Date(selectedEmployee.hired_at), "PPP")}
                         </span>
                       )}
                     </div>
@@ -491,7 +674,9 @@ export default function AdminEmployees() {
 
                   {/* Role & Status Management */}
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-foreground">Role & Status</h3>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      Role & Status
+                    </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Current Role</Label>
@@ -502,9 +687,12 @@ export default function AdminEmployees() {
                               { userId: selectedEmployee.id, role: val },
                               {
                                 onSuccess: () => {
-                                  setSelectedEmployee({ ...selectedEmployee, role: val });
+                                  setSelectedEmployee({
+                                    ...selectedEmployee,
+                                    role: val,
+                                  });
                                 },
-                              }
+                              },
                             );
                           }}
                         >
@@ -523,28 +711,52 @@ export default function AdminEmployees() {
                           </SelectContent>
                         </Select>
                         {ROLE_CONFIG[selectedEmployee.role] && (
-                          <p className="text-xs text-muted-foreground">{ROLE_CONFIG[selectedEmployee.role].description}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {ROLE_CONFIG[selectedEmployee.role].description}
+                          </p>
                         )}
                       </div>
                       <div className="space-y-2">
                         <Label>Status</Label>
                         <div className="flex gap-2">
                           <Button
-                            variant={selectedEmployee.active ? "default" : "outline"}
+                            variant={
+                              selectedEmployee.active ? "default" : "outline"
+                            }
                             size="sm"
                             className="flex-1 gap-1.5"
-                            onClick={() => toggleActiveMutation.mutate({ userId: selectedEmployee.id, active: true })}
-                            disabled={selectedEmployee.active || toggleActiveMutation.isPending}
+                            onClick={() =>
+                              toggleActiveMutation.mutate({
+                                userId: selectedEmployee.id,
+                                active: true,
+                              })
+                            }
+                            disabled={
+                              selectedEmployee.active ||
+                              toggleActiveMutation.isPending
+                            }
                           >
                             <Power className="h-3.5 w-3.5" />
                             Active
                           </Button>
                           <Button
-                            variant={!selectedEmployee.active ? "destructive" : "outline"}
+                            variant={
+                              !selectedEmployee.active
+                                ? "destructive"
+                                : "outline"
+                            }
                             size="sm"
                             className="flex-1 gap-1.5"
-                            onClick={() => toggleActiveMutation.mutate({ userId: selectedEmployee.id, active: false })}
-                            disabled={!selectedEmployee.active || toggleActiveMutation.isPending}
+                            onClick={() =>
+                              toggleActiveMutation.mutate({
+                                userId: selectedEmployee.id,
+                                active: false,
+                              })
+                            }
+                            disabled={
+                              !selectedEmployee.active ||
+                              toggleActiveMutation.isPending
+                            }
                           >
                             <PowerOff className="h-3.5 w-3.5" />
                             Deactivate
@@ -558,7 +770,9 @@ export default function AdminEmployees() {
 
                   {/* Notes Section */}
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-foreground">Admin Notes</h3>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      Admin Notes
+                    </h3>
 
                     {/* Add Note */}
                     <div className="space-y-3 p-4 rounded-lg border border-border bg-muted/30">
@@ -569,7 +783,9 @@ export default function AdminEmployees() {
                           </SelectTrigger>
                           <SelectContent>
                             {NOTE_TYPES.map((t) => (
-                              <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                              <SelectItem key={t.value} value={t.value}>
+                                {t.label}
+                              </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -597,14 +813,22 @@ export default function AdminEmployees() {
 
                     {/* Existing Notes */}
                     {selectedEmployee.notes.length === 0 ? (
-                      <p className="text-sm text-muted-foreground text-center py-4">No notes yet</p>
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No notes yet
+                      </p>
                     ) : (
                       <div className="space-y-2 max-h-60 overflow-y-auto">
                         {selectedEmployee.notes.map((note) => (
-                          <div key={note.id} className="p-3 rounded-lg border border-border bg-card text-sm space-y-1.5">
+                          <div
+                            key={note.id}
+                            className="p-3 rounded-lg border border-border bg-card text-sm space-y-1.5"
+                          >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <Badge variant="outline" className={`text-xs ${getNoteTypeBadge(note.note_type)}`}>
+                                <Badge
+                                  variant="outline"
+                                  className={`text-xs ${getNoteTypeBadge(note.note_type)}`}
+                                >
                                   {note.note_type}
                                 </Badge>
                                 <span className="text-xs text-muted-foreground">
@@ -614,13 +838,18 @@ export default function AdminEmployees() {
                               <div className="flex items-center gap-2">
                                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                                   <Clock className="h-3 w-3" />
-                                  {format(new Date(note.created_at), "MMM d, yyyy")}
+                                  {format(
+                                    new Date(note.created_at),
+                                    "MMM d, yyyy",
+                                  )}
                                 </span>
                                 <Button
                                   variant="ghost"
                                   size="icon"
                                   className="h-6 w-6 text-destructive hover:bg-destructive/10"
-                                  onClick={() => deleteNoteMutation.mutate(note.id)}
+                                  onClick={() =>
+                                    deleteNoteMutation.mutate(note.id)
+                                  }
                                 >
                                   <Trash2 className="h-3 w-3" />
                                 </Button>
@@ -638,16 +867,23 @@ export default function AdminEmployees() {
                   {/* Remove Employee */}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="outline" className="w-full text-destructive hover:bg-destructive/10 border-destructive/30 gap-2">
+                      <Button
+                        variant="outline"
+                        className="w-full text-destructive hover:bg-destructive/10 border-destructive/30 gap-2"
+                      >
                         <Trash2 className="h-4 w-4" />
                         Remove Employee Access
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Remove Employee Access?</AlertDialogTitle>
+                        <AlertDialogTitle>
+                          Remove Employee Access?
+                        </AlertDialogTitle>
                         <AlertDialogDescription>
-                          This will remove the {selectedEmployee.role} role from {selectedEmployee.email}. They will become a regular customer.
+                          This will remove the {selectedEmployee.role} role from{" "}
+                          {selectedEmployee.email}. They will become a regular
+                          customer.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -656,7 +892,7 @@ export default function AdminEmployees() {
                           onClick={() => {
                             manageRoleMutation.mutate(
                               { userId: selectedEmployee.id, role: "user" },
-                              { onSuccess: () => setDetailOpen(false) }
+                              { onSuccess: () => setDetailOpen(false) },
                             );
                           }}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

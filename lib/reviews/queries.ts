@@ -47,7 +47,10 @@ export async function getProductReviewsServer(
     return {
       reviews: [] as Review[],
       total: 0,
-      page: Math.max(Number.isFinite(options?.page) ? Math.trunc(options!.page!) : 0, 0),
+      page: Math.max(
+        Number.isFinite(options?.page) ? Math.trunc(options!.page!) : 0,
+        0,
+      ),
       pageSize: 20,
     };
   }
@@ -98,11 +101,7 @@ export async function getReviewSummaryServer(
   let total = 0;
   for (const row of rows) {
     const value = Math.min(5, Math.max(1, Math.round(row.rating))) as
-      | 1
-      | 2
-      | 3
-      | 4
-      | 5;
+      1 | 2 | 3 | 4 | 5;
     distribution[value] += 1;
     total += row.rating;
   }

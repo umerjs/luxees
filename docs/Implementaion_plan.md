@@ -22,7 +22,7 @@ for ANY order.**
   `SECURITY DEFINER`, meaning they run with elevated privileges regardless of who calls them.
 - **Impact:** any customer with a valid login can open dev tools and run
   `supabase.rpc('cancel_order_stock', { p_order_id: '<any-order-uuid>' })` directly from
-  the browser console and manipulate stock/reservation counts on *any* order in the store,
+  the browser console and manipulate stock/reservation counts on _any_ order in the store,
   including orders that aren't theirs.
 
 **Fix direction:** add an admin-role check inside both functions (mirror the pattern
@@ -46,13 +46,15 @@ RPCs against an order that isn't theirs. Should be rejected after the fix.
   `success: false`, not as a thrown Postgres error).
 - The frontend only destructures `error` from the RPC call:
   ```ts
-  const { error: shipError } = await supabase.rpc("ship_order_stock", { p_order_id: orderId });
+  const { error: shipError } = await supabase.rpc("ship_order_stock", {
+    p_order_id: orderId,
+  });
   if (shipError) logger.error("Ship stock error", shipError);
   ```
   `shipError` will be `null` even when the function explicitly reports failure — `data`
   (which holds the real result) is discarded entirely.
 - **Consequence:** the DB order `status` is already updated to `"shipped"`/`"cancelled"`
-  *before* this RPC even runs (line ~259, the `.update({ status: newStatus })` call happens
+  _before_ this RPC even runs (line ~259, the `.update({ status: newStatus })` call happens
   first). If the RPC then silently "fails," the order shows as shipped/cancelled in the
   admin panel while stock was never actually adjusted — inventory quietly drifts out of sync
   with reality, with zero visible error.
@@ -60,9 +62,10 @@ RPCs against an order that isn't theirs. Should be rejected after the fix.
   aren't even logged, let alone checked — `Promise.allSettled` results are discarded outright.
 
 **Fix direction:**
+
 1. Check `data?.[0]?.success` (and surface `data?.[0]?.error_message`) on every RPC call, not
    just the transport-level `error`.
-2. Reorder operations: attempt the stock RPC *first*, and only update `orders.status` if it
+2. Reorder operations: attempt the stock RPC _first_, and only update `orders.status` if it
    succeeds. If it fails, show the real error and leave the order status unchanged.
 3. In bulk mode, track per-order success/failure and report which specific orders failed
    (by order number), not just a blanket "Updated N orders."
@@ -76,7 +79,7 @@ untouched, no error. After the fix: status change should be rejected with a visi
 ## 🟠 Phase 3 — No idempotency guard on stock RPCs
 
 - Same file/functions as Phase 1.
-- Neither `ship_order_stock` nor `cancel_order_stock` checks the order's *current* status
+- Neither `ship_order_stock` nor `cancel_order_stock` checks the order's _current_ status
   before running. If either gets triggered twice for the same order (double-click, retry
   after a network blip, bulk + quick-action race), stock gets deducted or restored twice.
 - **Fix direction:** at the top of each function, check the order's current `status` and
@@ -102,7 +105,7 @@ untouched, no error. After the fix: status change should be rejected with a visi
 - There is **no `payment_status` or `payment_method` column anywhere** in the `orders`
   table (confirmed against the full schema dump) — "Paid"/"Refunded"/"Pending" labels are
   guessed purely from fulfillment status.
-- The store *does* have real Stripe integration (`supabase/functions/stripe-webhook`,
+- The store _does_ have real Stripe integration (`supabase/functions/stripe-webhook`,
   `supabase/functions/checkout`) which sets `status: "processing"` on a confirmed Stripe
   payment — but nothing distinguishes a Stripe-paid order from a COD (cash-on-delivery)
   order once both land in `"processing"`.
@@ -112,6 +115,7 @@ untouched, no error. After the fix: status change should be rejected with a visi
   believe a refund was issued when nothing happened financially.
 
 **Fix direction:**
+
 1. Add real `payment_method` (`stripe` / `cod`) and `payment_status` (`unpaid` / `paid` /
    `refunded` / `failed`) columns to `orders`.
 2. Set `payment_method`/`payment_status` explicitly at checkout (Stripe success →

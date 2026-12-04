@@ -14,10 +14,7 @@ import {
   getShardPrisma,
   withTransaction,
 } from "../prisma";
-import {
-  checkRateLimit,
-  resetMemoryRateLimiter,
-} from "../rate-limit/limiter";
+import { checkRateLimit, resetMemoryRateLimiter } from "../rate-limit/limiter";
 import {
   buildShardKey,
   getShardIndex,
@@ -197,7 +194,8 @@ describe("Prisma advanced helpers & API integration", () => {
   });
 
   test("checkPrismaHealth and /api/health?details=true report cache & metrics", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     globalWithPrisma.prisma = {
       $queryRaw: async () => [{ "?column?": 1 }],
     };
@@ -218,7 +216,8 @@ describe("Prisma advanced helpers & API integration", () => {
   });
 
   test("/api/products sets cache & rate limit headers and /api/cache/invalidate validates secret", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     process.env.CACHE_INVALIDATION_SECRET = "top-secret-token";
     let dbCalls = 0;
     globalWithPrisma.prisma = {

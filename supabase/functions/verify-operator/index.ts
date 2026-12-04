@@ -13,7 +13,10 @@ serve(async (req: Request) => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
-      headers: { ...Object.fromEntries(corsHeaders), "Content-Type": "application/json" },
+      headers: {
+        ...Object.fromEntries(corsHeaders),
+        "Content-Type": "application/json",
+      },
     });
   }
 
@@ -22,16 +25,36 @@ serve(async (req: Request) => {
 
     if (!phone || !operator) {
       return new Response(
-        JSON.stringify({ valid: false, detected: null, error: "Phone and operator are required" }),
-        { status: 400, headers: { ...Object.fromEntries(corsHeaders), "Content-Type": "application/json" } },
+        JSON.stringify({
+          valid: false,
+          detected: null,
+          error: "Phone and operator are required",
+        }),
+        {
+          status: 400,
+          headers: {
+            ...Object.fromEntries(corsHeaders),
+            "Content-Type": "application/json",
+          },
+        },
       );
     }
 
     const normalized = normalizePhone(String(phone));
     if (!normalized) {
       return new Response(
-        JSON.stringify({ valid: false, detected: null, error: "Invalid phone number format" }),
-        { status: 400, headers: { ...Object.fromEntries(corsHeaders), "Content-Type": "application/json" } },
+        JSON.stringify({
+          valid: false,
+          detected: null,
+          error: "Invalid phone number format",
+        }),
+        {
+          status: 400,
+          headers: {
+            ...Object.fromEntries(corsHeaders),
+            "Content-Type": "application/json",
+          },
+        },
       );
     }
 
@@ -39,12 +62,25 @@ serve(async (req: Request) => {
     const valid = detected === operator;
 
     return new Response(JSON.stringify({ valid, detected }), {
-      headers: { ...Object.fromEntries(corsHeaders), "Content-Type": "application/json" },
+      headers: {
+        ...Object.fromEntries(corsHeaders),
+        "Content-Type": "application/json",
+      },
     });
   } catch {
     return new Response(
-      JSON.stringify({ valid: false, detected: null, error: "Unable to verify operator" }),
-      { status: 500, headers: { ...Object.fromEntries(corsHeaders), "Content-Type": "application/json" } },
+      JSON.stringify({
+        valid: false,
+        detected: null,
+        error: "Unable to verify operator",
+      }),
+      {
+        status: 500,
+        headers: {
+          ...Object.fromEntries(corsHeaders),
+          "Content-Type": "application/json",
+        },
+      },
     );
   }
 });

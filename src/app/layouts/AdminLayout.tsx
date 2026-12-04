@@ -9,11 +9,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Separator } from "@/shared/ui/separator";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/shared/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import {
   LayoutDashboard,
   Package,
@@ -429,7 +425,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           table: "orders",
         },
         () => {
-          queryClient.invalidateQueries({ queryKey: ["admin-active-orders-count"] });
+          queryClient.invalidateQueries({
+            queryKey: ["admin-active-orders-count"],
+          });
         },
       )
       .subscribe();

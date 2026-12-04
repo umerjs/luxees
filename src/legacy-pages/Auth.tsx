@@ -918,7 +918,9 @@ export default function Auth() {
                       email={
                         verificationEmail ||
                         (typeof window !== "undefined"
-                          ? sessionStorage.getItem("luxees:pending-verify-email")
+                          ? sessionStorage.getItem(
+                              "luxees:pending-verify-email",
+                            )
                           : null) ||
                         ""
                       }

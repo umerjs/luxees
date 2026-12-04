@@ -29,6 +29,16 @@ export function gateRedirectPath(gate: AuthGateStatus): string | null {
   return GATE_REDIRECT[gate] ?? "/auth";
 }
 
+export function getProfileCompletionRedirect(
+  pathname: string,
+  gate: AuthGateStatus,
+): string | null {
+  if (gate !== "complete" || pathname === "/complete-profile") {
+    return null;
+  }
+  return gateRedirectPath(gate);
+}
+
 /** True when the user is already on the gate screen (avoid redirect loops). */
 export function isOnAuthGateScreen(
   pathname: string,
@@ -37,7 +47,8 @@ export function isOnAuthGateScreen(
 ): boolean {
   if (gate === "complete") return pathname === "/complete-profile";
   if (gate === "admin_verify") return pathname.startsWith("/admin/auth");
-  if (gate === "error") return pathname === "/auth" && search.includes("error=gate_failure");
+  if (gate === "error")
+    return pathname === "/auth" && search.includes("error=gate_failure");
   if (pathname !== "/auth") return false;
   const step = new URLSearchParams(search).get("step");
   if (gate === "two_factor") return step === "2fa";

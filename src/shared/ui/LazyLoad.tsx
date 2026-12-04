@@ -1,4 +1,11 @@
-import { Suspense, lazy, ComponentType, useState, useEffect, useRef } from "react";
+import {
+  Suspense,
+  lazy,
+  ComponentType,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 // Generic loading fallback
@@ -39,7 +46,7 @@ export const SectionLoader = () => (
 
 // Preload a lazy component (for route prefetching)
 export const preloadComponent = (
-  importFn: () => Promise<{ default: ComponentType<any> }>
+  importFn: () => Promise<{ default: ComponentType<any> }>,
 ) => {
   importFn();
 };
@@ -69,7 +76,7 @@ export const ViewportLazy = ({
           observer.disconnect();
         }
       },
-      { rootMargin, threshold }
+      { rootMargin, threshold },
     );
 
     if (ref.current) {
@@ -79,11 +86,7 @@ export const ViewportLazy = ({
     return () => observer.disconnect();
   }, [rootMargin, threshold]);
 
-  return (
-    <div ref={ref}>
-      {isInView ? children : fallback}
-    </div>
-  );
+  return <div ref={ref}>{isInView ? children : fallback}</div>;
 };
 
 // Hook for lazy loading on scroll
@@ -102,7 +105,7 @@ export function useLazyLoad(options?: IntersectionObserverInit) {
       {
         rootMargin: "100px",
         ...options,
-      }
+      },
     );
 
     if (ref.current) {

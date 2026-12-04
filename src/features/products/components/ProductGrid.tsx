@@ -19,4 +19,3 @@ export const ProductGrid = ({ children, className }: ProductGridProps) => {
     </div>
   );
 };
-

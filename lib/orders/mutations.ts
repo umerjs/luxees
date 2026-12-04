@@ -1,45 +1,45 @@
-import { randomUUID } from 'node:crypto';
-import type { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../prisma';
-import { createClient as createServerClient } from '../supabase/server';
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "../../generated/prisma/client";
+import { prisma } from "../prisma";
+import { createClient as createServerClient } from "../supabase/server";
 import {
   cancelOrderInTransaction,
   InventoryTransactionError,
   shipOrderInTransaction,
-} from '../inventory/mutations';
+} from "../inventory/mutations";
 import type {
   BulkOrderTransitionResult,
   OrderStatusTransitionResult,
-} from './types';
-import { OrderError } from './types';
+} from "./types";
+import { OrderError } from "./types";
 
 const VALID_STATUSES = [
-  'pending',
-  'processing',
-  'shipped',
-  'out_for_delivery',
-  'delivered',
-  'cancelled',
+  "pending",
+  "processing",
+  "shipped",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
 ] as const;
 
 type ValidStatus = (typeof VALID_STATUSES)[number];
 
 const STAFF_ROLES = [
-  'admin',
-  'employee',
-  'delivery',
-  'warehouse',
-  'support',
-  'product_manager',
-  'content_creator',
+  "admin",
+  "employee",
+  "delivery",
+  "warehouse",
+  "support",
+  "product_manager",
+  "content_creator",
 ] as const;
 
 const ALLOWED_TRANSITIONS: Record<string, readonly ValidStatus[]> = {
-  pending: ['processing', 'shipped', 'cancelled'],
-  paid: ['processing', 'shipped', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
-  shipped: ['out_for_delivery', 'delivered', 'cancelled'],
-  out_for_delivery: ['delivered'],
+  pending: ["processing", "shipped", "cancelled"],
+  paid: ["processing", "shipped", "cancelled"],
+  processing: ["shipped", "cancelled"],
+  shipped: ["out_for_delivery", "delivered", "cancelled"],
+  out_for_delivery: ["delivered"],
   delivered: [],
   cancelled: [],
   refunded: [],
@@ -60,14 +60,14 @@ async function requireStaffUserId(): Promise<string> {
 
   if (error) {
     throw new OrderError(
-      'DATABASE_ERROR',
-      error.message || 'Unable to verify your session.',
+      "DATABASE_ERROR",
+      error.message || "Unable to verify your session.",
     );
   }
   if (!user) {
     throw new OrderError(
-      'UNAUTHENTICATED',
-      'You must be signed in to update order statuses.',
+      "UNAUTHENTICATED",
+      "You must be signed in to update order statuses.",
     );
   }
 
@@ -82,8 +82,8 @@ async function requireStaffUserId(): Promise<string> {
 
   if (!role) {
     throw new OrderError(
-      'UNAUTHORIZED',
-      'You do not have permission to update order statuses.',
+      "UNAUTHORIZED",
+      "You do not have permission to update order statuses.",
     );
   }
 
@@ -94,7 +94,7 @@ async function generateTrackingNumber(
   tx: Prisma.TransactionClient,
 ): Promise<string> {
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    const suffix = randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+    const suffix = randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
     const code = `LUX-TR-${suffix}`;
     const existing = await tx.order.findFirst({
       where: { trackingNumber: code },
@@ -104,8 +104,8 @@ async function generateTrackingNumber(
   }
 
   throw new OrderError(
-    'DATABASE_ERROR',
-    'Unable to generate a unique tracking number.',
+    "DATABASE_ERROR",
+    "Unable to generate a unique tracking number.",
   );
 }
 
@@ -148,7 +148,7 @@ export async function transitionOrderStatus(
   if (!isUuid(orderId)) {
     return {
       success: false,
-      errorMessage: 'Order not found',
+      errorMessage: "Order not found",
       trackingNumber: null,
       transitioned: false,
     };
@@ -172,7 +172,7 @@ export async function transitionOrderStatus(
       if (!current) {
         return {
           success: false,
-          errorMessage: 'Order not found',
+          errorMessage: "Order not found",
           trackingNumber: null,
           transitioned: false,
         };
@@ -199,7 +199,7 @@ export async function transitionOrderStatus(
 
       let finalTracking = current.trackingNumber;
 
-      if (targetStatus === 'shipped') {
+      if (targetStatus === "shipped") {
         await shipOrderInTransaction(tx, orderId);
 
         const explicit = trackingNumber?.trim();
@@ -212,31 +212,32 @@ export async function transitionOrderStatus(
         await tx.order.update({
           where: { id: orderId },
           data: {
-            status: 'shipped',
+            status: "shipped",
             shippedAt: new Date(),
-            trackingNumber: current.trackingNumber ?? finalTracking ?? undefined,
+            trackingNumber:
+              current.trackingNumber ?? finalTracking ?? undefined,
           },
         });
-      } else if (targetStatus === 'cancelled') {
+      } else if (targetStatus === "cancelled") {
         await cancelOrderInTransaction(tx, orderId);
         await tx.order.update({
           where: { id: orderId },
-          data: { status: 'cancelled' },
+          data: { status: "cancelled" },
         });
-      } else if (targetStatus === 'delivered') {
+      } else if (targetStatus === "delivered") {
         await tx.order.update({
           where: { id: orderId },
-          data: { status: 'delivered', deliveredAt: new Date() },
+          data: { status: "delivered", deliveredAt: new Date() },
         });
-      } else if (targetStatus === 'out_for_delivery') {
+      } else if (targetStatus === "out_for_delivery") {
         await tx.order.update({
           where: { id: orderId },
-          data: { status: 'out_for_delivery' },
+          data: { status: "out_for_delivery" },
         });
-      } else if (targetStatus === 'processing') {
+      } else if (targetStatus === "processing") {
         await tx.order.update({
           where: { id: orderId },
-          data: { status: 'processing' },
+          data: { status: "processing" },
         });
       }
 
@@ -255,7 +256,7 @@ export async function transitionOrderStatus(
       errorMessage:
         error instanceof InventoryTransactionError
           ? error.message
-          : 'Failed to transition order status.',
+          : "Failed to transition order status.",
       trackingNumber: null,
       transitioned: false,
     };
@@ -278,7 +279,7 @@ export async function bulkTransitionOrderStatus(
   await requireStaffUserId();
 
   if (!VALID_STATUSES.includes(newStatus as ValidStatus)) {
-    throw new OrderError('INVALID_STATUS', `Invalid status: ${newStatus}`);
+    throw new OrderError("INVALID_STATUS", `Invalid status: ${newStatus}`);
   }
 
   const results: BulkOrderTransitionResult[] = [];
@@ -303,7 +304,7 @@ export async function bulkTransitionOrderStatus(
         errorMessage:
           error instanceof Error
             ? error.message
-            : 'Failed to transition order status.',
+            : "Failed to transition order status.",
         trackingNumber: null,
       });
     }

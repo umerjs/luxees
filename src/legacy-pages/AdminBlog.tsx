@@ -405,7 +405,7 @@ const AdminBlog = () => {
     try {
       if (!isCloudinaryConfigured()) {
         throw new Error(
-          "Image uploads are not configured. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET.",
+          "Image uploads are not configured. Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET.",
         );
       }
 

@@ -60,14 +60,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { tags?: string[]; keys?: Array<{ key: string; namespace?: string; shardKey?: string }> };
+  let body: {
+    tags?: string[];
+    keys?: Array<{ key: string; namespace?: string; shardKey?: string }>;
+  };
   try {
     body = (await request.json()) ?? {};
   } catch {
     body = {};
   }
 
-  const tags = Array.isArray(body.tags) && body.tags.length > 0 ? body.tags : ["products"];
+  const tags =
+    Array.isArray(body.tags) && body.tags.length > 0 ? body.tags : ["products"];
   const invalidatedTagsCount = await invalidateCacheTags(tags);
 
   if (Array.isArray(body.keys)) {

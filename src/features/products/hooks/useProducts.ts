@@ -95,10 +95,12 @@ export const useProducts = (
       if (error) throw error;
 
       return {
-        products: (data || []).map((p: Database["public"]["Tables"]["products"]["Row"]) => ({
-          ...p,
-          price: Number(p.price),
-        })) as Product[],
+        products: (data || []).map(
+          (p: Database["public"]["Tables"]["products"]["Row"]) => ({
+            ...p,
+            price: Number(p.price),
+          }),
+        ) as Product[],
         totalCount: count || 0,
       };
     },

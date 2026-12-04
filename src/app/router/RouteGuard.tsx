@@ -4,6 +4,10 @@ import React, { ReactNode, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, UserRole } from "@/app/providers/AuthContext";
 import { InlineLoader } from "@/shared/ui/loading";
+import {
+  gateBlocks,
+  getProfileCompletionRedirect,
+} from "@/features/auth/lib/authGate";
 
 interface RouteGuardProps {
   children?: ReactNode;
@@ -42,17 +46,15 @@ export function RouteGuard({
         ? requiredRole
         : [requiredRole];
 
-  const isBlockingGate =
-    gateStatus === "email_verify" ||
-    gateStatus === "two_factor" ||
-    gateStatus === "error" ||
-    gateStatus === "admin_verify";
+  const isBlockingGate = gateBlocks(gateStatus);
 
   let redirectTarget: string | null = null;
 
   if (!isLoading && gateStatus !== "loading") {
     if (isBlockingGate && gateStatus !== "admin_verify") {
-      if (pathname !== "/auth") {
+      if (gateStatus === "complete") {
+        redirectTarget = getProfileCompletionRedirect(pathname, gateStatus);
+      } else if (pathname !== "/auth") {
         redirectTarget =
           gateStatus === "error"
             ? `/auth?error=gate_failure&redirect=${encodeURIComponent(pathname)}`
@@ -98,7 +100,9 @@ export function RouteGuard({
             className="min-h-screen flex items-center justify-center"
             aria-live="polite"
           >
-            <InlineLoader text={redirectTarget ? "Redirecting..." : loadingText} />
+            <InlineLoader
+              text={redirectTarget ? "Redirecting..." : loadingText}
+            />
           </div>
         )}
       </>

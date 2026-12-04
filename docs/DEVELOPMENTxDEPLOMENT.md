@@ -31,14 +31,14 @@ The app runs at `http://localhost:5000`. On Replit it is accessible via the prev
 
 The following frontend variables must be set in Vercel (and pulled to local `.env.local`):
 
-| Variable                   | Description                                      |
-| -------------------------- | ------------------------------------------------ |
-| `VITE_SUPABASE_URL`        | Supabase project URL                             |
-| `VITE_SUPABASE_ANON_KEY`   | Supabase anon/public key                         |
-| `VITE_SUPABASE_PROJECT_ID` | Supabase project ID (used in edge function URLs) |
-| `VITE_SENTRY_DSN`          | Frontend Sentry DSN (optional)                   |
+| Variable                          | Description                                      |
+| --------------------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`        | Supabase project URL                             |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`   | Supabase anon/public key                         |
+| `NEXT_PUBLIC_SUPABASE_PROJECT_ID` | Supabase project ID (used in edge function URLs) |
+| `NEXT_PUBLIC_SENTRY_DSN`          | Frontend Sentry DSN (optional)                   |
 
-These are prefixed with `VITE_` so they are injected into the browser bundle by Vite at build time.
+These are prefixed with `NEXT_PUBLIC_` so Next.js exposes them to the browser bundle at build time.
 
 ### Sync Environment from Vercel
 
@@ -70,8 +70,8 @@ npm run env:pull:production
 
 Notes:
 
-- `VITE_*` variables are exposed to the frontend bundle.
-- Keep server-only secrets (for example service role keys) non-`VITE_` and use them only in backend/edge runtimes.
+- `NEXT_PUBLIC_*` variables are exposed to the frontend bundle.
+- Keep server-only secrets (for example service role keys) non-`NEXT_PUBLIC_` and use them only in backend/edge runtimes.
 
 ### Supabase Edge Function Secrets
 
@@ -101,46 +101,35 @@ Supabase-managed reserved vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_S
 
 ## Available Scripts
 
-| Command               | Purpose                              |
-| --------------------- | ------------------------------------ |
-| `npm run dev`         | Start Vite dev server on port 5000   |
-| `npm run build`       | Production build (output to `dist/`) |
-| `npm run build:dev`   | Development-mode build               |
-| `npm run preview`     | Preview the production build locally |
-| `npm run lint`        | Run ESLint                           |
-| `npm run env:sync`    | Sync env from Vercel (one-step)      |
-| `npm run env:pull`    | Pull dev env vars to `.env.local`    |
-| `npm run vercel:link` | Link project to Vercel               |
+| Command               | Purpose                                    |
+| --------------------- | ------------------------------------------ |
+| `npm run dev`         | Start the Next.js dev server on port 5000  |
+| `npm run build`       | Production build (Prisma generate + Next)  |
+| `npm run start`       | Start the production server on port 5000   |
+| `npm run lint`        | Run ESLint                                 |
+| `npm run env:sync`    | Sync env from Vercel (one-step)            |
+| `npm run env:pull`    | Pull dev env vars to `.env.local`          |
+| `npm run vercel:link` | Link project to Vercel                     |
 
 ---
 
-## Vite Configuration
+## Next.js Configuration
 
-Key settings in `vite.config.ts`:
-
-```ts
-server: {
-  host: "0.0.0.0",  // Required for Replit preview pane
-  port: 5000,
-}
-```
-
-The `allowedHosts` should include the Replit dev domain if proxying through an iframe. Vite's dev server must allow all hosts since the preview pane proxies requests via a different origin.
+The dev server is configured by the `dev` script (`next dev --hostname 0.0.0.0 --port 5000`). Replit's preview pane proxies requests through a different origin, so the server binds to `0.0.0.0`.
 
 ### PostCSS / Tailwind
 
-Tailwind CSS v3.4.17 is configured through `postcss.config.js` only:
+Tailwind CSS is configured through `postcss.config.mjs`:
 
 ```js
-module.exports = {
+export default {
   plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
+    "@tailwindcss/postcss": {},
   },
 };
 ```
 
-Do **not** add `tailwindcss` or `autoprefixer` to `vite.config.ts` — they belong in PostCSS config exclusively.
+Do **not** add Tailwind plugins to `next.config.mjs`; they belong in the PostCSS config.
 
 ---
 
@@ -152,17 +141,11 @@ Do **not** add `tailwindcss` or `autoprefixer` to `vite.config.ts` — they belo
 npm run build
 ```
 
-Output goes to `dist/`. Vite code-splits the bundle by route (all pages are lazy-loaded), so the initial bundle is small. The `dist/` folder contains:
-
-- `index.html` — the single HTML entry point
-- `assets/` — hashed JS/CSS chunks and images
+The build runs `prisma generate` and then `next build`. Next.js writes the optimized output to `.next/`. Route-level code splitting is handled by the App Router.
 
 ### PWA
 
-The app is a Progressive Web App via `vite-plugin-pwa`. The service worker is auto-generated and handles:
-
-- Asset pre-caching for offline use
-- Auto-update prompts when a new build is deployed
+PWA support was part of the legacy Vite build and is not configured in the Next.js app.
 
 ---
 
@@ -349,10 +332,10 @@ git push origin main
 
 Set in the Vercel project dashboard under Settings → Environment Variables:
 
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
-- `VITE_SUPABASE_PROJECT_ID`
-- `VITE_SENTRY_DSN` (optional)
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_PROJECT_ID`
+- `NEXT_PUBLIC_SENTRY_DSN` (optional)
 
 ---
 
@@ -360,10 +343,7 @@ Set in the Vercel project dashboard under Settings → Environment Variables:
 
 ### Sentry
 
-Sentry is initialised in `src/main.tsx` with:
-
-- Error boundary wrapping the entire app
-- Performance tracing on route changes
+Sentry initialization lives in `src/shared/lib/sentry.ts` and reads `NEXT_PUBLIC_SENTRY_DSN`.
 
 Errors are automatically captured and sent to the configured Sentry DSN.
 
@@ -373,10 +353,10 @@ Google Analytics (gtag.js) tracks page views with ID `G-8ET9035WN0`. Page tracki
 
 ### Logs
 
-In development, `src/lib/logger.ts` provides a structured logger:
+In development, `src/shared/lib/logger.ts` provides a structured logger:
 
 ```ts
-import { logger } from "@/lib/logger";
+import { logger } from "@/shared/lib/logger";
 logger.info("Cart loaded", { itemCount: 3 });
 logger.error("Checkout failed", error);
 ```
@@ -398,9 +378,9 @@ In production, Sentry captures all `logger.error` calls automatically.
 
 The most common cause is a misconfigured PostCSS setup. Ensure:
 
-- `postcss.config.js` exists with `tailwindcss: {}` plugin
-- `vite.config.ts` does **not** import `tailwindcss` or `autoprefixer`
-- `tailwind.config.ts` content array includes `./src/**/*.{ts,tsx}`
+- `postcss.config.mjs` exists with the `@tailwindcss/postcss` plugin
+- `next.config.mjs` does **not** configure Tailwind plugins
+- Tailwind scans `./src/**/*.{ts,tsx}` via the Tailwind v4 setup
 
 ### Supabase Not Loading Data
 

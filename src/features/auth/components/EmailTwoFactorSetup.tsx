@@ -2,11 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription } from "@/shared/ui/card";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/shared/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { toast } from "sonner";
 import {
   Mail,
@@ -100,7 +96,11 @@ export function EmailTwoFactorSetup() {
       toast.success("Verification code sent to your email");
     } catch (error: unknown) {
       logger.error("Error enabling 2FA", error);
-      toast.error(error instanceof Error ? error.message : "Failed to send verification code");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to send verification code",
+      );
     } finally {
       setLoading(false);
     }
@@ -145,7 +145,9 @@ export function EmailTwoFactorSetup() {
       toast.success("Two-factor authentication enabled!");
     } catch (error: unknown) {
       logger.error("Error verifying 2FA code", error);
-      toast.error(error instanceof Error ? error.message : "Failed to verify code");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to verify code",
+      );
     } finally {
       setLoading(false);
     }

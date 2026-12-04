@@ -85,7 +85,10 @@ export const CartSkeleton = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="flex gap-6 p-6 bg-background border border-border rounded-3xl">
+            <div
+              key={i}
+              className="flex gap-6 p-6 bg-background border border-border rounded-3xl"
+            >
               <Skeleton className="w-32 h-44 rounded-2xl shrink-0" />
               <div className="flex-1 space-y-4 py-2">
                 <div className="flex justify-between">
@@ -122,7 +125,10 @@ export const CheckoutSkeleton = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-8">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="p-8 bg-background border border-border rounded-3xl space-y-6">
+            <div
+              key={i}
+              className="p-8 bg-background border border-border rounded-3xl space-y-6"
+            >
               <Skeleton className="h-8 w-48" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Skeleton className="h-12 w-full rounded-xl" />

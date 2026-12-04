@@ -9,11 +9,7 @@ const logger = createLogger("resolve-auth-gate");
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 type AuthGateValue =
-  | "none"
-  | "email_verify"
-  | "two_factor"
-  | "complete"
-  | "admin_verify";
+  "none" | "email_verify" | "two_factor" | "complete" | "admin_verify";
 
 interface SupabaseEnv {
   supabaseUrl: string;
@@ -45,7 +41,11 @@ function jsonResponse(
 function isSchemaError(err: any): boolean {
   if (!err) return false;
   const msg = typeof err.message === "string" ? err.message.toLowerCase() : "";
-  return msg.includes("does not exist") || msg.includes("relation") || msg.includes("column");
+  return (
+    msg.includes("does not exist") ||
+    msg.includes("relation") ||
+    msg.includes("column")
+  );
 }
 
 serve(async (req: Request) => {
@@ -76,10 +76,7 @@ serve(async (req: Request) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    const serviceClient = createClient(
-      env.supabaseUrl,
-      env.serviceRoleKey,
-    );
+    const serviceClient = createClient(env.supabaseUrl, env.serviceRoleKey);
 
     const {
       data: { user },
@@ -101,7 +98,9 @@ serve(async (req: Request) => {
 
     if (profileErr) {
       if (isSchemaError(profileErr)) {
-        logger.warn("auth_gate columns missing on profiles, returning gate=none");
+        logger.warn(
+          "auth_gate columns missing on profiles, returning gate=none",
+        );
         return jsonResponse(200, { gate: "none", success: true }, corsHeaders);
       }
       logger.error("profile_fetch_failed", profileErr, { userId: user.id });
@@ -175,17 +174,25 @@ serve(async (req: Request) => {
 
       if (writeErr) {
         if (isSchemaError(writeErr)) {
-          logger.warn("set_auth_gate RPC or auth_gate column missing, updating directly");
+          logger.warn(
+            "set_auth_gate RPC or auth_gate column missing, updating directly",
+          );
           const { error: directWriteErr } = await serviceClient
             .from("profiles")
             .update({ auth_gate: gate } as any)
             .eq("id", user.id);
 
           if (directWriteErr && !isSchemaError(directWriteErr)) {
-            logger.error("direct_gate_write_failed", directWriteErr, { userId: user.id, gate });
+            logger.error("direct_gate_write_failed", directWriteErr, {
+              userId: user.id,
+              gate,
+            });
           }
         } else {
-          logger.error("gate_write_failed", writeErr, { userId: user.id, gate });
+          logger.error("gate_write_failed", writeErr, {
+            userId: user.id,
+            gate,
+          });
           return jsonResponse(
             500,
             { error: "internal", gate: "email_verify" },

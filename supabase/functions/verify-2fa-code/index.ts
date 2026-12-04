@@ -242,14 +242,23 @@ serve(async (req: Request) => {
       if (msg.includes("code_hash") && otpSelectColumns.includes("code_hash")) {
         logger.warn("code_hash column missing, retrying with just code");
         otpSelectColumns = "id, code";
-      } else if (msg.includes("code") && !msg.includes("code_hash") && otpSelectColumns.includes("code")) {
+      } else if (
+        msg.includes("code") &&
+        !msg.includes("code_hash") &&
+        otpSelectColumns.includes("code")
+      ) {
         logger.warn("code column missing, retrying with just code_hash");
         otpSelectColumns = "id, code_hash";
       } else {
         logger.error("user_2fa_codes table missing entirely", result.error);
         return jsonResponse(
           400,
-          { error: "internal", code: "err_no_table", valid: false, attemptsRemaining },
+          {
+            error: "internal",
+            code: "err_no_table",
+            valid: false,
+            attemptsRemaining,
+          },
           corsHeaders,
         );
       }
@@ -260,14 +269,24 @@ serve(async (req: Request) => {
         logger.error("user_2fa_codes table missing entirely", otpError);
         return jsonResponse(
           400,
-          { error: "internal", code: "err_no_table", valid: false, attemptsRemaining },
+          {
+            error: "internal",
+            code: "err_no_table",
+            valid: false,
+            attemptsRemaining,
+          },
           corsHeaders,
         );
       }
       logger.error("Failed to fetch 2FA code", otpError);
       return jsonResponse(
         400,
-        { error: "otp_invalid", code: "err_fetch_codes", valid: false, attemptsRemaining },
+        {
+          error: "otp_invalid",
+          code: "err_fetch_codes",
+          valid: false,
+          attemptsRemaining,
+        },
         corsHeaders,
       );
     }
@@ -275,7 +294,12 @@ serve(async (req: Request) => {
     if (!otpRows || otpRows.length === 0) {
       return jsonResponse(
         400,
-        { error: "otp_expired", code: "err_no_code", valid: false, attemptsRemaining },
+        {
+          error: "otp_expired",
+          code: "err_no_code",
+          valid: false,
+          attemptsRemaining,
+        },
         corsHeaders,
       );
     }
@@ -293,7 +317,12 @@ serve(async (req: Request) => {
     if (!codeId) {
       return jsonResponse(
         400,
-        { error: "otp_invalid", code: "err_no_code", valid: false, attemptsRemaining },
+        {
+          error: "otp_invalid",
+          code: "err_no_code",
+          valid: false,
+          attemptsRemaining,
+        },
         corsHeaders,
       );
     }
@@ -301,7 +330,12 @@ serve(async (req: Request) => {
     if (!otpMatches) {
       return jsonResponse(
         400,
-        { error: "otp_invalid", code: "err_otp_mismatch", valid: false, attemptsRemaining },
+        {
+          error: "otp_invalid",
+          code: "err_otp_mismatch",
+          valid: false,
+          attemptsRemaining,
+        },
         corsHeaders,
       );
     }
@@ -316,7 +350,12 @@ serve(async (req: Request) => {
       logger.error("Failed to mark 2FA code verified", updateError);
       return jsonResponse(
         400,
-        { error: "otp_invalid", code: "err_update_code", valid: false, attemptsRemaining },
+        {
+          error: "otp_invalid",
+          code: "err_update_code",
+          valid: false,
+          attemptsRemaining,
+        },
         corsHeaders,
       );
     }
@@ -341,9 +380,14 @@ serve(async (req: Request) => {
       // A permission / non-schema failure from the RPC must not block a user
       // whose OTP was already verified and marked as used.
       if (!isSchemaError(gateError)) {
-        logger.warn("set_auth_gate RPC failed (non-schema), attempting direct profiles update", gateError);
+        logger.warn(
+          "set_auth_gate RPC failed (non-schema), attempting direct profiles update",
+          gateError,
+        );
       } else {
-        logger.warn("set_auth_gate RPC missing (schema error), updating profiles directly");
+        logger.warn(
+          "set_auth_gate RPC missing (schema error), updating profiles directly",
+        );
       }
 
       const { error: directUpdateErr } = await serviceClient
@@ -362,7 +406,10 @@ serve(async (req: Request) => {
           // Both paths failed. The OTP WAS verified and marked used, so log the
           // failure but still return success — refreshGate() on the client will
           // re-evaluate the gate state on the next call.
-          logger.error("Failed to update profiles directly after 2FA (non-fatal)", directUpdateErr);
+          logger.error(
+            "Failed to update profiles directly after 2FA (non-fatal)",
+            directUpdateErr,
+          );
         }
       }
     }

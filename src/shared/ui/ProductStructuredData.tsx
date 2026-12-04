@@ -12,9 +12,11 @@ type ProductStructuredDataProps = {
   };
 };
 
-export const ProductStructuredData = ({ product }: ProductStructuredDataProps) => {
+export const ProductStructuredData = ({
+  product,
+}: ProductStructuredDataProps) => {
   const schema = generateProductSchema(product);
-  
+
   return (
     <script
       type="application/ld+json"

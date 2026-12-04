@@ -53,7 +53,6 @@ export const StickyAddToCart = ({
           {/* Refined Glassmorphism bar */}
           <div className="bg-background/90 backdrop-blur-xl border-t border-border shadow-[var(--shadow-lg)]">
             <div className="px-4 py-3 sm:px-6 flex items-center justify-between gap-4">
-              
               {/* Price Area */}
               <div className="flex flex-col flex-1 min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider truncate">
@@ -75,7 +74,6 @@ export const StickyAddToCart = ({
                   <span>Add to Collection</span>
                 </button>
               </div>
-              
             </div>
           </div>
         </motion.div>

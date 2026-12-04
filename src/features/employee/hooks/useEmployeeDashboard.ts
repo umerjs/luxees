@@ -46,12 +46,36 @@ export const useEmployeeDashboard = () => {
         topProductsRes,
         todayRevenueRes,
       ] = await Promise.all([
-        supabase.from("orders").select("*", { count: "exact", head: true }).not("status", "in", '("cancelled","refunded")'),
-        supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("products").select("id, name, stock, category").lte("stock", 10).limit(5),
-        supabase.from("orders").select("id, order_number, total_amount, status, created_at, user_id").order("created_at", { ascending: false }).limit(5),
-        supabase.from("products").select("id, name, stock, price, category").order("stock", { ascending: true }).limit(5),
-        supabase.from("orders").select("total_amount").gte("created_at", todayISO).lt("created_at", todayISOEnd).not("status", "in", '("cancelled","refunded")').limit(1000),
+        supabase
+          .from("orders")
+          .select("*", { count: "exact", head: true })
+          .not("status", "in", '("cancelled","refunded")'),
+        supabase
+          .from("orders")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "pending"),
+        supabase
+          .from("products")
+          .select("id, name, stock, category")
+          .lte("stock", 10)
+          .limit(5),
+        supabase
+          .from("orders")
+          .select("id, order_number, total_amount, status, created_at, user_id")
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("products")
+          .select("id, name, stock, price, category")
+          .order("stock", { ascending: true })
+          .limit(5),
+        supabase
+          .from("orders")
+          .select("total_amount")
+          .gte("created_at", todayISO)
+          .lt("created_at", todayISOEnd)
+          .not("status", "in", '("cancelled","refunded")')
+          .limit(1000),
       ]);
 
       const totalOrders = ordersCountRes.count || 0;
@@ -70,23 +94,26 @@ export const useEmployeeDashboard = () => {
       const validTodayOrders = todayRevenueRes.data || [];
       const todayOrdersCount = validTodayOrders.length;
 
-      const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
+      const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
       let recentOrders: RecentOrder[] = [];
       if (recentOrdersRes.data && recentOrdersRes.data.length > 0) {
-        const userIds = [...new Set(recentOrdersRes.data.map(o => o.user_id))];
+        const userIds = [
+          ...new Set(recentOrdersRes.data.map((o) => o.user_id)),
+        ];
         const { data: profiles } = await supabase
           .from("profiles")
           .select("id, full_name")
           .in("id", userIds);
 
-        recentOrders = recentOrdersRes.data.map(order => ({
+        recentOrders = recentOrdersRes.data.map((order) => ({
           id: order.id,
           order_number: order.order_number,
           status: order.status,
           total_amount: order.total_amount,
           created_at: order.created_at,
-          customer_name: profiles?.find(p => p.id === order.user_id)?.full_name || "Guest",
+          customer_name:
+            profiles?.find((p) => p.id === order.user_id)?.full_name || "Guest",
         }));
       }
 

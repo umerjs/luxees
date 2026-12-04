@@ -46,7 +46,10 @@ export function useAdminUsers(
           if (searchError) throw searchError;
           userIds = ((searchResult || []) as { id: string }[]).map((r) => r.id);
         } catch (err) {
-          logger.warn("search_users_by_email RPC failed, falling back to profile search", err);
+          logger.warn(
+            "search_users_by_email RPC failed, falling back to profile search",
+            err,
+          );
           userIds = null;
         }
         if (userIds && userIds.length === 0) {

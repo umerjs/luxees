@@ -89,7 +89,8 @@ function Calendar({
         ),
         month_grid: "w-full border-collapse space-y-1",
         weekdays: "flex",
-        weekday: "w-9 rounded-md text-[0.8rem] font-normal text-muted-foreground",
+        weekday:
+          "w-9 rounded-md text-[0.8rem] font-normal text-muted-foreground",
         week: "mt-2 flex w-full",
         day: cn(
           "relative h-9 w-9 p-0 text-center text-sm",
@@ -102,7 +103,8 @@ function Calendar({
         ),
         range_start: "day-range-start",
         range_end: "day-range-end",
-        range_middle: "aria-selected:bg-accent aria-selected:text-accent-foreground",
+        range_middle:
+          "aria-selected:bg-accent aria-selected:text-accent-foreground",
         selected:
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
         today: "bg-accent text-accent-foreground",
@@ -115,12 +117,27 @@ function Calendar({
       components={{
         Chevron: ({ className, orientation, ...chevronProps }) => {
           if (orientation === "left") {
-            return <ChevronLeft className={cn("h-4 w-4", className)} {...chevronProps} />;
+            return (
+              <ChevronLeft
+                className={cn("h-4 w-4", className)}
+                {...chevronProps}
+              />
+            );
           }
           if (orientation === "right") {
-            return <ChevronRight className={cn("h-4 w-4", className)} {...chevronProps} />;
+            return (
+              <ChevronRight
+                className={cn("h-4 w-4", className)}
+                {...chevronProps}
+              />
+            );
           }
-          return <ChevronDown className={cn("h-4 w-4", className)} {...chevronProps} />;
+          return (
+            <ChevronDown
+              className={cn("h-4 w-4", className)}
+              {...chevronProps}
+            />
+          );
         },
         DayButton: CalendarDayButton,
         ...components,

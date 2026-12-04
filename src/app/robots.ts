@@ -31,7 +31,12 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
       {
-        userAgent: ["Googlebot", "Bingbot", "Twitterbot", "facebookexternalhit"],
+        userAgent: [
+          "Googlebot",
+          "Bingbot",
+          "Twitterbot",
+          "facebookexternalhit",
+        ],
         allow: "/",
       },
     ],

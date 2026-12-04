@@ -38,18 +38,22 @@ type InventoryItem = {
 
 const LOW_STOCK_THRESHOLD = 20;
 
-const AdminInventory = () => {
+const AdminInventory = () => {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "out">("all");
   const [localStock, setLocalStock] = useState<Record<string, string>>({});
-  const debounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const debounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>(
+    {},
+  );
 
   // Main inventory query
   const { data: items = [], isLoading } = useQuery({
     queryKey: ["admin-inventory", search, stockFilter],
     queryFn: async () => {
-      let q = supabase.from("products").select("id, name, category, stock, price, image_url");
+      let q = supabase
+        .from("products")
+        .select("id, name, category, stock, price, image_url");
 
       if (search) {
         q = q.or(`name.ilike.%${search}%,category.ilike.%${search}%`);
@@ -74,10 +78,21 @@ const AdminInventory = () => {
 
   // Stock adjustment mutation with optimistic update
   const adjustStockMutation = useMutation({
-    mutationFn: async ({ productId, change, reason }: { productId: string; change: number; reason: string }) => {
-      const { data, error } = await supabase.functions.invoke("admin-inventory", {
-        body: { productId, change, reason },
-      });
+    mutationFn: async ({
+      productId,
+      change,
+      reason,
+    }: {
+      productId: string;
+      change: number;
+      reason: string;
+    }) => {
+      const { data, error } = await supabase.functions.invoke(
+        "admin-inventory",
+        {
+          body: { productId, change, reason },
+        },
+      );
       if (error) throw error;
       return data;
     },
@@ -86,11 +101,21 @@ const AdminInventory = () => {
       await queryClient.cancelQueries({ queryKey: ["admin-inventory"] });
 
       // Snapshot previous value
-      const previous = queryClient.getQueryData<InventoryItem[]>(["admin-inventory", search, stockFilter]);
+      const previous = queryClient.getQueryData<InventoryItem[]>([
+        "admin-inventory",
+        search,
+        stockFilter,
+      ]);
 
       // Optimistically update
-      queryClient.setQueryData<InventoryItem[]>(["admin-inventory", search, stockFilter], (old) =>
-        old?.map((item) => (item.id === productId ? { ...item, stock: Math.max(0, item.stock + change) } : item))
+      queryClient.setQueryData<InventoryItem[]>(
+        ["admin-inventory", search, stockFilter],
+        (old) =>
+          old?.map((item) =>
+            item.id === productId
+              ? { ...item, stock: Math.max(0, item.stock + change) }
+              : item,
+          ),
       );
 
       return { previous };
@@ -98,7 +123,10 @@ const AdminInventory = () => {
     onError: (err, _, context) => {
       // Rollback on error
       if (context?.previous) {
-        queryClient.setQueryData(["admin-inventory", search, stockFilter], context.previous);
+        queryClient.setQueryData(
+          ["admin-inventory", search, stockFilter],
+          context.previous,
+        );
       }
       toast.error("Failed to update stock", { description: String(err) });
     },
@@ -110,23 +138,38 @@ const AdminInventory = () => {
   });
 
   const handleQuickAdjust = (productId: string, change: number) => {
-    adjustStockMutation.mutate({ productId, change, reason: "Quick adjustment" });
+    adjustStockMutation.mutate({
+      productId,
+      change,
+      reason: "Quick adjustment",
+    });
   };
 
-  const handleDirectInput = (productId: string, rawValue: string, currentStock: number) => {
+  const handleDirectInput = (
+    productId: string,
+    rawValue: string,
+    currentStock: number,
+  ) => {
     setLocalStock((prev) => ({ ...prev, [productId]: rawValue }));
-    if (debounceRefs.current[productId]) clearTimeout(debounceRefs.current[productId]);
+    if (debounceRefs.current[productId])
+      clearTimeout(debounceRefs.current[productId]);
     const parsed = parseInt(rawValue, 10) || 0;
     const change = parsed - currentStock;
     if (change !== 0) {
       debounceRefs.current[productId] = setTimeout(() => {
-        adjustStockMutation.mutate({ productId, change, reason: "Direct input" });
+        adjustStockMutation.mutate({
+          productId,
+          change,
+          reason: "Direct input",
+        });
         delete debounceRefs.current[productId];
       }, 300);
     }
   };
 
-  const lowStockCount = items.filter((i) => i.stock > 0 && i.stock <= LOW_STOCK_THRESHOLD).length;
+  const lowStockCount = items.filter(
+    (i) => i.stock > 0 && i.stock <= LOW_STOCK_THRESHOLD,
+  ).length;
   const outOfStockCount = items.filter((i) => i.stock === 0).length;
 
   return (
@@ -156,21 +199,31 @@ const AdminInventory = () => {
         {/* Alerts */}
         <AnimatePresence>
           {lowStockCount > 0 && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
               <Alert className="mb-6 border-amber-500 bg-amber-50">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
                 <AlertDescription className="text-amber-800">
-                  {lowStockCount} product{lowStockCount > 1 ? "s" : ""} running low on stock (≤{LOW_STOCK_THRESHOLD})
+                  {lowStockCount} product{lowStockCount > 1 ? "s" : ""} running
+                  low on stock (≤{LOW_STOCK_THRESHOLD})
                 </AlertDescription>
               </Alert>
             </motion.div>
           )}
           {outOfStockCount > 0 && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
               <Alert className="mb-6 border-red-500 bg-red-50">
                 <Package className="h-4 w-4 text-red-600" />
                 <AlertDescription className="text-red-800">
-                  {outOfStockCount} product{outOfStockCount > 1 ? "s" : ""} out of stock
+                  {outOfStockCount} product{outOfStockCount > 1 ? "s" : ""} out
+                  of stock
                 </AlertDescription>
               </Alert>
             </motion.div>
@@ -189,7 +242,9 @@ const AdminInventory = () => {
             />
             <LuxurySelect
               value={stockFilter}
-              onValueChange={(value) => setStockFilter(value as "all" | "low" | "out")}
+              onValueChange={(value) =>
+                setStockFilter(value as "all" | "low" | "out")
+              }
               options={[
                 { value: "all", label: "All Stock Levels" },
                 { value: "low", label: `Low Stock (≤${LOW_STOCK_THRESHOLD})` },
@@ -219,7 +274,10 @@ const AdminInventory = () => {
                 <tbody>
                   {items.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="text-center py-12 text-muted-foreground">
+                      <td
+                        colSpan={5}
+                        className="text-center py-12 text-muted-foreground"
+                      >
                         No products found
                       </td>
                     </tr>
@@ -235,7 +293,9 @@ const AdminInventory = () => {
                             />
                             <div>
                               <p className="font-medium">{item.name}</p>
-                              <p className="text-xs text-muted-foreground">{item.id}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {item.id}
+                              </p>
                             </div>
                           </div>
                         </td>
@@ -243,7 +303,9 @@ const AdminInventory = () => {
                           <Badge variant="secondary">{item.category}</Badge>
                         </td>
                         <td className="p-4">
-                          <span className="font-semibold">{formatCurrency(item.price)}</span>
+                          <span className="font-semibold">
+                            {formatCurrency(item.price)}
+                          </span>
                         </td>
                         <td className="p-4">
                           <div className="flex items-center gap-2">
@@ -252,14 +314,24 @@ const AdminInventory = () => {
                               min="0"
                               value={localStock[item.id] ?? item.stock}
                               onChange={(e) => {
-                                handleDirectInput(item.id, e.target.value, item.stock);
+                                handleDirectInput(
+                                  item.id,
+                                  e.target.value,
+                                  item.stock,
+                                );
                               }}
                               onBlur={() => {
-                                if (debounceRefs.current[item.id]) clearTimeout(debounceRefs.current[item.id]);
-                                 const val = parseInt(localStock[item.id], 10) || 0;
+                                if (debounceRefs.current[item.id])
+                                  clearTimeout(debounceRefs.current[item.id]);
+                                const val =
+                                  parseInt(localStock[item.id], 10) || 0;
                                 const change = val - item.stock;
                                 if (change !== 0) {
-                                  adjustStockMutation.mutate({ productId: item.id, change, reason: "Direct input" });
+                                  adjustStockMutation.mutate({
+                                    productId: item.id,
+                                    change,
+                                    reason: "Direct input",
+                                  });
                                 }
                                 setLocalStock((prev) => {
                                   const next = { ...prev };
@@ -271,10 +343,18 @@ const AdminInventory = () => {
                             />
                             <Badge
                               variant={
-                                item.stock === 0 ? "destructive" : item.stock <= LOW_STOCK_THRESHOLD ? "secondary" : "default"
+                                item.stock === 0
+                                  ? "destructive"
+                                  : item.stock <= LOW_STOCK_THRESHOLD
+                                    ? "secondary"
+                                    : "default"
                               }
                             >
-                              {item.stock === 0 ? "Out" : item.stock <= LOW_STOCK_THRESHOLD ? "Low" : "OK"}
+                              {item.stock === 0
+                                ? "Out"
+                                : item.stock <= LOW_STOCK_THRESHOLD
+                                  ? "Low"
+                                  : "OK"}
                             </Badge>
                           </div>
                         </td>
@@ -288,7 +368,11 @@ const AdminInventory = () => {
                             >
                               <Minus className="h-4 w-4" />
                             </Button>
-                            <Button variant="outline" size="sm" onClick={() => handleQuickAdjust(item.id, 5)}>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleQuickAdjust(item.id, 5)}
+                            >
                               <Plus className="h-4 w-4" />
                             </Button>
                           </div>

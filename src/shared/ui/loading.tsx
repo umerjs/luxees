@@ -11,20 +11,24 @@ export const PageLoader = memo(() => {
         {/* Animated Logo Ring */}
         <div className="relative w-20 h-20">
           {/* Outer spinning ring with gradient */}
-          <div className="absolute inset-0 rounded-full border-4 border-transparent bg-linear-to-r from-primary via-accent to-primary bg-[length:300%_100%] animate-gradient-x"
+          <div
+            className="absolute inset-0 rounded-full border-4 border-transparent bg-linear-to-r from-primary via-accent to-primary bg-[length:300%_100%] animate-gradient-x"
             style={{
-              mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-              maskComposite: 'xor',
-              WebkitMaskComposite: 'xor',
-              padding: '4px'
-            }} />
+              mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+              maskComposite: "xor",
+              WebkitMaskComposite: "xor",
+              padding: "4px",
+            }}
+          />
 
           {/* Inner pulsing circle */}
           <div className="absolute inset-3 rounded-full bg-linear-to-br from-primary/20 to-accent/20 animate-pulse" />
 
           {/* Center brand icon */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-2xl font-display font-bold text-gradient animate-pulse">L</span>
+            <span className="text-2xl font-display font-bold text-gradient animate-pulse">
+              L
+            </span>
           </div>
 
           {/* Orbiting dot */}
@@ -54,29 +58,31 @@ PageLoader.displayName = "PageLoader";
 /**
  * Minimal inline spinner for buttons and small areas
  */
-export const Spinner = memo(({
-  size = "md",
-  className
-}: {
-  size?: "sm" | "md" | "lg";
-  className?: string;
-}) => {
-  const sizeClasses = {
-    sm: "w-4 h-4 border-2",
-    md: "w-6 h-6 border-2",
-    lg: "w-8 h-8 border-3"
-  };
+export const Spinner = memo(
+  ({
+    size = "md",
+    className,
+  }: {
+    size?: "sm" | "md" | "lg";
+    className?: string;
+  }) => {
+    const sizeClasses = {
+      sm: "w-4 h-4 border-2",
+      md: "w-6 h-6 border-2",
+      lg: "w-8 h-8 border-3",
+    };
 
-  return (
-    <div
-      className={cn(
-        "rounded-full border-primary/30 border-t-primary animate-spin",
-        sizeClasses[size],
-        className
-      )}
-    />
-  );
-});
+    return (
+      <div
+        className={cn(
+          "rounded-full border-primary/30 border-t-primary animate-spin",
+          sizeClasses[size],
+          className,
+        )}
+      />
+    );
+  },
+);
 
 Spinner.displayName = "Spinner";
 
@@ -99,23 +105,22 @@ SpinnerLoader.displayName = "SpinnerLoader";
 /**
  * Skeleton shimmer effect for content placeholders
  */
-export const SkeletonShimmer = memo(({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "relative overflow-hidden rounded-md bg-muted/60",
-      "before:absolute before:inset-0",
-      "before:translate-x-[-100%]",
-      "before:animate-shimmer",
-      "before:bg-linear-to-r",
-      "before:from-transparent before:via-white/20 before:to-transparent",
-      className
-    )}
-    {...props}
-  />
-));
+export const SkeletonShimmer = memo(
+  ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-md bg-muted/60",
+        "before:absolute before:inset-0",
+        "before:translate-x-[-100%]",
+        "before:animate-shimmer",
+        "before:bg-linear-to-r",
+        "before:from-transparent before:via-white/20 before:to-transparent",
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 
 SkeletonShimmer.displayName = "SkeletonShimmer";
 
@@ -149,19 +154,21 @@ ProductCardSkeleton.displayName = "ProductCardSkeleton";
 /**
  * Product grid loading skeleton
  */
-export const ProductGridSkeleton = memo(({ count = 12 }: { count?: number }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-    {Array.from({ length: count }).map((_, i) => (
-      <div
-        key={i}
-        className="animate-fade-in"
-        style={{ animationDelay: `${i * 50}ms` }}
-      >
-        <ProductCardSkeleton />
-      </div>
-    ))}
-  </div>
-));
+export const ProductGridSkeleton = memo(
+  ({ count = 12 }: { count?: number }) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="animate-fade-in"
+          style={{ animationDelay: `${i * 50}ms` }}
+        >
+          <ProductCardSkeleton />
+        </div>
+      ))}
+    </div>
+  ),
+);
 
 ProductGridSkeleton.displayName = "ProductGridSkeleton";
 
@@ -209,11 +216,12 @@ export const TableSkeleton = memo(({ rows = 10 }: { rows?: number }) => (
         <thead className="bg-muted/30">
           <tr>
             {[24, 20, 16, 16, 20].map((width, i) => {
-              const wClass = width === 24 ? "w-24" : width === 20 ? "w-20" : "w-16";
+              const wClass =
+                width === 24 ? "w-24" : width === 20 ? "w-20" : "w-16";
               return (
-              <th key={i} className="text-left py-4 px-4">
-                <SkeletonShimmer className={`h-4 ${wClass} rounded`} />
-              </th>
+                <th key={i} className="text-left py-4 px-4">
+                  <SkeletonShimmer className={`h-4 ${wClass} rounded`} />
+                </th>
               );
             })}
           </tr>
@@ -250,7 +258,12 @@ ContentBlockSkeleton.displayName = "ContentBlockSkeleton";
  * Card loading skeleton
  */
 export const CardSkeleton = memo(({ className }: { className?: string }) => (
-  <div className={cn("rounded-xl overflow-hidden bg-card border border-border/50 p-6", className)}>
+  <div
+    className={cn(
+      "rounded-xl overflow-hidden bg-card border border-border/50 p-6",
+      className,
+    )}
+  >
     <div className="space-y-4">
       <div className="flex items-center gap-4">
         <SkeletonShimmer className="w-12 h-12 rounded-full" />
@@ -285,12 +298,14 @@ StatCardSkeleton.displayName = "StatCardSkeleton";
 /**
  * Inline loading indicator with text
  */
-export const InlineLoader = memo(({ text = "Loading..." }: { text?: string }) => (
-  <div className="flex items-center gap-2 text-muted-foreground">
-    <Spinner size="sm" />
-    <span className="text-sm">{text}</span>
-  </div>
-));
+export const InlineLoader = memo(
+  ({ text = "Loading..." }: { text?: string }) => (
+    <div className="flex items-center gap-2 text-muted-foreground">
+      <Spinner size="sm" />
+      <span className="text-sm">{text}</span>
+    </div>
+  ),
+);
 
 InlineLoader.displayName = "InlineLoader";
 
@@ -309,29 +324,31 @@ ButtonLoader.displayName = "ButtonLoader";
 /**
  * Image loading skeleton with aspect ratio
  */
-export const ImageSkeleton = memo(({
-  aspectRatio = "square",
-  className
-}: {
-  aspectRatio?: "square" | "video" | "portrait";
-  className?: string;
-}) => {
-  const aspectClasses = {
-    square: "aspect-square",
-    video: "aspect-video",
-    portrait: "aspect-[3/4]"
-  };
+export const ImageSkeleton = memo(
+  ({
+    aspectRatio = "square",
+    className,
+  }: {
+    aspectRatio?: "square" | "video" | "portrait";
+    className?: string;
+  }) => {
+    const aspectClasses = {
+      square: "aspect-square",
+      video: "aspect-video",
+      portrait: "aspect-[3/4]",
+    };
 
-  return (
-    <SkeletonShimmer
-      className={cn(
-        aspectClasses[aspectRatio],
-        "w-full rounded-lg",
-        className
-      )}
-    />
-  );
-});
+    return (
+      <SkeletonShimmer
+        className={cn(
+          aspectClasses[aspectRatio],
+          "w-full rounded-lg",
+          className,
+        )}
+      />
+    );
+  },
+);
 
 ImageSkeleton.displayName = "ImageSkeleton";
 

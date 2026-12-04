@@ -125,8 +125,7 @@ export function useAdminOrderActions() {
         });
         return {
           success: false,
-          error_message:
-            err instanceof Error ? err.message : "Unknown error",
+          error_message: err instanceof Error ? err.message : "Unknown error",
           tracking_number: null,
         };
       } finally {

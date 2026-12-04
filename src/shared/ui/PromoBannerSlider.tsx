@@ -3,7 +3,16 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Zap, Gift, Percent, Clock, Sparkles, Tag } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Zap,
+  Gift,
+  Percent,
+  Clock,
+  Sparkles,
+  Tag,
+} from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
 import type { Database } from "@/shared/lib/supabase/types";
 import { formatCurrency } from "@/shared/lib/utils";
@@ -38,7 +47,7 @@ const defaultPromos: PromoBanner[] = [
     cta_link: "/sale",
     bg_gradient: "from-[#292524] via-[#1c1917] to-[#0c0a09]", // Obsidian Mode
     icon_type: "sparkles",
-    badge: "PRIVATE"
+    badge: "PRIVATE",
   },
   {
     id: "2",
@@ -48,7 +57,7 @@ const defaultPromos: PromoBanner[] = [
     cta_link: "/new-arrivals",
     bg_gradient: "from-[#431407] via-[#2d0d04] to-[#1a0702]", // Deep Espresso
     icon_type: "tag",
-    badge: "NEW"
+    badge: "NEW",
   },
   {
     id: "3",
@@ -58,8 +67,8 @@ const defaultPromos: PromoBanner[] = [
     cta_link: "/shipping",
     bg_gradient: "from-[#78350f] via-[#451a03] to-[#290f02]", // Amber Gold
     icon_type: "gift",
-    badge: null
-  }
+    badge: null,
+  },
 ];
 
 type SaleBannerRow = Database["public"]["Tables"]["sale_banners"]["Row"];
@@ -117,28 +126,36 @@ export const PromoBannerSlider = () => {
     fetchData();
 
     const settingsChannel = supabase
-      .channel('sale-settings-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sale_settings' }, (payload) => {
-        if (payload.new && 'sale_navbar_visible' in payload.new) {
-          setIsVisible(payload.new.sale_navbar_visible as boolean);
-        }
-      })
+      .channel("sale-settings-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "sale_settings" },
+        (payload) => {
+          if (payload.new && "sale_navbar_visible" in payload.new) {
+            setIsVisible(payload.new.sale_navbar_visible as boolean);
+          }
+        },
+      )
       .subscribe();
 
     const bannersChannel = supabase
-      .channel('sale-banners-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sale_banners' }, () => {
-        supabase
-          .from("sale_banners")
-          .select("*")
-          .eq("active", true)
-          .order("position", { ascending: true })
-          .then(({ data }) => {
-            if (data && data.length > 0) {
-              setPromos(data.map(toPromoBanner));
-            }
-          });
-      })
+      .channel("sale-banners-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "sale_banners" },
+        () => {
+          supabase
+            .from("sale_banners")
+            .select("*")
+            .eq("active", true)
+            .order("position", { ascending: true })
+            .then(({ data }) => {
+              if (data && data.length > 0) {
+                setPromos(data.map(toPromoBanner));
+              }
+            });
+        },
+      )
       .subscribe();
 
     return () => {
@@ -177,10 +194,13 @@ export const PromoBannerSlider = () => {
   let gradientClass = currentPromo.bg_gradient;
   if (gradientClass.includes("red-500")) {
     gradientClass = "from-[#431407] via-[#2d0d04] to-[#1a0702]";
-  } else if (gradientClass.includes("emerald") || gradientClass.includes("teal")) {
+  } else if (
+    gradientClass.includes("emerald") ||
+    gradientClass.includes("teal")
+  ) {
     gradientClass = "from-[#292524] via-[#1c1917] to-[#0c0a09]";
   } else if (gradientClass.includes("amber-500 via-orange-400")) {
-     gradientClass = "from-[#78350f] via-[#451a03] to-[#290f02]";
+    gradientClass = "from-[#78350f] via-[#451a03] to-[#290f02]";
   }
 
   const IconComponent = iconMap[currentPromo.icon_type] || Zap;
@@ -230,7 +250,9 @@ export const PromoBannerSlider = () => {
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-            ) : <div className="hidden sm:block w-7" />}
+            ) : (
+              <div className="hidden sm:block w-7" />
+            )}
 
             {/* Central Content */}
             <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 text-center sm:text-left">
@@ -254,7 +276,9 @@ export const PromoBannerSlider = () => {
                 </div>
               </div>
 
-              <span className="hidden sm:block text-white/40 text-xs transition-colors duration-500 group-hover/banner:text-white/70">|</span>
+              <span className="hidden sm:block text-white/40 text-xs transition-colors duration-500 group-hover/banner:text-white/70">
+                |
+              </span>
 
               <div className="flex items-center gap-3">
                 <p className="text-[10px] sm:text-[11px] text-white/90 tracking-wide font-medium transition-colors duration-500 group-hover/banner:text-white">
@@ -288,7 +312,9 @@ export const PromoBannerSlider = () => {
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
-            ) : <div className="hidden sm:block w-7" />}
+            ) : (
+              <div className="hidden sm:block w-7" />
+            )}
           </div>
 
           {/* Elegant Progress Line */}
@@ -304,7 +330,7 @@ export const PromoBannerSlider = () => {
 
           {/* Mobile CTA (rendered below the text for better spacing) */}
           <div className="sm:hidden mt-1.5 flex justify-center w-full relative z-10">
-            <Link 
+            <Link
               href={currentPromo.cta_link}
               className="flex items-center gap-1 text-[9px] font-bold tracking-[0.15em] uppercase text-white/90 border-b border-white/30 pb-px active:border-white transition-colors"
             >

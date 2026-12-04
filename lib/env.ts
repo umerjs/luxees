@@ -49,8 +49,7 @@ export function validateServerEnv(): EnvIssue[] {
   if (!isSet(process.env.DIRECT_URL)) {
     issues.push({
       key: "DIRECT_URL",
-      message:
-        "is required for Prisma Migrate (direct, non-pooled connection)",
+      message: "is required for Prisma Migrate (direct, non-pooled connection)",
     });
   }
 

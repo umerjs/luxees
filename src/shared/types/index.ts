@@ -95,12 +95,7 @@ export type Optional<T> = T | undefined;
 export type ID = string;
 export type Timestamp = string;
 export type JSONValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JSONObject
-  | JSONArray;
+  string | number | boolean | null | JSONObject | JSONArray;
 export interface JSONObject {
   [key: string]: JSONValue;
 }

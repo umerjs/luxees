@@ -131,16 +131,16 @@ export function ProductDialog({
       sale_ends_at: null,
       category: "",
       stock: 0,
-    is_featured: false,
-    is_new_arrival: false,
-    stripe_enabled: true,
-  });
-  setProductImages([]);
-  setHasVariants(false);
-  setVariants([]);
-  setFieldErrors({});
-  submittingRef.current = false;
-}, []);
+      is_featured: false,
+      is_new_arrival: false,
+      stripe_enabled: true,
+    });
+    setProductImages([]);
+    setHasVariants(false);
+    setVariants([]);
+    setFieldErrors({});
+    submittingRef.current = false;
+  }, []);
 
   const fetchProductImages = async (productId: string) => {
     const { data, error } = await supabase
@@ -398,11 +398,7 @@ export function ProductDialog({
     [variants],
   );
   const totalVariantStock = useMemo(
-    () =>
-      validVariants.reduce(
-        (sum, v) => sum + (Number(v.stock) || 0),
-        0,
-      ),
+    () => validVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0),
     [validVariants],
   );
   const usingVariantStock = hasVariants && validVariants.length > 0;
@@ -437,12 +433,8 @@ export function ProductDialog({
         .eq("product_id", productId);
 
       const existingIds = new Set((existing || []).map((v) => v.id));
-      const keepIds = new Set(
-        payload.filter((v) => v.id).map((v) => v.id),
-      );
-      const idsToDelete = [...existingIds].filter(
-        (id) => !keepIds.has(id),
-      );
+      const keepIds = new Set(payload.filter((v) => v.id).map((v) => v.id));
+      const idsToDelete = [...existingIds].filter((id) => !keepIds.has(id));
 
       if (idsToDelete.length > 0) {
         const { error } = await supabase
@@ -623,7 +615,9 @@ export function ProductDialog({
                 id="stock"
                 type="number"
                 min="0"
-                value={usingVariantStock ? totalVariantStock : formData.stock || ""}
+                value={
+                  usingVariantStock ? totalVariantStock : formData.stock || ""
+                }
                 onChange={(e) => {
                   const val = parseInt(e.target.value, 10);
                   setField("stock", isNaN(val) ? 0 : val);
@@ -658,7 +652,10 @@ export function ProductDialog({
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-4 rounded-xl border p-4">
               <div>
-                <Label htmlFor="has_variants" className="font-semibold cursor-pointer">
+                <Label
+                  htmlFor="has_variants"
+                  className="font-semibold cursor-pointer"
+                >
                   Sizes & Colors
                 </Label>
                 <p className="text-xs text-muted-foreground mt-0.5">

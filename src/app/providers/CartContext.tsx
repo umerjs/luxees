@@ -883,10 +883,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     0,
   );
   const cartTotal = Number(
-    cartItems.reduce((sum: number, item: CartItem) => {
-      const price = getEffectiveUnitPrice(item.product, item.variant);
-      return sum + Math.round(price * item.quantity * 100) / 100;
-    }, 0).toFixed(2),
+    cartItems
+      .reduce((sum: number, item: CartItem) => {
+        const price = getEffectiveUnitPrice(item.product, item.variant);
+        return sum + Math.round(price * item.quantity * 100) / 100;
+      }, 0)
+      .toFixed(2),
   );
 
   const getItemById = useCallback(

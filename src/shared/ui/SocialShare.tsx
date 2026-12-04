@@ -15,21 +15,28 @@ const SHARE_PLATFORMS = {
   facebook: {
     name: "Facebook",
     color: "hover:text-[#1877F2] hover:bg-[#1877F2]/10",
-    getUrl: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+    getUrl: (url: string) =>
+      `https://www.facebook.com/sharer/sharer.php?u=${url}`,
   },
   x: {
     name: "X",
     color: "hover:text-stone-900 hover:bg-stone-100",
-    getUrl: (url: string, title: string) => `https://twitter.com/intent/tweet?url=${url}&text=${title}`,
+    getUrl: (url: string, title: string) =>
+      `https://twitter.com/intent/tweet?url=${url}&text=${title}`,
   },
   whatsapp: {
     name: "WhatsApp",
     color: "hover:text-[#25D366] hover:bg-[#25D366]/10",
-    getUrl: (url: string, title: string) => `https://wa.me/?text=${title}%20${url}`,
+    getUrl: (url: string, title: string) =>
+      `https://wa.me/?text=${title}%20${url}`,
   },
 } as const;
 
-export const SocialShare = ({ productName, productUrl, className = "" }: SocialShareProps) => {
+export const SocialShare = ({
+  productName,
+  productUrl,
+  className = "",
+}: SocialShareProps) => {
   const [copied, setCopied] = useState(false);
 
   const fullUrl = useMemo(() => {
@@ -39,24 +46,38 @@ export const SocialShare = ({ productName, productUrl, className = "" }: SocialS
   }, [productUrl]);
 
   const encodedUrl = useMemo(() => encodeURIComponent(fullUrl), [fullUrl]);
-  const encodedTitle = useMemo(() => encodeURIComponent(productName || "Check this out"), [productName]);
+  const encodedTitle = useMemo(
+    () => encodeURIComponent(productName || "Check this out"),
+    [productName],
+  );
 
-  const handleShare = useCallback((platform: keyof typeof SHARE_PLATFORMS) => {
-    try {
-      const config = SHARE_PLATFORMS[platform];
-      const shareUrl = platform === "facebook"
-        ? (config.getUrl as (url: string) => string)(encodedUrl)
-        : (config.getUrl as (url: string, title: string) => string)(encodedUrl, encodedTitle);
-      
-      const popup = window.open(shareUrl, "_blank", "noopener,noreferrer,width=600,height=600");
-      if (!popup) {
-        toast.error("Please allow popups to share");
+  const handleShare = useCallback(
+    (platform: keyof typeof SHARE_PLATFORMS) => {
+      try {
+        const config = SHARE_PLATFORMS[platform];
+        const shareUrl =
+          platform === "facebook"
+            ? (config.getUrl as (url: string) => string)(encodedUrl)
+            : (config.getUrl as (url: string, title: string) => string)(
+                encodedUrl,
+                encodedTitle,
+              );
+
+        const popup = window.open(
+          shareUrl,
+          "_blank",
+          "noopener,noreferrer,width=600,height=600",
+        );
+        if (!popup) {
+          toast.error("Please allow popups to share");
+        }
+      } catch (error) {
+        logger.error(`Error sharing to ${platform}`, error);
+        toast.error(`Failed to share on ${SHARE_PLATFORMS[platform].name}`);
       }
-    } catch (error) {
-      logger.error(`Error sharing to ${platform}`, error);
-      toast.error(`Failed to share on ${SHARE_PLATFORMS[platform].name}`);
-    }
-  }, [encodedUrl, encodedTitle]);
+    },
+    [encodedUrl, encodedTitle],
+  );
 
   const handleEmail = useCallback(() => {
     try {
@@ -84,7 +105,7 @@ export const SocialShare = ({ productName, productUrl, className = "" }: SocialS
       } else {
         await navigator.clipboard.writeText(fullUrl);
       }
-      
+
       setCopied(true);
       toast.success("Link copied to clipboard!");
       setTimeout(() => setCopied(false), 2000);
@@ -151,7 +172,11 @@ export const SocialShare = ({ productName, productUrl, className = "" }: SocialS
           aria-label="Copy Link"
           disabled={copied}
         >
-          {copied ? <Check className="h-4 w-4 text-green-600" /> : <LinkIcon className="h-4 w-4" />}
+          {copied ? (
+            <Check className="h-4 w-4 text-green-600" />
+          ) : (
+            <LinkIcon className="h-4 w-4" />
+          )}
         </Button>
       </div>
     </div>

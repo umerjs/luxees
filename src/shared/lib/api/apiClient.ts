@@ -3,7 +3,7 @@
  * This provides a consistent interface for all API calls.
  */
 
-import { logger } from '@/shared/lib/logger';
+import { logger } from "@/shared/lib/logger";
 
 interface RetryConfig {
   maxRetries: number;
@@ -47,10 +47,10 @@ function isRetryableError(error: unknown): boolean {
     const message = error.message.toLowerCase();
     // Network errors, timeouts, and server errors are retryable
     return (
-      message.includes('network') ||
-      message.includes('timeout') ||
-      message.includes('fetch') ||
-      message.includes('connection')
+      message.includes("network") ||
+      message.includes("timeout") ||
+      message.includes("fetch") ||
+      message.includes("connection")
     );
   }
   return false;
@@ -66,20 +66,20 @@ function parseError(error: unknown): ApiError {
       details: error,
     };
   }
-  
-  if (typeof error === 'object' && error !== null) {
+
+  if (typeof error === "object" && error !== null) {
     const err = error as Record<string, unknown>;
     return {
-      message: String(err.message || 'An error occurred'),
-      code: String(err.code || 'UNKNOWN'),
-      status: typeof err.status === 'number' ? err.status : undefined,
+      message: String(err.message || "An error occurred"),
+      code: String(err.code || "UNKNOWN"),
+      status: typeof err.status === "number" ? err.status : undefined,
       details: error,
     };
   }
-  
+
   return {
     message: String(error),
-    code: 'UNKNOWN',
+    code: "UNKNOWN",
   };
 }
 
@@ -87,7 +87,7 @@ function parseError(error: unknown): ApiError {
  * Sleep utility for retry delays
  */
 function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -95,7 +95,7 @@ function sleep(ms: number): Promise<void> {
  */
 export async function withRetry<T>(
   fn: () => Promise<T>,
-  config: Partial<RetryConfig> = {}
+  config: Partial<RetryConfig> = {},
 ): Promise<ApiResponse<T>> {
   const retryConfig = { ...DEFAULT_RETRY_CONFIG, ...config };
   let lastError: ApiError | null = null;
@@ -106,13 +106,16 @@ export async function withRetry<T>(
       return { data, error: null, success: true };
     } catch (error) {
       lastError = parseError(error);
-      
+
       if (attempt < retryConfig.maxRetries && isRetryableError(error)) {
         const delay = calculateBackoffDelay(attempt, retryConfig);
-        logger.warn(`Retrying request (attempt ${attempt + 1}/${retryConfig.maxRetries})`, {
-          delay,
-          error: lastError.message,
-        });
+        logger.warn(
+          `Retrying request (attempt ${attempt + 1}/${retryConfig.maxRetries})`,
+          {
+            delay,
+            error: lastError.message,
+          },
+        );
         await sleep(delay);
       } else {
         break;
@@ -120,7 +123,7 @@ export async function withRetry<T>(
     }
   }
 
-  logger.error('Request failed after retries', lastError);
+  logger.error("Request failed after retries", lastError);
   return { data: null, error: lastError, success: false };
 }
 
@@ -128,21 +131,21 @@ export async function withRetry<T>(
  * Execute a Supabase query with proper error handling
  */
 export async function executeSupabaseQuery<T>(
-  queryFn: () => Promise<{ data: T | null; error: unknown }>
+  queryFn: () => Promise<{ data: T | null; error: unknown }>,
 ): Promise<ApiResponse<T>> {
   try {
     const { data, error } = await queryFn();
-    
+
     if (error) {
       const apiError = parseError(error);
-      logger.error('Supabase query failed', apiError);
+      logger.error("Supabase query failed", apiError);
       return { data: null, error: apiError, success: false };
     }
-    
+
     return { data, error: null, success: true };
   } catch (error) {
     const apiError = parseError(error);
-    logger.error('Supabase query exception', apiError);
+    logger.error("Supabase query exception", apiError);
     return { data: null, error: apiError, success: false };
   }
 }
@@ -150,6 +153,8 @@ export async function executeSupabaseQuery<T>(
 /**
  * Type guard to check if response was successful
  */
-export function isSuccess<T>(response: ApiResponse<T>): response is ApiResponse<T> & { data: T; success: true } {
+export function isSuccess<T>(
+  response: ApiResponse<T>,
+): response is ApiResponse<T> & { data: T; success: true } {
   return response.success && response.data !== null;
 }

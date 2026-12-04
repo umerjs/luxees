@@ -1,4 +1,4 @@
-import type { Product, ProductVariant } from '@/entities/product/types';
+import type { Product, ProductVariant } from "@/entities/product/types";
 
 export interface CartItem {
   id: string;

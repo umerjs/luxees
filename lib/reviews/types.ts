@@ -74,7 +74,13 @@ export type ReviewUpdate = Database["public"]["Tables"]["reviews"]["Update"];
 
 export class ReviewError extends Error {
   constructor(
-    public readonly code: "UNAUTHENTICATED" | "UNAUTHORIZED" | "NOT_FOUND" | "VALIDATION" | "DUPLICATE" | "DATABASE",
+    public readonly code:
+      | "UNAUTHENTICATED"
+      | "UNAUTHORIZED"
+      | "NOT_FOUND"
+      | "VALIDATION"
+      | "DUPLICATE"
+      | "DATABASE",
     message: string,
   ) {
     super(message);

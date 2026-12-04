@@ -1,6 +1,7 @@
-import type { Database } from '@/shared/lib/supabase/types';
+import type { Database } from "@/shared/lib/supabase/types";
 
-export type InventoryAdjustment = Database['public']['Tables']['inventory_adjustments']['Row'];
+export type InventoryAdjustment =
+  Database["public"]["Tables"]["inventory_adjustments"]["Row"];
 
 export interface InventoryAvailability {
   available: number;
@@ -11,7 +12,7 @@ export interface InventoryAvailability {
 }
 
 export interface InventoryStatus {
-  status: 'in_stock' | 'low_stock' | 'out_of_stock';
+  status: "in_stock" | "low_stock" | "out_of_stock";
   available: number;
   reserved: number;
 }

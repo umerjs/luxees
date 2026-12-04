@@ -1,10 +1,6 @@
 import { prisma } from "../prisma";
 import { createClient as createServerClient } from "../supabase/server";
-import {
-  summarizeCart,
-  type CartItem,
-  type CartSummary,
-} from "./types";
+import { summarizeCart, type CartItem, type CartSummary } from "./types";
 
 export async function getCartItemsPrisma(userId: string): Promise<CartItem[]> {
   const rows = await prisma.cartItem.findMany({

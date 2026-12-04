@@ -299,11 +299,7 @@ export const Navigation = () => {
         <div className="container mx-auto px-4 lg:px-6">
           <div className="flex h-16 lg:h-[72px] items-center justify-between">
             {/* ── Logo ── */}
-            <Link
-              href="/"
-              className="relative group shrink-0"
-              id="nav-logo"
-            >
+            <Link href="/" className="relative group shrink-0" id="nav-logo">
               <motion.div
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}

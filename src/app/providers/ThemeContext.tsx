@@ -1,8 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
 
-type Theme = 'dark' | 'light';
+type Theme = "dark" | "light";
 
 interface ThemeContextType {
   theme: Theme;
@@ -15,24 +21,26 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
 };
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>("dark");
 
   // Initialize theme from localStorage or system preference
   useEffect(() => {
-    const stored = localStorage.getItem('luxee-theme') as Theme | null;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const stored = localStorage.getItem("luxee-theme") as Theme | null;
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
 
-    let initialTheme: Theme = 'dark';
+    let initialTheme: Theme = "dark";
     if (stored) {
       initialTheme = stored;
     } else if (!prefersDark) {
-      initialTheme = 'light';
+      initialTheme = "light";
     }
 
     setThemeState(initialTheme);
@@ -41,21 +49,21 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   const applyTheme = (newTheme: Theme) => {
     const html = document.documentElement;
-    if (newTheme === 'light') {
-      html.classList.add('light');
+    if (newTheme === "light") {
+      html.classList.add("light");
     } else {
-      html.classList.remove('light');
+      html.classList.remove("light");
     }
   };
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem('luxee-theme', newTheme);
+    localStorage.setItem("luxee-theme", newTheme);
     applyTheme(newTheme);
   };
 
   const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    const newTheme = theme === "dark" ? "light" : "dark";
     setTheme(newTheme);
   };
 

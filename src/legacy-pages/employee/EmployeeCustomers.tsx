@@ -45,9 +45,16 @@ interface CustomerOrder {
 
 const EmployeeCustomers = () => {
   const [search, setSearch] = useState("");
-  const [selectedCustomer, setSelectedCustomer] = useState<Profile | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<Profile | null>(
+    null,
+  );
 
-  const { data: profiles = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: profiles = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["employee", "customers"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -95,8 +102,12 @@ const EmployeeCustomers = () => {
   if (isError) {
     return (
       <div className="flex flex-col items-center justify-center p-16 text-center">
-        <p className="text-destructive font-medium mb-4">Failed to load customers</p>
-        <Button variant="outline" onClick={() => refetch()}>Retry</Button>
+        <p className="text-destructive font-medium mb-4">
+          Failed to load customers
+        </p>
+        <Button variant="outline" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -113,8 +124,12 @@ const EmployeeCustomers = () => {
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Customers</h1>
-          <p className="text-muted-foreground mt-1">View customer information (read-only)</p>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+            Customers
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            View customer information (read-only)
+          </p>
         </div>
         <Badge variant="outline" className="self-start">
           <Users className="h-3 w-3 mr-1" />
@@ -153,16 +168,26 @@ const EmployeeCustomers = () => {
                       <TableCell className="font-medium">
                         {profile.full_name || "—"}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{profile.email}</TableCell>
-                      <TableCell className="text-muted-foreground">{profile.phone || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">
-                        {[profile.city, profile.country].filter(Boolean).join(", ") || "—"}
+                        {profile.email}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {profile.phone || "—"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {[profile.city, profile.country]
+                          .filter(Boolean)
+                          .join(", ") || "—"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {format(new Date(profile.created_at), "MMM dd, yyyy")}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="sm" variant="ghost" onClick={() => handleViewCustomer(profile)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleViewCustomer(profile)}
+                        >
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
@@ -171,7 +196,10 @@ const EmployeeCustomers = () => {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                    <TableCell
+                      colSpan={6}
+                      className="text-center py-12 text-muted-foreground"
+                    >
                       <Users className="h-10 w-10 mx-auto mb-2 opacity-30" />
                       No customers found
                     </TableCell>
@@ -184,10 +212,15 @@ const EmployeeCustomers = () => {
       </Card>
 
       {/* Customer Detail Dialog */}
-      <Dialog open={!!selectedCustomer} onOpenChange={() => setSelectedCustomer(null)}>
+      <Dialog
+        open={!!selectedCustomer}
+        onOpenChange={() => setSelectedCustomer(null)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{selectedCustomer?.full_name || "Customer Details"}</DialogTitle>
+            <DialogTitle>
+              {selectedCustomer?.full_name || "Customer Details"}
+            </DialogTitle>
           </DialogHeader>
           {selectedCustomer && (
             <div className="space-y-6">
@@ -203,12 +236,16 @@ const EmployeeCustomers = () => {
                 <div>
                   <p className="text-muted-foreground">Location</p>
                   <p className="font-medium">
-                    {[selectedCustomer.city, selectedCustomer.country].filter(Boolean).join(", ") || "—"}
+                    {[selectedCustomer.city, selectedCustomer.country]
+                      .filter(Boolean)
+                      .join(", ") || "—"}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Member since</p>
-                  <p className="font-medium">{format(new Date(selectedCustomer.created_at), "PPP")}</p>
+                  <p className="font-medium">
+                    {format(new Date(selectedCustomer.created_at), "PPP")}
+                  </p>
                 </div>
               </div>
 
@@ -224,7 +261,10 @@ const EmployeeCustomers = () => {
                 ) : customerOrders.length > 0 ? (
                   <div className="space-y-2">
                     {customerOrders.map((order) => (
-                      <div key={order.id} className="flex justify-between items-center p-3 bg-muted/50 rounded-lg text-sm">
+                      <div
+                        key={order.id}
+                        className="flex justify-between items-center p-3 bg-muted/50 rounded-lg text-sm"
+                      >
                         <div>
                           <p className="font-medium">{order.order_number}</p>
                           <p className="text-xs text-muted-foreground">
@@ -232,14 +272,20 @@ const EmployeeCustomers = () => {
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium">{formatCurrency(order.total_amount)}</p>
-                          <span className="text-xs capitalize text-muted-foreground">{order.status}</span>
+                          <p className="font-medium">
+                            {formatCurrency(order.total_amount)}
+                          </p>
+                          <span className="text-xs capitalize text-muted-foreground">
+                            {order.status}
+                          </span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground text-center py-4">No orders yet</p>
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    No orders yet
+                  </p>
                 )}
               </div>
             </div>

@@ -79,12 +79,23 @@ const EmployeeLayout = ({ children }: { children?: ReactNode }) => {
         </div>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-xl" aria-label="Open Mobile Menu">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-xl"
+              aria-label="Open Mobile Menu"
+            >
               <Menu className="h-6 w-6 text-muted-foreground" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-0 border-r-primary/10">
-            <EmployeeNavigation role={role} onNavigate={() => setIsMobileMenuOpen(false)} />
+          <SheetContent
+            side="left"
+            className="w-[280px] p-0 border-r-primary/10"
+          >
+            <EmployeeNavigation
+              role={role}
+              onNavigate={() => setIsMobileMenuOpen(false)}
+            />
           </SheetContent>
         </Sheet>
       </header>
@@ -97,9 +108,7 @@ const EmployeeLayout = ({ children }: { children?: ReactNode }) => {
       {/* Main Content */}
       <main className="flex-1 overflow-auto custom-scrollbar">
         <div className="min-h-full">
-          <ErrorBoundary>
-            {children}
-          </ErrorBoundary>
+          <ErrorBoundary>{children}</ErrorBoundary>
         </div>
       </main>
     </div>

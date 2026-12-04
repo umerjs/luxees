@@ -1,14 +1,17 @@
-import { prisma } from '../prisma';
+import { prisma } from "../prisma";
 import type {
   InventoryAvailability,
   InventoryStatus,
   ProductInventory,
   VariantInventory,
-} from './types';
+} from "./types";
 
 const LOW_STOCK_THRESHOLD = 10;
 
-function calculateAvailability(stock: number, reserved: number): InventoryAvailability {
+function calculateAvailability(
+  stock: number,
+  reserved: number,
+): InventoryAvailability {
   const available = Math.max(0, stock - reserved);
   const isOutOfStock = available === 0;
   const isLowStock = available > 0 && available <= LOW_STOCK_THRESHOLD;
@@ -27,10 +30,10 @@ function toInventoryStatus(stock: number, reserved: number): InventoryStatus {
 
   return {
     status: availability.isOutOfStock
-      ? 'out_of_stock'
+      ? "out_of_stock"
       : availability.isLowStock
-        ? 'low_stock'
-        : 'in_stock',
+        ? "low_stock"
+        : "in_stock",
     available: availability.available,
     reserved: availability.reserved,
   };
@@ -130,12 +133,12 @@ export async function checkProductAvailability(
   requestedQuantity: number,
 ): Promise<{ available: boolean; message: string }> {
   if (requestedQuantity <= 0) {
-    return { available: false, message: 'Invalid quantity' };
+    return { available: false, message: "Invalid quantity" };
   }
 
   const inventory = await getProductInventory(productId);
   if (!inventory) {
-    return { available: false, message: 'Product not found' };
+    return { available: false, message: "Product not found" };
   }
 
   const availableQuantity = Math.max(0, inventory.stock - inventory.reserved);
@@ -147,7 +150,7 @@ export async function checkProductAvailability(
     };
   }
 
-  return { available: true, message: 'OK' };
+  return { available: true, message: "OK" };
 }
 
 /**
@@ -158,12 +161,12 @@ export async function checkVariantAvailability(
   requestedQuantity: number,
 ): Promise<{ available: boolean; message: string }> {
   if (requestedQuantity <= 0) {
-    return { available: false, message: 'Invalid quantity' };
+    return { available: false, message: "Invalid quantity" };
   }
 
   const inventory = await getVariantInventory(variantId);
   if (!inventory) {
-    return { available: false, message: 'Variant not found' };
+    return { available: false, message: "Variant not found" };
   }
 
   const availableQuantity = Math.max(0, inventory.stock - inventory.reserved);
@@ -175,7 +178,7 @@ export async function checkVariantAvailability(
     };
   }
 
-  return { available: true, message: 'OK' };
+  return { available: true, message: "OK" };
 }
 
 /**
@@ -194,7 +197,7 @@ export async function getProductVariantsWithInventory(
       size: true,
       color: true,
     },
-    orderBy: { createdAt: 'asc' },
+    orderBy: { createdAt: "asc" },
   });
 }
 
@@ -208,7 +211,7 @@ export async function getLowStockProducts(
   return prisma.product.findMany({
     where: { stock: { lte: threshold } },
     select: { id: true, stock: true, reserved: true },
-    orderBy: { stock: 'asc' },
+    orderBy: { stock: "asc" },
   });
 }
 
@@ -220,6 +223,6 @@ export async function getOutOfStockProducts(): Promise<ProductInventory[]> {
   return prisma.product.findMany({
     where: { stock: 0 },
     select: { id: true, stock: true, reserved: true },
-    orderBy: { createdAt: 'asc' },
+    orderBy: { createdAt: "asc" },
   });
 }

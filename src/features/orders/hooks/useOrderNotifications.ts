@@ -120,44 +120,42 @@ export function useOrderNotifications() {
         if (config) {
           showBrowserNotification(
             config.title,
-            config.message(newOrder.order_number)
+            config.message(newOrder.order_number),
           );
         }
       }
-    }
+    },
   );
 
-  const handleNotificationRef = useRef(
-    (payload: any) => {
-      const notification = payload.new as {
-        title: string;
-        message: string;
-        type: string;
-      };
+  const handleNotificationRef = useRef((payload: any) => {
+    const notification = payload.new as {
+      title: string;
+      message: string;
+      type: string;
+    };
 
-      switch (notification.type) {
-        case "payment_failed":
-          toast.error(notification.message, {
-            description: notification.title,
-            duration: 8000,
-          });
-          break;
-        case "dispute_created":
-          toast.warning(notification.message, {
-            description: notification.title,
-            duration: 8000,
-          });
-          break;
-        default:
-          toast.info(notification.message, {
-            description: notification.title,
-            duration: 5000,
-          });
-      }
-
-      showBrowserNotification(notification.title, notification.message);
+    switch (notification.type) {
+      case "payment_failed":
+        toast.error(notification.message, {
+          description: notification.title,
+          duration: 8000,
+        });
+        break;
+      case "dispute_created":
+        toast.warning(notification.message, {
+          description: notification.title,
+          duration: 8000,
+        });
+        break;
+      default:
+        toast.info(notification.message, {
+          description: notification.title,
+          duration: 5000,
+        });
     }
-  );
+
+    showBrowserNotification(notification.title, notification.message);
+  });
 
   useRealtimeSubscription({
     channelName: `orders:${user?.id ?? "none"}`,

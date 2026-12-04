@@ -29,12 +29,26 @@ import { GET as getProductBySlugRoute } from "../../src/app/api/products/[slug]/
 const globalWithPrisma = globalThis as unknown as { prisma?: unknown };
 
 const originalEnv = {
+  DIRECT_URL: process.env.DIRECT_URL,
+  PRISMA_MIGRATE_URL: process.env.PRISMA_MIGRATE_URL,
   POSTGRES_PRISMA_URL: process.env.POSTGRES_PRISMA_URL,
   DATABASE_URL: process.env.DATABASE_URL,
   NODE_ENV: process.env.NODE_ENV,
 };
 
 function restoreEnv() {
+  if (originalEnv.DIRECT_URL === undefined) {
+    delete process.env.DIRECT_URL;
+  } else {
+    process.env.DIRECT_URL = originalEnv.DIRECT_URL;
+  }
+
+  if (originalEnv.PRISMA_MIGRATE_URL === undefined) {
+    delete process.env.PRISMA_MIGRATE_URL;
+  } else {
+    process.env.PRISMA_MIGRATE_URL = originalEnv.PRISMA_MIGRATE_URL;
+  }
+
   if (originalEnv.POSTGRES_PRISMA_URL === undefined) {
     delete process.env.POSTGRES_PRISMA_URL;
   } else {
@@ -56,6 +70,8 @@ function restoreEnv() {
 }
 
 beforeEach(() => {
+  delete process.env.DIRECT_URL;
+  delete process.env.PRISMA_MIGRATE_URL;
   delete process.env.POSTGRES_PRISMA_URL;
   delete process.env.DATABASE_URL;
   delete globalWithPrisma.prisma;
@@ -77,7 +93,8 @@ describe("Prisma configuration and lazy initialization", () => {
     assert.equal(isPrismaConfigured(), true);
 
     delete process.env.DATABASE_URL;
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     assert.equal(isPrismaConfigured(), true);
   });
 
@@ -93,9 +110,9 @@ describe("Prisma configuration and lazy initialization", () => {
   });
 
   test("getPrisma reuses singleton client in production mode", () => {
-    (process.env as Record<string, string | undefined>).NODE_ENV =
-      "production";
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
 
     const first = getPrisma();
     const second = getPrisma();
@@ -104,6 +121,8 @@ describe("Prisma configuration and lazy initialization", () => {
   });
 
   test("prisma.config.ts falls back past empty POSTGRES_PRISMA_URL to DATABASE_URL", async () => {
+    process.env.DIRECT_URL = "";
+    process.env.PRISMA_MIGRATE_URL = "";
     process.env.POSTGRES_PRISMA_URL = "";
     process.env.DATABASE_URL = "postgresql://user:pass@db.example.com:5432/app";
 
@@ -205,7 +224,8 @@ describe("Prisma product queries", () => {
   });
 
   test("getProductBySlugOrIdServer uses Prisma, orders images by sortOrder, and handles null storagePath", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     const now = new Date("2026-02-01T10:00:00.000Z");
     let receivedInclude: Record<string, unknown> | undefined;
 
@@ -283,7 +303,8 @@ describe("Prisma product queries", () => {
 
 describe("Prisma review queries", () => {
   test("getProductReviewsServer and getReviewSummaryServer return empty for invalid UUID and clamp NaN pagination", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
 
     const list = await getProductReviewsServer("invalid-id", {
       page: Number.NaN,
@@ -300,7 +321,8 @@ describe("Prisma review queries", () => {
   });
 
   test("getReviewSummaryServer calculates average and distribution via Prisma", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     globalWithPrisma.prisma = {
       review: {
         findMany: async () => [{ rating: 5 }, { rating: 4 }, { rating: 5 }],
@@ -342,7 +364,11 @@ describe("Prisma order, cart, and customer queries", () => {
             userId,
           },
         ],
-        findFirst: async ({ where }: { where: { id: string; userId: string } }) => {
+        findFirst: async ({
+          where,
+        }: {
+          where: { id: string; userId: string };
+        }) => {
           if (where.id !== orderId || where.userId !== userId) return null;
           return {
             id: orderId,
@@ -562,7 +588,8 @@ describe("Next.js App Router API routes with Prisma", () => {
       database: "not_configured",
     });
 
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     globalWithPrisma.prisma = {
       $queryRaw: async () => [{ "?column?": 1 }],
     };
@@ -589,7 +616,8 @@ describe("Next.js App Router API routes with Prisma", () => {
   });
 
   test("/api/products validates limit and serves Prisma query results", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     globalWithPrisma.prisma = {
       product: {
         findMany: async () => [],
@@ -597,7 +625,9 @@ describe("Next.js App Router API routes with Prisma", () => {
       },
     };
 
-    const badReq = new NextRequest("http://localhost:5000/api/products?limit=0");
+    const badReq = new NextRequest(
+      "http://localhost:5000/api/products?limit=0",
+    );
     const badRes = await getProducts(badReq);
     assert.equal(badRes.status, 400);
 
@@ -610,7 +640,8 @@ describe("Next.js App Router API routes with Prisma", () => {
   });
 
   test("/api/products/[slug] validates slug and returns 404 when missing", async () => {
-    process.env.POSTGRES_PRISMA_URL = "postgresql://user:pass@localhost:5432/db";
+    process.env.POSTGRES_PRISMA_URL =
+      "postgresql://user:pass@localhost:5432/db";
     globalWithPrisma.prisma = {
       product: {
         findUnique: async () => null,

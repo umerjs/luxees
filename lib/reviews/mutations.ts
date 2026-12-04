@@ -1,5 +1,5 @@
-import { prisma } from '../prisma';
-import { createClient as createServerClient } from '../supabase/server';
+import { prisma } from "../prisma";
+import { createClient as createServerClient } from "../supabase/server";
 import {
   ReviewError,
   type CreateReviewInput,
@@ -7,12 +7,12 @@ import {
   type Review,
   type ReviewMutationResult,
   type UpdateReviewInput,
-} from './types';
+} from "./types";
 import {
   validateCreateReview,
   validateModeration,
   validateUpdateReview,
-} from './validation';
+} from "./validation";
 
 type ReviewRow = {
   id: string;
@@ -36,7 +36,7 @@ function mapReview(row: ReviewRow): Review {
     product_id: row.productId,
     rating: row.rating,
     review_text: row.reviewText,
-    status: (row.status ?? 'pending') as Review["status"],
+    status: (row.status ?? "pending") as Review["status"],
     is_featured: row.isFeatured ?? false,
     moderation_reason: row.moderationReason ?? null,
     moderated_at: row.moderatedAt ? row.moderatedAt.toISOString() : null,
@@ -67,7 +67,7 @@ async function requireUser() {
 async function requireAdmin() {
   const user = await requireUser();
   const role = await prisma.userRole.findFirst({
-    where: { userId: user.id, role: 'admin', active: true },
+    where: { userId: user.id, role: "admin", active: true },
     select: { id: true },
   });
 
@@ -118,10 +118,7 @@ export async function updateOwnReview(
   });
 
   if (!existing) {
-    throw new ReviewError(
-      "NOT_FOUND",
-      "Review not found or access denied.",
-    );
+    throw new ReviewError("NOT_FOUND", "Review not found or access denied.");
   }
 
   const row = await prisma.review.update({
@@ -144,10 +141,7 @@ export async function deleteOwnReview(reviewId: string): Promise<void> {
   });
 
   if (!result.count) {
-    throw new ReviewError(
-      "NOT_FOUND",
-      "Review not found or access denied.",
-    );
+    throw new ReviewError("NOT_FOUND", "Review not found or access denied.");
   }
 }
 
@@ -163,10 +157,7 @@ export async function moderateReview(
   });
 
   if (!existing) {
-    throw new ReviewError(
-      "NOT_FOUND",
-      "Review not found or access denied.",
-    );
+    throw new ReviewError("NOT_FOUND", "Review not found or access denied.");
   }
 
   const row = await prisma.review.update({
@@ -176,9 +167,7 @@ export async function moderateReview(
       moderatedBy: user.id,
       moderatedAt: new Date(),
       moderationReason: value.reason ?? null,
-      ...(value.featured === undefined
-        ? {}
-        : { isFeatured: value.featured }),
+      ...(value.featured === undefined ? {} : { isFeatured: value.featured }),
     },
   });
 

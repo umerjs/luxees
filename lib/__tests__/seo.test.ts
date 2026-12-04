@@ -38,7 +38,10 @@ describe("SEO metadata and structured data", () => {
       "https://luxees.example.com/products/cashmere-coat",
     );
     assert.ok((meta.description ?? "").length <= 160);
-    assert.equal((meta.openGraph as { title?: string })?.title, "Cashmere Coat");
+    assert.equal(
+      (meta.openGraph as { title?: string })?.title,
+      "Cashmere Coat",
+    );
     assert.equal((meta.robots as { index?: boolean })?.index, true);
 
     const noindex = buildNoIndexMetadata("Checkout");
@@ -80,7 +83,10 @@ describe("SEO metadata and structured data", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://luxees.example.com";
 
     const robotsConfig = robots();
-    assert.equal(robotsConfig.sitemap, "https://luxees.example.com/sitemap.xml");
+    assert.equal(
+      robotsConfig.sitemap,
+      "https://luxees.example.com/sitemap.xml",
+    );
     assert.ok(Array.isArray(robotsConfig.rules));
 
     const entries = await sitemap();

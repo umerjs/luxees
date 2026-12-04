@@ -406,7 +406,9 @@ const handler = async (
     // Shipping must come from an active database record; never silently guess.
     if (!validatedData.shipping_method_id) {
       return new Response(
-        JSON.stringify({ error: "Please select an available shipping method." }),
+        JSON.stringify({
+          error: "Please select an available shipping method.",
+        }),
         {
           status: 400,
           headers: { ...corsObj, "Content-Type": "application/json" },
@@ -425,7 +427,9 @@ const handler = async (
 
       if (!shippingMethod) {
         return new Response(
-          JSON.stringify({ error: "The selected shipping method is unavailable." }),
+          JSON.stringify({
+            error: "The selected shipping method is unavailable.",
+          }),
           {
             status: 400,
             headers: { ...corsObj, "Content-Type": "application/json" },

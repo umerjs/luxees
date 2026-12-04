@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
-import type { RealtimeChannel, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type {
+  RealtimeChannel,
+  RealtimePostgresChangesPayload,
+} from "@supabase/supabase-js";
 
 export const useRealtimeInventory = () => {
   const queryClient = useQueryClient();
@@ -20,7 +23,7 @@ export const useRealtimeInventory = () => {
         (payload: RealtimePostgresChangesPayload<any>) => {
           queryClient.invalidateQueries({ queryKey: ["admin-inventory"] });
           queryClient.invalidateQueries({ queryKey: ["products"] });
-        }
+        },
       )
       .subscribe();
 

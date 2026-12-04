@@ -35,16 +35,54 @@ const baseNavItems = [
 ];
 
 const roleSpecificItems = [
-  { label: "Deliveries", href: "/employee/delivery", icon: Truck, roles: ["admin", "delivery"] },
-  { label: "Support", href: "/employee/support", icon: MessageSquare, roles: ["admin", "support"] },
-  { label: "Warehouse Ops", href: "/employee/warehouse", icon: Warehouse, roles: ["admin", "warehouse"] },
-  { label: "Product Manager", href: "/employee/product-manager", icon: Package, roles: ["admin", "product_manager"] },
-  { label: "Content Creator", href: "/employee/content-creator", icon: PenSquare, roles: ["admin", "content_creator"] },
-  { label: "Job Applications", href: "/admin/job-applications", icon: FileText, roles: ["admin", "support", "content_creator"] },
-  { label: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
+  {
+    label: "Deliveries",
+    href: "/employee/delivery",
+    icon: Truck,
+    roles: ["admin", "delivery"],
+  },
+  {
+    label: "Support",
+    href: "/employee/support",
+    icon: MessageSquare,
+    roles: ["admin", "support"],
+  },
+  {
+    label: "Warehouse Ops",
+    href: "/employee/warehouse",
+    icon: Warehouse,
+    roles: ["admin", "warehouse"],
+  },
+  {
+    label: "Product Manager",
+    href: "/employee/product-manager",
+    icon: Package,
+    roles: ["admin", "product_manager"],
+  },
+  {
+    label: "Content Creator",
+    href: "/employee/content-creator",
+    icon: PenSquare,
+    roles: ["admin", "content_creator"],
+  },
+  {
+    label: "Job Applications",
+    href: "/admin/job-applications",
+    icon: FileText,
+    roles: ["admin", "support", "content_creator"],
+  },
+  {
+    label: "Settings",
+    href: "/admin/settings",
+    icon: Settings,
+    roles: ["admin"],
+  },
 ];
 
-export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps) => {
+export const EmployeeNavigation = ({
+  role,
+  onNavigate,
+}: EmployeeNavigationProps) => {
   const { settings } = useStoreSettings();
   const { user } = useAuth();
   const pathname = usePathname() || "/employee";
@@ -65,7 +103,7 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
   };
 
   const filteredRoleItems = roleSpecificItems.filter(
-    (item) => role && item.roles.includes(role)
+    (item) => role && item.roles.includes(role),
   );
 
   const allNavItems = [...baseNavItems, ...filteredRoleItems];
@@ -94,7 +132,10 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
             </AvatarFallback>
           </Avatar>
           <div className="overflow-hidden">
-            <p className="text-sm font-bold text-foreground dark:text-muted-foreground truncate" title={user?.email}>
+            <p
+              className="text-sm font-bold text-foreground dark:text-muted-foreground truncate"
+              title={user?.email}
+            >
               {user?.user_metadata?.full_name || user?.email?.split("@")[0]}
             </p>
             <div className="flex items-center gap-1.5">
@@ -116,12 +157,15 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
               key={item.href}
               href={item.href}
               onClick={onNavigate}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${active
-                ? "bg-amber-600 text-white shadow-lg shadow-amber-500/30 font-semibold"
-                : "text-muted-foreground hover:bg-secondary/50 dark:hover:bg-card/50 hover:text-amber-600 dark:hover:text-amber-400"
-                }`}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
+                active
+                  ? "bg-amber-600 text-white shadow-lg shadow-amber-500/30 font-semibold"
+                  : "text-muted-foreground hover:bg-secondary/50 dark:hover:bg-card/50 hover:text-amber-600 dark:hover:text-amber-400"
+              }`}
             >
-              <item.icon className={`h-5 w-5 shrink-0 transition-transform duration-300 group-hover:scale-110 ${active ? "text-white" : "text-muted-foreground group-hover:text-amber-500"}`} />
+              <item.icon
+                className={`h-5 w-5 shrink-0 transition-transform duration-300 group-hover:scale-110 ${active ? "text-white" : "text-muted-foreground group-hover:text-amber-500"}`}
+              />
               <span className="text-sm tracking-wide">{item.label}</span>
               {active && (
                 <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />

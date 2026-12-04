@@ -1,5 +1,5 @@
-import type { Prisma } from '../../generated/prisma/client';
-import { prisma } from '../prisma';
+import type { Prisma } from "../../generated/prisma/client";
+import { prisma } from "../prisma";
 
 export interface ReservationResult {
   success: boolean;
@@ -29,10 +29,10 @@ export async function shipOrderInTransaction(
   >`SELECT status FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
 
   if (!order.length) {
-    throw new InventoryTransactionError('Order not found');
+    throw new InventoryTransactionError("Order not found");
   }
 
-  if (['shipped', 'delivered', 'cancelled'].includes(order[0].status)) {
+  if (["shipped", "delivered", "cancelled"].includes(order[0].status)) {
     return;
   }
 
@@ -49,7 +49,7 @@ export async function shipOrderInTransaction(
   for (const item of items) {
     if (!item.productId) {
       throw new InventoryTransactionError(
-        'Insufficient stock for shipped item',
+        "Insufficient stock for shipped item",
       );
     }
 
@@ -73,7 +73,7 @@ export async function shipOrderInTransaction(
 
       if (!updated) {
         throw new InventoryTransactionError(
-          'Insufficient stock for shipped item',
+          "Insufficient stock for shipped item",
         );
       }
 
@@ -82,7 +82,7 @@ export async function shipOrderInTransaction(
           productId: item.productId,
           variantId: variant.id,
           quantityChange: -item.quantity,
-          reason: 'sale',
+          reason: "sale",
           notes: `Order ${orderId}`,
         },
       });
@@ -97,7 +97,7 @@ export async function shipOrderInTransaction(
 
       if (!updated) {
         throw new InventoryTransactionError(
-          'Insufficient stock for shipped item',
+          "Insufficient stock for shipped item",
         );
       }
 
@@ -105,7 +105,7 @@ export async function shipOrderInTransaction(
         data: {
           productId: item.productId,
           quantityChange: -item.quantity,
-          reason: 'sale',
+          reason: "sale",
           notes: `Order ${orderId}`,
         },
       });
@@ -127,10 +127,10 @@ export async function cancelOrderInTransaction(
   >`SELECT status FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
 
   if (!order.length) {
-    throw new InventoryTransactionError('Order not found');
+    throw new InventoryTransactionError("Order not found");
   }
 
-  if (order[0].status === 'cancelled') {
+  if (order[0].status === "cancelled") {
     return;
   }
 
@@ -176,7 +176,7 @@ export async function cancelOrderInTransaction(
           productId: item.productId,
           variantId: variant.id,
           quantityChange: item.quantity,
-          reason: 'cancellation',
+          reason: "cancellation",
           notes: `Order ${orderId}`,
         },
       });
@@ -204,7 +204,7 @@ export async function cancelOrderInTransaction(
         data: {
           productId: item.productId,
           quantityChange: item.quantity,
-          reason: 'cancellation',
+          reason: "cancellation",
           notes: `Order ${orderId}`,
         },
       });
@@ -222,7 +222,7 @@ export async function reserveProductStock(
   quantity: number,
 ): Promise<ReservationResult> {
   if (quantity <= 0) {
-    return { success: false, message: 'Invalid quantity' };
+    return { success: false, message: "Invalid quantity" };
   }
 
   try {
@@ -234,12 +234,12 @@ export async function reserveProductStock(
     `;
 
     if (!updated) {
-      return { success: false, message: 'Insufficient stock' };
+      return { success: false, message: "Insufficient stock" };
     }
 
-    return { success: true, message: 'Stock reserved' };
+    return { success: true, message: "Stock reserved" };
   } catch {
-    return { success: false, message: 'Reservation failed' };
+    return { success: false, message: "Reservation failed" };
   }
 }
 
@@ -253,7 +253,7 @@ export async function reserveVariantStock(
   quantity: number,
 ): Promise<ReservationResult> {
   if (quantity <= 0) {
-    return { success: false, message: 'Invalid quantity' };
+    return { success: false, message: "Invalid quantity" };
   }
 
   try {
@@ -265,12 +265,12 @@ export async function reserveVariantStock(
     `;
 
     if (!updated) {
-      return { success: false, message: 'Insufficient stock' };
+      return { success: false, message: "Insufficient stock" };
     }
 
-    return { success: true, message: 'Stock reserved' };
+    return { success: true, message: "Stock reserved" };
   } catch {
-    return { success: false, message: 'Reservation failed' };
+    return { success: false, message: "Reservation failed" };
   }
 }
 
@@ -290,7 +290,7 @@ export async function shipOrder(orderId: string): Promise<OrderStockResult> {
       errorMessage:
         error instanceof InventoryTransactionError
           ? error.message
-          : 'Ship operation failed',
+          : "Ship operation failed",
     };
   }
 }
@@ -311,7 +311,7 @@ export async function cancelOrder(orderId: string): Promise<OrderStockResult> {
       errorMessage:
         error instanceof InventoryTransactionError
           ? error.message
-          : 'Cancel operation failed',
+          : "Cancel operation failed",
     };
   }
 }

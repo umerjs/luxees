@@ -61,7 +61,7 @@ export interface ProductFormData {
 export interface DiscountFormData {
   code: string;
   description?: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: "percentage" | "fixed";
   discount_value: number;
   minimum_purchase?: number;
   usage_limit?: number;

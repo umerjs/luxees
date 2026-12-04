@@ -14,9 +14,7 @@ import {
   checkoutSchema,
   CheckoutFormData,
 } from "@/shared/lib/validation/checkout";
-import {
-  normalizePhoneNumber,
-} from "@/shared/lib/phone";
+import { normalizePhoneNumber } from "@/shared/lib/phone";
 import {
   trackBeginCheckout,
   formatProduct,
@@ -120,7 +118,7 @@ export const useCheckout = () => {
     setSelectedShippingMethod((prev) =>
       prev && methods.some((method) => method.id === prev.id)
         ? prev
-        : methods[0] ?? null,
+        : (methods[0] ?? null),
     );
   }, [shippingQuery.data]);
 
@@ -303,7 +301,9 @@ export const useCheckout = () => {
       return;
     }
     if (shippingQuery.isError || !selectedShippingMethod) {
-      toast.error("Please select an available shipping method before placing your order.");
+      toast.error(
+        "Please select an available shipping method before placing your order.",
+      );
       return;
     }
     isProcessingRef.current = true;
@@ -340,11 +340,7 @@ export const useCheckout = () => {
       ),
     );
     trackAddPaymentInfo(snapshotTotal, "Cash on Delivery", items);
-    trackAddShippingInfo(
-      snapshotTotal,
-      selectedShippingMethod.name,
-      items,
-    );
+    trackAddShippingInfo(snapshotTotal, selectedShippingMethod.name, items);
 
     const formData = getValues();
     const normalizedPhone =

@@ -1,9 +1,21 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
 import { logger } from "@/shared/lib/logger";
@@ -86,19 +98,21 @@ export function StoreSettings() {
       setSaving(true);
 
       const updates = [
-        { key: 'store_name', value: storeInfo.store_name },
-        { key: 'support_email', value: storeInfo.support_email },
-        { key: 'currency', value: storeInfo.currency },
-        { key: 'footer_description', value: storeInfo.footer_description },
-        { key: 'social_facebook', value: storeInfo.social_facebook },
-        { key: 'social_instagram', value: storeInfo.social_instagram },
-        { key: 'social_whatsapp', value: storeInfo.social_whatsapp },
-        { key: 'social_x', value: storeInfo.social_x },
-        { key: 'store_phone', value: storeInfo.store_phone },
-        { key: 'store_address', value: storeInfo.store_address },
+        { key: "store_name", value: storeInfo.store_name },
+        { key: "support_email", value: storeInfo.support_email },
+        { key: "currency", value: storeInfo.currency },
+        { key: "footer_description", value: storeInfo.footer_description },
+        { key: "social_facebook", value: storeInfo.social_facebook },
+        { key: "social_instagram", value: storeInfo.social_instagram },
+        { key: "social_whatsapp", value: storeInfo.social_whatsapp },
+        { key: "social_x", value: storeInfo.social_x },
+        { key: "store_phone", value: storeInfo.store_phone },
+        { key: "store_address", value: storeInfo.store_address },
       ];
 
-      const { error } = await supabase.from("store_settings").upsert(updates, { onConflict: "key" });
+      const { error } = await supabase
+        .from("store_settings")
+        .upsert(updates, { onConflict: "key" });
 
       if (error) throw error;
 
@@ -137,13 +151,15 @@ export function StoreSettings() {
 
     try {
       setSaving(true);
-      const { error } = await supabase.from("tax_rates").insert([{
-        name: newTaxRate.name,
-        rate: newTaxRate.rate,
-        country: newTaxRate.country,
-        state: newTaxRate.state || null,
-        active: true,
-      }]);
+      const { error } = await supabase.from("tax_rates").insert([
+        {
+          name: newTaxRate.name,
+          rate: newTaxRate.rate,
+          country: newTaxRate.country,
+          state: newTaxRate.state || null,
+          active: true,
+        },
+      ]);
 
       if (error) throw error;
 
@@ -194,7 +210,9 @@ export function StoreSettings() {
                 <Input
                   id="storeName"
                   value={storeInfo.store_name}
-                  onChange={(e) => setStoreInfo({ ...storeInfo, store_name: e.target.value })}
+                  onChange={(e) =>
+                    setStoreInfo({ ...storeInfo, store_name: e.target.value })
+                  }
                   className="bg-background"
                 />
               </div>
@@ -206,7 +224,9 @@ export function StoreSettings() {
                 id="storeEmail"
                 type="email"
                 value={storeInfo.support_email}
-                onChange={(e) => setStoreInfo({ ...storeInfo, support_email: e.target.value })}
+                onChange={(e) =>
+                  setStoreInfo({ ...storeInfo, support_email: e.target.value })
+                }
                 className="bg-background"
               />
             </div>
@@ -216,7 +236,9 @@ export function StoreSettings() {
               <Input
                 id="storePhone"
                 value={storeInfo.store_phone}
-                onChange={(e) => setStoreInfo({ ...storeInfo, store_phone: e.target.value })}
+                onChange={(e) =>
+                  setStoreInfo({ ...storeInfo, store_phone: e.target.value })
+                }
                 placeholder="+92 XXX XXXXXXX"
                 className="bg-background"
               />
@@ -227,7 +249,9 @@ export function StoreSettings() {
               <Input
                 id="storeAddress"
                 value={storeInfo.store_address}
-                onChange={(e) => setStoreInfo({ ...storeInfo, store_address: e.target.value })}
+                onChange={(e) =>
+                  setStoreInfo({ ...storeInfo, store_address: e.target.value })
+                }
                 placeholder="123 Fashion Ave, Lahore, Pakistan"
                 className="bg-background"
               />
@@ -239,21 +263,33 @@ export function StoreSettings() {
                 id="footerDesc"
                 rows={3}
                 value={storeInfo.footer_description}
-                onChange={(e) => setStoreInfo({ ...storeInfo, footer_description: e.target.value })}
+                onChange={(e) =>
+                  setStoreInfo({
+                    ...storeInfo,
+                    footer_description: e.target.value,
+                  })
+                }
                 className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Brief description of your store for the footer..."
               />
             </div>
 
             <div className="md:col-span-2 mt-4">
-              <h3 className="text-sm font-semibold mb-4 border-b pb-2">Social Media Links</h3>
+              <h3 className="text-sm font-semibold mb-4 border-b pb-2">
+                Social Media Links
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="fb">Facebook URL</Label>
                   <Input
                     id="fb"
                     value={storeInfo.social_facebook}
-                    onChange={(e) => setStoreInfo({ ...storeInfo, social_facebook: e.target.value })}
+                    onChange={(e) =>
+                      setStoreInfo({
+                        ...storeInfo,
+                        social_facebook: e.target.value,
+                      })
+                    }
                     placeholder="https://facebook.com/..."
                   />
                 </div>
@@ -262,7 +298,12 @@ export function StoreSettings() {
                   <Input
                     id="ig"
                     value={storeInfo.social_instagram}
-                    onChange={(e) => setStoreInfo({ ...storeInfo, social_instagram: e.target.value })}
+                    onChange={(e) =>
+                      setStoreInfo({
+                        ...storeInfo,
+                        social_instagram: e.target.value,
+                      })
+                    }
                     placeholder="https://instagram.com/..."
                   />
                 </div>
@@ -271,7 +312,9 @@ export function StoreSettings() {
                   <Input
                     id="tw"
                     value={storeInfo.social_x}
-                    onChange={(e) => setStoreInfo({ ...storeInfo, social_x: e.target.value })}
+                    onChange={(e) =>
+                      setStoreInfo({ ...storeInfo, social_x: e.target.value })
+                    }
                     placeholder="https://x.com/..."
                   />
                 </div>
@@ -280,7 +323,12 @@ export function StoreSettings() {
                   <Input
                     id="wa"
                     value={storeInfo.social_whatsapp}
-                    onChange={(e) => setStoreInfo({ ...storeInfo, social_whatsapp: e.target.value })}
+                    onChange={(e) =>
+                      setStoreInfo({
+                        ...storeInfo,
+                        social_whatsapp: e.target.value,
+                      })
+                    }
                     placeholder="https://wa.me/..."
                   />
                 </div>
@@ -290,7 +338,9 @@ export function StoreSettings() {
 
           <div className="flex justify-end pt-4 border-t">
             <Button onClick={handleUpdateStoreInfo} disabled={saving}>
-              {saving ? "Saving..." : (
+              {saving ? (
+                "Saving..."
+              ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
                   Save Store Settings
@@ -316,10 +366,16 @@ export function StoreSettings() {
               <Label>Current Tax Rates</Label>
               <div className="space-y-2">
                 {taxRates.map((rate) => (
-                  <div key={rate.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div
+                    key={rate.id}
+                    className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                  >
                     <div>
                       <span className="font-medium">{rate.name}</span>
-                      <span className="text-muted-foreground ml-2">({rate.country}{rate.state ? `, ${rate.state}` : ''})</span>
+                      <span className="text-muted-foreground ml-2">
+                        ({rate.country}
+                        {rate.state ? `, ${rate.state}` : ""})
+                      </span>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="font-semibold">{rate.rate}%</span>
@@ -343,16 +399,22 @@ export function StoreSettings() {
             <Label className="mb-3 block">Add New Tax Rate</Label>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="taxName" className="text-xs">Name</Label>
+                <Label htmlFor="taxName" className="text-xs">
+                  Name
+                </Label>
                 <Input
                   id="taxName"
                   value={newTaxRate.name}
-                  onChange={(e) => setNewTaxRate({ ...newTaxRate, name: e.target.value })}
+                  onChange={(e) =>
+                    setNewTaxRate({ ...newTaxRate, name: e.target.value })
+                  }
                   placeholder="e.g. Sales Tax"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="taxRate" className="text-xs">Rate (%)</Label>
+                <Label htmlFor="taxRate" className="text-xs">
+                  Rate (%)
+                </Label>
                 <Input
                   id="taxRate"
                   type="number"
@@ -360,31 +422,46 @@ export function StoreSettings() {
                   max="100"
                   step="0.01"
                   value={newTaxRate.rate}
-                  onChange={(e) => setNewTaxRate({ ...newTaxRate, rate: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    setNewTaxRate({
+                      ...newTaxRate,
+                      rate: parseFloat(e.target.value) || 0,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="taxCountry" className="text-xs">Country</Label>
+                <Label htmlFor="taxCountry" className="text-xs">
+                  Country
+                </Label>
                 <Input
                   id="taxCountry"
                   value={newTaxRate.country}
-                  onChange={(e) => setNewTaxRate({ ...newTaxRate, country: e.target.value })}
+                  onChange={(e) =>
+                    setNewTaxRate({ ...newTaxRate, country: e.target.value })
+                  }
                   placeholder="US"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="taxState" className="text-xs">State (Optional)</Label>
+                <Label htmlFor="taxState" className="text-xs">
+                  State (Optional)
+                </Label>
                 <Input
                   id="taxState"
                   value={newTaxRate.state}
-                  onChange={(e) => setNewTaxRate({ ...newTaxRate, state: e.target.value })}
+                  onChange={(e) =>
+                    setNewTaxRate({ ...newTaxRate, state: e.target.value })
+                  }
                   placeholder="CA"
                 />
               </div>
             </div>
             <div className="flex justify-end mt-4">
               <Button onClick={handleAddTaxRate} disabled={saving}>
-                {saving ? "Adding..." : (
+                {saving ? (
+                  "Adding..."
+                ) : (
                   <>
                     <Save className="mr-2 h-4 w-4" />
                     Add Tax Rate

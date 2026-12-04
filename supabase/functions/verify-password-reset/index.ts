@@ -71,8 +71,14 @@ serve(async (req: Request) => {
     if (fetchError || !allCodes || allCodes.length === 0) {
       logger.warn("No valid reset codes found", { email });
       return new Response(
-        JSON.stringify({ error: "Invalid or expired reset code", valid: false }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+        JSON.stringify({
+          error: "Invalid or expired reset code",
+          valid: false,
+        }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 400,
+        },
       );
     }
 
@@ -84,7 +90,9 @@ serve(async (req: Request) => {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
-    const codeDataMatch = allCodes.find((c: { code_hash: string }) => c.code_hash === hashHex);
+    const codeDataMatch = allCodes.find(
+      (c: { code_hash: string }) => c.code_hash === hashHex,
+    );
 
     if (!codeDataMatch) {
       logger.warn("Invalid password reset code attempt", { email });

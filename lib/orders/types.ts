@@ -4,7 +4,7 @@ import type { Database } from "@/shared/lib/supabase/types";
  * Domain order statuses used by Luxee.
  * These are strings in the database; typed here for clarity.
  */
-export type OrderStatus = 
+export type OrderStatus =
   | "pending"
   | "paid"
   | "processing"
@@ -32,7 +32,8 @@ export type OrderItemRow = Database["public"]["Tables"]["order_items"]["Row"];
 /**
  * Admin order list view (denormalized for admin dashboards).
  */
-export type AdminOrderView = Database["public"]["Views"]["admin_order_list"]["Row"];
+export type AdminOrderView =
+  Database["public"]["Views"]["admin_order_list"]["Row"];
 
 /**
  * Single order item with product details.
@@ -72,14 +73,14 @@ export interface OrderDetails {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: string | null;
-  
+
   subtotal: number | null;
   discountAmount: number | null;
   discountCodeId: string | null;
   shippingCost: number | null;
   taxAmount: number | null;
   totalAmount: number;
-  
+
   shippingMethodId: string | null;
   shippingAddressLine1: string;
   shippingAddressLine2: string | null;
@@ -87,15 +88,15 @@ export interface OrderDetails {
   shippingState: string;
   shippingPostalCode: string;
   shippingCountry: string;
-  
+
   trackingNumber: string | null;
   notes: string | null;
-  
+
   createdAt: string;
   updatedAt: string;
   shippedAt: string | null;
   deliveredAt: string | null;
-  
+
   items: OrderItem[];
 }
 
@@ -137,7 +138,7 @@ export interface BulkOrderTransitionResult {
  */
 export class OrderError extends Error {
   constructor(
-    public code: 
+    public code:
       | "UNAUTHENTICATED"
       | "NOT_FOUND"
       | "UNAUTHORIZED"

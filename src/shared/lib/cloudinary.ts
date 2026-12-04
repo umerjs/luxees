@@ -1,20 +1,12 @@
 import { IMAGE_UPLOAD } from "@/shared/lib/constants";
 
 export const CLOUDINARY_CONFIG = {
-  cloudName:
-    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
-    process.env.VITE_CLOUDINARY_CLOUD_NAME ||
-    "",
-  uploadPreset:
-    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ||
-    process.env.VITE_CLOUDINARY_UPLOAD_PRESET ||
-    "",
+  cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "",
+  uploadPreset: process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "",
 } as const;
 
 export function isCloudinaryConfigured(): boolean {
-  return Boolean(
-    CLOUDINARY_CONFIG.cloudName && CLOUDINARY_CONFIG.uploadPreset,
-  );
+  return Boolean(CLOUDINARY_CONFIG.cloudName && CLOUDINARY_CONFIG.uploadPreset);
 }
 
 export function isCloudinaryUrl(url: string): boolean {
@@ -68,7 +60,8 @@ export type CloudinaryTransform = {
 function buildTransformString(t: CloudinaryTransform): string {
   const parts: string[] = [];
   parts.push(`f_${t.format ?? "auto"}`);
-  if (t.quality !== undefined && t.quality !== null) parts.push(`q_${t.quality}`);
+  if (t.quality !== undefined && t.quality !== null)
+    parts.push(`q_${t.quality}`);
   if (t.width) parts.push(`w_${t.width}`);
   if (t.height) parts.push(`h_${t.height}`);
   if (t.crop) parts.push(`c_${t.crop}`);

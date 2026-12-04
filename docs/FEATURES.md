@@ -255,8 +255,8 @@ const handleEmailSignup = async (email: string, password: string) => {
    - Verify redirect URIs match
 
 3. Frontend Supabase config
-   - VITE_SUPABASE_URL set correctly
-   - VITE_SUPABASE_ANON_KEY set correctly
+   - NEXT_PUBLIC_SUPABASE_URL set correctly
+   - NEXT_PUBLIC_SUPABASE_ANON_KEY set correctly
 ```
 
 **OAuth Flow (PKCE):**

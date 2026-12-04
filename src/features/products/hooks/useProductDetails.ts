@@ -22,22 +22,22 @@ export const useProductDetails = (idOrSlug: string | undefined) => {
 
       const productId = product.id;
 
-      const [{ data: images, error: imagesError }, { data: variants, error: variantsError }, { data: reviews, error: reviewsError }] =
-        await Promise.all([
-          supabase
-            .from("product_images")
-            .select("image_url")
-            .eq("product_id", productId)
-            .order("sort_order", { ascending: true }),
-          supabase
-            .from("product_variants")
-            .select("*")
-            .eq("product_id", productId),
-          supabase
-            .from("reviews")
-            .select("rating")
-            .eq("product_id", productId),
-        ]);
+      const [
+        { data: images, error: imagesError },
+        { data: variants, error: variantsError },
+        { data: reviews, error: reviewsError },
+      ] = await Promise.all([
+        supabase
+          .from("product_images")
+          .select("image_url")
+          .eq("product_id", productId)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("product_variants")
+          .select("*")
+          .eq("product_id", productId),
+        supabase.from("reviews").select("rating").eq("product_id", productId),
+      ]);
 
       if (imagesError) throw imagesError;
       if (variantsError) throw variantsError;

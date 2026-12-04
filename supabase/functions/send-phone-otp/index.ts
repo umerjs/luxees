@@ -2,7 +2,10 @@ import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { generateNumericOtp, hashOtp } from "../_shared/otp.ts";
-import { checkRateLimit, rateLimitExceededResponse } from "../_shared/rateLimit.ts";
+import {
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "../_shared/rateLimit.ts";
 import { createErrorResponse, AppError } from "../_shared/errorHandler.ts";
 import { normalizePhone, detectOperator } from "../_shared/phone.ts";
 
@@ -29,15 +32,23 @@ serve(async (req) => {
     if (!normalizedPhone) {
       return new Response(
         JSON.stringify({ error: "Invalid phone number format" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
     const operator = detectOperator(normalizedPhone);
     if (!operator) {
       return new Response(
-        JSON.stringify({ error: "Phone number does not belong to a Pakistani mobile network" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        JSON.stringify({
+          error: "Phone number does not belong to a Pakistani mobile network",
+        }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -64,13 +75,15 @@ serve(async (req) => {
     const code = generateNumericOtp();
     const code_hash = await hashOtp(code);
 
-    const { error: insertError } = await supabase.from("phone_otp_codes").insert({
-      phone: normalizedPhone,
-      user_id: user_id ?? null,
-      code_hash,
-      context,
-      expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-    });
+    const { error: insertError } = await supabase
+      .from("phone_otp_codes")
+      .insert({
+        phone: normalizedPhone,
+        user_id: user_id ?? null,
+        code_hash,
+        context,
+        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      });
 
     if (insertError) {
       throw new AppError("INTERNAL_ERROR", { cause: insertError });
@@ -97,7 +110,11 @@ serve(async (req) => {
           Authorization: `Basic ${btoa(`${twilioSid}:${twilioAuth}`)}`,
           "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: new URLSearchParams({ To: normalizedPhone, From: twilioFrom, Body: smsBody }),
+        body: new URLSearchParams({
+          To: normalizedPhone,
+          From: twilioFrom,
+          Body: smsBody,
+        }),
       },
     );
 

@@ -1,6 +1,9 @@
 import { cn } from "@/shared/lib/utils";
 
-function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+function Skeleton({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
@@ -10,7 +13,7 @@ function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
         "before:animate-shimmer",
         "before:bg-linear-to-r",
         "before:from-transparent before:via-white/20 before:to-transparent",
-        className
+        className,
       )}
       {...props}
     />

@@ -64,7 +64,12 @@ export const preloadImage = (src: string): Promise<void> => {
  * Queue an image for background preloading
  */
 export const queueImagePreload = (src: string) => {
-  if (preloadedImages.has(src) || failedImages.has(src) || pendingQueue.has(src)) return;
+  if (
+    preloadedImages.has(src) ||
+    failedImages.has(src) ||
+    pendingQueue.has(src)
+  )
+    return;
   pendingQueue.add(src);
   processQueue();
 };
@@ -74,7 +79,7 @@ export const queueImagePreload = (src: string) => {
  */
 export const preloadImages = async (
   images: string[],
-  priority: "high" | "low" = "low"
+  priority: "high" | "low" = "low",
 ): Promise<PromiseSettledResult<void>[]> => {
   if (priority === "high") {
     return Promise.allSettled(images.map(preloadImage));
@@ -87,18 +92,21 @@ export const preloadImages = async (
 /**
  * Hook for preloading images on component mount or updates
  */
-export function useImagePreload(images: string[], options?: {
-  priority?: "high" | "low";
-  enabled?: boolean;
-}) {
+export function useImagePreload(
+  images: string[],
+  options?: {
+    priority?: "high" | "low";
+    enabled?: boolean;
+  },
+) {
   const { priority = "low", enabled = true } = options || {};
   const processedRef = useRef(new Set<string>());
 
   useEffect(() => {
     if (!enabled) return;
 
-    const newImages = images.filter(img => !processedRef.current.has(img));
-    newImages.forEach(img => processedRef.current.add(img));
+    const newImages = images.filter((img) => !processedRef.current.has(img));
+    newImages.forEach((img) => processedRef.current.add(img));
 
     if (newImages.length > 0) {
       preloadImages(newImages, priority);
@@ -112,7 +120,7 @@ export function useImagePreload(images: string[], options?: {
 export function useNextPagePreload<T extends { image_url?: string | null }>(
   allItems: T[],
   currentPage: number,
-  pageSize: number
+  pageSize: number,
 ) {
   useEffect(() => {
     const nextPageStart = currentPage * pageSize;
@@ -120,7 +128,7 @@ export function useNextPagePreload<T extends { image_url?: string | null }>(
     const nextPageItems = allItems.slice(nextPageStart, nextPageEnd);
 
     const nextPageImages = nextPageItems
-      .map(item => item.image_url)
+      .map((item) => item.image_url)
       .filter((url): url is string => !!url);
 
     if (nextPageImages.length > 0) {
@@ -132,38 +140,42 @@ export function useNextPagePreload<T extends { image_url?: string | null }>(
 /**
  * Hook for intersection-based preloading
  */
-export function useIntersectionPreload(
-  options?: IntersectionObserverInit
-) {
+export function useIntersectionPreload(options?: IntersectionObserverInit) {
   const observerRef = useRef<IntersectionObserver | null>(null);
   const elementsRef = useRef<Map<Element, string>>(new Map());
 
-  const registerElement = useCallback((element: Element | null, src: string) => {
-    if (!element) return;
+  const registerElement = useCallback(
+    (element: Element | null, src: string) => {
+      if (!element) return;
 
-    if (preloadedImages.has(src)) return;
+      if (preloadedImages.has(src)) return;
 
-    if (!observerRef.current) {
-      observerRef.current = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const entrySrc = elementsRef.current.get(entry.target);
-            if (entrySrc) {
-              queueImagePreload(entrySrc);
-              observerRef.current?.unobserve(entry.target);
-              elementsRef.current.delete(entry.target);
-            }
-          }
-        });
-      }, {
-        rootMargin: "200px",
-        ...options,
-      });
-    }
+      if (!observerRef.current) {
+        observerRef.current = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const entrySrc = elementsRef.current.get(entry.target);
+                if (entrySrc) {
+                  queueImagePreload(entrySrc);
+                  observerRef.current?.unobserve(entry.target);
+                  elementsRef.current.delete(entry.target);
+                }
+              }
+            });
+          },
+          {
+            rootMargin: "200px",
+            ...options,
+          },
+        );
+      }
 
-    elementsRef.current.set(element, src);
-    observerRef.current.observe(element);
-  }, [options]);
+      elementsRef.current.set(element, src);
+      observerRef.current.observe(element);
+    },
+    [options],
+  );
 
   useEffect(() => {
     return () => {
@@ -174,4 +186,5 @@ export function useIntersectionPreload(
   return { registerElement };
 }
 
-export const isImagePreloaded = (src: string): boolean => preloadedImages.has(src);
+export const isImagePreloaded = (src: string): boolean =>
+  preloadedImages.has(src);

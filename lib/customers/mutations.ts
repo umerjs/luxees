@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { prisma } from "../prisma";
 import { createClient } from "../supabase/server";
-import { addressSchema, phoneSchema } from "../../src/shared/lib/validation/schemas";
+import {
+  addressSchema,
+  phoneSchema,
+} from "../../src/shared/lib/validation/schemas";
 import {
   CustomerDataError,
   type CustomerAddress,
@@ -11,16 +14,18 @@ import {
   type ProfileUpdate,
 } from "./types";
 
-const profileUpdateSchema = z.object({
-  full_name: z.string().trim().min(2).max(100).nullable().optional(),
-  phone: phoneSchema.nullable(),
-  address_line1: z.string().trim().max(200).nullable().optional(),
-  address_line2: z.string().trim().max(200).nullable().optional(),
-  city: z.string().trim().max(100).nullable().optional(),
-  state: z.string().trim().max(100).nullable().optional(),
-  postal_code: z.string().trim().max(20).nullable().optional(),
-  country: z.string().trim().max(100).nullable().optional(),
-}).strict();
+const profileUpdateSchema = z
+  .object({
+    full_name: z.string().trim().min(2).max(100).nullable().optional(),
+    phone: phoneSchema.nullable(),
+    address_line1: z.string().trim().max(200).nullable().optional(),
+    address_line2: z.string().trim().max(200).nullable().optional(),
+    city: z.string().trim().max(100).nullable().optional(),
+    state: z.string().trim().max(100).nullable().optional(),
+    postal_code: z.string().trim().max(20).nullable().optional(),
+    country: z.string().trim().max(100).nullable().optional(),
+  })
+  .strict();
 
 const addressUpdateSchema = addressSchema.extend({
   addressType: z.string().trim().max(50).optional().nullable(),
@@ -33,7 +38,10 @@ async function authenticatedUserId(): Promise<string> {
   if (error)
     throw new CustomerDataError("Unable to verify your session.", "database");
   if (!data.user)
-    throw new CustomerDataError("Authentication is required.", "unauthenticated");
+    throw new CustomerDataError(
+      "Authentication is required.",
+      "unauthenticated",
+    );
   return data.user.id;
 }
 
@@ -111,7 +119,9 @@ function mapAddress(row: {
   } as CustomerAddress;
 }
 
-export async function updateCurrentProfile(input: ProfileUpdate): Promise<Profile> {
+export async function updateCurrentProfile(
+  input: ProfileUpdate,
+): Promise<Profile> {
   const parsed = profileUpdateSchema.safeParse(input);
   if (!parsed.success)
     throw new CustomerDataError("Profile details are invalid.", "validation");
@@ -134,7 +144,9 @@ export async function updateCurrentProfile(input: ProfileUpdate): Promise<Profil
           ? {}
           : { addressLine2: parsed.data.address_line2 }),
         ...(parsed.data.city === undefined ? {} : { city: parsed.data.city }),
-        ...(parsed.data.state === undefined ? {} : { state: parsed.data.state }),
+        ...(parsed.data.state === undefined
+          ? {}
+          : { state: parsed.data.state }),
         ...(parsed.data.postal_code === undefined
           ? {}
           : { postalCode: parsed.data.postal_code }),

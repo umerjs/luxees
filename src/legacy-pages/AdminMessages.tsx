@@ -29,7 +29,14 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { Textarea } from "@/shared/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui/table";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -61,11 +68,12 @@ interface ContactMessage {
 }
 
 export default function AdminMessages() {
-
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
+  const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(
+    null,
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [adminNotes, setAdminNotes] = useState("");
 
@@ -89,7 +97,15 @@ export default function AdminMessages() {
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status, notes }: { id: string; status: string; notes?: string }) => {
+    mutationFn: async ({
+      id,
+      status,
+      notes,
+    }: {
+      id: string;
+      status: string;
+      notes?: string;
+    }) => {
       const updateData: Partial<ContactMessage> = { status };
       if (status === "resolved") {
         updateData.resolved_at = new Date().toISOString();
@@ -97,7 +113,10 @@ export default function AdminMessages() {
       if (notes !== undefined) {
         updateData.admin_notes = notes;
       }
-      const { error } = await supabase.from("contact_messages").update(updateData).eq("id", id);
+      const { error } = await supabase
+        .from("contact_messages")
+        .update(updateData)
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -145,17 +164,32 @@ export default function AdminMessages() {
       msg.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       msg.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       msg.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      msg.message.toLowerCase().includes(searchQuery.toLowerCase())
+      msg.message.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "unread":
-        return <Badge variant="destructive" className="gap-1"><Mail className="h-3 w-3" />Unread</Badge>;
+        return (
+          <Badge variant="destructive" className="gap-1">
+            <Mail className="h-3 w-3" />
+            Unread
+          </Badge>
+        );
       case "read":
-        return <Badge variant="secondary" className="gap-1"><MailOpen className="h-3 w-3" />Read</Badge>;
+        return (
+          <Badge variant="secondary" className="gap-1">
+            <MailOpen className="h-3 w-3" />
+            Read
+          </Badge>
+        );
       case "resolved":
-        return <Badge variant="default" className="gap-1 bg-primary"><CheckCircle className="h-3 w-3" />Resolved</Badge>;
+        return (
+          <Badge variant="default" className="gap-1 bg-primary">
+            <CheckCircle className="h-3 w-3" />
+            Resolved
+          </Badge>
+        );
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -168,9 +202,15 @@ export default function AdminMessages() {
       <div className="space-y-6">
         <Breadcrumb>
           <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link href="/admin">Admin</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/admin">Admin</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>Messages</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbPage>Messages</BreadcrumbPage>
+            </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
@@ -179,10 +219,14 @@ export default function AdminMessages() {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               Messages
               {unreadCount > 0 && (
-                <Badge variant="destructive" className="text-sm">{unreadCount} new</Badge>
+                <Badge variant="destructive" className="text-sm">
+                  {unreadCount} new
+                </Badge>
               )}
             </h1>
-            <p className="text-muted-foreground">Contact form submissions from customers</p>
+            <p className="text-muted-foreground">
+              Contact form submissions from customers
+            </p>
           </div>
         </div>
 
@@ -242,17 +286,25 @@ export default function AdminMessages() {
                       <TableCell>{getStatusBadge(msg.status)}</TableCell>
                       <TableCell>
                         <div>
-                          <p className={`font-medium ${msg.status === "unread" ? "font-semibold" : ""}`}>
+                          <p
+                            className={`font-medium ${msg.status === "unread" ? "font-semibold" : ""}`}
+                          >
                             {msg.name}
                           </p>
-                          <p className="text-sm text-muted-foreground">{msg.email}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {msg.email}
+                          </p>
                         </div>
                       </TableCell>
                       <TableCell className="max-w-xs">
-                        <p className={`truncate ${msg.status === "unread" ? "font-semibold" : ""}`}>
+                        <p
+                          className={`truncate ${msg.status === "unread" ? "font-semibold" : ""}`}
+                        >
                           {msg.subject}
                         </p>
-                        <p className="text-sm text-muted-foreground truncate">{msg.message.slice(0, 60)}...</p>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {msg.message.slice(0, 60)}...
+                        </p>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -261,7 +313,11 @@ export default function AdminMessages() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => openMessageDialog(msg)}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openMessageDialog(msg)}
+                        >
                           View
                         </Button>
                       </TableCell>
@@ -303,7 +359,10 @@ export default function AdminMessages() {
                       <Calendar className="h-3 w-3" /> Received
                     </p>
                     <p className="font-medium">
-                      {format(new Date(selectedMessage.created_at), "MMMM d, yyyy 'at' h:mm a")}
+                      {format(
+                        new Date(selectedMessage.created_at),
+                        "MMMM d, yyyy 'at' h:mm a",
+                      )}
                     </p>
                     <div>{getStatusBadge(selectedMessage.status)}</div>
                   </div>
@@ -311,7 +370,9 @@ export default function AdminMessages() {
 
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">Subject</p>
-                  <p className="font-semibold text-lg">{selectedMessage.subject}</p>
+                  <p className="font-semibold text-lg">
+                    {selectedMessage.subject}
+                  </p>
                 </div>
 
                 <div className="space-y-2">
@@ -322,7 +383,9 @@ export default function AdminMessages() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Admin Notes (internal)</p>
+                  <p className="text-sm text-muted-foreground">
+                    Admin Notes (internal)
+                  </p>
                   <Textarea
                     value={adminNotes}
                     onChange={(e) => setAdminNotes(e.target.value)}
@@ -337,14 +400,15 @@ export default function AdminMessages() {
                     onClick={handleSaveNotes}
                     disabled={updateStatusMutation.isPending}
                   >
-                    {updateStatusMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {updateStatusMutation.isPending && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
                     Save Notes
                   </Button>
-                  <Button
-                    variant="outline"
-                    asChild
-                  >
-                    <a href={`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subject}`}>
+                  <Button variant="outline" asChild>
+                    <a
+                      href={`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subject}`}
+                    >
                       <Mail className="mr-2 h-4 w-4" />
                       Reply via Email
                     </a>

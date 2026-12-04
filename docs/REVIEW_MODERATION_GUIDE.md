@@ -4,6 +4,7 @@
 > **Read time:** 5-10 minutes
 
 ## Overview
+
 Moderate customer reviews to maintain quality and community standards. All actions are logged and customers are notified via email.
 
 ---
@@ -11,6 +12,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 ## Dashboard Layout
 
 ### Statistics Cards (Top Row)
+
 1. **Pending Reviews** (Amber) - Reviews awaiting moderation
 2. **Approved** (Green) - Total approved reviews
 3. **Rejected** (Red) - Total rejected reviews
@@ -18,6 +20,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 5. **Featured** (Amber) - Highlighted reviews
 
 ### Status Tabs
+
 - **All** - View all reviews regardless of status
 - **Pending** - Reviews needing moderation (shows count badge)
 - **Approved** - Published reviews
@@ -28,6 +31,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 ## Moderating Single Reviews
 
 ### Approve a Review
+
 1. Find review in Pending tab
 2. Click dropdown menu (⋮) on review card
 3. Select "Approve"
@@ -35,6 +39,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 5. Customer receives approval email
 
 ### Reject a Review
+
 1. Find review in Pending tab
 2. Click dropdown menu (⋮)
 3. Select "Reject"
@@ -43,6 +48,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 6. Customer receives rejection email with reason
 
 ### Feature a Review
+
 1. Find approved review
 2. Click dropdown menu (⋮)
 3. Select "Feature"
@@ -54,6 +60,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 ## Bulk Moderation
 
 ### Approve Multiple Reviews
+
 1. Check boxes next to reviews you want to approve
 2. Bulk actions bar appears at top
 3. Click "Bulk Actions" → "Approve Selected"
@@ -61,6 +68,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 5. Each customer receives approval email
 
 ### Reject Multiple Reviews
+
 1. Check boxes next to reviews you want to reject
 2. Click "Bulk Actions" → "Reject Selected"
 3. Enter rejection reason (applies to all)
@@ -68,6 +76,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 5. Each customer receives rejection email
 
 ### Clear Selection
+
 - Click "Clear" button in bulk actions bar
 - Or uncheck individual reviews
 
@@ -76,6 +85,7 @@ Moderate customer reviews to maintain quality and community standards. All actio
 ## Review Information
 
 ### What You See
+
 - **Product Name** - Which product was reviewed
 - **Customer Name** - Reviewer's name (or "Anonymous")
 - **Star Rating** - 1-5 stars with visual display
@@ -84,7 +94,9 @@ Moderate customer reviews to maintain quality and community standards. All actio
 - **Status Badge** - Current moderation status
 
 ### Moderation Footer
+
 After moderation, reviews show:
+
 - Moderation date
 - Rejection reason (if applicable)
 
@@ -93,6 +105,7 @@ After moderation, reviews show:
 ## Best Practices
 
 ### When to Approve
+
 ✅ Honest, helpful feedback
 ✅ Constructive criticism
 ✅ Detailed product experience
@@ -100,6 +113,7 @@ After moderation, reviews show:
 ✅ No spam or promotional content
 
 ### When to Reject
+
 ❌ Spam or promotional content
 ❌ Offensive language
 ❌ Personal attacks
@@ -108,6 +122,7 @@ After moderation, reviews show:
 ❌ Duplicate reviews
 
 ### Rejection Reasons (Examples)
+
 - "Contains promotional content"
 - "Violates community guidelines"
 - "Duplicate review"
@@ -115,6 +130,7 @@ After moderation, reviews show:
 - "Inappropriate language"
 
 ### Featuring Reviews
+
 ⭐ Highlight exceptionally helpful reviews
 ⭐ Showcase detailed product experiences
 ⭐ Feature reviews with photos (when available)
@@ -126,14 +142,18 @@ After moderation, reviews show:
 ## Email Notifications
 
 ### Approval Email
+
 Customers receive:
+
 - Congratulatory message
 - Their review text and rating
 - Link to view product
 - Thank you message
 
 ### Rejection Email
+
 Customers receive:
+
 - Polite explanation
 - Rejection reason (if provided)
 - Invitation to submit new review
@@ -143,17 +163,18 @@ Customers receive:
 
 ## Keyboard Shortcuts
 
-| Action | Shortcut |
-|--------|----------|
-| Search reviews | `/` |
-| Clear search | `Esc` |
-| Select all | `Ctrl+A` (when focused) |
+| Action         | Shortcut                |
+| -------------- | ----------------------- |
+| Search reviews | `/`                     |
+| Clear search   | `Esc`                   |
+| Select all     | `Ctrl+A` (when focused) |
 
 ---
 
 ## Tips & Tricks
 
 ### Efficient Workflow
+
 1. Start with Pending tab each day
 2. Use bulk actions for obvious approvals
 3. Review questionable ones individually
@@ -161,6 +182,7 @@ Customers receive:
 5. Feature 1-2 reviews per product
 
 ### Quality Control
+
 - Read full review text, not just rating
 - Check for consistency with product
 - Look for helpful details
@@ -168,6 +190,7 @@ Customers receive:
 - Balance positive and critical reviews
 
 ### Response Time
+
 - Aim to moderate within 24 hours
 - Prioritize high-traffic products
 - Check pending count daily
@@ -178,21 +201,25 @@ Customers receive:
 ## Troubleshooting
 
 ### Review not appearing after approval
+
 - Refresh the page
 - Check Approved tab
 - Verify status in database
 
 ### Email not received
+
 - Check spam folder
 - Verify customer email in system
 - Check Edge Function logs
 
 ### Can't approve/reject
+
 - Verify admin permissions
 - Check internet connection
 - Try refreshing page
 
 ### Bulk action failed
+
 - Reduce selection size
 - Try individual actions
 - Check browser console
@@ -202,6 +229,7 @@ Customers receive:
 ## Audit Trail
 
 All moderation actions are logged:
+
 - Who performed the action
 - When it was performed
 - What action was taken
@@ -215,6 +243,7 @@ Access audit logs through database or future admin panel.
 ## Support
 
 For technical issues or questions:
+
 - Check documentation in `/docs` folder
 - Review Edge Function logs
 - Contact development team
@@ -225,6 +254,7 @@ For technical issues or questions:
 ## Quick Stats
 
 View at a glance:
+
 - Total reviews pending moderation
 - Approval rate
 - Average rating across all products

@@ -24,7 +24,7 @@ export function useDebounce<T>(value: T, delay: number): T {
  */
 export function useDebouncedCallback<T extends (...args: any[]) => any>(
   callback: T,
-  delay: number
+  delay: number,
 ): T {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const callbackRef = useRef(callback);
@@ -44,7 +44,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
         callbackRef.current(...args);
       }, delay);
     },
-    [delay]
+    [delay],
   ) as T;
 
   // Cleanup on unmount
@@ -64,7 +64,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
  */
 export function useThrottledCallback<T extends (...args: any[]) => any>(
   callback: T,
-  delay: number
+  delay: number,
 ): T {
   const lastCallRef = useRef<number>(0);
   const callbackRef = useRef(callback);
@@ -81,7 +81,7 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
         callbackRef.current(...args);
       }
     },
-    [delay]
+    [delay],
   ) as T;
 
   return throttledCallback;
@@ -91,7 +91,7 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
  * Hook for requestAnimationFrame-throttled callback
  */
 export function useRAFCallback<T extends (...args: any[]) => any>(
-  callback: T
+  callback: T,
 ): T {
   const rafRef = useRef<number | null>(null);
   const callbackRef = useRef(callback);
@@ -100,18 +100,15 @@ export function useRAFCallback<T extends (...args: any[]) => any>(
     callbackRef.current = callback;
   }, [callback]);
 
-  const rafCallback = useCallback(
-    (...args: Parameters<T>) => {
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-      }
+  const rafCallback = useCallback((...args: Parameters<T>) => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+    }
 
-      rafRef.current = requestAnimationFrame(() => {
-        callbackRef.current(...args);
-      });
-    },
-    []
-  ) as T;
+    rafRef.current = requestAnimationFrame(() => {
+      callbackRef.current(...args);
+    });
+  }, []) as T;
 
   // Cleanup on unmount
   useEffect(() => {

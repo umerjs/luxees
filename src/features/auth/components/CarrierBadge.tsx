@@ -6,7 +6,10 @@ interface CarrierBadgeProps {
   isChecking: boolean;
 }
 
-const CARRIER_STYLES: Record<Operator, { bg: string; ring: string; label: string }> = {
+const CARRIER_STYLES: Record<
+  Operator,
+  { bg: string; ring: string; label: string }
+> = {
   Jazz: {
     bg: "bg-amber-100 dark:bg-amber-900/30",
     ring: "ring-amber-400/30",

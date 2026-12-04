@@ -45,6 +45,7 @@ https://sburayooxkrtspryhlhg.supabase.co/auth/v1/callback
 ### Save Credentials
 
 After creation, save:
+
 - **Client ID** (e.g., `123456789-xxxxx.apps.googleusercontent.com`)
 - **Client Secret** (keep confidential!)
 
@@ -63,12 +64,12 @@ After creation, save:
 
 In **Authentication > URL Configuration**:
 
-| Setting | Value |
-|---------|-------|
-| Site URL | `https://luxee-store.vercel.app` |
+| Setting       | Value                                 |
+| ------------- | ------------------------------------- |
+| Site URL      | `https://luxee-store.vercel.app`      |
 | Redirect URLs | `https://luxee-store.vercel.app/auth` |
-| | `http://localhost:5000/auth` |
-| | `https://*-.vercel.app/auth` |
+|               | `http://localhost:5000/auth`          |
+|               | `https://*-.vercel.app/auth`          |
 
 The wildcard `https://*-.vercel.app/auth` ensures preview deployments also work.
 
@@ -79,9 +80,9 @@ The wildcard `https://*-.vercel.app/auth` ensures preview deployments also work.
 Ensure these variables are set (in `.env.local` or Vercel):
 
 ```env
-VITE_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-VITE_SUPABASE_PROJECT_ID=sburayooxkrtspryhlhg
+NEXT_PUBLIC_SUPABASE_URL=https://sburayooxkrtspryhlhg.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+NEXT_PUBLIC_SUPABASE_PROJECT_ID=sburayooxkrtspryhlhg
 ```
 
 Sync from Vercel if already configured:
@@ -153,6 +154,7 @@ The `resolve-auth-gate` edge function (in `supabase/functions/resolve-auth-gate/
 **Cause:** The Supabase redirect URL doesn't match the frontend's expected redirect.
 
 **Fix:** Add the frontend URL to Supabase's Additional Redirect URLs:
+
 ```
 https://luxee-store.vercel.app/auth
 http://localhost:5000/auth
@@ -169,7 +171,7 @@ http://localhost:5000/auth
 ## Security Notes
 
 - **Never** put the Google Client Secret in frontend environment variables
-- `VITE_*` variables are exposed to the browser — use them only for the Client ID (public)
+- `NEXT_PUBLIC_*` variables are exposed to the browser — use them only for the Client ID (public)
 - The Client Secret should only live in Supabase's provider configuration
 - If a secret is exposed, rotate it immediately in Google Cloud Console and update Supabase
 
@@ -191,6 +193,7 @@ export function isGoogleAuthUser(user: User): boolean {
 ```
 
 This is used by:
+
 - `resolve-auth-gate` — skip email verification for Google users
 - `send-email-verification` — block email verification for Google users
 
@@ -198,12 +201,12 @@ This is used by:
 
 ## Related Files
 
-| File | Purpose |
-|------|---------|
-| `src/pages/Auth.tsx` | Login page with Google button |
-| `src/contexts/AuthContext.tsx` | Auth session management |
-| `src/lib/authProviders.ts` | OAuth provider configurations |
-| `supabase/functions/resolve-auth-gate/index.ts` | Auth gate resolution |
-| `supabase/functions/_shared/authProviders.ts` | Google user detection |
-| `supabase/functions/send-email-verification/index.ts` | Blocks verification for Google users |
-| `supabase/config.toml` | Edge function JWT verification settings |
+| File                                                  | Purpose                                 |
+| ----------------------------------------------------- | --------------------------------------- |
+| `src/pages/Auth.tsx`                                  | Login page with Google button           |
+| `src/contexts/AuthContext.tsx`                        | Auth session management                 |
+| `src/lib/authProviders.ts`                            | OAuth provider configurations           |
+| `supabase/functions/resolve-auth-gate/index.ts`       | Auth gate resolution                    |
+| `supabase/functions/_shared/authProviders.ts`         | Google user detection                   |
+| `supabase/functions/send-email-verification/index.ts` | Blocks verification for Google users    |
+| `supabase/config.toml`                                | Edge function JWT verification settings |

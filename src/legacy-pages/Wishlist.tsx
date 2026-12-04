@@ -43,7 +43,10 @@ interface FavoriteWithProduct {
 
 export default function Wishlist() {
   const router = useRouter();
-  const navigate = React.useCallback((path: string) => router.push(path), [router]);
+  const navigate = React.useCallback(
+    (path: string) => router.push(path),
+    [router],
+  );
 
   const { addToCart } = useCart();
   const {

@@ -374,10 +374,10 @@
 
 | Feature Name           | Category       | Description                              | Location                                                             | Status |
 | ---------------------- | -------------- | ---------------------------------------- | -------------------------------------------------------------------- | ------ |
-| Sentry Frontend        | Error Tracking | Capture frontend JavaScript errors       | [src/lib/sentry.ts](src/lib/sentry.ts)                               | Active |
+| Sentry Frontend        | Error Tracking | Capture frontend JavaScript errors       | [src/shared/lib/sentry.ts](src/shared/lib/sentry.ts)                 | Active |
 | Sentry Backend         | Error Tracking | Capture edge function errors             | [supabase/functions/](supabase/functions/)                           | Active |
 | Error Boundaries       | Error Tracking | React error boundary with Sentry logging | [src/components/ErrorBoundary.tsx](src/components/ErrorBoundary.tsx) | Active |
-| Performance Monitoring | Error Tracking | Track frontend performance metrics       | [src/lib/sentry.ts](src/lib/sentry.ts)                               | Active |
+| Performance Monitoring | Error Tracking | Track frontend performance metrics       | [src/shared/lib/sentry.ts](src/shared/lib/sentry.ts)                 | Active |
 
 ### Caching Integration
 
@@ -395,9 +395,9 @@
 
 | Feature Name                | Category | Description                                            | Location                                 | Status |
 | --------------------------- | -------- | ------------------------------------------------------ | ---------------------------------------- | ------ |
-| React 19 SPA                | Frontend | Single-page application with React 19 and SWC compiler | [src/main.tsx](src/main.tsx)             | Active |
+| Next.js App Router          | Frontend | React 19 application using the Next.js App Router      | [src/app/layout.tsx](src/app/layout.tsx) | Active |
 | TypeScript                  | Frontend | Full TypeScript support with strict checks             | [tsconfig.json](tsconfig.json)           | Active |
-| Vite Build Tool             | Frontend | Fast build and dev server                              | [vite.config.ts](vite.config.ts)         | Active |
+| Next.js Build Tool          | Frontend | Next.js build and dev server                           | [next.config.mjs](next.config.mjs)       | Active |
 | Tailwind CSS                | Frontend | Utility-first CSS framework with custom theme          | [tailwind.config.ts](tailwind.config.ts) | Active |
 | React Router                | Frontend | Client-side routing with lazy-loaded pages             | [src/App.tsx](src/App.tsx)               | Active |
 | Shadcn/UI Component Library | Frontend | Radix UI primitives with Tailwind styling              | [src/components/ui/](src/components/ui/) | Active |
@@ -457,12 +457,7 @@
 
 ### PWA Features
 
-| Feature Name     | Category | Description                           | Location                                     | Status |
-| ---------------- | -------- | ------------------------------------- | -------------------------------------------- | ------ |
-| Web App Manifest | PWA      | App metadata for installability       | [public/manifest.json](public/manifest.json) | Active |
-| Service Worker   | PWA      | Offline support and caching strategy  | [vite.config.ts](vite.config.ts)             | Active |
-| Auto-Update      | PWA      | Automatic app update on new version   | [vite.config.ts](vite.config.ts)             | Active |
-| App Shortcuts    | PWA      | Quick action shortcuts (Shop, Orders) | [public/manifest.json](public/manifest.json) | Active |
+PWA support was part of the legacy Vite build and is not configured in the Next.js app.
 
 ### Accessibility
 

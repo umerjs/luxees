@@ -57,10 +57,7 @@ export interface CartMutationResult {
 }
 
 export type CartErrorCode =
-  | "UNAUTHENTICATED"
-  | "INVALID_INPUT"
-  | "NOT_FOUND"
-  | "INSUFFICIENT_STOCK";
+  "UNAUTHENTICATED" | "INVALID_INPUT" | "NOT_FOUND" | "INSUFFICIENT_STOCK";
 
 export class CartError extends Error {
   constructor(
@@ -72,7 +69,9 @@ export class CartError extends Error {
   }
 }
 
-export function getCartUnitPrice(item: Pick<CartItem, "product" | "variant">): number {
+export function getCartUnitPrice(
+  item: Pick<CartItem, "product" | "variant">,
+): number {
   const product = item.product;
   if (!product) return 0;
 
@@ -80,7 +79,9 @@ export function getCartUnitPrice(item: Pick<CartItem, "product" | "variant">): n
     product.sale_price !== null &&
     product.sale_ends_at !== null &&
     new Date(product.sale_ends_at).getTime() > Date.now();
-  const basePrice = saleIsActive ? product.sale_price ?? product.price : product.price;
+  const basePrice = saleIsActive
+    ? (product.sale_price ?? product.price)
+    : product.price;
   return Math.max(0, basePrice + (item.variant?.price_adjustment ?? 0));
 }
 
@@ -116,7 +117,11 @@ export const CART_ITEM_SELECT = `
 export const CART_QUANTITY_MAX = 999;
 
 export function assertCartQuantity(quantity: number): void {
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > CART_QUANTITY_MAX) {
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > CART_QUANTITY_MAX
+  ) {
     throw new CartError("INVALID_INPUT", "Cart quantity is invalid.");
   }
 }
@@ -128,7 +133,12 @@ export function assertId(value: string, field: string): void {
 }
 
 export function isCartItem(value: unknown): value is CartItem {
-  return typeof value === "object" && value !== null && "id" in value && "quantity" in value;
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    "quantity" in value
+  );
 }
 
 export function cartItemErrorMessage(error: unknown): string {
@@ -137,4 +147,5 @@ export function cartItemErrorMessage(error: unknown): string {
 }
 
 export type ProductRow = Database["public"]["Tables"]["products"]["Row"];
-export type VariantRow = Database["public"]["Tables"]["product_variants"]["Row"];
+export type VariantRow =
+  Database["public"]["Tables"]["product_variants"]["Row"];

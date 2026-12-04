@@ -183,7 +183,11 @@ serve(async (req: Request) => {
             .from("user_2fa_codes")
             .insert({ ...codeRecord, code });
           if (fallbackError) {
-            logger.error("Failed to store 2FA code (plaintext)", fallbackError, { userId: user.id });
+            logger.error(
+              "Failed to store 2FA code (plaintext)",
+              fallbackError,
+              { userId: user.id },
+            );
             return jsonResponse(500, { error: "internal" }, corsHeaders);
           }
         } else if (msg.includes("code") && !msg.includes("code_hash")) {
@@ -192,15 +196,21 @@ serve(async (req: Request) => {
             .from("user_2fa_codes")
             .insert({ ...codeRecord, code_hash: codeHash });
           if (fallbackError) {
-            logger.error("Failed to store 2FA code (hash)", fallbackError, { userId: user.id });
+            logger.error("Failed to store 2FA code (hash)", fallbackError, {
+              userId: user.id,
+            });
             return jsonResponse(500, { error: "internal" }, corsHeaders);
           }
         } else {
-          logger.error("Failed to store 2FA code", insertError, { userId: user.id });
+          logger.error("Failed to store 2FA code", insertError, {
+            userId: user.id,
+          });
           return jsonResponse(500, { error: "internal" }, corsHeaders);
         }
       } else {
-        logger.error("Failed to store 2FA code", insertError, { userId: user.id });
+        logger.error("Failed to store 2FA code", insertError, {
+          userId: user.id,
+        });
         return jsonResponse(500, { error: "internal" }, corsHeaders);
       }
     }

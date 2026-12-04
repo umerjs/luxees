@@ -2,31 +2,31 @@ import { serve } from "std/http/server.ts";
 import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getCorsHeaders } from '../_shared/cors.ts';
-import { getSenderInfo } from '../_shared/templates.ts';
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { getSenderInfo } from "../_shared/templates.ts";
 import { createLogger } from "../_shared/logger.ts";
 
 const log = createLogger("send-lockout-notification");
 
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
-if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY not set');
+if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY not set");
 
 const resend = new Resend(RESEND_API_KEY);
 
 const LockoutRequestSchema = z.object({
   email: z.string().email(),
-  reason: z.enum(['email_blocked', 'ip_blocked', 'device_blocked']),
+  reason: z.enum(["email_blocked", "ip_blocked", "device_blocked"]),
   blockedUntil: z.string(),
   ipAddress: z.string().optional(),
   attemptCount: z.number().optional(),
 });
 
 serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);
 
-  if (req.method === 'OPTIONS') {
+  if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
@@ -34,32 +34,38 @@ serve(async (req: Request) => {
     const body = await req.json();
     const validatedData = LockoutRequestSchema.parse(body);
 
-    const { email, reason, blockedUntil, ipAddress, attemptCount } = validatedData;
+    const { email, reason, blockedUntil, ipAddress, attemptCount } =
+      validatedData;
 
     log.info(`Sending lockout notification`, { email, reason });
 
     const blockedDate = new Date(blockedUntil);
-    const minutesBlocked = Math.ceil((blockedDate.getTime() - Date.now()) / 60000);
+    const minutesBlocked = Math.ceil(
+      (blockedDate.getTime() - Date.now()) / 60000,
+    );
 
-    let reasonText = '';
-    let securityTip = '';
+    let reasonText = "";
+    let securityTip = "";
 
     switch (reason) {
-      case 'email_blocked':
-        reasonText = 'multiple failed login attempts with your email address';
-        securityTip = 'If you forgot your password, please use the password reset option instead of trying multiple times.';
+      case "email_blocked":
+        reasonText = "multiple failed login attempts with your email address";
+        securityTip =
+          "If you forgot your password, please use the password reset option instead of trying multiple times.";
         break;
-      case 'ip_blocked':
-        reasonText = 'multiple failed login attempts from your location';
-        securityTip = 'If you\'re on a shared network, this might affect other users. Please ensure you\'re using the correct credentials.';
+      case "ip_blocked":
+        reasonText = "multiple failed login attempts from your location";
+        securityTip =
+          "If you're on a shared network, this might affect other users. Please ensure you're using the correct credentials.";
         break;
-      case 'device_blocked':
-        reasonText = 'multiple failed login attempts from this device';
-        securityTip = 'If this wasn\'t you, your device might be compromised. Consider running a security scan.';
+      case "device_blocked":
+        reasonText = "multiple failed login attempts from this device";
+        securityTip =
+          "If this wasn't you, your device might be compromised. Consider running a security scan.";
         break;
     }
 
-    const subject = '🔒 Security Alert: Account Temporarily Locked';
+    const subject = "🔒 Security Alert: Account Temporarily Locked";
 
     const html = `
       <!DOCTYPE html>
@@ -89,24 +95,35 @@ serve(async (req: Request) => {
                 <p style="color: #666; font-size: 14px; line-height: 24px; margin: 8px 0;">
                   <strong>Account:</strong> ${email}
                 </p>
-                ${attemptCount ? `
+                ${
+                  attemptCount
+                    ? `
                 <p style="color: #666; font-size: 14px; line-height: 24px; margin: 8px 0;">
                   <strong>Failed Attempts:</strong> ${attemptCount}
                 </p>
-                ` : ''}
-                ${ipAddress && ipAddress !== 'unknown' ? `
+                `
+                    : ""
+                }
+                ${
+                  ipAddress && ipAddress !== "unknown"
+                    ? `
                 <p style="color: #666; font-size: 14px; line-height: 24px; margin: 8px 0;">
                   <strong>IP Address:</strong> ${ipAddress}
                 </p>
-                ` : ''}
+                `
+                    : ""
+                }
                 <p style="color: #666; font-size: 14px; line-height: 24px; margin: 8px 0;">
                   <strong>Lockout Duration:</strong> ${minutesBlocked} minutes
                 </p>
                 <p style="color: #666; font-size: 14px; line-height: 24px; margin: 8px 0;">
-                  <strong>Access Restored At:</strong> ${blockedDate.toLocaleString('en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'short'
-    })}
+                  <strong>Access Restored At:</strong> ${blockedDate.toLocaleString(
+                    "en-US",
+                    {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    },
+                  )}
                 </p>
               </div>
 
@@ -146,7 +163,7 @@ serve(async (req: Request) => {
               </div>
 
               <div style="text-align: center; margin: 30px 0;">
-                <a href="${req.headers.get('origin')}/contact" style="background-color: #667eea; border-radius: 6px; color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; display: inline-block; padding: 14px 40px;">
+                <a href="${req.headers.get("origin")}/contact" style="background-color: #667eea; border-radius: 6px; color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; display: inline-block; padding: 14px 40px;">
                   Contact Support
                 </a>
               </div>
@@ -173,8 +190,8 @@ serve(async (req: Request) => {
     `;
 
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     const { storeName, senderEmail } = await getSenderInfo(supabase);
@@ -183,43 +200,42 @@ serve(async (req: Request) => {
       from: `${storeName} Security <${senderEmail}>`,
       to: [email],
       subject,
-      html: html.replaceAll('Luxee Store', storeName),
+      html: html.replaceAll("Luxee Store", storeName),
     });
 
     if (error) {
-      log.error('Resend error', error);
+      log.error("Resend error", error);
       throw error;
     }
 
-    log.info('Lockout notification sent successfully', data);
+    log.info("Lockout notification sent successfully", data);
 
-    return new Response(
-      JSON.stringify({ success: true, emailId: data?.id }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
-
+    return new Response(JSON.stringify({ success: true, emailId: data?.id }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (error: any) {
-    log.error('Error sending lockout notification', error);
+    log.error("Error sending lockout notification", error);
 
     if (error instanceof z.ZodError) {
       return new Response(
-        JSON.stringify({ error: "Invalid request data", details: error.issues }),
+        JSON.stringify({
+          error: "Invalid request data",
+          details: error.issues,
+        }),
         {
           status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
     return new Response(
-      JSON.stringify({ error: error.message || 'Failed to send notification' }),
+      JSON.stringify({ error: error.message || "Failed to send notification" }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
     );
   }
 });

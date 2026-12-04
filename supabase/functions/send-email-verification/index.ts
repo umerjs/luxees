@@ -65,10 +65,7 @@ serve(async (req: Request) => {
         })
       : null;
 
-    const serviceClient = createClient(
-      env.supabaseUrl,
-      env.serviceRoleKey,
-    );
+    const serviceClient = createClient(env.supabaseUrl, env.serviceRoleKey);
 
     let body: unknown;
     try {
@@ -127,13 +124,16 @@ serve(async (req: Request) => {
       }
     }
 
-    const { data: rateLimit } = await serviceClient.rpc("check_otp_rate_limit", {
-      p_identifier: email,
-      p_otp_type: "email_verification",
-      p_max_requests: 5,
-      p_window_minutes: 15,
-      p_lockout_minutes: 30,
-    });
+    const { data: rateLimit } = await serviceClient.rpc(
+      "check_otp_rate_limit",
+      {
+        p_identifier: email,
+        p_otp_type: "email_verification",
+        p_max_requests: 5,
+        p_window_minutes: 15,
+        p_lockout_minutes: 30,
+      },
+    );
 
     if (rateLimit?.[0]?.is_blocked) {
       return jsonResponse(

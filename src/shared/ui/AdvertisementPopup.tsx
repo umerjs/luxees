@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { supabase } from "@/shared/lib/supabase/client";
 import { X, ExternalLink } from "lucide-react";
@@ -46,10 +51,16 @@ export const AdvertisementPopup = () => {
         const lastShownDaily = localStorage.getItem(`${storageKey}_daily`);
         const today = new Date().toDateString();
 
-        if (advertisement.display_frequency === "once_per_session" && lastShown) {
+        if (
+          advertisement.display_frequency === "once_per_session" &&
+          lastShown
+        ) {
           return;
         }
-        if (advertisement.display_frequency === "once_per_day" && lastShownDaily === today) {
+        if (
+          advertisement.display_frequency === "once_per_day" &&
+          lastShownDaily === today
+        ) {
           return;
         }
 

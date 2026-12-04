@@ -28,7 +28,11 @@ export type CustomerProfile = {
 };
 
 export class CustomerDataError extends Error {
-  constructor(message: string, public readonly code: "unauthenticated" | "not_found" | "validation" | "database") {
+  constructor(
+    message: string,
+    public readonly code:
+      "unauthenticated" | "not_found" | "validation" | "database",
+  ) {
     super(message);
     this.name = "CustomerDataError";
   }
@@ -36,5 +40,8 @@ export class CustomerDataError extends Error {
 
 export function toCustomerDataError(error: unknown): CustomerDataError {
   if (error instanceof CustomerDataError) return error;
-  return new CustomerDataError("Unable to complete the customer data request.", "database");
+  return new CustomerDataError(
+    "Unable to complete the customer data request.",
+    "database",
+  );
 }

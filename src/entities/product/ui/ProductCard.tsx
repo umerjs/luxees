@@ -12,7 +12,6 @@ import { Button } from "@/shared/ui/button";
 import { OptimizedImage } from "@/shared/ui/OptimizedImage";
 import { toast } from "sonner";
 
-
 interface DbProductCardProps {
   id: string;
   name: string;
@@ -113,7 +112,16 @@ export const ProductCard = memo(
           setIsAddingToCart(false);
         }
       },
-      [isSoldOut, isAddingToCart, onAddToCart, useBuiltInCart, addToCart, id, name, router],
+      [
+        isSoldOut,
+        isAddingToCart,
+        onAddToCart,
+        useBuiltInCart,
+        addToCart,
+        id,
+        name,
+        router,
+      ],
     );
 
     return (
@@ -203,7 +211,9 @@ export const ProductCard = memo(
                 ? "bg-rose-500/15 text-rose-400"
                 : "bg-background/85 text-foreground hover:bg-background",
             )}
-            aria-label={favoriteActive ? "Remove from wishlist" : "Add to wishlist"}
+            aria-label={
+              favoriteActive ? "Remove from wishlist" : "Add to wishlist"
+            }
             aria-pressed={favoriteActive}
           >
             <Heart
@@ -228,8 +238,13 @@ export const ProductCard = memo(
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent" />
                 ) : (
                   <>
-                    <ShoppingBag className="mr-1 h-3.5 w-3.5 sm:mr-1.5 sm:h-4 sm:w-4" strokeWidth={2.25} />
-                    <span className="hidden xs:inline sm:inline">Add to Cart</span>
+                    <ShoppingBag
+                      className="mr-1 h-3.5 w-3.5 sm:mr-1.5 sm:h-4 sm:w-4"
+                      strokeWidth={2.25}
+                    />
+                    <span className="hidden xs:inline sm:inline">
+                      Add to Cart
+                    </span>
                     <span className="xs:hidden sm:hidden">Add</span>
                   </>
                 )}

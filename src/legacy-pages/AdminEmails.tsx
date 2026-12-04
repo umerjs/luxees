@@ -90,9 +90,11 @@ export default function AdminEmails() {
         query = query.ilike("email", `%${searchQuery}%`);
       }
 
-      const { data, error } = await query.order("created_at", {
-        ascending: false,
-      }).limit(500);
+      const { data, error } = await query
+        .order("created_at", {
+          ascending: false,
+        })
+        .limit(500);
       if (error) throw error;
       return (data || []).map((sub) => ({
         id: sub.id,

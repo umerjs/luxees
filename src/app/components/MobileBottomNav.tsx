@@ -66,8 +66,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
           const isActive =
             item.to === "/"
               ? pathname === "/"
-              : pathname.startsWith(item.to + "/") ||
-                pathname === item.to;
+              : pathname.startsWith(item.to + "/") || pathname === item.to;
           const href =
             item.requiresAuth && !isAuthenticated ? "/auth" : item.to;
 

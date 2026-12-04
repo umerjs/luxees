@@ -41,9 +41,12 @@ export function AdminCommandPalette() {
     orders: [],
     customers: [],
   });
-  
+
   const router = useRouter();
-  const navigate = React.useCallback((path: string) => router.push(path), [router]);
+  const navigate = React.useCallback(
+    (path: string) => router.push(path),
+    [router],
+  );
 
   // Keyboard shortcut listener (Cmd/Ctrl + K)
   React.useEffect(() => {
@@ -123,7 +126,7 @@ export function AdminCommandPalette() {
       className={cn(
         "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300",
         bgClass,
-        colorClass
+        colorClass,
       )}
     >
       <Icon className="h-4.5 w-4.5" />
@@ -143,10 +146,12 @@ export function AdminCommandPalette() {
       >
         <Search className="h-4 w-4 text-zinc-400 group-hover:text-amber-500 transition-colors duration-300" />
         <span className="tracking-wide">Search admin...</span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-md 
+        <kbd
+          className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-md 
         border border-zinc-200/60 dark:border-zinc-700/60 
         bg-zinc-100/50 dark:bg-zinc-800/50 
-        px-1.5 font-mono text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 group-hover:border-amber-200 dark:group-hover:border-amber-900/30 transition-all">
+        px-1.5 font-mono text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 group-hover:border-amber-200 dark:group-hover:border-amber-900/30 transition-all"
+        >
           <span className="text-xs">⌘</span>K
         </kbd>
       </button>
@@ -162,7 +167,7 @@ export function AdminCommandPalette() {
             onValueChange={setSearch}
             className="flex-1 h-10 text-base text-zinc-900 dark:text-zinc-100 bg-transparent border-0 focus:ring-0 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 font-medium"
           />
-          
+
           {isLoading && (
             <Loader2 className="h-4 w-4 animate-spin text-amber-500 mr-2" />
           )}
@@ -216,10 +221,13 @@ export function AdminCommandPalette() {
                     "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",
                     "data-[selected=true]:bg-amber-50/80 dark:data-[selected=true]:bg-amber-950/20",
                     "data-[selected=true]:border data-[selected=true]:border-amber-200 dark:data-[selected=true]:border-amber-900/30",
-                    "data-[selected=true]:shadow-sm"
+                    "data-[selected=true]:shadow-sm",
                   )}
                 >
-                  <IconBox icon={Package} bgClass="bg-amber-50 dark:bg-amber-950/30" />
+                  <IconBox
+                    icon={Package}
+                    bgClass="bg-amber-50 dark:bg-amber-950/30"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100 truncate">
                       {p.name}
@@ -248,13 +256,13 @@ export function AdminCommandPalette() {
                     "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",
                     "data-[selected=true]:bg-blue-50/80 dark:data-[selected=true]:bg-blue-950/20",
                     "data-[selected=true]:border data-[selected=true]:border-blue-200 dark:data-[selected=true]:border-blue-900/30",
-                    "data-[selected=true]:shadow-sm"
+                    "data-[selected=true]:shadow-sm",
                   )}
                 >
-                  <IconBox 
-                    icon={ShoppingCart} 
+                  <IconBox
+                    icon={ShoppingCart}
                     colorClass="text-blue-600 dark:text-blue-400"
-                    bgClass="bg-blue-50 dark:bg-blue-950/30" 
+                    bgClass="bg-blue-50 dark:bg-blue-950/30"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100">
@@ -278,19 +286,21 @@ export function AdminCommandPalette() {
               {results.customers.map((c) => (
                 <CommandItem
                   key={c.id}
-                  onSelect={() => runCommand(() => navigate(`/admin/customers`))}
+                  onSelect={() =>
+                    runCommand(() => navigate(`/admin/customers`))
+                  }
                   className={cn(
                     "rounded-xl transition-all duration-200 flex items-center gap-3 px-4 py-3 cursor-pointer group",
                     "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",
                     "data-[selected=true]:bg-pink-50/80 dark:data-[selected=true]:bg-pink-950/20",
                     "data-[selected=true]:border data-[selected=true]:border-pink-200 dark:data-[selected=true]:border-pink-900/30",
-                    "data-[selected=true]:shadow-sm"
+                    "data-[selected=true]:shadow-sm",
                   )}
                 >
-                  <IconBox 
-                    icon={Users} 
+                  <IconBox
+                    icon={Users}
                     colorClass="text-pink-600 dark:text-pink-400"
-                    bgClass="bg-pink-50 dark:bg-pink-950/30" 
+                    bgClass="bg-pink-50 dark:bg-pink-950/30"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm text-zinc-900 dark:text-zinc-100 truncate">
@@ -316,12 +326,42 @@ export function AdminCommandPalette() {
           {/* Quick Links */}
           <CommandGroup heading="Quick Navigation">
             {[
-              { label: "Dashboard", icon: LayoutDashboard, path: "/admin", color: "zinc" },
-              { label: "Manage Products", icon: Package, path: "/admin/products", color: "amber" },
-              { label: "View Orders", icon: ShoppingCart, path: "/admin/orders", color: "blue" },
-              { label: "Analytics", icon: BarChart3, path: "/admin/analytics", color: "emerald" },
-              { label: "Email Marketing", icon: Mail, path: "/admin/emails", color: "violet" },
-              { label: "Settings", icon: Settings, path: "/admin/settings", color: "zinc" },
+              {
+                label: "Dashboard",
+                icon: LayoutDashboard,
+                path: "/admin",
+                color: "zinc",
+              },
+              {
+                label: "Manage Products",
+                icon: Package,
+                path: "/admin/products",
+                color: "amber",
+              },
+              {
+                label: "View Orders",
+                icon: ShoppingCart,
+                path: "/admin/orders",
+                color: "blue",
+              },
+              {
+                label: "Analytics",
+                icon: BarChart3,
+                path: "/admin/analytics",
+                color: "emerald",
+              },
+              {
+                label: "Email Marketing",
+                icon: Mail,
+                path: "/admin/emails",
+                color: "violet",
+              },
+              {
+                label: "Settings",
+                icon: Settings,
+                path: "/admin/settings",
+                color: "zinc",
+              },
             ].map((item) => (
               <CommandItem
                 key={item.label}
@@ -331,17 +371,24 @@ export function AdminCommandPalette() {
                   "hover:bg-zinc-50 dark:hover:bg-zinc-900/50",
                   "data-[selected=true]:bg-zinc-100 dark:data-[selected=true]:bg-zinc-800",
                   "data-[selected=true]:text-zinc-900 dark:data-[selected=true]:text-zinc-100",
-                  "data-[selected=true]:shadow-sm"
+                  "data-[selected=true]:shadow-sm",
                 )}
               >
-                <div className={cn(
-                  "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300",
-                  item.color === "zinc" && "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
-                  item.color === "amber" && "bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400",
-                  item.color === "blue" && "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400",
-                  item.color === "emerald" && "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400",
-                  item.color === "violet" && "bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400"
-                )}>
+                <div
+                  className={cn(
+                    "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300",
+                    item.color === "zinc" &&
+                      "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
+                    item.color === "amber" &&
+                      "bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400",
+                    item.color === "blue" &&
+                      "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400",
+                    item.color === "emerald" &&
+                      "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400",
+                    item.color === "violet" &&
+                      "bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400",
+                  )}
+                >
                   <item.icon className="h-4.5 w-4.5" />
                 </div>
                 <span className="font-medium text-sm text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors">
@@ -352,20 +399,26 @@ export function AdminCommandPalette() {
             ))}
           </CommandGroup>
         </CommandList>
-        
+
         {/* Footer with helpful hint */}
         <div className="border-t border-zinc-100 dark:border-zinc-800/50 px-5 py-3 bg-white/50 dark:bg-zinc-950/50 backdrop-blur-sm">
           <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
             <span>
-              {search ? `${results.products.length + results.orders.length + results.customers.length} results` : 'Use arrow keys to navigate'}
+              {search
+                ? `${results.products.length + results.orders.length + results.customers.length} results`
+                : "Use arrow keys to navigate"}
             </span>
             <div className="flex items-center gap-2">
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">↵</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">
+                  ↵
+                </kbd>
                 to select
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">esc</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">
+                  esc
+                </kbd>
                 to close
               </span>
             </div>

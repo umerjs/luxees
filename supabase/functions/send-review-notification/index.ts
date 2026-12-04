@@ -106,15 +106,16 @@ serve(async (req: Request) => {
             <p style="font-size: 16px; color: #374151;">
               Unfortunately, we were unable to approve your review at this time as it did not meet our community guidelines.
             </p>
-            ${reason
-          ? `
+            ${
+              reason
+                ? `
               <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ef4444;">
                 <p style="margin: 0; color: #6b7280; font-size: 14px;"><strong>Reason:</strong></p>
                 <p style="margin: 10px 0 0 0; color: #374151;">${reason}</p>
               </div>
             `
-          : ""
-        }
+                : ""
+            }
             <p style="font-size: 16px; color: #374151;">
               We encourage you to submit a new review that follows our guidelines. We value your feedback and want to hear about your experience!
             </p>
@@ -158,7 +159,8 @@ serve(async (req: Request) => {
     });
   } catch (error: unknown) {
     log.error("Error", error);
-    const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
+    const errorMessage =
+      error instanceof Error ? error.message : "Internal Server Error";
     return new Response(JSON.stringify({ error: errorMessage }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

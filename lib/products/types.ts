@@ -1,8 +1,10 @@
 import type { Database } from "@/shared/lib/supabase/types";
 
 export type ProductRow = Database["public"]["Tables"]["products"]["Row"];
-export type ProductVariantRow = Database["public"]["Tables"]["product_variants"]["Row"];
-export type ProductImageRow = Database["public"]["Tables"]["product_images"]["Row"];
+export type ProductVariantRow =
+  Database["public"]["Tables"]["product_variants"]["Row"];
+export type ProductImageRow =
+  Database["public"]["Tables"]["product_images"]["Row"];
 export type CategoryRow = Database["public"]["Tables"]["categories"]["Row"];
 
 export type ProductWithRelations = ProductRow & {
@@ -41,7 +43,10 @@ export interface ProductListResult {
   count: number | null;
 }
 
-export function getProductDisplayPrice(product: Pick<ProductRow, "price" | "sale_price" | "sale_ends_at">, now = new Date()) {
+export function getProductDisplayPrice(
+  product: Pick<ProductRow, "price" | "sale_price" | "sale_ends_at">,
+  now = new Date(),
+) {
   const saleIsActive =
     product.sale_price !== null &&
     product.sale_ends_at !== null &&
@@ -50,7 +55,9 @@ export function getProductDisplayPrice(product: Pick<ProductRow, "price" | "sale
   return Number(saleIsActive ? product.sale_price : product.price);
 }
 
-export function getProductImage(product: Pick<ProductRow, "image_url" | "main_image">) {
+export function getProductImage(
+  product: Pick<ProductRow, "image_url" | "main_image">,
+) {
   return product.main_image ?? product.image_url;
 }
 

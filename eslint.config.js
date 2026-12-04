@@ -5,7 +5,14 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".next", "generated", "src/integrations/supabase/types.ts"] },
+  {
+    ignores: [
+      "dist",
+      ".next",
+      "generated",
+      "src/integrations/supabase/types.ts",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

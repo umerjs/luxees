@@ -65,9 +65,7 @@ async function checkRateLimitDB(
     const client = getSupabaseServiceClient();
     if (!client) {
       // If we can't reach the DB either, block the request for safety
-      log.error(
-        "DB fallback unavailable — blocking request for safety",
-      );
+      log.error("DB fallback unavailable — blocking request for safety");
       return {
         allowed: false,
         remaining: 0,
@@ -113,9 +111,7 @@ function getRedis(): Redis | null {
   const token = Deno.env.get("UPSTASH_REDIS_REST_TOKEN");
 
   if (!url || !token) {
-    log.warn(
-      "Redis credentials not configured, rate limiting disabled",
-    );
+    log.warn("Redis credentials not configured, rate limiting disabled");
     return null;
   }
 
@@ -196,9 +192,7 @@ export async function checkRateLimit(
 
   // If Redis circuit is open (multiple failures), fall back to database
   if (isRedisCircuitOpen()) {
-    log.warn(
-      "Redis circuit breaker open, using database fallback",
-    );
+    log.warn("Redis circuit breaker open, using database fallback");
     return checkRateLimitDB(identifier, endpoint, config);
   }
 
@@ -244,9 +238,7 @@ export async function checkRateLimit(
 
     const remaining = config.requests - currentCount - 1;
 
-    log.info(
-      `ALLOWED: ${endpoint} | ${identifier} | ${remaining} remaining`,
-    );
+    log.info(`ALLOWED: ${endpoint} | ${identifier} | ${remaining} remaining`);
 
     return {
       allowed: true,

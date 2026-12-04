@@ -67,7 +67,9 @@ class ErrorBoundary extends Component<Props, State> {
       },
     });
 
-    logger.error("Error caught by boundary", error, { componentStack: errorInfo.componentStack });
+    logger.error("Error caught by boundary", error, {
+      componentStack: errorInfo.componentStack,
+    });
   }
 
   handleReset = () => {

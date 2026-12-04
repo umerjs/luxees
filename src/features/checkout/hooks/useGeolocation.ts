@@ -2,10 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
 import { toast } from "sonner";
-import {
-  isWithinKarachiBounds,
-  fuzzyMatchArea,
-} from "@/shared/lib/areas";
+import { isWithinKarachiBounds, fuzzyMatchArea } from "@/shared/lib/areas";
 
 interface NominatimResponse {
   address?: {

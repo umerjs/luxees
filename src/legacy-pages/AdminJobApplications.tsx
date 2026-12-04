@@ -51,7 +51,8 @@ const AdminJobApplications = () => {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedApplication, setSelectedApplication] = useState<JobApplication | null>(null);
+  const [selectedApplication, setSelectedApplication] =
+    useState<JobApplication | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data: applications = [], isLoading } = useQuery({
@@ -59,10 +60,12 @@ const AdminJobApplications = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("job_applications")
-        .select(`
+        .select(
+          `
           *,
           job_posting:job_postings(title, department)
-        `)
+        `,
+        )
         .order("created_at", { ascending: false })
         .limit(200);
 
@@ -107,7 +110,10 @@ const AdminJobApplications = () => {
 
       toast.success("Resume downloaded");
     } catch (error: unknown) {
-      toast.error("Failed to download resume: " + (error instanceof Error ? error.message : "Unknown error"));
+      toast.error(
+        "Failed to download resume: " +
+          (error instanceof Error ? error.message : "Unknown error"),
+      );
     }
   };
 
@@ -150,22 +156,30 @@ const AdminJobApplications = () => {
     if (!selectedApplication) return;
     setIsHiring(true);
     try {
-      const { data, error } = await supabase.functions.invoke("hire-applicant", {
-        body: {
-          applicationId: selectedApplication.id,
-          role: selectedRole,
+      const { data, error } = await supabase.functions.invoke(
+        "hire-applicant",
+        {
+          body: {
+            applicationId: selectedApplication.id,
+            role: selectedRole,
+          },
         },
-      });
+      );
 
       if (error) throw error;
 
-      toast.success(`Successfully hired ${selectedApplication.full_name} as ${selectedRole}`);
+      toast.success(
+        `Successfully hired ${selectedApplication.full_name} as ${selectedRole}`,
+      );
       setHireDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["admin-job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["admin-employees"] });
     } catch (error: unknown) {
       logger.error("Hiring error", error);
-      toast.error("Failed to hire applicant: " + (error instanceof Error ? error.message : "Unknown error"));
+      toast.error(
+        "Failed to hire applicant: " +
+          (error instanceof Error ? error.message : "Unknown error"),
+      );
     } finally {
       setIsHiring(false);
     }
@@ -183,7 +197,10 @@ const AdminJobApplications = () => {
               <Skeleton className="h-5 w-40" />
             ) : (
               <p className="text-muted-foreground">
-                {filteredApplications.length} applications • <span className="text-primary font-medium italic">Accepting an application automatically promotes the user.</span>
+                {filteredApplications.length} applications •{" "}
+                <span className="text-primary font-medium italic">
+                  Accepting an application automatically promotes the user.
+                </span>
               </p>
             )}
           </div>
@@ -261,7 +278,8 @@ const AdminJobApplications = () => {
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        Applied {format(new Date(application.created_at), "PPP")}
+                        Applied{" "}
+                        {format(new Date(application.created_at), "PPP")}
                       </p>
                     </div>
 
@@ -274,7 +292,7 @@ const AdminJobApplications = () => {
                           setSelectedApplication(application);
                           setHireDialogOpen(true);
                         }}
-                        disabled={application.status === 'hired'}
+                        disabled={application.status === "hired"}
                       >
                         <User className="h-4 w-4 mr-2" />
                         Hire
@@ -296,7 +314,7 @@ const AdminJobApplications = () => {
                         onClick={() =>
                           downloadResume(
                             application.resume_path,
-                            application.full_name
+                            application.full_name,
                           )
                         }
                       >
@@ -378,7 +396,7 @@ const AdminJobApplications = () => {
                   onClick={() =>
                     downloadResume(
                       selectedApplication.resume_path,
-                      selectedApplication.full_name
+                      selectedApplication.full_name,
                     )
                   }
                 >
@@ -398,9 +416,10 @@ const AdminJobApplications = () => {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <p>
-                You are about to hire <strong>{selectedApplication?.full_name}</strong>.
-                This will create a staff account for them (or update their existing account)
-                and send them a welcome email.
+                You are about to hire{" "}
+                <strong>{selectedApplication?.full_name}</strong>. This will
+                create a staff account for them (or update their existing
+                account) and send them a welcome email.
               </p>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Select Role</label>
@@ -413,14 +432,21 @@ const AdminJobApplications = () => {
                     <SelectItem value="delivery">Delivery Driver</SelectItem>
                     <SelectItem value="warehouse">Warehouse Staff</SelectItem>
                     <SelectItem value="support">Customer Support</SelectItem>
-                    <SelectItem value="product_manager">Product Manager</SelectItem>
-                    <SelectItem value="content_creator">Content Creator</SelectItem>
+                    <SelectItem value="product_manager">
+                      Product Manager
+                    </SelectItem>
+                    <SelectItem value="content_creator">
+                      Content Creator
+                    </SelectItem>
                     <SelectItem value="admin">Admin</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex justify-end gap-2 pt-4">
-                <Button variant="outline" onClick={() => setHireDialogOpen(false)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setHireDialogOpen(false)}
+                >
                   Cancel
                 </Button>
                 <Button onClick={handleHire} disabled={isHiring}>

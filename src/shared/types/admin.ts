@@ -2,14 +2,14 @@ export interface AdminUser {
   id: string;
   email: string;
   full_name: string | null;
-  role: 'admin' | 'user';
+  role: "admin" | "user";
 }
 
 export interface DiscountCode {
   id: string;
   code: string;
   description: string | null;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: "percentage" | "fixed";
   discount_value: number;
   minimum_purchase: number | null;
   usage_limit: number | null;
@@ -52,7 +52,7 @@ export interface JobApplication {
   phone: string | null;
   cover_letter: string | null;
   resume_path: string;
-  status: 'pending' | 'reviewed' | 'interviewing' | 'rejected' | 'hired';
+  status: "pending" | "reviewed" | "interviewing" | "rejected" | "hired";
   created_at: string;
   updated_at: string;
 }
@@ -81,6 +81,6 @@ export interface InventoryAdjustment {
 export interface BulkEmailRequest {
   subject: string;
   body: string;
-  recipientType: 'all' | 'customers' | 'newsletter';
+  recipientType: "all" | "customers" | "newsletter";
   testMode?: boolean;
 }

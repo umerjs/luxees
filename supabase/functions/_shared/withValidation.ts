@@ -19,9 +19,9 @@ type SafeParseSchema<T> = {
 };
 
 export interface ValidationConfig<T = any> {
-    allowedMethods?: string[];
-    schema?: SafeParseSchema<T>;
-    requireAuth?: boolean;
+  allowedMethods?: string[];
+  schema?: SafeParseSchema<T>;
+  requireAuth?: boolean;
 }
 
 export function withValidation<T = any>(

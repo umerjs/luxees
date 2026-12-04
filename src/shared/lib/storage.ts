@@ -144,10 +144,7 @@ export const sessionStorage = new SafeStorage("session");
 export const STORAGE_KEYS = APP_STORAGE_KEYS;
 
 // ─── CLOUDINARY IMAGE UTILITIES ──────────────────────────────────────────────
-import {
-  buildCloudinaryUrl,
-  isCloudinaryUrl,
-} from "@/shared/lib/cloudinary";
+import { buildCloudinaryUrl, isCloudinaryUrl } from "@/shared/lib/cloudinary";
 
 export function getProductImageUrl(
   imagePath: string | null | undefined,

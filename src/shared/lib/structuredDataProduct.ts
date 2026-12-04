@@ -10,8 +10,7 @@ export const generateProductSchema = (
   },
   storeName: string = "LUXEE",
 ) => {
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "";
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
   return {
     "@context": "https://schema.org",
     "@type": "Product",

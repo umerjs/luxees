@@ -48,7 +48,7 @@ export function LuxurySelect({
           "transition-all duration-200",
           "[&>span]:text-foreground [&_svg]:text-muted-foreground",
           "disabled:opacity-50 disabled:cursor-not-allowed",
-          className
+          className,
         )}
         aria-label={ariaLabel}
       >
@@ -59,7 +59,7 @@ export function LuxurySelect({
         className={cn(
           "bg-popover border border-border rounded-xl p-1 overflow-hidden",
           "shadow-[var(--shadow-dropdown)]",
-          contentClassName
+          contentClassName,
         )}
       >
         {options.map((opt) => (
@@ -71,7 +71,7 @@ export function LuxurySelect({
               "cursor-pointer transition-colors duration-150",
               "hover:bg-accent hover:text-accent-foreground",
               "focus:bg-accent focus:text-accent-foreground",
-              "data-[state=checked]:text-primary data-[state=checked]:font-semibold"
+              "data-[state=checked]:text-primary data-[state=checked]:font-semibold",
             )}
           >
             {opt.label}

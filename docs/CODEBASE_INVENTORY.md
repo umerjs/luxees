@@ -14,9 +14,9 @@
 
 ### Project Type
 
-- **Category:** Full-stack SPA e-commerce application
-- **Tech Stack:** React 19 (SWC compiled) + TypeScript + Vite + Tailwind + Supabase
-- **Hosting:** Vercel (frontend) + Supabase (backend/database/auth/edge functions)
+- **Category:** Full-stack Next.js e-commerce application
+- **Tech Stack:** Next.js 16 App Router + React 19 + TypeScript + Tailwind + Prisma + Supabase
+- **Hosting:** Vercel (Next.js) + Supabase (auth/storage/realtime/edge functions)
 - **Target Market:** Premium fashion retail, Pakistan-based (PKR pricing)
 - **Key Target User:** Fashion-conscious customers seeking luxury pieces
 
@@ -29,10 +29,10 @@
 
 ### Build Configuration
 
-- **Framework:** Vite + React SWC
-- **Dev Server:** Runs on port 5000
-- **Build Output:** `dist/` folder
-- **PWA:** Yes, via vite-plugin-pwa
+- **Framework:** Next.js 16 App Router
+- **Dev Server:** `npm run dev` on port 5000
+- **Build Output:** `.next/` folder
+- **PWA:** Not configured in the Next.js app
 
 ### Documentation Files
 
@@ -462,9 +462,9 @@ Admin (full access)
 **Sentry:**
 
 - Libraries: `@sentry/react`
-- Configuration: [src/main.tsx](src/main.tsx), [src/lib/sentry.ts](src/lib/sentry.ts)
+- Configuration: [src/shared/lib/sentry.ts](src/shared/lib/sentry.ts)
 - Integrations: Error boundaries, performance monitoring, session replay
-- Frontend DSN: `VITE_SENTRY_DSN` (Vercel env)
+- Frontend DSN: `NEXT_PUBLIC_SENTRY_DSN` (Vercel env)
 - Edge Function DSN: `SENTRY_DSN` (Supabase secret)
 
 ### Analytics
@@ -825,21 +825,19 @@ Admin (full access)
 
 ### Build & Development Configuration
 
-**Vite Configuration:** [vite.config.ts](vite.config.ts)
+**Next.js Configuration:** [next.config.mjs](next.config.mjs)
 
 ```
+- App Router
 - Dev server: 0.0.0.0:5000
-- PWA plugin enabled (auto-update)
-- React + SWC compiler
-- Component tagger (dev only)
-- Workbox caching strategy (NetworkOnly for APIs, CacheFirst for images)
+- Prisma generated client
+- Next.js image and routing configuration
 ```
 
-**PostCSS:** [postcss.config.js](postcss.config.js)
+**PostCSS:** [postcss.config.mjs](postcss.config.mjs)
 
 ```
-- Tailwind CSS
-- Autoprefixer
+- @tailwindcss/postcss
 ```
 
 **Tailwind Configuration:** [tailwind.config.ts](tailwind.config.ts)
@@ -869,12 +867,12 @@ Admin (full access)
 
 ### Environment Variables (Frontend)
 
-**Vercel Environment Variables (prefixed `VITE_` for frontend bundling):**
+**Vercel Environment Variables (prefixed `NEXT_PUBLIC_` for frontend bundling):**
 
-- `VITE_SUPABASE_URL` — Supabase project URL
-- `VITE_SUPABASE_PUBLISHABLE_KEY` or `VITE_SUPABASE_ANON_KEY` — Supabase anonymous key
-- `VITE_SUPABASE_PROJECT_ID` — Project ID (for edge function URLs)
-- `VITE_SENTRY_DSN` — Frontend error tracking DSN
+- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anonymous key
+- `NEXT_PUBLIC_SUPABASE_PROJECT_ID` — Project ID (for edge function URLs)
+- `NEXT_PUBLIC_SENTRY_DSN` — Frontend error tracking DSN
 
 **Development Sync from Vercel:**
 
@@ -938,12 +936,7 @@ Rewrites:
 
 ### PWA Configuration
 
-**vite-plugin-pwa:**
-
-- Manifest: App name, description, theme color, icons
-- Workbox: Asset caching, offline support, auto-update
-- Service worker: Auto-generated
-- Shortcuts: Shop, Orders quick access
+PWA support was part of the legacy Vite build and is not configured in the Next.js app.
 
 ---
 

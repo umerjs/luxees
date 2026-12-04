@@ -59,7 +59,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 | --------------- | ---------- | --------------------------------------- |
 | React           | 19         | UI framework (Concurrent Mode)          |
 | TypeScript      | 5 (strict) | Type safety                             |
-| Vite + SWC      | latest     | Build tool and dev server               |
+| Next.js 16      | latest     | App Router, build tool and dev server   |
 | Tailwind CSS    | 3.4.17     | Utility-first styling                   |
 | shadcn/ui       | latest     | Component library (Radix UI primitives) |
 | Framer Motion   | latest     | Animations and transitions              |
@@ -70,7 +70,6 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 | CASL            | latest     | Client-side permissions                 |
 | Tiptap          | latest     | Rich text editor for admin              |
 | Lucide React    | latest     | Icon library                            |
-| vite-plugin-pwa | latest     | Progressive Web App support             |
 
 ### Backend & Services
 
@@ -93,7 +92,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 
 ### Configuration Boundaries
 
-- Frontend build-time config comes from Vercel `VITE_*` variables.
+- Frontend build-time config comes from Vercel `NEXT_PUBLIC_*` variables.
 - Edge Function runtime secrets are stored in Supabase secrets.
 - Supabase reserved variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are provided by Supabase runtime.
 
@@ -409,8 +408,7 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 │   │   │   ├── 📄 areas.ts
 │   │   │   ├── 📄 database.ts
 │   │   │   ├── 📄 form.ts
-│   │   │   ├── 📄 index.ts
-│   │   │   └── 📄 vite-env.d.ts
+│   │   │   └── 📄 index.ts
 │   │   └── 📁 ui
 │   │       ├── 📄 AdvertisementPopup.tsx
 │   │       ├── 📄 BlogPostSchema.tsx
@@ -679,14 +677,10 @@ Errors are logged to Sentry and shown to users. Silent fallbacks are avoided. Wh
 ├── 🌐 index.html
 ├── ⚙️ package-lock.json
 ├── ⚙️ package.json
-├── 📄 postcss.config.js
+├── 📄 postcss.config.mjs
 ├── 📝 replit.md
-├── ⚙️ tsconfig.app.json
 ├── ⚙️ tsconfig.json
-├── ⚙️ tsconfig.node.json
-├── ⚙️ vercel.json
-├── 📄 vite-env.d.ts
-└── 📄 vite.config.ts
+└── ⚙️ vercel.json
 ```
 
 ---
@@ -1231,8 +1225,8 @@ rg "formatCurrency" src/
 | Route config      | `src/App.tsx`                           |
 | Theme variables   | `src/index.css`                         |
 | Tailwind config   | `tailwind.config.ts`                    |
-| PostCSS config    | `postcss.config.js`                     |
-| Vite config       | `vite.config.ts`                        |
+| PostCSS config    | `postcss.config.mjs`                    |
+| Next.js config    | `next.config.mjs`                       |
 | Vercel config     | `vercel.json`                           |
 | TypeScript config | `tsconfig.json`                         |
 | Supabase config   | `supabase/config.toml`                  |

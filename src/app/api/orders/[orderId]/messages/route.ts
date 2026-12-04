@@ -33,7 +33,10 @@ export async function POST(
   try {
     body = (await request.json()) as { content?: string };
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
   }
 
   try {

@@ -55,12 +55,7 @@ function clearTransientOAuthParams(): void {
 }
 
 export type AuthFlowStep =
-  | "signin"
-  | "signup"
-  | "verify"
-  | "2fa"
-  | "oauth_loading"
-  | "forgot_password";
+  "signin" | "signup" | "verify" | "2fa" | "oauth_loading" | "forgot_password";
 
 export const useAuthFlow = (redirectTo?: string) => {
   const router = useRouter();

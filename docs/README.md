@@ -105,9 +105,9 @@ Used for component-based UI development.
 
 Provides static type checking and improved developer experience.
 
-### Vite
+### Next.js
 
-Build tool and development server.
+App Router framework, routing, build tool, and development server.
 
 ### Tailwind CSS
 
@@ -555,9 +555,9 @@ supabase db push
 ## Frontend
 
 ```env
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_SUPABASE_PROJECT_ID=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_SUPABASE_PROJECT_ID=
 ```
 
 ## Backend
