@@ -46,6 +46,10 @@ model Product {
   favorites            Favorite[]
   inventoryAdjustments InventoryAdjustment[]
 
+  @@index([category, createdAt])
+  @@index([isFeatured, createdAt])
+  @@index([isNewArrival, createdAt])
+  @@index([stock])
   @@map("products")
 }
 
@@ -79,6 +83,7 @@ model ProductVariant {
 
   @@unique([productId, size, color])
   @@index([productId])
+  @@index([stock])
   @@map("product_variants")
 }
 
@@ -135,6 +140,7 @@ model CartItem {
   variant   ProductVariant? @relation(fields: [variantId], references: [id])
 
   @@unique([userId, productId, variantId])
+  @@index([userId])
   @@map("cart_items")
 }
 
@@ -170,6 +176,8 @@ model Order {
   messages             OrderChatMessage[]
 
   @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus, createdAt])
   @@map("orders")
 }
 
@@ -324,6 +332,7 @@ model DiscountCode {
   createdAt       DateTime? @default(now()) @map("created_at")
   updatedAt       DateTime? @updatedAt @map("updated_at")
 
+  @@index([active, validUntil])
   @@map("discount_codes")
 }
 
