@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Dialog,
   DialogContent,
@@ -7,11 +9,15 @@ import {
 import { Button } from "@/shared/ui/button";
 import { ShoppingCart, Heart, X } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
+import { useCart } from "@/app/providers/CartContext";
+import { useFavorites } from "@/features/cart/hooks/useFavorites";
+import { formatCurrency } from "@/shared/lib/utils";
+import { toast } from "sonner";
 
 interface QuickViewProps {
   product: {
-    id: number;
+    id: number | string;
     name: string;
     price: number;
     image: string;
@@ -25,6 +31,10 @@ interface QuickViewProps {
 export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const favorite = isFavorite(String(product.id));
   const sizes = ["XS", "S", "M", "L", "XL"];
 
   return (
@@ -60,7 +70,9 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
                 {product.category}
               </p>
               <h2 className="text-2xl font-bold">{product.name}</h2>
-              <p className="text-2xl font-bold mt-2">${product.price}</p>
+              <p className="text-2xl font-bold mt-2">
+                {formatCurrency(product.price)}
+              </p>
             </div>
 
             {product.description && (
@@ -113,15 +125,40 @@ export const QuickView = ({ product, isOpen, onClose }: QuickViewProps) => {
 
             {/* Action Buttons */}
             <div className="space-y-2 pt-4">
-              <Button className="w-full gradient-primary">
+              <Button
+                className="w-full gradient-primary"
+                disabled={adding}
+                onClick={async () => {
+                  setAdding(true);
+                  try {
+                    const ok = await addToCart(
+                      String(product.id),
+                      null,
+                      quantity,
+                    );
+                    if (ok) {
+                      toast.success(`Added ${product.name} to cart`);
+                      onClose();
+                    }
+                  } finally {
+                    setAdding(false);
+                  }
+                }}
+              >
                 <ShoppingCart className="h-4 w-4 mr-2" />
-                Add to Cart
+                {adding ? "Adding..." : "Add to Cart"}
               </Button>
-              <Button variant="outline" className="w-full">
-                <Heart className="h-4 w-4 mr-2" />
-                Add to Wishlist
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => toggleFavorite(String(product.id))}
+              >
+                <Heart
+                  className={`h-4 w-4 mr-2 ${favorite ? "fill-red-500 text-red-500" : ""}`}
+                />
+                {favorite ? "Saved to Wishlist" : "Add to Wishlist"}
               </Button>
-              <Link to={`/products/${product.id}`} className="block">
+              <Link href={`/products/${product.id}`} className="block">
                 <Button variant="ghost" className="w-full" onClick={onClose}>
                   View Full Details
                 </Button>

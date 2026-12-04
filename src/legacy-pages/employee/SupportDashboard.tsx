@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import type { Database } from "@/shared/lib/supabase/types";

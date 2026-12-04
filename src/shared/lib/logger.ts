@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/react";
-const isDevelopment = import.meta.env.DEV;
+const isDevelopment = process.env.NODE_ENV === "development";
 
 // Sensitive data patterns to redact from logs
 const SENSITIVE_PATTERNS = [

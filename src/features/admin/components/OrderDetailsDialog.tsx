@@ -127,7 +127,7 @@ export const OrderDetailsDialog = ({
         .from("profiles")
         .select("*")
         .eq("id", typedOrder.user_id)
-        .single();
+        .maybeSingle();
 
       if (profileError) throw profileError;
 
@@ -140,7 +140,11 @@ export const OrderDetailsDialog = ({
 
       return {
         order: typedOrder,
-        profile: profile as ProfileRow,
+        profile: (profile as ProfileRow | null) ?? {
+          id: typedOrder.user_id,
+          full_name: "Guest Customer",
+          email: "N/A",
+        },
         items: items as OrderItemRow[],
       };
     },

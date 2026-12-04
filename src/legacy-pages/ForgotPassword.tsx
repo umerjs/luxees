@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
@@ -101,7 +103,12 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
 type Step = "email" | "code" | "password" | "success";
 
 export default function ForgotPassword() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback(
+    (path: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? router.replace(path) : router.push(path),
+    [router],
+  );
   const { isAuthenticated, isLoading } = useAuth();
 
   const [step, setStep] = useState<Step>("email");

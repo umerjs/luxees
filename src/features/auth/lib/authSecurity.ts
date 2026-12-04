@@ -20,8 +20,12 @@ export function sanitizeRedirectPath(
   }
 
   try {
-    const parsed = new URL(trimmed, window.location.origin);
-    if (parsed.origin !== window.location.origin) {
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://localhost";
+    const parsed = new URL(trimmed, origin);
+    if (parsed.origin !== origin) {
       return undefined;
     }
     const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
@@ -35,8 +39,9 @@ export function sanitizeRedirectPath(
 }
 
 export function getDeviceScopedIdentifier(prefix: string): string {
+  if (typeof window === "undefined") return `${prefix}-ssr`;
   const storageKey = `security:${prefix}:device-id`;
-  const existing = localStorage.getItem(storageKey);
+  const existing = window.localStorage.getItem(storageKey);
   if (existing) return existing;
 
   const deviceId =
@@ -44,7 +49,7 @@ export function getDeviceScopedIdentifier(prefix: string): string {
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-  localStorage.setItem(storageKey, deviceId);
+  window.localStorage.setItem(storageKey, deviceId);
   return deviceId;
 }
 
@@ -69,6 +74,7 @@ export async function getFunctionAuthHeadersFromClient(): Promise<
 
 /** True when the URL indicates a return from OAuth (PKCE code or legacy hash tokens). */
 export function isOAuthCallbackUrl(): boolean {
+  if (typeof window === "undefined") return false;
   const search = window.location.search;
   const hash = window.location.hash;
   return (

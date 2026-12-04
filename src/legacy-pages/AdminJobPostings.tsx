@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Card } from "@/shared/ui/card";

@@ -1,4 +1,7 @@
-import { useSearchParams, Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Button } from "@/shared/ui/button";
@@ -36,9 +39,9 @@ interface OrderDetails {
 }
 
 const OrderSuccess = () => {
-  const [searchParams] = useSearchParams();
-  const orderNumber = searchParams.get("order");
-  const sessionId = searchParams.get("session_id");
+  const searchParams = useSearchParams();
+  const orderNumber = searchParams?.get("order") ?? null;
+  const sessionId = searchParams?.get("session_id") ?? null;
   const [loading, setLoading] = useState(true);
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [purchaseTracked, setPurchaseTracked] = useState(false);
@@ -290,7 +293,7 @@ const OrderSuccess = () => {
                   Check your email or order history.
                 </p>
                 <Button asChild variant="outline">
-                  <Link to="/contact">Contact support</Link>
+                  <Link href="/contact">Contact support</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -332,10 +335,10 @@ const OrderSuccess = () => {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild>
-              <Link to="/orders">View Order History</Link>
+              <Link href="/orders">View Order History</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/products">Continue Shopping</Link>
+              <Link href="/products">Continue Shopping</Link>
             </Button>
           </div>
         </div>

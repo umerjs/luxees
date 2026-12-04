@@ -1,5 +1,8 @@
+"use client";
+
 import { useState, useEffect, useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/shared/ui/button";
 import { ArrowRight, Sparkles, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -102,10 +105,10 @@ const Index = () => {
     visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
   };
 
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (searchParams.get("unauthorized") === "true") {
+    if (searchParams?.get("unauthorized") === "true") {
       toast.error("You don't have permission to access that page");
       const url = new URL(window.location.href);
       url.searchParams.delete("unauthorized");
@@ -181,7 +184,7 @@ const Index = () => {
               </p>
 
               <div className="flex gap-3 w-full sm:w-auto">
-                <Link to="/products" className="flex-1 sm:flex-initial">
+                <Link href="/products" className="flex-1 sm:flex-initial">
                   <Button
                     size="lg"
                     className="w-full sm:w-auto gradient-primary text-primary-foreground border-0 shadow-xl hover:shadow-2xl transition-all text-sm sm:text-base px-6 sm:px-8 h-12 sm:h-14 rounded-xl font-bold group"
@@ -190,7 +193,7 @@ const Index = () => {
                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
                   </Button>
                 </Link>
-                <Link to="/new-arrivals" className="flex-1 sm:flex-initial">
+                <Link href="/new-arrivals" className="flex-1 sm:flex-initial">
                   <Button
                     size="lg"
                     variant="outline"
@@ -253,7 +256,7 @@ const Index = () => {
                   className="shrink-0 w-[72vw] sm:w-[60vw] md:w-auto snap-center"
                 >
                   <Link
-                    to={cat.link}
+                    href={cat.link}
                     className="block relative h-[55vh] sm:h-80 md:h-112 rounded-2xl overflow-hidden group"
                   >
                     <img
@@ -322,7 +325,7 @@ const Index = () => {
             </div>
 
             <div className="text-center mt-10 sm:mt-14">
-              <Link to="/products">
+              <Link href="/products">
                 <Button
                   size="lg"
                   className="gradient-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all h-13 px-10 rounded-xl font-bold group text-sm"

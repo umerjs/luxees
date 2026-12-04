@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect, useRef } from "react";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Button } from "@/shared/ui/button";
@@ -56,7 +58,7 @@ import {
 } from "@/shared/ui/table";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -517,7 +519,7 @@ const AdminBlog = () => {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/admin">Admin</Link>
+                <Link href="/admin">Admin</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -663,7 +665,7 @@ const AdminBlog = () => {
                                 asChild
                                 aria-label="Preview post"
                               >
-                                <Link to={`/blog/${post.slug}`}>
+                                <Link href={`/blog/${post.slug}`}>
                                   <Eye className="h-4 w-4" />
                                 </Link>
                               </Button>

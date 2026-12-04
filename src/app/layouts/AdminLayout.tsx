@@ -1,5 +1,8 @@
+"use client";
+
 import { useState, useEffect, ReactNode, useCallback, memo } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
@@ -107,7 +110,7 @@ const SidebarBody = memo(function SidebarBody({
         )}
       >
         <Link
-          to="/admin"
+          href="/admin"
           className="flex items-center gap-3 group"
           onClick={onNavClick}
         >
@@ -152,7 +155,7 @@ const SidebarBody = memo(function SidebarBody({
                   <Tooltip key={item.to} delayDuration={0}>
                     <TooltipTrigger asChild>
                       <Link
-                        to={item.to}
+                        href={item.to}
                         onClick={onNavClick}
                         className={cn(
                           "flex items-center justify-center p-1.5 rounded-xl transition-all duration-300 relative group",
@@ -219,7 +222,7 @@ const SidebarBody = memo(function SidebarBody({
                     return (
                       <Link
                         key={item.to}
-                        to={item.to}
+                        href={item.to}
                         onClick={onNavClick}
                         className={cn(
                           "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 group/item",
@@ -261,7 +264,7 @@ const SidebarBody = memo(function SidebarBody({
 
       {/* Footer */}
       <div className="mt-auto border-t border-border/50 p-3 space-y-3 bg-linear-to-t from-card/80 to-transparent backdrop-blur-sm">
-        <Link to="/" onClick={onNavClick} className="block">
+        <Link href="/" onClick={onNavClick} className="block">
           <Button
             variant="outline"
             size="sm"
@@ -376,12 +379,10 @@ const SidebarBody = memo(function SidebarBody({
 });
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useState(() => {
-    const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-    return saved === "true";
-  });
+  const pathname = usePathname() || "/admin";
+  const router = useRouter();
+  const navigate = useCallback((path: string) => router.push(path), [router]);
+  const [collapsed, setCollapsed] = useState(false);
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     Dashboard: true,
@@ -395,9 +396,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
-  const [isDark, setIsDark] = useState(() =>
-    document.documentElement.classList.contains("dark"),
-  );
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+    if (saved === "true") setCollapsed(true);
+    setIsDark(!document.documentElement.classList.contains("light"));
+  }, []);
 
   const queryClient = useQueryClient();
   const { data: activeOrdersCount = 0 } = useQuery({
@@ -453,7 +458,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       setMobileOpen(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname]);
+  }, [pathname]);
 
   const toggleGroup = useCallback((label: string) => {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -461,35 +466,34 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const toggleDarkMode = useCallback(() => {
     const html = document.documentElement;
-    if (html.classList.contains("dark")) {
-      html.classList.remove("dark");
-      setIsDark(false);
-    } else {
-      html.classList.add("dark");
+    if (html.classList.contains("light")) {
+      html.classList.remove("light");
+      window.localStorage.setItem("luxee-theme", "dark");
       setIsDark(true);
+    } else {
+      html.classList.add("light");
+      window.localStorage.setItem("luxee-theme", "light");
+      setIsDark(false);
     }
   }, []);
 
   const handleLogout = useCallback(async () => {
     try {
       await supabase.auth.signOut();
-      navigate("/admin/auth");
+      router.push("/admin/auth");
     } catch (error) {
       logger.error("Logout failed", error);
     }
-  }, [navigate]);
+  }, [router]);
 
   const isActive = useCallback(
     (path: string) => {
       if (path === "/admin") {
-        return (
-          location.pathname === "/admin" ||
-          location.pathname === "/admin/dashboard"
-        );
+        return pathname === "/admin" || pathname === "/admin/dashboard";
       }
-      return location.pathname.startsWith(path);
+      return pathname.startsWith(path);
     },
-    [location.pathname],
+    [pathname],
   );
 
   const getInitials = useCallback(
@@ -655,7 +659,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           </SheetContent>
         </Sheet>
 
-        <Link to="/admin" className="flex items-center gap-2 group">
+        <Link href="/admin" className="flex items-center gap-2 group">
           <div className="p-1.5 rounded-xl bg-linear-to-br from-primary to-primary/70 shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
             <Shield className="h-4 w-4 text-primary-foreground" />
           </div>

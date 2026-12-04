@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { SearchInput } from "@/shared/ui/SearchInput";
@@ -9,7 +11,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
-import { Link } from "react-router-dom";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { format } from "date-fns";
@@ -70,7 +73,10 @@ import {
 } from "@/features/admin/lib/csv";
 
 const AdminOrders = () => {
-  const [searchInput, setSearchInput] = useState("");
+  const searchParams = useSearchParams();
+  const [searchInput, setSearchInput] = useState(
+    () => searchParams?.get("search") || "",
+  );
   const [searchQuery] = useDebounce(searchInput, 400);
   const [statusFilter, setStatusFilter] = useState("all");
   const [date, setDate] = useState<DateRange | undefined>(undefined);
@@ -330,7 +336,7 @@ const AdminOrders = () => {
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
                     <Link
-                      to="/admin"
+                      href="/admin"
                       className="font-bold text-muted-foreground hover:text-amber-600 transition-colors"
                     >
                       Admin Console

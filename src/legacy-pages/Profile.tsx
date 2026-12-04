@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
@@ -34,7 +36,8 @@ import {
   ChevronRight,
   ShoppingBag,
 } from "lucide-react";
-import { useNavigate, Link } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useAuth } from "@/app/providers/AuthContext";
 import { formatCurrency } from "@/shared/lib/utils";
@@ -76,7 +79,8 @@ export default function Profile() {
     "profile" | "address" | null
   >(null);
 
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback((path: string) => router.push(path), [router]);
   const { signOut } = useAuth();
 
   useEffect(() => {
@@ -581,7 +585,7 @@ export default function Profile() {
                   transition={{ delay: 0.2 }}
                   className="mt-6"
                 >
-                  <Link to="/account-settings">
+                  <Link href="/account-settings">
                     <Card className="bg-card/80 backdrop-blur-2xl border-border hover:border-primary/30 transition-all cursor-pointer group">
                       <CardContent className="flex items-center justify-between p-6">
                         <div className="flex items-center gap-4">
@@ -717,7 +721,7 @@ export default function Profile() {
                                 asChild
                               >
                                 <Link
-                                  to={`/track-order?order=${order.order_number}`}
+                                  href={`/track-order?order=${order.order_number}`}
                                 >
                                   Track Order
                                   <ChevronRight className="ml-1.5 h-4 w-4" />

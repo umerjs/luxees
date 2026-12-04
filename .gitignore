@@ -59,9 +59,13 @@ service-account.json
 .cache/
 .parcel-cache/
 .turbo/
+.next/
 .vercel/
+/generated/prisma
+tsconfig.tsbuildinfo
 tsconfig.app.tsbuildinfo
 tsconfig.node.tsbuildinfo
+graphify-out/cache/
 # =============================================================================
 # Testing
 # =============================================================================

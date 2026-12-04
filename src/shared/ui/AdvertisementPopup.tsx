@@ -1,9 +1,11 @@
+"use client";
+
 import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { supabase } from "@/shared/lib/supabase/client";
 import { X, ExternalLink } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 
 const AD_POPUP_DELAY = 3000;
 
@@ -18,7 +20,7 @@ interface Advertisement {
 export const AdvertisementPopup = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [ad, setAd] = useState<Advertisement | null>(null);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -75,7 +77,7 @@ export const AdvertisementPopup = () => {
       if (ad.link_url.startsWith("http")) {
         window.open(ad.link_url, "_blank", "noopener,noreferrer");
       } else {
-        navigate(ad.link_url);
+        router.push(ad.link_url);
       }
     }
     handleClose();

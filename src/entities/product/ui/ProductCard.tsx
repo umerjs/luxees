@@ -1,5 +1,8 @@
+"use client";
+
 import { useState, memo, useCallback, type MouseEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Eye, Heart, ShoppingBag, Star, AlertCircle } from "lucide-react";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { useCart } from "@/app/providers/CartContext";
@@ -51,7 +54,7 @@ export const ProductCard = memo(
     const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
 
     const { addToCart } = useCart();
-    const navigate = useNavigate();
+    const router = useRouter();
 
     const isValidPrice = !isNaN(Number(price)) && Number(price) >= 0;
     if (!isValidPrice) {
@@ -101,7 +104,7 @@ export const ProductCard = memo(
                 description: `${name} is now in your collection`,
                 action: {
                   label: "View Cart",
-                  onClick: () => navigate("/cart"),
+                  onClick: () => router.push("/cart"),
                 },
               });
             }
@@ -110,7 +113,7 @@ export const ProductCard = memo(
           setIsAddingToCart(false);
         }
       },
-      [isSoldOut, isAddingToCart, onAddToCart, useBuiltInCart, addToCart, id, name, navigate],
+      [isSoldOut, isAddingToCart, onAddToCart, useBuiltInCart, addToCart, id, name, router],
     );
 
     return (
@@ -120,7 +123,7 @@ export const ProductCard = memo(
       >
         <div className="relative block overflow-hidden rounded-2xl bg-muted/40 ring-1 ring-border/50 transition-all duration-500 group-hover:ring-foreground/20 group-hover:shadow-[0_20px_50px_-20px_hsl(var(--foreground)/0.25)]">
           <Link
-            to={productUrl}
+            href={productUrl}
             className="relative block aspect-[4/5] overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label={`View details for ${name}`}
           >
@@ -233,7 +236,7 @@ export const ProductCard = memo(
               </Button>
             )}
             <Link
-              to={productUrl}
+              href={productUrl}
               onClick={(e) => e.stopPropagation()}
               aria-label={`Quick view ${name}`}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background/95 text-foreground shadow-lg backdrop-blur-sm transition-colors hover:bg-background sm:h-10 sm:w-10 sm:rounded-xl"
@@ -276,7 +279,7 @@ export const ProductCard = memo(
           </div>
 
           <Link
-            to={productUrl}
+            href={productUrl}
             className="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <h3

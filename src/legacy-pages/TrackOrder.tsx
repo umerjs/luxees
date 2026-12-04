@@ -1,5 +1,8 @@
+"use client";
+
 import * as React from "react";
 import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Input } from "@/shared/ui/input";
@@ -89,7 +92,10 @@ interface TrackRpcRow {
 }
 
 const TrackOrder = () => {
-  const [orderNumber, setOrderNumber] = useState("");
+  const searchParams = useSearchParams();
+  const [orderNumber, setOrderNumber] = useState(
+    () => searchParams?.get("order") || "",
+  );
   const [email, setEmail] = useState("");
   const [orderData, setOrderData] = useState<TrackedOrder | null>(null);
   const [loading, setLoading] = useState(false);

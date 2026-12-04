@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -28,7 +30,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import type { Database } from "@/shared/lib/supabase/types";
 
 type ReturnWithDetails =
@@ -297,7 +299,7 @@ const AdminReturns = () => {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/admin">Admin</Link>
+                <Link href="/admin">Admin</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

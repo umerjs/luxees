@@ -1,4 +1,7 @@
-import { useNavigate } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +20,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
-import { Link } from "react-router-dom";
 
 interface CartSnapshotItem {
   price: number;
@@ -28,7 +30,8 @@ interface CartSnapshotItem {
 }
 
 const AdminAbandonedCarts = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path: string) => router.push(path);
   // Fetch abandoned cart emails
   const { data: abandonedCarts, isLoading } = useQuery({
     queryKey: ["admin-abandoned-carts"],
@@ -97,7 +100,7 @@ const AdminAbandonedCarts = () => {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/admin">Admin</Link>
+                <Link href="/admin">Admin</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
@@ -68,24 +70,30 @@ const RATE_LIMIT = {
 } as const;
 
 export default function AdminAuth() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback(
+    (path: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? router.replace(path) : router.push(path),
+    [router],
+  );
   const { isAdmin, isLoading: checkingSession, refreshSession } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [loginAttempts, setLoginAttempts] = useState(() => {
-    const stored = sessionStorage.getItem("admin_login_attempts");
-    return stored ? parseInt(stored, 10) : 0;
-  });
-  const [blockedUntil, setBlockedUntil] = useState<number | null>(() => {
-    const stored = sessionStorage.getItem("admin_blocked_until");
-    return stored ? parseInt(stored, 10) : null;
-  });
+  const [loginAttempts, setLoginAttempts] = useState(0);
+  const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const isMountedRef = useRef(true);
   const emailInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const storedAttempts = sessionStorage.getItem("admin_login_attempts");
+    if (storedAttempts) setLoginAttempts(parseInt(storedAttempts, 10) || 0);
+    const storedBlocked = sessionStorage.getItem("admin_blocked_until");
+    if (storedBlocked) setBlockedUntil(parseInt(storedBlocked, 10) || null);
+  }, []);
 
   useEffect(() => {
     return () => {

@@ -156,8 +156,9 @@ export function PaymentSettings() {
 
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                <strong>Note:</strong> Stripe is Not Configured Yet and stripe
-                Related Code is Not Authenticated or Cannot be Use Now.
+                <strong>Note:</strong> Card checkout via Stripe requires{" "}
+                <code className="font-mono text-xs">STRIPE_SECRET_KEY</code>{" "}
+                configured in your Supabase Edge Function secrets.
               </p>
             </div>
           </div>

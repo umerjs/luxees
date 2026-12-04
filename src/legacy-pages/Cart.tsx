@@ -1,8 +1,10 @@
+"use client";
+
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Button } from "@/shared/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/app/providers/CartContext";
 import { formatCurrency } from "@/shared/lib/utils";
 import { toast } from "sonner";
@@ -15,7 +17,8 @@ import { ProductRecommendations } from "@/features/products/components/ProductRe
 import { getEffectiveUnitPrice } from "@/entities/product/lib/price";
 
 const Cart = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path: string) => router.push(path);
   const {
     cartItems,
     loading,
@@ -108,7 +111,7 @@ const Cart = () => {
                       {/* Product image */}
                       <div className="w-24 h-32 sm:w-32 sm:h-44 overflow-hidden rounded-xl sm:rounded-2xl bg-muted shrink-0 border border-border shadow-inner">
                         <img
-                          src={item.product.image_url || "/placeholder.png"}
+                          src={item.product.image_url || "/placeholder.svg"}
                           alt={item.product.name}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                           loading="lazy"

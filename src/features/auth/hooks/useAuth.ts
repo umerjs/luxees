@@ -1,6 +1,8 @@
+"use client";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User, Session } from "@supabase/supabase-js";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/shared/lib/supabase/client";
 import { logger } from "@/shared/lib/logger";
 import { invalidateAllQueries, clearQueryCache } from "@/shared/lib/queryClient";
@@ -15,7 +17,7 @@ interface UseAuthReturn {
 }
 
 export function useAuth(): UseAuthReturn {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,13 +45,13 @@ export function useAuth(): UseAuthReturn {
       await supabase.auth.signOut();
       setSession(null);
       setUser(null);
-      navigate("/", { replace: true });
+      router.replace("/");
     } catch {
       setSession(null);
       setUser(null);
-      navigate("/", { replace: true });
+      router.replace("/");
     }
-  }, [navigate]);
+  }, [router]);
 
   useEffect(() => {
     const {

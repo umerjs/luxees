@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useMemo } from "react";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
@@ -44,7 +46,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useReturns } from "@/features/orders/hooks/useReturns";
 import { Checkbox } from "@/shared/ui/checkbox";
 
@@ -802,13 +804,13 @@ const Returns = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="outline" className="h-12" asChild>
-                <Link to="/contact">Contact Support</Link>
+                <Link href="/contact">Contact Support</Link>
               </Button>
               <Button size="lg" variant="outline" className="h-12" asChild>
-                <Link to="/faq">View Full FAQ</Link>
+                <Link href="/faq">View Full FAQ</Link>
               </Button>
               <Button size="lg" variant="outline" className="h-12" asChild>
-                <Link to="/track-order">Track Order</Link>
+                <Link href="/track-order">Track Order</Link>
               </Button>
             </div>
           </motion.div>

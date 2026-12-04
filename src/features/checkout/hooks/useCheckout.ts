@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -52,8 +54,8 @@ interface ShippingMethod {
 }
 
 export const useCheckout = () => {
-  const navigate = useNavigate();
-  const { cartItems, loading: cartLoading } = useCart();
+  const router = useRouter();
+  const { cartItems, loading: cartLoading, clearCart } = useCart();
   const { user } = useAuth();
   const [processing, setProcessing] = useState(false);
   const [appliedDiscount, setAppliedDiscount] = useState<
@@ -186,8 +188,12 @@ export const useCheckout = () => {
   });
 
   useEffect(() => {
+    if (profileQuery.isLoading) return;
     const profileData = profileQuery.data;
-    if (!profileData) return;
+    if (!profileData) {
+      setProfileLoading(false);
+      return;
+    }
 
     const { profile, addresses, session } = profileData;
     const email = profile?.email || session.user.email || "";
@@ -213,10 +219,21 @@ export const useCheckout = () => {
         apartment: profile.address_line2 || "",
         zip: profile.postal_code || "",
       });
+    } else {
+      reset({
+        email,
+        phone,
+        firstName: "",
+        lastName: "",
+        area: "",
+        address: "",
+        apartment: "",
+        zip: "",
+      });
     }
 
     setProfileLoading(false);
-  }, [profileQuery.data, reset, applyAddressToForm]);
+  }, [profileQuery.isLoading, profileQuery.data, reset, applyAddressToForm]);
 
   const handleSelectAddress = useCallback(
     (addressId: string | null) => {
@@ -260,9 +277,9 @@ export const useCheckout = () => {
 
   useEffect(() => {
     if (!cartLoading && cartItems.length === 0) {
-      navigate("/cart");
+      router.push("/cart");
     }
-  }, [cartLoading, cartItems.length, navigate]);
+  }, [cartLoading, cartItems.length, router]);
 
   const subtotal = cartItems.reduce((sum, item) => {
     const price = getEffectiveUnitPrice(item.product, item.variant);
@@ -340,6 +357,10 @@ export const useCheckout = () => {
         quantity: item.quantity,
       }));
 
+      const selectedSavedAddr = savedAddresses.find(
+        (a) => a.id === selectedAddressId,
+      );
+
       const { data, error } = await supabase.functions.invoke("checkout", {
         body: {
           _csrf: getCSRFToken(),
@@ -350,10 +371,10 @@ export const useCheckout = () => {
             full_name: `${formData.firstName} ${formData.lastName}`.trim(),
             address_line1: `${formData.area}, ${formData.address}`,
             address_line2: formData.apartment,
-            city: "Karachi",
-            state: "Sindh",
+            city: selectedSavedAddr?.city || "Karachi",
+            state: selectedSavedAddr?.state || "Sindh",
             postal_code: formData.zip,
-            country: "Pakistan",
+            country: selectedSavedAddr?.country || "Pakistan",
             delivery_notes: formData.deliveryNotes || undefined,
           },
           discount_code: appliedDiscount?.code,
@@ -381,7 +402,8 @@ export const useCheckout = () => {
 
       toast.success("Order placed successfully!");
       localStorage.removeItem(STORAGE_KEYS.GUEST_CART);
-      navigate(`/order-success?order=${orderNum}`);
+      await clearCart();
+      router.push(`/order-success?order=${orderNum}`);
     } catch (err: unknown) {
       const message =
         err &&

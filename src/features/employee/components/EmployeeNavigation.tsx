@@ -1,4 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/app/providers/AuthContext";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Button } from "@/shared/ui/button";
@@ -17,7 +20,6 @@ import {
   PenSquare,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 interface EmployeeNavigationProps {
@@ -45,18 +47,18 @@ const roleSpecificItems = [
 export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps) => {
   const { settings } = useStoreSettings();
   const { user } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname() || "/employee";
+  const router = useRouter();
 
   const isActive = (href: string) => {
-    if (href === "/employee") return location.pathname === "/employee";
-    return location.pathname.startsWith(href);
+    if (href === "/employee") return pathname === "/employee";
+    return pathname.startsWith(href);
   };
 
   const handleSignOut = async () => {
     try {
       await supabase.auth.signOut();
-      navigate("/auth");
+      router.push("/auth");
     } catch {
       toast.error("Error signing out");
     }
@@ -112,7 +114,7 @@ export const EmployeeNavigation = ({ role, onNavigate }: EmployeeNavigationProps
           return (
             <Link
               key={item.href}
-              to={item.href}
+              href={item.href}
               onClick={onNavigate}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${active
                 ? "bg-amber-600 text-white shadow-lg shadow-amber-500/30 font-semibold"

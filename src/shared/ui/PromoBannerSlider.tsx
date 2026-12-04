@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Zap, Gift, Percent, Clock, Sparkles, Tag } from "lucide-react";
 import { supabase } from "@/shared/lib/supabase/client";
@@ -260,7 +262,7 @@ export const PromoBannerSlider = () => {
                 </p>
 
                 <Link
-                  to={currentPromo.cta_link}
+                  href={currentPromo.cta_link}
                   className="hidden sm:flex items-center gap-1 text-[10px] font-bold tracking-[0.15em] uppercase text-white group/cta"
                 >
                   <span className="relative overflow-hidden pb-px">
@@ -303,7 +305,7 @@ export const PromoBannerSlider = () => {
           {/* Mobile CTA (rendered below the text for better spacing) */}
           <div className="sm:hidden mt-1.5 flex justify-center w-full relative z-10">
             <Link 
-              to={currentPromo.cta_link}
+              href={currentPromo.cta_link}
               className="flex items-center gap-1 text-[9px] font-bold tracking-[0.15em] uppercase text-white/90 border-b border-white/30 pb-px active:border-white transition-colors"
             >
               {currentPromo.cta_text}

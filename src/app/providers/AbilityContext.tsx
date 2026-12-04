@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, ReactNode } from "react";
 import { AbilityProvider as CaslAbilityProvider, Can } from "@casl/react";
 import {

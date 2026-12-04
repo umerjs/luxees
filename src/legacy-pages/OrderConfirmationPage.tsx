@@ -1,4 +1,7 @@
-import { useSearchParams, Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
@@ -60,8 +63,8 @@ const ESTIMATED_DELIVERY: Record<string, string> = {
 };
 
 const OrderConfirmationPage = () => {
-  const [searchParams] = useSearchParams();
-  const orderId = searchParams.get("orderId");
+  const searchParams = useSearchParams();
+  const orderId = searchParams?.get("orderId") ?? null;
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<OrderData | null>(null);
   const [error, setError] = useState(false);
@@ -262,7 +265,7 @@ const OrderConfirmationPage = () => {
 
               <div className="text-center">
                 <Button asChild size="lg" className="h-12 px-8">
-                  <Link to="/">
+                  <Link href="/">
                     Continue Shopping
                     <ShoppingBag className="ml-2 h-5 w-5" />
                   </Link>
@@ -280,7 +283,7 @@ const OrderConfirmationPage = () => {
                 or the link is invalid.
               </p>
               <Button asChild variant="outline" size="lg">
-                <Link to="/">Back to Home</Link>
+                <Link href="/">Back to Home</Link>
               </Button>
             </div>
           )}

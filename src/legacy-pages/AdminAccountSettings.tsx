@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { RouteGuard } from "@/app/router/RouteGuard";
 import { EmailTwoFactorSetup } from "@/features/auth/components/EmailTwoFactorSetup";
@@ -113,7 +115,7 @@ function AdminAccountSettingsPage() {
                     section.
                   </p>
                   <Link
-                    to="/admin/customers"
+                    href="/admin/customers"
                     className="inline-flex items-center justify-center px-4 py-2 mt-4 text-sm font-medium text-white transition-colors bg-primary rounded-md hover:bg-primary/90"
                   >
                     Go to Users

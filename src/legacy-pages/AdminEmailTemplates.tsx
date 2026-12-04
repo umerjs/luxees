@@ -1,5 +1,8 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { RouteGuard } from "@/app/router/RouteGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -22,7 +25,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
-import { Link } from "react-router-dom";
 
 // Match the actual database schema - uses 'body' not 'html_content'
 interface EmailTemplate {
@@ -37,8 +39,8 @@ interface EmailTemplate {
 }
 
 export default function AdminEmailTemplates() {
-  const [searchParams] = useSearchParams();
-  const searchParam = searchParams.get("search");
+  const searchParams = useSearchParams();
+  const searchParam = searchParams?.get("search") ?? null;
 
   const [open, setOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<EmailTemplate | null>(null);
@@ -207,7 +209,7 @@ export default function AdminEmailTemplates() {
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link to="/admin">Admin</Link>
+                  <Link href="/admin">Admin</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />

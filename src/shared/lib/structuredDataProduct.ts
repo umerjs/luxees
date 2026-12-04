@@ -10,6 +10,8 @@ export const generateProductSchema = (
   },
   storeName: string = "LUXEE",
 ) => {
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "";
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -17,14 +19,14 @@ export const generateProductSchema = (
     description:
       product.description ||
       `${product.name} from ${storeName} premium fashion collection`,
-    image: product.image_url || `${window.location.origin}/placeholder.svg`,
+    image: product.image_url || `${origin}/placeholder.svg`,
     brand: {
       "@type": "Brand",
       name: storeName,
     },
     offers: {
       "@type": "Offer",
-      url: `${window.location.origin}/product/${product.id}`,
+      url: `${origin}/product/${product.id}`,
       priceCurrency: "PKR",
       price: product.price,
       availability:

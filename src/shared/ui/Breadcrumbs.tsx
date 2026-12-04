@@ -1,4 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { useMemo } from "react";
 
@@ -15,7 +18,7 @@ interface BreadcrumbItem {
 }
 
 export const Breadcrumbs = ({ productName, category, loading = false }: BreadcrumbsProps) => {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
 
   // Generate breadcrumb items based on props or pathname
   const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
@@ -57,7 +60,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
       }
     } else {
       // Fallback to auto-generating from pathname
-      const pathnames = location.pathname.split('/').filter((x) => x);
+      const pathnames = pathname.split('/').filter((x) => x);
 
       pathnames.forEach((name, index) => {
         const routeTo = `/${pathnames.slice(0, index + 1).join('/')}`;
@@ -78,7 +81,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
     }
 
     return items;
-  }, [location.pathname, productName, category]);
+  }, [pathname, productName, category]);
 
   // Generate JSON-LD structured data for SEO
   const structuredData = useMemo(() => {
@@ -137,7 +140,7 @@ export const Breadcrumbs = ({ productName, category, loading = false }: Breadcru
               ) : item.href ? (
                 // Clickable breadcrumb
                 <Link
-                  to={item.href}
+                  href={item.href}
                   className="hover:text-foreground transition-colors flex items-center gap-1.5 hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm px-1"
                   aria-current={item.isLast ? "page" : undefined}
                 >

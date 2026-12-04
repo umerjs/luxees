@@ -1,7 +1,8 @@
 import * as Sentry from "@sentry/react";
 
-const isDevelopment = import.meta.env.DEV;
-const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
+const isDevelopment = process.env.NODE_ENV === "development";
+const SENTRY_DSN =
+  process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.VITE_SENTRY_DSN;
 
 export function initSentry() {
   if (!SENTRY_DSN || isDevelopment) {
@@ -10,7 +11,7 @@ export function initSentry() {
 
   Sentry.init({
     dsn: SENTRY_DSN,
-    environment: import.meta.env.MODE,
+    environment: process.env.NODE_ENV || "production",
     integrations: [
       Sentry.browserTracingIntegration(),
       Sentry.replayIntegration({

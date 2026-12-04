@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -48,7 +50,8 @@ const BASE_COLORS = [
 ];
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = (path: string) => router.push(path);
   const { data, isLoading, error } = useAdminDashboardStats();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {

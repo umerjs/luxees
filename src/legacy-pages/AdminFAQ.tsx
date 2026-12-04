@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Button } from "@/shared/ui/button";
@@ -57,7 +59,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Switch } from "@/shared/ui/switch";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -364,7 +366,7 @@ export default function AdminFAQ() {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/admin">Admin</Link>
+                <Link href="/admin">Admin</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

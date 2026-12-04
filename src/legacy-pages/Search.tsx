@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect, type FormEvent, type ChangeEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
@@ -31,8 +33,13 @@ interface SearchResultProduct {
 }
 
 const Search = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname() || "/search";
+  const setSearchParams = ({ q }: { q: string }) => {
+    router.replace(`${pathname}?q=${encodeURIComponent(q)}`, { scroll: false });
+  };
+  const [searchQuery, setSearchQuery] = useState(searchParams?.get("q") || "");
   const [results, setResults] = useState<SearchResultProduct[]>([]);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -91,7 +98,7 @@ const Search = () => {
 
   // Initial search from URL params
   useEffect(() => {
-    const query = searchParams.get("q");
+    const query = searchParams?.get("q");
     if (query) {
       setSearchQuery(query);
       performSearch(query);

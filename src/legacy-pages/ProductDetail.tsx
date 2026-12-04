@@ -1,3 +1,5 @@
+"use client";
+
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
@@ -25,7 +27,7 @@ import {
   Package,
 } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
@@ -57,9 +59,12 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 const ProductDetail = () => {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const params = useParams<{ id: string }>();
+  const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const router = useRouter();
+  const pathname = usePathname() || `/products/${id ?? ""}`;
+  const searchParams = useSearchParams();
+  const navigate = useCallback((path: string) => router.push(path), [router]);
   const { addToCart: addToCartDb } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { settings } = useStoreSettings();
@@ -105,7 +110,7 @@ const ProductDetail = () => {
   // Sync variant selection when data loads (respect URL variant param)
   useEffect(() => {
     if (productData?.variants?.length) {
-      const variantParam = searchParams.get("variant");
+      const variantParam = searchParams?.get("variant");
       let target: ProductVariant | undefined;
 
       if (variantParam) {
@@ -132,19 +137,14 @@ const ProductDetail = () => {
   // Sync variant selection to URL
   useEffect(() => {
     if (selectedVariant) {
-      const current = searchParams.get("variant");
+      const current = searchParams?.get("variant");
       if (current !== selectedVariant.id) {
-        setSearchParams(
-          (prev) => {
-            const next = new URLSearchParams(prev);
-            next.set("variant", selectedVariant.id);
-            return next;
-          },
-          { replace: true },
-        );
+        const next = new URLSearchParams(searchParams?.toString() ?? "");
+        next.set("variant", selectedVariant.id);
+        router.replace(`${pathname}?${next.toString()}`, { scroll: false });
       }
     }
-  }, [selectedVariant, searchParams, setSearchParams]);
+  }, [selectedVariant, searchParams, pathname, router]);
 
   // Structured Data Effect
   useEffect(() => {

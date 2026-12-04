@@ -1,6 +1,8 @@
+"use client";
+
 import * as React from "react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
@@ -40,7 +42,8 @@ interface FavoriteWithProduct {
 }
 
 export default function Wishlist() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = React.useCallback((path: string) => router.push(path), [router]);
 
   const { addToCart } = useCart();
   const {

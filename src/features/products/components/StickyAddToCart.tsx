@@ -1,7 +1,9 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { ShoppingCart, Zap } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { formatCurrency } from "@/shared/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface StickyAddToCartProps {
@@ -18,7 +20,7 @@ export const StickyAddToCart = ({
   disabled,
 }: StickyAddToCartProps) => {
   const [isVisible, setIsVisible] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -35,7 +37,7 @@ export const StickyAddToCart = ({
 
   const handleBuyNow = () => {
     onAddToCart();
-    setTimeout(() => navigate("/checkout"), 300);
+    setTimeout(() => router.push("/checkout"), 300);
   };
 
   return (

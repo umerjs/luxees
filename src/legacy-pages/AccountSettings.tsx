@@ -1,5 +1,8 @@
-import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/app/components/Navigation";
@@ -47,7 +50,8 @@ import { cn } from "@/shared/lib/utils";
 import { logger } from "@/shared/lib/logger";
 
 const AccountSettings = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback((path: string) => router.push(path), [router]);
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("identity");
@@ -577,7 +581,7 @@ const AccountSettings = () => {
             className="mb-12"
           >
             <Link
-              to="/profile"
+              href="/profile"
               className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 font-medium text-sm"
             >
               <ArrowLeft className="h-4 w-4" />

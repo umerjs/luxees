@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { Button } from "@/shared/ui/button";

@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -104,7 +106,7 @@ const Blog = () => {
                       {post.author}
                     </div>
                     <Button variant="ghost" size="sm" asChild>
-                      <Link to={`/blog/${post.slug}`}>
+                      <Link href={`/blog/${post.slug}`}>
                         Read More <ArrowRight className="h-4 w-4 ml-1" />
                       </Link>
                     </Button>

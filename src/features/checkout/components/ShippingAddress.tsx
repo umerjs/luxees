@@ -143,6 +143,7 @@ export const ShippingAddress = ({
           <Input
             id="firstName"
             placeholder="Umer"
+            autoComplete="given-name"
             {...register("firstName")}
             className={
               errors.firstName
@@ -165,6 +166,7 @@ export const ShippingAddress = ({
           <Input
             id="lastName"
             placeholder="Memon"
+            autoComplete="family-name"
             {...register("lastName")}
             className={
               errors.lastName ? `${inputClasses} border-rose-500` : inputClasses
@@ -239,6 +241,7 @@ export const ShippingAddress = ({
           <Input
             id="address"
             placeholder="House #123, Street #1, Phase 6, DHA"
+            autoComplete="address-line1"
             {...register("address")}
             className={
               errors.address ? `${inputClasses} border-rose-500` : inputClasses
@@ -259,6 +262,7 @@ export const ShippingAddress = ({
           <Input
             id="apartment"
             placeholder="Apt 4B, Floor 2"
+            autoComplete="address-line2"
             {...register("apartment")}
             className={
               errors.apartment
@@ -281,6 +285,8 @@ export const ShippingAddress = ({
           <Input
             id="zip"
             placeholder="75500"
+            autoComplete="postal-code"
+            inputMode="numeric"
             {...register("zip")}
             className={
               errors.zip ? `${inputClasses} border-rose-500` : inputClasses

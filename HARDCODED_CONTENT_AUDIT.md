@@ -8,24 +8,25 @@ Categories used: **Branding** · **Marketing copy** · **Legal text** · **Struc
 
 Exclusions (not flagged): UI microcopy (buttons, form labels/placeholders, admin labels, loading/empty states, toasts, aria-labels), app-logic/technical strings.
 
-Decision test applied per finding: *"would a non-technical store admin want to change this without a developer?"*
+Decision test applied per finding: _"would a non-technical store admin want to change this without a developer?"_
 
 ---
 
 ## 1. Store-wide brand/config source of truth
 
 **`src/app/providers/StoreSettingsContext.tsx`**
+
 - `:34–49` — Hardcoded fallbacks: `store_name: "Luxee Store"`, `support_email: "support@luxee.store"`, `sender_email: "onboarding@resend.dev"`, `footer_description`, `social_*` links, `store_phone: ""`, `store_address: ""`.
   - Category: Branding / Config
   - Recommendation: keep only as non-crashing fallbacks; source of truth is `store_settings` table (seeded in migration `20260611000002`). Note drift: DB seed uses `'LUXEE'` (all caps) while code fallbacks use `'Luxee Store'`.
 
 **Drift summary (canonical brand strings):**
-| Source                                        | Name              | Email                                      |
+| Source | Name | Email |
 | --------------------------------------------- | ----------------- | ------------------------------------------ |
-| `store_settings` seed (20260611000002)        | `LUXEE`           | `support@luxee.store`                      |
-| `StoreSettingsContext` / email code fallbacks | `Luxee Store`     | `onboarding@resend.dev`                    |
-| `send-review-notification`                    | `LUXE`            | `noreply@luxe.com` (wrong domain)          |
-| Legacy `_templates/*.tsx`                     | `Luxurious Store` | `support@luxuriousstore.com` (old project) |
+| `store_settings` seed (20260611000002) | `LUXEE` | `support@luxee.store` |
+| `StoreSettingsContext` / email code fallbacks | `Luxee Store` | `onboarding@resend.dev` |
+| `send-review-notification` | `LUXE` | `noreply@luxe.com` (wrong domain) |
+| Legacy `_templates/*.tsx` | `Luxurious Store` | `support@luxuriousstore.com` (old project) |
 
 Recommendation: one canonical name/email source (`store_settings`) feeding all code; delete legacy `send-order-confirmation/_templates/*.tsx`.
 
@@ -34,32 +35,41 @@ Recommendation: one canonical name/email source (`store_settings`) feeding all c
 ## 2. Homepage & marketing layer
 
 **`src/pages/Index.tsx`** — various sections driven by hardcoded copy (heading/feature arrays). Review section-by-section; several sub-components covered below.
+
 - Category: Marketing copy
 
 **`src/shared/ui/PromoSilder.tsx` / `src/shared/ui/PromoBannerSlider.tsx`** — `defaultPromos` array hardcoded (titles/copy/CTAs). `sale_banners` + `advertisements` tables already exist but the slider does not read them.
+
 - Category: Structured content array — duplicate (`sale_banners` exists)
 - Recommendation: render from `sale_banners`/`advertisements`.
 
 **`src/shared/ui/HomeTrustBadges.tsx` / `src/shared/ui/TrustBadges.tsx`** — badges arrays (title/description/icon) hardcoded (e.g. free delivery, secure checkout, COD, returns).
+
 - Category: Structured content array / Marketing copy
 - Recommendation: settings/table-driven.
 
 **`src/shared/ui/NewsletterPopup.tsx`** — `PERKS` array and headline copy hardcoded.
+
 - Category: Marketing copy / Structured content array
 
 **`src/shared/ui/SaleCountdown.tsx:47`** — `"Sale ends in"` heading.
+
 - Category: Marketing copy (minor)
 
 **`src/features/products/components/BestDeals.tsx:44–45, 66–67`** — `"Best Deals"` heading, `"Biggest savings right now"` subcopy.
+
 - Category: Marketing copy
 
 **`src/pages/Sale.tsx` / `src/pages/NewArrivals.tsx`** — hero/headline/description copy hardcoded; `sale_banners` table exists but pages hardcode sale messaging.
+
 - Category: Marketing copy — duplicate (`sale_banners` exists)
 
 **`src/shared/ui/OptimizedImage.tsx:23–24`** — `FALLBACK_IMAGE` (inline SVG data-URI placeholder).
+
 - Category: Config (minor)
 
 **`src/shared/ui/loading.tsx:27`** — `>L<` monogram placeholder in page loader.
+
 - Category: Branding (minor)
 
 ---
@@ -67,37 +77,48 @@ Recommendation: one canonical name/email source (`store_settings`) feeding all c
 ## 3. About / legal / support pages
 
 **`src/pages/AboutUs.tsx`** — brand story paragraphs + `values` array hardcoded (values: title + description + icon).
+
 - Category: Marketing copy / Structured content array
 
 **`src/pages/Terms.tsx`** — full legal terms-of-service text written in JSX.
+
 - Category: Legal text
 - Recommendation: content table or CMS-managed markdown.
 
 **`src/pages/PrivacyPolicy.tsx`** — full privacy policy text in JSX.
+
 - Category: Legal text
 
 **`src/pages/Returns.tsx`** — returns/refund policy text in JSX (also includes a `shippingOptions`-style array — confirm).
+
 - Category: Legal text
 
 **`src/pages/ShippingInfo.tsx`** — shipping policy text + `shippingOptions` array (method/price/eta). `shipping_methods` table exists but page hardcodes the array.
+
 - Category: Legal text + Structured content array — duplicate (`shipping_methods` exists)
 
 **`src/pages/Careers.tsx`** — careers page copy. `job_postings` table exists — confirm the page reads it vs hardcodes listings.
+
 - Category: Marketing copy / duplicate check (`job_postings` exists)
 
 **`src/pages/Contact.tsx`** — contact info / response-time copy; store contact details should come from `store_settings`.
+
 - Category: Config
 
 **`src/pages/SizeGuide.tsx`** — full size-guide tables/measurement copy in JSX.
+
 - Category: Content (reference data)
 
 **`src/pages/NotFound.tsx`** — 404 copy (branded).
+
 - Category: Marketing copy (minor)
 
 **`src/pages/TrackOrder.tsx`** — tracking-page copy (status steps). If a DB/API drives statuses, confirm no parallel hardcoded copy.
+
 - Category: Marketing copy / check
 
 **`src/pages/Unsubscribe.tsx`** — unsubscribe-page copy.
+
 - Category: Marketing copy (minor)
 
 ---
@@ -105,26 +126,33 @@ Recommendation: one canonical name/email source (`store_settings`) feeding all c
 ## 4. Product pages & catalog
 
 **`src/features/products/components/ProductRecommendations.tsx:48–73`** — `DEFAULT_TITLES` array (`"You May Also Like"`, `"Trending Now"`, etc.) used as fallback headings.
+
 - Category: Structured content array / Marketing copy
 
 **`src/features/products/components/QuickView.tsx:28`** — hardcoded `sizes` array for size selection.
+
 - Category: Structured content array
 - Recommendation: derive from product/variant data.
 
 **`src/features/products/hooks/useProductFilters.ts:9–18`** — `PRODUCT_SIZES` constant used for filter facet.
+
 - Category: Structured content array
 
 **`src/shared/components/SearchBar.tsx:34–46`** — `trendingSearches` and `popularCategories` arrays (search chips).
+
 - Category: Structured content array / Marketing copy
 
 **`src/data/karachi-areas.json`** — static list of Karachi areas used for COD/delivery location selection.
+
 - Category: Structured content array (reference data)
 - Recommendation: DB table or settings-driven; could be managed by admin.
 
 **`src/shared/lib/structuredData.ts:127,131`** — `"Premium ${product.name}"` and `"LUXEE"` brand hardcoded in product JSON-LD; `:103` `baseUrl` = `https://luxurious-store.vercel.app` (old project URL).
+
 - Category: SEO metadata + Config (stale URL)
 
 **`src/shared/lib/structuredDataProduct.ts:11`** — default brand `"LUXEE"`.
+
 - Category: SEO metadata
 
 ---
@@ -132,23 +160,29 @@ Recommendation: one canonical name/email source (`store_settings`) feeding all c
 ## 5. Cart & checkout
 
 **`src/pages/Cart.tsx`** — `:46–49, 62–68` SEO/title strings; `:280–283` `"Your Collection"`-style empty-state copy; `:289–294` perks copy (free delivery over PKR 5,000, secure encryption).
+
 - Category: Marketing copy / Config (threshold "over PKR 5,000" duplicated in copy)
 - Recommendation: threshold from `store_settings`; copy from content table.
 
 **`src/pages/Checkout.tsx:146–149`** — SEO strings.
+
 - Category: SEO metadata (minor)
 
 **`src/features/checkout/components/PaymentMethod.tsx:85–146`** — payment method labels + marketing copy (`"Cash on Delivery"` / `"Digital Payment"` descriptions). `payment_methods` table exists (seeded in `20260204183000`) — confirm component reads it vs hardcodes.
+
 - Category: Marketing copy / Config — duplicate check (`payment_methods` exists)
 
 **`src/features/checkout/components/OrderSummary.tsx:178`** — `"GST (17%)"` label hardcoded.
+
 - Category: Config (tax label)
 
 **`src/features/checkout/hooks/useCheckout.ts:28`** — `const TAX_RATE = 0.17;` (17% GST in client code; backend uses `tax_rate 0`).
+
 - Category: Config (tax rate) — inconsistent with backend
 - Recommendation: single `tax_rate` source in `store_settings` (seed currently `0`).
 
 **`src/features/checkout/hooks/useCheckout.ts:119–129`** — fallback shipping options `{ id: "standard", name: "Standard Delivery", ... }`.
+
 - Category: Config — duplicate (`shipping_methods` exists)
 
 **`src/features/checkout/components/ShippingAddress.tsx`** — shipping-form copy (fields/labels are excluded; any marketing/legal copy flagged). Confirm no hardcoded address-validation copy of business nature.
@@ -158,16 +192,20 @@ Recommendation: one canonical name/email source (`store_settings`) feeding all c
 ## 6. Admin panel
 
 **`src/features/admin/pages/AdminInventory.tsx:37`** — `const LOW_STOCK_THRESHOLD = 20;`.
+
 - Category: Config (threshold)
 - Recommendation: `store_settings` key `low_stock_threshold`. Note inconsistency: `admin-inventory` edge function uses `<= 20`, `get-dashboard-stats` uses `<= 10`.
 
 **`src/features/admin/components/settings/StoreSettings.tsx:35–45, 67–76`** — fallback values `"Luxee Store"`, `"support@luxee.com"`, `"PKR"` for settings form.
+
 - Category: Branding / Config (minor; also `luxee.com` ≠ `luxee.store`)
 
 **`src/features/admin/components/settings/PaymentSettings.tsx:130–197`** — payment method descriptions / COD copy.
+
 - Category: Marketing copy / Config
 
 **`src/features/admin/components/ProductDialog.tsx:561,583`** — `"Original Price (PKR)"` / `"Sale Price (PKR)"` field labels with currency hardcoded.
+
 - Category: Config (currency) — excluded as UI microcopy unless currency is baked into content
 
 **`src/shared/components/layouts/AdminLayout.tsx` / `EmployeeLayout.tsx`** — layout footer/menu copy; confirm any branding strings.
@@ -181,36 +219,45 @@ All other Admin pages (22 audited) — no findings (DB-driven CRUD UI).
 ## 7. Auth / account / misc pages
 
 **`src/pages/BlogPost.tsx:13–15`** — `SITE_URL`, `PUBLISHER_NAME`, `PUBLISHER_LOGO` constants for blog JSON-LD.
+
 - Category: SEO metadata / Config
 
 **`src/shared/lib/orderEmails.ts:35–38`** — hardcoded email subject/body strings. `email_templates` table exists.
+
 - Category: Email content — duplicate (`email_templates` exists)
 
 **`src/shared/ui/BlogPostSchema.tsx:24,44`** — `PUBLISHER_NAME` / logo fallbacks.
+
 - Category: SEO metadata
 
 **`src/shared/ui/Breadcrumbs.tsx:26,35`** — `"Home"` / `"Products"` static crumb labels.
+
 - Category: Marketing copy (minor)
 
 **`src/shared/ui/SocialShare.tsx:42,64`** — share labels/copy.
+
 - Category: Marketing copy (minor)
 
 **`src/shared/ui/StatusBadge.tsx:21–66`** — order/return status label mapping (e.g. `pending`, `shipped`, etc. → display text).
+
 - Category: Config (status labels)
 - Recommendation: single label source; fine as-is if purely presentational.
 
 **`src/pages/FAQ.tsx`** — hardcoded `faqs` array (Q&A). `faq_categories`/`faq_items` tables exist but the page does not read them.
+
 - Category: Structured content array — duplicate (`faq_categories`/`faq_items` exist)
 - Recommendation: render from tables.
 
 **`src/pages/Blog.tsx`** — DB-driven from `blog_posts` (OK, no findings).
 
 **`src/shared/ui/SEOHead.tsx`** — `DEFAULT_IMAGE` (Cloudinary marketing image URL) and default title/description fallbacks.
+
 - Category: SEO metadata / Config
 
 **`src/shared/ui/AdvertisementPopup.tsx`** — DB-driven from `advertisements` (OK).
 
 **`index.html`** — hardcoded `<title>`, meta description, OG tags. Note: client-rendered SPA — this file is the initial paint and DB values can't render here without SSR/prerender. Decision: acceptable to keep, or move to server-side headers.
+
 - Category: SEO metadata
 
 **`src/shared/lib/constants.ts`, `src/shared/lib/luxury.ts`, `src/shared/config/*`** — shared constants; audited, mostly technical; any brand/copy strings flagged within the components above.
@@ -220,11 +267,14 @@ All other Admin pages (22 audited) — no findings (DB-driven CRUD UI).
 ## 8. Supabase edge functions
 
 ### `_shared/`
+
 **`cors.ts:36`** — fallback origin `'https://luxee-store.vercel.app'` hardcoded.
+
 - Category: Config (deployment URL) → env `ALLOWED_ORIGINS`.
 - `:41–42` allow-headers/methods hardcoded (minor).
 
 **`templates.ts`** — the big one:
+
 - `:32` tagline `Excellence Defined` in header badge → Branding (store_settings `tagline`).
 - `:48` footer copy `Where luxury meets your lifestyle. Every piece curated for the extraordinary.` → `footer_description` exists.
 - `:51–53` footer links `Shop`/`Collection`/`Support` with `href="#"` → Config/links.
@@ -236,25 +286,32 @@ All other Admin pages (22 audited) — no findings (DB-driven CRUD UI).
 - `:325` `renderSimpleEmail` header `Message from ${storeName}`.
 
 **`phone.ts`** — PK phone normalization; hardcoded Jazz/Zong/Telenor/Ufone operator prefixes.
+
 - Category: Config/locale
 
 **`rateLimit.ts:20–40`** — `RATE_LIMITS` tiers; `:43–45` `REDIS_FAILURE_THRESHOLD=3`, `REDIS_RECOVERY_WINDOW_MS=60000`.
+
 - Category: Config
 
 **`redis.ts`** — `withCache` default TTL 300.
+
 - Category: Config (minor)
 
 ### Functions
+
 **`checkout/index.ts`**
+
 - `:418` `let shipping_cost = 9.99;` → `shipping_methods`/settings.
 - `:429–430` free shipping `subtotal > 100` → settings threshold.
 - `:433` `const tax_rate = 0.08;` — code ignores seeded `tax_rate 0` from `store_settings`.
 
 **`stripe-checkout/index.ts`**
+
 - `:186,209` `currency: "pkr"` → `store_settings.currency`.
 - `:238` `allowed_countries: ["PK"]` → Config.
 
 **`send-order-confirmation/index.ts`**
+
 - `:113` `storeName = settingsMap.store_name || "Luxee Store"`; `:114` senderEmail `|| "onboarding@resend.dev"`.
 - `:144–353` template names passed to `renderEmail` all map to seeded `email_templates` — OK.
 - **Legacy `_templates/*.tsx`** (`order-confirmation.tsx:222`, `order-shipped.tsx:99`, `order-delivered.tsx:96`, `welcome.tsx:102`) — dead code with old branding `Luxurious Store`, `support@luxuriousstore.com`, `https://luxurious-store.vercel.app`. Delete.
@@ -262,6 +319,7 @@ All other Admin pages (22 audited) — no findings (DB-driven CRUD UI).
 **`send-welcome-email/index.ts:69`** — uses DB template (OK); hardcoded `"*"` CORS in response (minor).
 
 **`send-contact-email/index.ts`**
+
 - `:197` `to: ["delivered@resend.dev"]` — admin notification to a test inbox → `store_settings.support_email`.
 - `:244` subject `` `We've received your message - ${storeName}` `` → DB template.
 - `:259` body `Thank you for contacting Luxee Store...` → DB template.
@@ -273,11 +331,13 @@ All other Admin pages (22 audited) — no findings (DB-driven CRUD UI).
 **`send-phone-otp/index.ts:90`** — SMS body `` `Your Luxee verification code is: ${code}. Valid for 10 minutes. ...` `` — hardcoded brand + copy; `:requests 3/window 600` rate config.
 
 **`send-review-notification/index.ts`**
+
 - `:90,129` `© 2026 LUXE. All rights reserved.` — hardcoded brand + stale year.
 - `:144` `from: "Luxee <noreply@luxe.com>"` — wrong domain.
 - Full HTML email built inline, bypassing `email_templates`.
 
 **`send-lockout-notification/index.ts`**
+
 - `:62` subject `🔒 Security Alert: Account Temporarily Locked`.
 - `:44–58` `reasonText`/`securityTip` copy per reason.
 - `:186` replaces `'Luxee Store'` but body uses `{{company_name}}` placeholder → **never substituted (bug)**.
@@ -338,6 +398,7 @@ Content lives in the DB here — these are the **correct** homes for admin-edita
 - **SEO metadata**: SEOHead, structuredData (×2), BlogPost, BlogPostSchema, index.html.
 
 ## Highest-value fixes (recommended order)
+
 1. Centralize brand in `store_settings`; eliminate drift + wrong-domain sender + stale URLs.
 2. Add missing `Password Reset` email template (fixes broken password reset).
 3. Fix `{{company_name}}` substitution in lockout email.

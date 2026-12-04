@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
@@ -44,7 +46,7 @@ export const SectionHeader = ({
       )}
       {viewAllLink && (
         <Link
-          to={viewAllLink}
+          href={viewAllLink}
           className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary/80 transition-colors group mt-1 px-4 py-2 rounded-full bg-primary/5 hover:bg-primary/10"
         >
           {viewAllLabel}

@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 type GtagFunction = (...args: unknown[]) => void; // must match analytics.ts global Window declaration
 
@@ -10,16 +12,17 @@ declare global {
 }
 
 export const usePageTracking = () => {
-  const location = useLocation();
+  const pathname = usePathname() || '/';
+  const searchParams = useSearchParams();
+  const search = searchParams?.toString();
 
   useEffect(() => {
-    // Auto-scroll to top on route change
     window.scrollTo(0, 0);
 
     if (typeof window.gtag === 'function') {
       window.gtag('config', 'G-8ET9035WN0', {
-        page_path: location.pathname + location.search,
+        page_path: search ? `${pathname}?${search}` : pathname,
       });
     }
-  }, [location]);
+  }, [pathname, search]);
 };

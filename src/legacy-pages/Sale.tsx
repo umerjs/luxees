@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect, useRef } from "react";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
@@ -23,7 +25,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/shared/ui/button";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { toast } from "sonner";
 import { SEOHead, generateWebPageSchema } from "@/shared/ui/SEOHead";
 import { formatCurrency } from "@/shared/lib/utils";
@@ -645,7 +647,7 @@ export default function Sale() {
                   asChild
                   className="font-semibold px-8 h-12 bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary/50"
                 >
-                  <Link to="/products">Browse All Products</Link>
+                  <Link href="/products">Browse All Products</Link>
                 </Button>
               </motion.div>
             )}

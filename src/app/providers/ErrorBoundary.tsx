@@ -1,3 +1,5 @@
+"use client";
+
 import * as Sentry from "@sentry/react";
 import { Component, ErrorInfo, ReactNode } from "react";
 import { logger } from "@/shared/lib/logger";
@@ -39,7 +41,11 @@ class ErrorBoundary extends Component<Props, State> {
     const isChunkError = isChunkLoadError(error);
 
     // Auto-reload once on chunk errors (handles stale SW / new deployment)
-    if (isChunkError && !sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+    if (
+      typeof window !== "undefined" &&
+      isChunkError &&
+      !sessionStorage.getItem(CHUNK_RELOAD_KEY)
+    ) {
       sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
       if ("caches" in window) {
         caches
@@ -114,7 +120,7 @@ class ErrorBoundary extends Component<Props, State> {
               We've been notified and are working on a fix. Please try
               refreshing the page.
             </p>
-            {import.meta.env.DEV && this.state.error && (
+            {process.env.NODE_ENV === "development" && this.state.error && (
               <div className="mb-4 p-4 bg-secondary rounded text-left text-sm">
                 <p className="font-mono text-red-600">
                   {this.state.error.message}

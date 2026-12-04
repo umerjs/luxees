@@ -1,5 +1,8 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
@@ -140,7 +143,12 @@ const OTPVerificationView = ({
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const verifyingRef = useRef(false);
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback(
+    (path: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? router.replace(path) : router.push(path),
+    [router],
+  );
 
   useEffect(() => {
     if (countdown > 0) {
@@ -403,8 +411,13 @@ const OTPVerificationView = ({
 };
 
 export default function Auth() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const navigate = useCallback(
+    (path: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? router.replace(path) : router.push(path),
+    [router],
+  );
+  const searchParams = useSearchParams();
   const {
     isAuthenticated,
     isLoading: authLoading,
@@ -414,7 +427,7 @@ export default function Auth() {
   const { gateStatus, isGateLoading, refreshGate } = useAuth();
   const hasHandledOAuthCallback = useRef(false);
   const isOAuthReturn = isOAuthCallbackUrl();
-  const urlStep = searchParams.get("step");
+  const urlStep = searchParams?.get("step");
   // show2FA must ONLY be true when gate is two_factor (or loading during initial page load
   // with ?step=2fa in URL). After refreshGate() clears the gate to "none"/"complete",
   // the URL param alone must NOT keep the 2FA view active, or we get a flicker + re-init loop.
@@ -425,9 +438,9 @@ export default function Auth() {
     (gateStatus === "email_verify" && !!session) ||
     (urlStep === "verify" && gateStatus === "loading");
   const safeRedirectPath =
-    sanitizeRedirectPath(searchParams.get("redirect")) || "/";
+    sanitizeRedirectPath(searchParams?.get("redirect")) || "/";
   const [isSignUp, setIsSignUp] = useState(
-    searchParams.get("tab") === "signup",
+    searchParams?.get("tab") === "signup",
   );
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -750,7 +763,7 @@ export default function Auth() {
 
   // Gate error state — blocking UI with sign-out option
   const isGateError =
-    searchParams.get("error") === "gate_failure" || gateStatus === "error";
+    searchParams?.get("error") === "gate_failure" || gateStatus === "error";
 
   if (isGateError) {
     return (
@@ -904,7 +917,9 @@ export default function Auth() {
                     <OTPVerificationView
                       email={
                         verificationEmail ||
-                        sessionStorage.getItem("luxees:pending-verify-email") ||
+                        (typeof window !== "undefined"
+                          ? sessionStorage.getItem("luxees:pending-verify-email")
+                          : null) ||
                         ""
                       }
                       password={password}
@@ -1067,7 +1082,7 @@ export default function Auth() {
                               </Label>
                               {!isSignUp && (
                                 <Link
-                                  to="/forgot-password"
+                                  href="/forgot-password"
                                   className="text-xs font-semibold text-primary hover:text-primary/80"
                                 >
                                   Forgot password?

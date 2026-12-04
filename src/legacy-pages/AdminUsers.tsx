@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { RouteGuard } from "@/app/router/RouteGuard";
 import AdminLayout from "@/app/layouts/AdminLayout";
@@ -36,7 +38,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { DateRange } from "react-day-picker";
 import { addDays, isSameDay } from "date-fns";
 import {
@@ -289,7 +291,7 @@ const AdminUsers = () => {
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link to="/admin">Admin</Link>
+                  <Link href="/admin">Admin</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
@@ -677,7 +679,7 @@ const AdminUsers = () => {
                                   className="rounded-lg text-xs font-bold hover:bg-primary/5 text-primary"
                                 >
                                   <Link
-                                    to={`/admin/orders?search=${order.order_number}`}
+                                    href={`/admin/orders?search=${order.order_number}`}
                                   >
                                     Manage Order
                                   </Link>

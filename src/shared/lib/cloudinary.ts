@@ -1,8 +1,14 @@
 import { IMAGE_UPLOAD } from "@/shared/lib/constants";
 
 export const CLOUDINARY_CONFIG = {
-  cloudName: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string,
-  uploadPreset: import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET as string,
+  cloudName:
+    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
+    process.env.VITE_CLOUDINARY_CLOUD_NAME ||
+    "",
+  uploadPreset:
+    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ||
+    process.env.VITE_CLOUDINARY_UPLOAD_PRESET ||
+    "",
 } as const;
 
 export function isCloudinaryConfigured(): boolean {

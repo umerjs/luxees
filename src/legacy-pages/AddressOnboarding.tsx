@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
@@ -33,7 +35,12 @@ const addressSchema = z.object({
 });
 
 export default function AddressOnboarding() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback(
+    (path: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? router.replace(path) : router.push(path),
+    [router],
+  );
   const { user, isAuthenticated, isLoading } = useAuth();
   const { refreshGate } = useAuth();
   const [saving, setSaving] = useState(false);

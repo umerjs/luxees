@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { useAuth } from "@/app/providers/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -10,7 +12,7 @@ import {
   TrendingUp,
   ArrowRight,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { format } from "date-fns";
 import { formatCurrency } from "@/shared/lib/utils";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -205,7 +207,7 @@ const EmployeeDashboard = () => {
                   Recent Orders
                 </CardTitle>
                 <Link
-                  to="/employee/orders"
+                  href="/employee/orders"
                   className="text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 flex items-center gap-1 group"
                 >
                   View all
@@ -265,7 +267,7 @@ const EmployeeDashboard = () => {
                   Low Stock Alerts
                 </CardTitle>
                 <Link
-                  to="/employee/inventory"
+                  href="/employee/inventory"
                   className="text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 flex items-center gap-1 group"
                 >
                   Full Inventory

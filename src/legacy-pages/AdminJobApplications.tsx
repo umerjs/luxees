@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import AdminLayout from "@/app/layouts/AdminLayout";
 import { RouteGuard } from "@/app/router/RouteGuard";
 import { Card } from "@/shared/ui/card";

@@ -151,14 +151,14 @@ export const SECURITY_CONFIG = {
  * Check if the current environment is production
  */
 export function isProduction(): boolean {
-  return import.meta.env.PROD;
+  return process.env.NODE_ENV === "production";
 }
 
 /**
  * Check if the current environment is development
  */
 export function isDevelopment(): boolean {
-  return import.meta.env.DEV;
+  return process.env.NODE_ENV === "development";
 }
 
 /**

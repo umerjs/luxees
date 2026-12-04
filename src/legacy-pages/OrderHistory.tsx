@@ -1,3 +1,5 @@
+"use client";
+
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Badge } from "@/shared/ui/badge";
@@ -12,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/shared/ui/dialog";
 import { Package, Truck, CheckCircle, Clock, Star } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useState, useEffect } from "react";
@@ -242,7 +244,7 @@ const OrderHistory = () => {
                   size="lg"
                   className="gradient-primary rounded-full px-8"
                 >
-                  <Link to="/products">Start Shopping</Link>
+                  <Link href="/products">Start Shopping</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -376,24 +378,12 @@ const OrderHistory = () => {
                         </div>
                         <div className="flex gap-3 w-full sm:w-auto">
                           <Button
-                            variant="outline"
-                            size="lg"
-                            className="flex-1 sm:flex-none glass-button rounded-xl"
-                            asChild
-                          >
-                            <Link
-                              to={`/track-order?order=${order.order_number}`}
-                            >
-                              Track Benefits
-                            </Link>
-                          </Button>
-                          <Button
                             size="lg"
                             className="flex-1 sm:flex-none gradient-primary rounded-xl"
                             asChild
                           >
                             <Link
-                              to={`/track-order?order=${order.order_number}`}
+                              href={`/track-order?order=${order.order_number}`}
                             >
                               Track Order
                             </Link>

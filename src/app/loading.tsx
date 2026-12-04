@@ -1,3 +1,5 @@
+import { PageLoader } from "@/app/components/PageLoader";
+
 export default function Loading() {
-  return <main className="shell"><p className="eyebrow">Loading Luxee</p></main>;
+  return <PageLoader />;
 }

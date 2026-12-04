@@ -1,5 +1,7 @@
-import React, { ReactNode, useRef } from "react";
-import { Navigate, useLocation, Outlet } from "react-router-dom";
+"use client";
+
+import React, { ReactNode, useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth, UserRole } from "@/app/providers/AuthContext";
 import { InlineLoader } from "@/shared/ui/loading";
 
@@ -24,26 +26,14 @@ export function RouteGuard({
   redirectTo,
   fallback,
 }: RouteGuardProps) {
-  const { isLoading, isAuthenticated, role, gateStatus, loadingMessage } = useAuth();
-  const location = useLocation();
+  const { isLoading, isAuthenticated, role, gateStatus, loadingMessage } =
+    useAuth();
+  const pathname = usePathname() || "/";
+  const router = useRouter();
   const redirectingRef = useRef<string | null>(null);
 
-  const loadingText = loadingMessage || gateLoadingMessages[gateStatus] || "Loading...";
-
-  if (isLoading || gateStatus === "loading") {
-    return (
-      <>
-        {fallback ?? (
-          <div
-            className="min-h-screen flex items-center justify-center"
-            aria-live="polite"
-          >
-            <InlineLoader text={loadingText} />
-          </div>
-        )}
-      </>
-    );
-  }
+  const loadingText =
+    loadingMessage || gateLoadingMessages[gateStatus] || "Loading...";
 
   const normalizedRequiredRoles: UserRole[] =
     requiredRole === undefined
@@ -58,72 +48,62 @@ export function RouteGuard({
     gateStatus === "error" ||
     gateStatus === "admin_verify";
 
-  if (isBlockingGate && gateStatus !== "admin_verify") {
-    if (location.pathname !== "/auth") {
-      const targetPath =
-        gateStatus === "error"
-          ? `/auth?error=gate_failure&redirect=${encodeURIComponent(location.pathname)}`
-          : `/auth?step=${gateStatus === "two_factor" ? "2fa" : "verify"}&redirect=${encodeURIComponent(location.pathname)}`;
+  let redirectTarget: string | null = null;
 
-      if (redirectingRef.current !== targetPath) {
-        redirectingRef.current = targetPath;
-        return (
-          <Navigate
-            to={targetPath}
-            state={{ redirect: location.pathname }}
-            replace
-          />
+  if (!isLoading && gateStatus !== "loading") {
+    if (isBlockingGate && gateStatus !== "admin_verify") {
+      if (pathname !== "/auth") {
+        redirectTarget =
+          gateStatus === "error"
+            ? `/auth?error=gate_failure&redirect=${encodeURIComponent(pathname)}`
+            : `/auth?step=${gateStatus === "two_factor" ? "2fa" : "verify"}&redirect=${encodeURIComponent(pathname)}`;
+      }
+    } else if (
+      gateStatus === "admin_verify" &&
+      !pathname.startsWith("/admin/auth")
+    ) {
+      redirectTarget = isAuthenticated
+        ? "/admin/auth"
+        : `/auth?redirect=${encodeURIComponent(pathname)}`;
+    } else if (!isAuthenticated) {
+      const loginPath = redirectTo ?? "/auth";
+      if (pathname !== loginPath) {
+        redirectTarget = `${loginPath}?redirect=${encodeURIComponent(pathname)}`;
+      }
+    } else if (normalizedRequiredRoles.length > 0) {
+      const allowed =
+        role !== null &&
+        normalizedRequiredRoles.some(
+          (r) => role === r || (r === "employee" && role === "admin"),
         );
+
+      if (!allowed) {
+        redirectTarget = "/?unauthorized=true";
       }
     }
   }
 
-  if (
-    gateStatus === "admin_verify" &&
-    !location.pathname.startsWith("/admin/auth")
-  ) {
-    const targetPath = isAuthenticated ? "/admin/auth" : "/auth";
-    const key = `admin_verify_${targetPath}`;
-
-    if (redirectingRef.current !== key) {
-      redirectingRef.current = key;
-      if (!isAuthenticated) {
-        return <Navigate to="/auth" state={{ redirect: location.pathname }} replace />;
-      }
-      return <Navigate to={targetPath} replace />;
+  useEffect(() => {
+    if (redirectTarget && redirectingRef.current !== redirectTarget) {
+      redirectingRef.current = redirectTarget;
+      router.replace(redirectTarget);
     }
+  }, [redirectTarget, router]);
+
+  if (isLoading || gateStatus === "loading" || redirectTarget) {
+    return (
+      <>
+        {fallback ?? (
+          <div
+            className="min-h-screen flex items-center justify-center"
+            aria-live="polite"
+          >
+            <InlineLoader text={redirectTarget ? "Redirecting..." : loadingText} />
+          </div>
+        )}
+      </>
+    );
   }
 
-  if (!isAuthenticated) {
-    const loginPath = redirectTo ?? "/auth";
-    if (location.pathname !== loginPath) {
-      if (redirectingRef.current !== loginPath) {
-        redirectingRef.current = loginPath;
-        return (
-          <Navigate
-            to={loginPath}
-            state={{ redirect: location.pathname }}
-            replace
-          />
-        );
-      }
-    }
-  }
-
-  if (normalizedRequiredRoles.length > 0 && isAuthenticated) {
-    const allowed =
-      role !== null &&
-      normalizedRequiredRoles.some(
-        (r) => role === r || (r === "employee" && role === "admin"),
-      );
-
-    if (!allowed) {
-      if (redirectingRef.current !== "/?unauthorized=true") {
-        redirectingRef.current = "/?unauthorized=true";
-        return <Navigate to="/?unauthorized=true" replace />;
-      }
-    }
-  }
-
-  return <>{children || <Outlet />}</>;
+  return <>{children}</>;
 }

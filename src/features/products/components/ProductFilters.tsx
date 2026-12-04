@@ -104,8 +104,9 @@ export const ProductFilters = React.memo(
               <div className="grid grid-cols-2 gap-2 pt-2">
                 {categories.map((cat) => {
                   const isSelected =
-                    selectedCategories.includes(cat) ||
-                    (cat === "All" && selectedCategories.length === 0);
+                    selectedCategories.some(
+                      (c) => c.toLowerCase() === cat.toLowerCase(),
+                    ) || (cat === "All" && selectedCategories.length === 0);
                   return (
                     <button
                       key={cat}

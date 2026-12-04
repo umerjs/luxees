@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect, useRef } from "react";
 import {
   Search,
@@ -11,7 +13,7 @@ import {
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/shared/lib/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 import { formatCurrency } from "@/shared/lib/utils";
 import { logger } from "@/shared/lib/logger";
@@ -64,7 +66,7 @@ function useSearchLogic(isOpen: boolean, onClose: () => void) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
+  const router = useRouter();
   const debouncedQuery = useDebounce(query, 300);
 
   useEffect(() => {
@@ -133,7 +135,7 @@ function useSearchLogic(isOpen: boolean, onClose: () => void) {
     const sanitized = sanitizeSearchQuery(searchTerm);
     if (sanitized.trim()) {
       saveRecentSearch(searchTerm.trim());
-      navigate(`/products?q=${encodeURIComponent(searchTerm.trim())}`);
+      router.push(`/products?q=${encodeURIComponent(searchTerm.trim())}`);
       setQuery("");
       onClose();
     }
@@ -146,13 +148,13 @@ function useSearchLogic(isOpen: boolean, onClose: () => void) {
 
   const handleProductClick = (productId: string, productName: string) => {
     saveRecentSearch(productName);
-    navigate(`/product/${productId}`);
+    router.push(`/products/${productId}`);
     setQuery("");
     onClose();
   };
 
   const handleCategoryClick = (category: string) => {
-    navigate(`/products?category=${category.toLowerCase()}`);
+    router.push(`/products?category=${encodeURIComponent(category)}`);
     setQuery("");
     onClose();
   };
@@ -518,6 +520,7 @@ const DesktopSearchBar = ({ onClose }: { onClose: () => void }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
+              onMouseDown={(e) => e.preventDefault()}
               className="mt-3 bg-background/95 backdrop-blur-xl border border-border/50 rounded-2xl shadow-2xl overflow-hidden"
             >
               {isLoading && (

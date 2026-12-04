@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/shared/lib/supabase/client";
 import { useAuth } from "@/app/providers/AuthContext";
 import { Button } from "@/shared/ui/button";
@@ -19,9 +21,9 @@ const ALLOWED_ROLES = [
   "content_creator",
 ];
 
-const EmployeeLayout = () => {
+const EmployeeLayout = ({ children }: { children?: ReactNode }) => {
   const { user, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [checkingRole, setCheckingRole] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -29,7 +31,7 @@ const EmployeeLayout = () => {
   useEffect(() => {
     const checkUserRole = async () => {
       if (!user) {
-        if (!isLoading) navigate("/auth?redirect=/employee");
+        if (!isLoading) router.push("/auth?redirect=/employee");
         return;
       }
 
@@ -42,20 +44,20 @@ const EmployeeLayout = () => {
 
         if (error || !data || !ALLOWED_ROLES.includes(data.role)) {
           toast.error("Access denied: Employee only area");
-          navigate("/");
+          router.push("/");
           return;
         }
 
         setRole(data.role);
       } catch {
-        navigate("/");
+        router.push("/");
       } finally {
         setCheckingRole(false);
       }
     };
 
     if (!isLoading) checkUserRole();
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, router]);
 
   if (isLoading || checkingRole) {
     return (
@@ -96,7 +98,7 @@ const EmployeeLayout = () => {
       <main className="flex-1 overflow-auto custom-scrollbar">
         <div className="min-h-full">
           <ErrorBoundary>
-            <Outlet />
+            {children}
           </ErrorBoundary>
         </div>
       </main>

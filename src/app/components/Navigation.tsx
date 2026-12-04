@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ShoppingCart,
   User,
@@ -11,7 +13,8 @@ import {
   Settings,
   Package,
 } from "lucide-react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/shared/ui/button";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
@@ -59,7 +62,7 @@ const NavItem = ({
     transition={{ delay: 0.08 * index, duration: 0.4, ease: "easeOut" }}
   >
     <Link
-      to={link.to}
+      href={link.to}
       className={`relative text-[13px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 py-2 group ${
         link.highlight
           ? "text-primary font-semibold"
@@ -160,7 +163,7 @@ const MobileLink = ({
     transition={{ delay, duration: 0.3, ease: "easeOut" }}
   >
     <Link
-      to={to}
+      href={to}
       onClick={onClick}
       className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
         highlight
@@ -202,8 +205,9 @@ export const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname() || "/";
+  const navigate = useCallback((path: string) => router.push(path), [router]);
   const navRef = useRef<HTMLElement>(null);
 
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
@@ -237,7 +241,7 @@ export const Navigation = () => {
   /* ── Close mobile menu on route change ── */
   useEffect(() => {
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [pathname]);
 
   const handleLogout = useCallback(async () => {
     await signOut();
@@ -270,11 +274,11 @@ export const Navigation = () => {
   const isLinkActive = useCallback(
     (to: string) => {
       const basePath = to.split("?")[0];
-      if (basePath === "/") return location.pathname === "/";
-      if (basePath === location.pathname) return true;
-      return location.pathname.startsWith(basePath + "/");
+      if (basePath === "/") return pathname === "/";
+      if (basePath === pathname) return true;
+      return pathname.startsWith(basePath + "/");
     },
-    [location.pathname],
+    [pathname],
   );
 
   /* ═══════════════════════════ RENDER ═══════════════════════════════════════ */
@@ -296,8 +300,8 @@ export const Navigation = () => {
           <div className="flex h-16 lg:h-[72px] items-center justify-between">
             {/* ── Logo ── */}
             <Link
-              to="/"
-              className="-ml-18 relative group shrink-0"
+              href="/"
+              className="relative group shrink-0"
               id="nav-logo"
             >
               <motion.div
@@ -348,14 +352,14 @@ export const Navigation = () => {
               </div>
 
               {/* Wishlist */}
-              <Link to="/wishlist" className="hidden sm:block">
+              <Link href="/wishlist" className="hidden sm:block">
                 <IconAction ariaLabel="Wishlist" badge={favoriteCount}>
                   <Heart className="h-[18px] w-[18px]" />
                 </IconAction>
               </Link>
 
               {/* Cart */}
-              <Link to="/cart">
+              <Link href="/cart">
                 <IconAction ariaLabel="Shopping cart" badge={cartCount}>
                   <ShoppingCart className="h-[18px] w-[18px]" />
                 </IconAction>
@@ -556,7 +560,7 @@ export const Navigation = () => {
                   <div className="relative flex items-start justify-between">
                     <div className="flex-1">
                       <Link
-                        to="/"
+                        href="/"
                         onClick={closeMobile}
                         className="flex items-center gap-2.5 mb-3"
                       >
@@ -604,7 +608,7 @@ export const Navigation = () => {
                     </p>
                     <div className="grid grid-cols-3 gap-2.5">
                       <Link
-                        to="/search"
+                        href="/search"
                         onClick={closeMobile}
                         className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-linear-to-b from-primary/10 to-primary/5 border border-primary/15 active:scale-[0.95] transition-all"
                       >
@@ -627,7 +631,7 @@ export const Navigation = () => {
                         </span>
                       </button>
                       <Link
-                        to="/wishlist"
+                        href="/wishlist"
                         onClick={closeMobile}
                         className="relative flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-linear-to-b from-rose-500/10 to-rose-500/5 border border-rose-500/15 active:scale-[0.95] transition-all"
                       >
@@ -744,35 +748,35 @@ export const Navigation = () => {
                   <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/30 to-transparent" />
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
                     <Link
-                      to="/about"
+                      href="/about"
                       onClick={closeMobile}
                       className="hover:text-foreground transition-colors"
                     >
                       About
                     </Link>
                     <Link
-                      to="/contact"
+                      href="/contact"
                       onClick={closeMobile}
                       className="hover:text-foreground transition-colors"
                     >
                       Contact
                     </Link>
                     <Link
-                      to="/shipping"
+                      href="/shipping"
                       onClick={closeMobile}
                       className="hover:text-foreground transition-colors"
                     >
                       Shipping
                     </Link>
                     <Link
-                      to="/faq"
+                      href="/faq"
                       onClick={closeMobile}
                       className="hover:text-foreground transition-colors"
                     >
                       FAQ
                     </Link>
                     <Link
-                      to="/returns"
+                      href="/returns"
                       onClick={closeMobile}
                       className="hover:text-foreground transition-colors"
                     >

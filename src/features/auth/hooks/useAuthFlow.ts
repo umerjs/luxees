@@ -1,5 +1,7 @@
+"use client";
+
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/shared/lib/supabase/client";
 import { toast } from "sonner";
@@ -61,7 +63,12 @@ export type AuthFlowStep =
   | "forgot_password";
 
 export const useAuthFlow = (redirectTo?: string) => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = useCallback(
+    (path: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? router.replace(path) : router.push(path),
+    [router],
+  );
   const safeRedirectPath = sanitizeRedirectPath(redirectTo) || "/";
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});

@@ -1,4 +1,8 @@
-import { useParams, Link, Navigate } from "react-router-dom";
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Button } from "@/shared/ui/button";
@@ -66,7 +70,9 @@ const BlogPostSchema = ({ post }: { post: any }) => {
 };
 
 const BlogPost = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const params = useParams<{ slug: string }>();
+  const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug;
+  const router = useRouter();
 
   const {
     data: post,
@@ -89,8 +95,14 @@ const BlogPost = () => {
   });
 
   // Redirect on error or post not found/not published
+  useEffect(() => {
+    if (error || (!isLoading && !post)) {
+      router.replace("/blog");
+    }
+  }, [error, isLoading, post, router]);
+
   if (error || (!isLoading && !post)) {
-    return <Navigate to="/blog" replace />;
+    return null;
   }
 
   return (
@@ -100,7 +112,7 @@ const BlogPost = () => {
       <main className="grow container mx-auto px-4 py-12">
         <div className="max-w-3xl mx-auto">
           <Button variant="ghost" size="sm" asChild className="mb-6">
-            <Link to="/blog">
+            <Link href="/blog">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Blog
             </Link>

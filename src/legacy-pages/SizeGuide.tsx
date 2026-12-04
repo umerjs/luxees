@@ -1,3 +1,5 @@
+"use client";
+
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";

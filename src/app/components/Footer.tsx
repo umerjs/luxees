@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import {
   Mail,
   Truck,
@@ -23,6 +25,7 @@ import { Button } from "@/shared/ui/button";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
+import { supabase } from "@/shared/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 
 /* ─────────────────────────── TypeScript Interfaces ─────────────────────────── */
@@ -93,7 +96,7 @@ const staticTrustFeatures: TrustFeature[] = [
 const FooterAnimatedLink = ({ to, label }: { to: string; label: string }) => (
   <motion.div whileHover={{ x: 2 }} transition={{ duration: 0.2 }}>
     <Link
-      to={to}
+      href={to}
       className="text-[13px] md:text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 group"
     >
       <ArrowRight className="w-3.5 h-3.5 text-primary opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
@@ -141,7 +144,7 @@ const MobileAccordionSection = ({
               {links.map(({ label, to }) => (
                 <Link
                   key={label}
-                  to={to}
+                  href={to}
                   className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {label}
@@ -161,17 +164,33 @@ export const Footer = ({ className = "" }: FooterProps) => {
   const { settings } = useStoreSettings();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    toast("You're subscribed!", {
-      description: "Thank you for joining our newsletter.",
-    });
-    setSubmitted(true);
-    setEmail("");
-    setTimeout(() => setSubmitted(false), 4000);
+    const trimmed = email.trim();
+    if (!trimmed || subscribing) return;
+    setSubscribing(true);
+    try {
+      const { error } = await supabase.functions.invoke(
+        "newsletter-subscribe",
+        {
+          body: { email: trimmed },
+        },
+      );
+      if (error) throw error;
+      toast("You're subscribed!", {
+        description: "Thank you for joining our newsletter.",
+      });
+      setSubmitted(true);
+      setEmail("");
+      setTimeout(() => setSubmitted(false), 4000);
+    } catch {
+      toast.error("Failed to subscribe. Please try again.");
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
@@ -259,9 +278,10 @@ export const Footer = ({ className = "" }: FooterProps) => {
                 </div>
                 <Button
                   type="submit"
+                  disabled={subscribing}
                   className="w-full h-13 rounded-2xl text-sm font-black text-white bg-linear-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 shadow-lg shadow-primary/30 border-0 flex items-center justify-center gap-2"
                 >
-                  Subscribe Now
+                  {subscribing ? "Subscribing..." : "Subscribe Now"}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
                 <p className="text-[10px] text-muted-foreground text-center">
@@ -294,7 +314,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
 
         {/* Mobile brand + social */}
         <div className="px-5 pb-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-linear-to-br from-primary to-amber-600 flex items-center justify-center shadow">
               <Sparkles className="w-3.5 h-3.5 text-white" />
             </div>
@@ -421,7 +441,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-14">
             {/* Brand Section */}
             <div className="lg:col-span-4 space-y-6">
-              <Link to="/" className="inline-flex items-center gap-2.5 group">
+              <Link href="/" className="inline-flex items-center gap-2.5 group">
                 <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center bg-primary shadow-sm group-hover:shadow-md transition-all duration-200 group-hover:scale-105">
                   <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
                 </div>
@@ -571,9 +591,10 @@ export const Footer = ({ className = "" }: FooterProps) => {
                     </div>
                     <Button
                       type="submit"
+                      disabled={subscribing}
                       className="w-full h-11 rounded-xl text-[13px] font-bold text-primary-foreground flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary/90 bg-primary shadow-sm hover:shadow-md"
                     >
-                      Subscribe
+                      {subscribing ? "Subscribing..." : "Subscribe"}
                       <ArrowRight className="w-4 h-4" />
                     </Button>
                     <p className="text-[10px] text-muted-foreground text-center">

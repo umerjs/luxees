@@ -1,3 +1,5 @@
+"use client";
+
 import AdminLayout from "@/app/layouts/AdminLayout";
 import {
   Card,

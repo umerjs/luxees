@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 interface SEOHeadProps {
@@ -37,13 +39,13 @@ export const SEOHead = ({
   publishedTime,
   modifiedTime,
 }: SEOHeadProps) => {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
   const { settings } = useStoreSettings();
   const siteName = settings.store_name || "Store";
   const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
 
   // Use provided canonical URL or default to current path (excluding query params for cleaner SEO)
-  const effectiveCanonical = canonicalUrl || location.pathname;
+  const effectiveCanonical = canonicalUrl || pathname;
   const fullCanonical = effectiveCanonical.startsWith("http")
     ? effectiveCanonical
     : `${BASE_URL}${effectiveCanonical.startsWith("/") ? effectiveCanonical : `/${effectiveCanonical}`}`;

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/app/providers/AuthContext";
 import { supabase } from "@/shared/lib/supabase/client";

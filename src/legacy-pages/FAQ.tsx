@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";

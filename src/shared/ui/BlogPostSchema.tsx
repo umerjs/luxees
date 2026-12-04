@@ -1,5 +1,3 @@
-import { Helmet } from 'react-helmet';
-
 interface BlogPostSchemaProps {
   post: {
     title: string;
@@ -69,8 +67,9 @@ export const BlogPostSchema = ({
   const cleanSchema = JSON.parse(JSON.stringify(schema)); // removes undefined
 
   return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(cleanSchema, null, 2)}</script>
-    </Helmet>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(cleanSchema) }}
+    />
   );
 };

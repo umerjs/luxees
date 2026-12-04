@@ -5,7 +5,7 @@
  * state-changing operations against CSRF attacks.
  */
 
-import { localStorage, STORAGE_KEYS } from "@/shared/lib/storage";
+import { sessionStorage } from "@/shared/lib/storage";
 
 const CSRF_TOKEN_LENGTH = 32;
 const CSRF_TOKEN_KEY = "csrf_token";
@@ -15,7 +15,9 @@ const CSRF_TOKEN_KEY = "csrf_token";
  */
 export function generateCSRFToken(): string {
   const array = new Uint8Array(CSRF_TOKEN_LENGTH);
-  crypto.getRandomValues(array);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(array);
+  }
   return Array.from(array, (byte) => byte.toString(16).padStart(2, "0")).join(
     "",
   );

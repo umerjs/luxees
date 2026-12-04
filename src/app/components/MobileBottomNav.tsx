@@ -1,6 +1,9 @@
+"use client";
+
 /* src/components/MobileBottomNav.tsx */
 import { memo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Home, LayoutGrid, ShoppingCart, User, Heart } from "lucide-react";
 import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
@@ -18,7 +21,7 @@ interface NavItem {
 }
 
 export const MobileBottomNav = memo(function MobileBottomNav() {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
   const { cartCount } = useCart();
   const { favoriteCount } = useFavorites();
   const { isAuthenticated } = useAuth();
@@ -45,7 +48,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
   ];
 
   const hiddenPrefixes = ["/admin", "/employee", "/checkout", "/auth"];
-  if (hiddenPrefixes.some((p) => location.pathname.startsWith(p))) return null;
+  if (hiddenPrefixes.some((p) => pathname.startsWith(p))) return null;
 
   return (
     <div
@@ -62,9 +65,9 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.to === "/"
-              ? location.pathname === "/"
-              : location.pathname.startsWith(item.to + "/") ||
-                location.pathname === item.to;
+              ? pathname === "/"
+              : pathname.startsWith(item.to + "/") ||
+                pathname === item.to;
           const href =
             item.requiresAuth && !isAuthenticated ? "/auth" : item.to;
 
@@ -76,7 +79,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
                 className="relative flex flex-col items-center flex-1 -mt-7"
               >
                 <Link
-                  to={href}
+                  href={href}
                   className="flex flex-col items-center"
                   aria-label={item.label}
                   aria-current={isActive ? "page" : undefined}
@@ -142,7 +145,7 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
           return (
             <Link
               key={item.to}
-              to={href}
+              href={href}
               className="relative flex flex-col items-center justify-center flex-1 py-3 group"
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}

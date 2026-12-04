@@ -1,5 +1,7 @@
+"use client";
+
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import {
   Package,
   ShoppingCart,
@@ -40,7 +42,8 @@ export function AdminCommandPalette() {
     customers: [],
   });
   
-  const navigate = useNavigate();
+  const router = useRouter();
+  const navigate = React.useCallback((path: string) => router.push(path), [router]);
 
   // Keyboard shortcut listener (Cmd/Ctrl + K)
   React.useEffect(() => {

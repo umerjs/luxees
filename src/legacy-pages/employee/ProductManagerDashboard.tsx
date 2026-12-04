@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/shared/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";

@@ -3,19 +3,20 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import { logger } from "@/shared/lib/logger";
 
-const viteEnv = import.meta.env;
 const SUPABASE_URL =
-  (viteEnv.NEXT_PUBLIC_SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    "https://placeholder.supabase.co") as string;
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  "https://placeholder.supabase.co";
 const SUPABASE_ANON_KEY =
-  (viteEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    viteEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "placeholder-anon-key") as string;
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  "placeholder-anon-key";
 
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+if (
+  SUPABASE_URL === "https://placeholder.supabase.co" ||
+  SUPABASE_ANON_KEY === "placeholder-anon-key"
+) {
   logger.warn("Supabase credentials not configured via environment variables.");
 }
 

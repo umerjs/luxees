@@ -47,9 +47,8 @@
   },
   "include": [
     "next-env.d.ts",
-    "vite-env.d.ts",
     "src/**/*.ts",
-    "src/app/**/*.tsx",
+    "src/**/*.tsx",
     "lib/**/*.ts",
     "lib/**/*.tsx",
     ".next/types/**/*.ts",

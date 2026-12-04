@@ -1,4 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
@@ -25,23 +28,24 @@ const popularLinks = [
 ];
 
 const NotFound = () => {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     logger.warn("404 Error: User attempted to access non-existent route", {
-      pathname: location.pathname,
+      pathname,
     });
-  }, [location.pathname]);
+  }, [pathname]);
 
   const handleSearch = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
       if (searchQuery.trim()) {
-        window.location.href = `/products?q=${encodeURIComponent(searchQuery.trim())}`;
+        router.push(`/products?q=${encodeURIComponent(searchQuery.trim())}`);
       }
     },
-    [searchQuery],
+    [searchQuery, router],
   );
 
   return (
@@ -111,13 +115,13 @@ const NotFound = () => {
             transition={{ duration: 0.5, delay: 0.35 }}
             className="flex flex-col sm:flex-row gap-3 justify-center mb-12"
           >
-            <Link to="/">
+            <Link href="/">
               <Button size="lg" className="w-full sm:w-auto">
                 <Home className="h-5 w-5 mr-2" />
                 Back to Home
               </Button>
             </Link>
-            <Link to="/products">
+            <Link href="/products">
               <Button size="lg" variant="outline" className="w-full sm:w-auto">
                 <ShoppingBag className="h-5 w-5 mr-2" />
                 Browse Products
@@ -144,7 +148,7 @@ const NotFound = () => {
                   transition={{ delay: 0.55 + index * 0.04 }}
                 >
                   <Link
-                    to={link.to}
+                    href={link.to}
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full bg-muted/50 hover:bg-linear-to-r hover:from-primary/10 hover:to-accent/10 hover:text-foreground border border-border/30 hover:border-primary/30 transition-all"
                   >
                     {link.icon && (
@@ -166,7 +170,7 @@ const NotFound = () => {
             <p className="text-xs text-muted-foreground/60">
               Path:{" "}
               <code className="font-mono text-[11px] bg-muted/50 px-2 py-0.5 rounded">
-                {location.pathname}
+                {pathname}
               </code>
             </p>
           </motion.div>

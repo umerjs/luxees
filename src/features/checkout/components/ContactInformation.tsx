@@ -28,6 +28,7 @@ export const ContactInformation = ({
           <Input
             id="email"
             type="email"
+            autoComplete="email"
             placeholder="excellence@luxee.com"
             {...register("email")}
             className={
