@@ -1,5 +1,10 @@
-import Page from "@/legacy-pages/ProductDetail";
+import { permanentRedirect } from "next/navigation";
 
-export default function RoutePage() {
-  return <Page />;
+export default async function LegacyProductRedirectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  permanentRedirect(`/products/${encodeURIComponent(id)}`);
 }

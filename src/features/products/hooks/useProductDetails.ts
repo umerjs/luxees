@@ -1,64 +1,69 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/shared/lib/supabase/client";
-import { logger } from "@/shared/lib/logger";
 
-export const useProductDetails = (id: string | undefined) => {
-    return useQuery({
-        queryKey: ["product", id],
-        queryFn: async () => {
-            if (!id) throw new Error("Product ID is required");
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-            // Fetch Product
-            const { data: product, error: productError } = await supabase
-                .from("products")
-                .select("*")
-                .eq("id", id)
-                .maybeSingle();
+export const useProductDetails = (idOrSlug: string | undefined) => {
+  return useQuery({
+    queryKey: ["product", idOrSlug],
+    queryFn: async () => {
+      if (!idOrSlug) throw new Error("Product ID is required");
 
-            if (productError) throw productError;
-            if (!product) throw new Error("Product not found");
+      const lookupField = UUID_RE.test(idOrSlug) ? "id" : "slug";
+      const { data: product, error: productError } = await supabase
+        .from("products")
+        .select("*")
+        .eq(lookupField, idOrSlug)
+        .maybeSingle();
 
-            // Fetch Images
-            const { data: images, error: imagesError } = await supabase
-                .from("product_images")
-                .select("image_url")
-                .eq("product_id", id)
-                .order("sort_order", { ascending: true });
+      if (productError) throw productError;
+      if (!product) throw new Error("Product not found");
 
-            if (imagesError) throw imagesError;
+      const productId = product.id;
 
-            // Fetch Variants
-            const { data: variants, error: variantsError } = await supabase
-                .from("product_variants")
-                .select("*")
-                .eq("product_id", id);
+      const [{ data: images, error: imagesError }, { data: variants, error: variantsError }, { data: reviews, error: reviewsError }] =
+        await Promise.all([
+          supabase
+            .from("product_images")
+            .select("image_url")
+            .eq("product_id", productId)
+            .order("sort_order", { ascending: true }),
+          supabase
+            .from("product_variants")
+            .select("*")
+            .eq("product_id", productId),
+          supabase
+            .from("reviews")
+            .select("rating")
+            .eq("product_id", productId),
+        ]);
 
-            if (variantsError) throw variantsError;
+      if (imagesError) throw imagesError;
+      if (variantsError) throw variantsError;
+      if (reviewsError) throw reviewsError;
 
-            // Fetch Average Rating
-            const { data: reviews, error: reviewsError } = await supabase
-                .from("reviews")
-                .select("rating")
-                .eq("product_id", id);
+      const ratingCount = reviews?.length || 0;
+      const avgRating = ratingCount
+        ? (reviews || []).reduce((sum, r) => sum + r.rating, 0) / ratingCount
+        : 0;
 
-            if (reviewsError) throw reviewsError;
-
-            const ratingCount = reviews?.length || 0;
-            const avgRating = ratingCount
-                ? (reviews || []).reduce((sum, r) => sum + r.rating, 0) / ratingCount
-                : 0;
-
-            return {
-                product,
-                images: images && images.length > 0 ? images.map((img) => img.image_url) : (product.image_url ? [product.image_url] : []),
-                variants: variants || [],
-                rating: {
-                    average: avgRating,
-                    count: ratingCount,
-                },
-            };
+      return {
+        product,
+        images:
+          images && images.length > 0
+            ? images.map((img) => img.image_url)
+            : product.image_url
+              ? [product.image_url]
+              : [],
+        variants: variants || [],
+        rating: {
+          average: avgRating,
+          count: ratingCount,
         },
-        enabled: !!id,
-        staleTime: 5 * 60 * 1000,
-    });
+      };
+    },
+    enabled: !!idOrSlug,
+    staleTime: 5 * 60 * 1000,
+  });
 };

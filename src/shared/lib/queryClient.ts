@@ -16,7 +16,7 @@ export const queryClient = new QueryClient({
         return failureCount < 2;
       },
       refetchOnWindowFocus: false,
-      refetchOnMount: "always",
+      refetchOnMount: true,
       refetchOnReconnect: "always",
       networkMode: "offlineFirst",
     },
