@@ -246,7 +246,6 @@ export default function AdminEmailTemplates() {
 
           <div className="mb-8 flex items-center justify-between">
             <div>
-              bg-linear
               <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
                 Email Templates
               </h1>

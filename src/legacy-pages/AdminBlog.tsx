@@ -531,7 +531,6 @@ const AdminBlog = () => {
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
           <div>
-            bg-linear
             <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Blog Management
             </h1>
