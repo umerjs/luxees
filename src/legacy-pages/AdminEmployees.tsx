@@ -286,14 +286,12 @@ export default function AdminEmployees() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
-      const { error } = await supabase
-        .from("employee_notes")
-        .insert({
-          employee_user_id: employeeId,
-          author_user_id: user.id,
-          note,
-          note_type: type,
-        });
+      const { error } = await supabase.from("employee_notes").insert({
+        employee_user_id: employeeId,
+        author_user_id: user.id,
+        note,
+        note_type: type,
+      });
       if (error) throw error;
     },
     onSuccess: () => {

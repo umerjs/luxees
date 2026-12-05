@@ -185,14 +185,12 @@ const ContentCreatorDashboard = () => {
         toast.success("FAQ updated");
       } else {
         const sortOrder = await getNextSortOrder();
-        const { error } = await supabase
-          .from("faq_items")
-          .insert({
-            question: faqQuestion,
-            answer: faqAnswer,
-            category_id: faqCategory || null,
-            sort_order: sortOrder,
-          });
+        const { error } = await supabase.from("faq_items").insert({
+          question: faqQuestion,
+          answer: faqAnswer,
+          category_id: faqCategory || null,
+          sort_order: sortOrder,
+        });
         if (error) throw error;
         toast.success("FAQ created");
       }
