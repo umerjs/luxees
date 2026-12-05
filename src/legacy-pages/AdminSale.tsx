@@ -108,9 +108,9 @@ const gradientOptions = [
     style: "linear-gradient(to right, #ef4444, #f97316, #f59e0b)",
   },
   {
-    value: "from-slate-900 via-slate-800 to-slate-700",
+    value: "from-card via-muted to-muted",
     label: "Dark",
-    preview: "bg-linear-to-r from-slate-900 via-slate-800 to-slate-700",
+    preview: "bg-linear-to-r from-card via-muted to-muted",
     style: "linear-gradient(to right, #0f172a, #1e293b, #334155)",
   },
   {
@@ -533,7 +533,7 @@ const AdminSale = () => {
                                   >
                                     <IconComponent className="h-4 w-4" />
                                     {banner.badge && (
-                                      <span className="px-1.5 py-0.5 bg-white text-foreground rounded text-[10px] font-bold">
+                                      <span className="px-1.5 py-0.5 bg-white text-black rounded text-[10px] font-bold">
                                         {banner.badge}
                                       </span>
                                     )}
@@ -898,7 +898,7 @@ const AdminSale = () => {
                     return <IconComp className="h-5 w-5" />;
                   })()}
                   {bannerFormData.badge && (
-                    <span className="px-2 py-0.5 bg-white text-foreground rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-white text-black rounded text-xs font-bold">
                       {bannerFormData.badge}
                     </span>
                   )}

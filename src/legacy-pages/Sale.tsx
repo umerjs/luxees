@@ -267,7 +267,7 @@ export default function Sale() {
 
       <main className="bg-background text-foreground overflow-x-hidden">
         {/* ─── Hero Banner ─── */}
-        <section className="relative overflow-hidden bg-linear-to-br from-slate-950 via-background to-black min-h-130 sm:min-h-150 flex items-center py-20 md:py-32">
+        <section className="relative overflow-hidden bg-linear-to-br from-card via-background to-black min-h-130 sm:min-h-150 flex items-center py-20 md:py-32">
           {/* Grain texture overlay */}
           <div
             aria-hidden="true"
@@ -772,7 +772,7 @@ export default function Sale() {
                       <div className="relative rounded-2xl overflow-hidden border border-border/30 bg-card/40 backdrop-blur-md transition-all duration-400 hover:border-primary/35 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1.5 h-full flex flex-col">
                         <div className="p-3 sm:p-4 flex-1 flex flex-col">
                           {/* Image container */}
-                          <div className="relative aspect-3/4 rounded-xl overflow-hidden mb-3 sm:mb-4 bg-linear-to-br from-slate-800 via-slate-900 to-black ring-1 ring-white/5 flex-1">
+                          <div className="relative aspect-3/4 rounded-xl overflow-hidden mb-3 sm:mb-4 bg-linear-to-br from-muted via-card to-black ring-1 ring-white/5 flex-1">
                             {/* Discount / Featured badge */}
                             <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20">
                               {product.sale_price ? (

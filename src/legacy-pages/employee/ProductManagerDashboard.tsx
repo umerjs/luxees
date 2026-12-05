@@ -256,7 +256,7 @@ const ProductManagerDashboard = () => {
             value: lowStockCount,
             icon: AlertTriangle,
             color: "text-amber-700",
-            bg: "bg-amber-50",
+            bg: "bg-amber-500/10",
             active: filter === "low",
             onClick: () => setFilter("low"),
           },
@@ -265,7 +265,7 @@ const ProductManagerDashboard = () => {
             value: outOfStockCount,
             icon: AlertTriangle,
             color: "text-rose-700",
-            bg: "bg-rose-50",
+            bg: "bg-rose-500/10",
             active: filter === "out",
             onClick: () => setFilter("out"),
           },
@@ -274,7 +274,7 @@ const ProductManagerDashboard = () => {
             value: featuredCount,
             icon: TrendingUp,
             color: "text-amber-700",
-            bg: "bg-amber-50",
+            bg: "bg-amber-500/10",
             active: filter === "featured",
             onClick: () => setFilter("featured"),
           },
@@ -283,7 +283,7 @@ const ProductManagerDashboard = () => {
             value: onSaleCount,
             icon: Tag,
             color: "text-emerald-700",
-            bg: "bg-emerald-50",
+            bg: "bg-emerald-500/10",
             active: false,
             onClick: () => {},
           },
@@ -409,7 +409,7 @@ const ProductManagerDashboard = () => {
                                 Out
                               </Badge>
                             ) : product.stock < 10 ? (
-                              <Badge className="text-xs bg-amber-100 text-amber-700 hover:bg-amber-100 border-0">
+                              <Badge className="text-xs bg-amber-500/10 text-amber-500 hover:bg-amber-500/10 border-0">
                                 {product.stock} left
                               </Badge>
                             ) : (

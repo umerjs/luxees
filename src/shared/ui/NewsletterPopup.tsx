@@ -185,7 +185,7 @@ export const NewsletterPopup = () => {
                 {/* Close */}
                 <button
                   onClick={handleClose}
-                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-500 hover:text-neutral-800 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all"
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-muted dark:bg-neutral-800 flex items-center justify-center text-muted-foreground hover:text-foreground dark:hover:text-white hover:bg-muted dark:hover:bg-neutral-700 transition-all"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />
@@ -228,7 +228,7 @@ export const NewsletterPopup = () => {
                       </div>
 
                       <div className="mb-5">
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white leading-tight tracking-tight mb-2">
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-foreground dark:text-white leading-tight tracking-tight mb-2">
                           Join the {settings.store_name}
                           <br />
                           <span
@@ -241,7 +241,7 @@ export const NewsletterPopup = () => {
                             VIP Inner Circle
                           </span>
                         </h2>
-                        <p className="text-neutral-500 dark:text-neutral-400 text-sm leading-relaxed">
+                        <p className="text-muted-foreground dark:text-neutral-400 text-sm leading-relaxed">
                           Get your exclusive welcome discount plus early access
                           to sales, new drops, and members-only events.
                         </p>
@@ -249,14 +249,14 @@ export const NewsletterPopup = () => {
 
                       <form onSubmit={handleSubscribe} className="space-y-3">
                         <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                           <Input
                             type="email"
                             placeholder="your@email.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            className="pl-10 h-12 bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-700 rounded-xl text-sm focus-visible:ring-amber-400 focus-visible:border-amber-400"
+                            className="pl-10 h-12 bg-muted dark:bg-neutral-900 border-border dark:border-neutral-700 rounded-xl text-sm focus-visible:ring-amber-400 focus-visible:border-amber-400"
                           />
                         </div>
                         <button
@@ -283,11 +283,11 @@ export const NewsletterPopup = () => {
                       <div className="mt-4 flex items-center justify-between">
                         <button
                           onClick={handleClose}
-                          className="text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors hover:underline underline-offset-2"
+                          className="text-xs text-muted-foreground hover:text-muted-foreground dark:hover:text-neutral-300 transition-colors hover:underline underline-offset-2"
                         >
                           No thanks
                         </button>
-                        <div className="flex items-center gap-1.5 text-neutral-400">
+                        <div className="flex items-center gap-1.5 text-muted-foreground">
                           <Lock className="w-3 h-3" />
                           <span className="text-xs">
                             No spam, unsubscribe anytime
@@ -334,10 +334,10 @@ export const NewsletterPopup = () => {
                         YOU'RE IN THE VIP CLUB
                       </div>
 
-                      <h3 className="text-2xl font-extrabold text-neutral-900 dark:text-white mb-2">
+                      <h3 className="text-2xl font-extrabold text-foreground dark:text-white mb-2">
                         Welcome to {settings.store_name}! 🎉
                       </h3>
-                      <p className="text-neutral-500 dark:text-neutral-400 text-sm leading-relaxed max-w-xs">
+                      <p className="text-muted-foreground dark:text-neutral-400 text-sm leading-relaxed max-w-xs">
                         Your{" "}
                         <span className="font-bold text-orange-500">
                           15% discount code
@@ -345,11 +345,11 @@ export const NewsletterPopup = () => {
                         is on its way to your inbox.
                       </p>
 
-                      <div className="mt-6 w-full p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800">
-                        <p className="text-xs text-neutral-400 mb-1">
+                      <div className="mt-6 w-full p-4 rounded-2xl bg-muted dark:bg-neutral-900 border border-border dark:border-neutral-800">
+                        <p className="text-xs text-muted-foreground mb-1">
                           Your welcome code
                         </p>
-                        <p className="font-mono font-black text-2xl text-neutral-900 dark:text-white tracking-widest">
+                        <p className="font-mono font-black text-2xl text-foreground dark:text-white tracking-widest">
                           LUXE15
                         </p>
                       </div>

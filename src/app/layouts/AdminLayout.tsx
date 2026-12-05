@@ -47,6 +47,7 @@ import { logger } from "@/shared/lib/logger";
 import { AdminCommandPalette } from "@/features/admin/components/AdminCommandPalette";
 import ErrorBoundary from "@/app/providers/ErrorBoundary";
 import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
+import { useTheme } from "@/app/providers/ThemeContext";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -396,12 +397,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
-  const [isDark, setIsDark] = useState(true);
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
 
   useEffect(() => {
     const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
     if (saved === "true") setCollapsed(true);
-    setIsDark(!document.documentElement.classList.contains("light"));
   }, []);
 
   const queryClient = useQueryClient();
@@ -466,18 +467,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   }, []);
 
-  const toggleDarkMode = useCallback(() => {
-    const html = document.documentElement;
-    if (html.classList.contains("light")) {
-      html.classList.remove("light");
-      window.localStorage.setItem("luxee-theme", "dark");
-      setIsDark(true);
-    } else {
-      html.classList.add("light");
-      window.localStorage.setItem("luxee-theme", "light");
-      setIsDark(false);
-    }
-  }, []);
+  const toggleDarkMode = toggleTheme;
 
   const handleLogout = useCallback(async () => {
     try {

@@ -329,7 +329,7 @@ export default function AdminAuth() {
           animate={{ opacity: 1 }}
           className="text-center"
         >
-          <Loader2 className="h-10 w-10 animate-spin text-amber-500 mx-auto mb-4" />
+          <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto mb-4" />
           <p className="text-muted-foreground font-medium tracking-wide">
             Syncing Secure Session...
           </p>
@@ -342,36 +342,36 @@ export default function AdminAuth() {
     <div className="min-h-screen flex items-center justify-center bg-muted relative overflow-hidden px-4">
       {/* Grid Pattern Background */}
       <div className="absolute inset-0 z-0 opacity-20 mask-[radial-gradient(ellipse_at_center,black_70%,transparent_100%)]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-position-[40px_40px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] bg-position-[40px_40px]" />
       </div>
 
       {/* Decorative Orbs */}
-      <div className="absolute top-1/4 left-1/4 w-125 h-125 bg-amber-500/10 rounded-full blur-[120px] animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-100 h-100 bg-muted/10 rounded-full blur-[100px] animate-pulse delay-1000" />
+      <div className="absolute top-1/4 left-1/4 w-125 h-125 bg-primary/10 rounded-full blur-[120px] animate-pulse" />
+      <div className="absolute bottom-1/4 right-1/4 w-100 h-100 bg-primary/5 rounded-full blur-[100px] animate-pulse delay-1000" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="bg-primary text-primary-foreground/80 backdrop-blur-2xl rounded-4xl p-10 border border-border shadow-2xl shadow-black/50 overflow-hidden group">
+        <div className="bg-card text-card-foreground rounded-4xl p-8 sm:p-10 border border-border shadow-2xl shadow-black/20 overflow-hidden group">
           {/* Top Accents */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-amber-500 to-transparent opacity-50" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-primary to-transparent opacity-50" />
 
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-amber-600 to-slate-800 rounded-3xl mb-6 shadow-xl shadow-amber-500/20 group-hover:scale-110 transition-transform duration-500">
-              <Shield className="h-10 w-10 text-white" />
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-primary to-primary/60 rounded-3xl mb-6 shadow-xl shadow-primary/20 group-hover:scale-110 transition-transform duration-500">
+              <Shield className="h-10 w-10 text-primary-foreground" />
             </div>
 
             <div className="flex items-center justify-center gap-3 mb-3">
               <div className="h-px w-8 bg-muted" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">
+              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
                 Admin Command
               </span>
               <div className="h-px w-8 bg-muted" />
             </div>
 
-            <h1 className="text-3xl font-display font-bold text-white mb-2">
+            <h1 className="text-3xl font-display font-bold text-foreground mb-2">
               {isOwnerSetup ? "Create your store" : "Restricted Area"}
             </h1>
             <p className="text-muted-foreground text-sm">
@@ -383,7 +383,7 @@ export default function AdminAuth() {
 
           {/* Verification Shield Notice */}
           <div className="mb-8 p-4 bg-muted/50 border border-border rounded-2xl flex items-start gap-4">
-            <div className="p-2 bg-amber-500/10 rounded-xl text-amber-500">
+            <div className="p-2 bg-primary/10 rounded-xl text-primary">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -401,10 +401,10 @@ export default function AdminAuth() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mb-8 p-4 bg-red-950/30 border border-red-900/50 rounded-2xl flex items-center gap-4"
+              className="mb-8 p-4 bg-destructive/10 border border-destructive/30 rounded-2xl flex items-center gap-4"
             >
-              <AlertCircle className="h-5 w-5 text-red-500 shrink-0" />
-              <p className="text-xs font-bold text-red-200">
+              <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
+              <p className="text-xs font-bold text-destructive">
                 Security Lockout: Retry in {remainingSeconds}s
               </p>
             </motion.div>
@@ -423,7 +423,7 @@ export default function AdminAuth() {
                   Your Name
                 </Label>
                 <div className="relative group/input">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-primary transition-colors" />
                   <Input
                     id="owner-name"
                     type="text"
@@ -431,13 +431,13 @@ export default function AdminAuth() {
                     placeholder="Full name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className={`h-14 bg-muted border-border text-white placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.fullName ? "border-red-900/50 ring-1 ring-red-900/20" : ""}`}
+                    className={`h-14 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-primary/20 ${errors.fullName ? "border-destructive/60 ring-1 ring-destructive/20" : ""}`}
                     disabled={loading}
                     required
                   />
                 </div>
                 {errors.fullName && (
-                  <p className="text-[10px] font-bold text-red-500 ml-1">
+                  <p className="text-[10px] font-bold text-destructive ml-1">
                     {errors.fullName}
                   </p>
                 )}
@@ -449,20 +449,20 @@ export default function AdminAuth() {
                 Admin Identity
               </Label>
               <div className="relative group/input">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-primary transition-colors" />
                 <Input
                   ref={emailInputRef}
                   type="email"
                   placeholder="admin.key@luxee.pk"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`h-14 bg-muted border-border text-white placeholder:text-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.email ? "border-red-900/50 ring-1 ring-red-900/20" : ""}`}
+                  className={`h-14 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-primary/20 ${errors.email ? "border-destructive/60 ring-1 ring-destructive/20" : ""}`}
                   disabled={loading || isBlocked}
                   required
                 />
               </div>
               {errors.email && (
-                <p className="text-[10px] font-bold text-red-500 ml-1">
+                <p className="text-[10px] font-bold text-destructive ml-1">
                   {errors.email}
                 </p>
               )}
@@ -473,20 +473,20 @@ export default function AdminAuth() {
                 Access Pass
               </Label>
               <div className="relative group/input">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-primary transition-colors" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={`h-14 bg-muted border-border text-white placeholder:text-foreground rounded-2xl pl-12 pr-12 focus:ring-2 focus:ring-amber-500/20 ${errors.password ? "border-red-900/50 ring-1 ring-red-900/20" : ""}`}
+                  className={`h-14 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-2xl pl-12 pr-12 focus:ring-2 focus:ring-primary/20 ${errors.password ? "border-destructive/60 ring-1 ring-destructive/20" : ""}`}
                   disabled={loading || isBlocked}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -496,7 +496,7 @@ export default function AdminAuth() {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-[10px] font-bold text-red-500 ml-1">
+                <p className="text-[10px] font-bold text-destructive ml-1">
                   {errors.password}
                 </p>
               )}
@@ -511,7 +511,7 @@ export default function AdminAuth() {
                   Confirm Password
                 </Label>
                 <div className="relative group/input">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-primary transition-colors" />
                   <Input
                     id="owner-confirm"
                     type={showPassword ? "text" : "password"}
@@ -519,13 +519,13 @@ export default function AdminAuth() {
                     placeholder="••••••••••••"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`h-14 bg-muted border-border text-white placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.confirmPassword ? "border-red-900/50 ring-1 ring-red-900/20" : ""}`}
+                    className={`h-14 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-primary/20 ${errors.confirmPassword ? "border-destructive/60 ring-1 ring-destructive/20" : ""}`}
                     disabled={loading}
                     required
                   />
                 </div>
                 {errors.confirmPassword && (
-                  <p className="text-[10px] font-bold text-red-500 ml-1">
+                  <p className="text-[10px] font-bold text-destructive ml-1">
                     {errors.confirmPassword}
                   </p>
                 )}
@@ -538,7 +538,7 @@ export default function AdminAuth() {
 
             <Button
               type="submit"
-              className="w-full h-14 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] disabled:opacity-50"
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-[0.98] disabled:opacity-50"
               disabled={loading || isBlocked}
             >
               {loading ? (
@@ -564,7 +564,7 @@ export default function AdminAuth() {
           </form>
 
           <div className="mt-10 pt-6 border-t border-border/50 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
               Luxee Integrated Security System
             </p>
           </div>

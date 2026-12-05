@@ -250,7 +250,7 @@ export default function AddressOnboarding() {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", duration: 0.6 }}
-                  className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-amber-500 to-amber-1000 rounded-full shadow-lg shadow-amber-500/30 mb-4"
+                  className="inline-flex items-center justify-center w-20 h-20 bg-linear-to-br from-amber-500 to-amber-800 rounded-full shadow-lg shadow-amber-500/30 mb-4"
                 >
                   <MapPin className="h-10 w-10 text-white" />
                 </motion.div>

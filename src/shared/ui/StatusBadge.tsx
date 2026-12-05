@@ -62,7 +62,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   refunded: {
     label: "Refunded",
     className:
-      "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-muted dark:text-muted-foreground dark:border-border",
+      "bg-muted text-foreground border-border dark:bg-muted dark:text-muted-foreground dark:border-border",
   },
   active: {
     label: "Active",
@@ -72,7 +72,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   inactive: {
     label: "Inactive",
     className:
-      "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-muted dark:text-muted-foreground dark:border-border",
+      "bg-muted text-foreground border-border dark:bg-muted dark:text-muted-foreground dark:border-border",
   },
 };
 
@@ -81,7 +81,7 @@ export const StatusBadge = ({ status, className }: StatusBadgeProps) => {
   const config = statusConfig[normalizedStatus] || {
     label: status,
     className:
-      "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-muted dark:text-muted-foreground dark:border-border",
+      "bg-muted text-foreground border-border dark:bg-muted dark:text-muted-foreground dark:border-border",
   };
 
   return (

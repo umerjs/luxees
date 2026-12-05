@@ -57,9 +57,9 @@ export const ProductFilters = React.memo(
     activeFiltersCount,
   }: ProductFiltersProps) => {
     return (
-      <div className="dark:bg-zinc-900/80 backdrop-blur border border-zinc-800 rounded-2xl p-6 shadow-sm">
+      <div className="dark:bg-zinc-900/80 backdrop-blur border border-border rounded-2xl p-6 shadow-sm">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-800">
+        <div className="flex items-center justify-between pb-4 mb-6 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-lg bg-primary/10">
               <Grid3X3 className="h-5 w-5 text-primary" />
@@ -93,7 +93,7 @@ export const ProductFilters = React.memo(
           className="space-y-2"
         >
           {/* Categories Section */}
-          <AccordionItem value="category" className="border-b border-zinc-800">
+          <AccordionItem value="category" className="border-b border-border">
             <AccordionTrigger className="text-sm font-semibold text-foreground uppercase tracking-wider py-3 hover:no-underline">
               <div className="flex items-center gap-2">
                 <Grid3X3 className="h-4 w-4 text-muted-foreground" />
@@ -133,7 +133,7 @@ export const ProductFilters = React.memo(
           </AccordionItem>
 
           {/* Size Section */}
-          <AccordionItem value="size" className="border-b border-zinc-800">
+          <AccordionItem value="size" className="border-b border-border">
             <AccordionTrigger className="text-sm font-semibold text-foreground uppercase tracking-wider py-3 hover:no-underline">
               <div className="flex items-center gap-2">
                 <Ruler className="h-4 w-4 text-muted-foreground" />
@@ -167,7 +167,7 @@ export const ProductFilters = React.memo(
           </AccordionItem>
 
           {/* Price Range Section */}
-          <AccordionItem value="price" className="border-b border-zinc-800">
+          <AccordionItem value="price" className="border-b border-border">
             <AccordionTrigger className="text-sm font-semibold text-foreground uppercase tracking-wider py-3 hover:no-underline">
               <div className="flex items-center gap-2">
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -214,7 +214,7 @@ export const ProductFilters = React.memo(
           {/* Availability Section */}
           <AccordionItem
             value="availability"
-            className="border-b border-zinc-800"
+            className="border-b border-border"
           >
             <AccordionTrigger className="text-sm font-semibold text-foreground uppercase tracking-wider py-3 hover:no-underline">
               <div className="flex items-center gap-2">
@@ -255,7 +255,7 @@ export const ProductFilters = React.memo(
           </AccordionItem>
 
           {/* Ratings Section */}
-          <AccordionItem value="ratings" className="border-b border-zinc-800">
+          <AccordionItem value="ratings" className="border-b border-border">
             <AccordionTrigger className="text-sm font-semibold text-foreground uppercase tracking-wider py-3 hover:no-underline">
               <div className="flex items-center gap-2">
                 <Star className="h-4 w-4 text-muted-foreground" />

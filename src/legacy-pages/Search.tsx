@@ -208,10 +208,10 @@ const Search = () => {
                         <button
                           key={index}
                           onClick={() => handleSuggestionClick(item)}
-                          className="w-full flex items-center gap-4 p-3 hover:bg-amber-50/50 rounded-2xl transition-all group text-left"
+                          className="w-full flex items-center gap-4 p-3 hover:bg-amber-500/10 rounded-2xl transition-all group text-left"
                         >
                           {item.type === "category" ? (
-                            <div className="h-10 w-10 bg-amber-100/50 rounded-xl flex items-center justify-center">
+                            <div className="h-10 w-10 bg-amber-500/10 rounded-xl flex items-center justify-center">
                               <SearchIcon className="h-5 w-5 text-amber-600" />
                             </div>
                           ) : item.image_url ? (
@@ -278,7 +278,7 @@ const Search = () => {
             !isSearching && (
               <div className="text-center py-20 px-4">
                 <div className="bg-white/40 backdrop-blur-md rounded-3xl p-12 max-w-md mx-auto border border-white/50 shadow-xl">
-                  <div className="w-16 h-16 bg-amber-100/50 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <SearchIcon className="h-8 w-8 text-amber-500/70" />
                   </div>
                   <h3 className="text-xl font-bold text-muted-foreground mb-2">

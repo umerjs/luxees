@@ -233,14 +233,14 @@ const EmployeeInventory = () => {
                         ) : product.stock < 10 ? (
                           <Badge
                             variant="secondary"
-                            className="bg-amber-100 text-amber-800"
+                            className="bg-amber-500/10 text-amber-500"
                           >
                             Low Stock
                           </Badge>
                         ) : (
                           <Badge
                             variant="secondary"
-                            className="bg-green-100 text-green-800"
+                            className="bg-green-500/10 text-green-500"
                           >
                             In Stock
                           </Badge>

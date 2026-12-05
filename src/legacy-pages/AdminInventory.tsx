@@ -204,7 +204,7 @@ const AdminInventory = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
-              <Alert className="mb-6 border-amber-500 bg-amber-50">
+              <Alert className="mb-6 border-amber-500 bg-amber-500/10">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
                 <AlertDescription className="text-amber-800">
                   {lowStockCount} product{lowStockCount > 1 ? "s" : ""} running
@@ -219,7 +219,7 @@ const AdminInventory = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
-              <Alert className="mb-6 border-red-500 bg-red-50">
+              <Alert className="mb-6 border-red-500 bg-red-500/10">
                 <Package className="h-4 w-4 text-red-600" />
                 <AlertDescription className="text-red-800">
                   {outOfStockCount} product{outOfStockCount > 1 ? "s" : ""} out

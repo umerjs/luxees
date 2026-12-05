@@ -459,8 +459,8 @@ const AccountSettings = () => {
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md"
           >
-            <Card className="bg-slate-900/50 border border-slate-700/60 shadow-2xl rounded-2xl overflow-hidden">
-              <CardHeader className="text-center pb-6 border-b border-slate-700/50">
+            <Card className="bg-card/50 border border-border/60 shadow-2xl rounded-2xl overflow-hidden">
+              <CardHeader className="text-center pb-6 border-b border-border/50">
                 <div className="w-16 h-16 bg-linear-to-br from-primary to-primary/40 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
                   {isEmail ? (
                     <Mail className="h-8 w-8 text-primary-foreground" />
@@ -494,7 +494,7 @@ const AccountSettings = () => {
                           <InputOTPSlot
                             key={i}
                             index={i}
-                            className="h-14 w-12 text-2xl font-display font-bold bg-slate-800/60 border-slate-700 text-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary"
+                            className="h-14 w-12 text-2xl font-display font-bold bg-muted/60 border-border text-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary"
                           />
                         ))}
                       </InputOTPGroup>
@@ -517,7 +517,7 @@ const AccountSettings = () => {
                           ? setNeedsEmailVerification(false)
                           : setNeedsPhoneVerification(false)
                       }
-                      className="h-11 rounded-lg text-slate-400 font-semibold hover:text-foreground hover:bg-slate-800/50"
+                      className="h-11 rounded-lg text-muted-foreground font-semibold hover:text-foreground hover:bg-muted/50"
                     >
                       <ArrowLeft className="mr-2 h-4 w-4" />
                       Back
@@ -607,7 +607,7 @@ const AccountSettings = () => {
             {/* LEFT SIDEBAR */}
             <aside className="space-y-6">
               {/* Profile Summary Card */}
-              <Card className="bg-slate-900/40 border border-slate-700/50 rounded-2xl overflow-hidden shadow-xl">
+              <Card className="bg-card/40 border border-border/50 rounded-2xl overflow-hidden shadow-xl">
                 <CardContent className="p-6 text-center">
                   <div className="w-20 h-20 rounded-full bg-linear-to-br from-primary to-primary/40 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/20">
                     <span className="text-2xl font-display font-bold text-primary-foreground">
@@ -638,7 +638,7 @@ const AccountSettings = () => {
               </Card>
 
               {/* Sidebar Navigation */}
-              <Card className="bg-slate-900/30 border border-slate-700/50 rounded-2xl overflow-hidden shadow-lg p-2">
+              <Card className="bg-card/30 border border-border/50 rounded-2xl overflow-hidden shadow-lg p-2">
                 <nav className="space-y-1">
                   {[
                     { id: "identity", label: "Identity", icon: User },
@@ -652,7 +652,7 @@ const AccountSettings = () => {
                         "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200",
                         activeTab === tab.id
                           ? "bg-primary/20 text-primary border border-primary/30 shadow-lg shadow-primary/10"
-                          : "text-muted-foreground hover:text-foreground hover:bg-slate-700/30 border border-transparent",
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-transparent",
                       )}
                     >
                       <tab.icon className="h-4 w-4 shrink-0" />
@@ -671,8 +671,8 @@ const AccountSettings = () => {
                   <TabsContent value="identity" className="space-y-8 mt-0">
                     <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                       {/* Email Section */}
-                      <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300">
-                        <CardHeader className="border-b border-slate-700/50 pb-5">
+                      <Card className="bg-card/40 border border-border/50 shadow-xl rounded-2xl overflow-hidden hover:border-border/60 hover:shadow-2xl transition-all duration-300">
+                        <CardHeader className="border-b border-border/50 pb-5">
                           <div className="flex justify-between items-start gap-3">
                             <div className="flex gap-3 items-start flex-1">
                               <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
@@ -703,8 +703,8 @@ const AccountSettings = () => {
                             onSubmit={handleEmailChange}
                             className="space-y-5"
                           >
-                            <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
-                              <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">
+                            <div className="bg-muted/50 p-4 rounded-xl border border-border/50">
+                              <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">
                                 Currently Active
                               </Label>
                               <p className="font-semibold text-foreground mt-2">
@@ -714,7 +714,7 @@ const AccountSettings = () => {
                             <div className="space-y-2">
                               <Label
                                 htmlFor="newEmail"
-                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                                className="text-xs uppercase tracking-wider font-semibold text-muted-foreground"
                               >
                                 New Email Address
                               </Label>
@@ -723,7 +723,7 @@ const AccountSettings = () => {
                                 value={newEmail}
                                 onChange={(e) => setNewEmail(e.target.value)}
                                 placeholder="name@example.com"
-                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                                className="h-11 bg-muted/60 border-border text-foreground placeholder:text-muted-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-muted/80 transition-colors"
                               />
                             </div>
                             <Button
@@ -745,8 +745,8 @@ const AccountSettings = () => {
                       </Card>
 
                       {/* Phone Section */}
-                      <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300">
-                        <CardHeader className="border-b border-slate-700/50 pb-5">
+                      <Card className="bg-card/40 border border-border/50 shadow-xl rounded-2xl overflow-hidden hover:border-border/60 hover:shadow-2xl transition-all duration-300">
+                        <CardHeader className="border-b border-border/50 pb-5">
                           <div className="flex gap-3 items-start">
                             <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                               <Phone className="h-5 w-5" />
@@ -766,8 +766,8 @@ const AccountSettings = () => {
                             onSubmit={handlePhoneChange}
                             className="space-y-5"
                           >
-                            <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
-                              <Label className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">
+                            <div className="bg-muted/50 p-4 rounded-xl border border-border/50">
+                              <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">
                                 Current Number
                               </Label>
                               <p className="font-semibold text-foreground mt-2">
@@ -777,7 +777,7 @@ const AccountSettings = () => {
                             <div className="space-y-2">
                               <Label
                                 htmlFor="newPhone"
-                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                                className="text-xs uppercase tracking-wider font-semibold text-muted-foreground"
                               >
                                 New Phone Number
                               </Label>
@@ -786,7 +786,7 @@ const AccountSettings = () => {
                                 value={newPhone}
                                 onChange={(e) => setNewPhone(e.target.value)}
                                 placeholder="+1 (555) 000-0000"
-                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                                className="h-11 bg-muted/60 border-border text-foreground placeholder:text-muted-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-muted/80 transition-colors"
                               />
                             </div>
                             <Button
@@ -818,8 +818,8 @@ const AccountSettings = () => {
                       </div>
 
                       {/* Password Section */}
-                      <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300">
-                        <CardHeader className="border-b border-slate-700/50 pb-5">
+                      <Card className="bg-card/40 border border-border/50 shadow-xl rounded-2xl overflow-hidden hover:border-border/60 hover:shadow-2xl transition-all duration-300">
+                        <CardHeader className="border-b border-border/50 pb-5">
                           <div className="flex gap-3 items-start">
                             <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                               <Lock className="h-5 w-5" />
@@ -842,7 +842,7 @@ const AccountSettings = () => {
                             <div className="space-y-2 relative">
                               <Label
                                 htmlFor="newPassword"
-                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                                className="text-xs uppercase tracking-wider font-semibold text-muted-foreground"
                               >
                                 New Password
                               </Label>
@@ -852,12 +852,12 @@ const AccountSettings = () => {
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                                 placeholder="••••••••"
-                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg pr-10 focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                                className="h-11 bg-muted/60 border-border text-foreground placeholder:text-muted-foreground rounded-lg pr-10 focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-muted/80 transition-colors"
                               />
                               <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-10 text-slate-400 hover:text-slate-300 transition-colors"
+                                className="absolute right-3 top-10 text-muted-foreground hover:text-foreground/80 transition-colors"
                               >
                                 {showPassword ? (
                                   <EyeOff className="h-4 w-4" />
@@ -869,7 +869,7 @@ const AccountSettings = () => {
                             <div className="space-y-2">
                               <Label
                                 htmlFor="confirmPassword"
-                                className="text-xs uppercase tracking-wider font-semibold text-slate-400"
+                                className="text-xs uppercase tracking-wider font-semibold text-muted-foreground"
                               >
                                 Confirm Password
                               </Label>
@@ -881,7 +881,7 @@ const AccountSettings = () => {
                                   setConfirmPassword(e.target.value)
                                 }
                                 placeholder="••••••••"
-                                className="h-11 bg-slate-800/60 border-slate-700 text-foreground placeholder:text-slate-500 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-slate-800/80 transition-colors"
+                                className="h-11 bg-muted/60 border-border text-foreground placeholder:text-muted-foreground rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/60 focus:bg-muted/80 transition-colors"
                               />
                             </div>
                             <Button
@@ -917,8 +917,8 @@ const AccountSettings = () => {
                       </div>
 
                       {/* Newsletter Section */}
-                      <Card className="bg-slate-900/40 border border-slate-700/50 shadow-xl rounded-2xl overflow-hidden hover:border-slate-600/60 hover:shadow-2xl transition-all duration-300 self-start">
-                        <CardHeader className="border-b border-slate-700/50 pb-5">
+                      <Card className="bg-card/40 border border-border/50 shadow-xl rounded-2xl overflow-hidden hover:border-border/60 hover:shadow-2xl transition-all duration-300 self-start">
+                        <CardHeader className="border-b border-border/50 pb-5">
                           <div className="flex gap-3 items-start">
                             <div className="p-3 bg-primary/20 text-primary rounded-xl shrink-0">
                               <Bell className="h-5 w-5" />
@@ -943,7 +943,7 @@ const AccountSettings = () => {
                             </div>
                           ) : (
                             <div className="space-y-6">
-                              <div className="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg border border-border/50">
                                 <div className="flex-1">
                                   <p className="font-semibold text-foreground text-sm">
                                     Newsletter Subscription

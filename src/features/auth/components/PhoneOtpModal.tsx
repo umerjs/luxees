@@ -68,7 +68,7 @@ export const PhoneOtpModal = ({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-center sm:text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 mb-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 mb-4">
             <Smartphone className="h-6 w-6 text-amber-600" />
           </div>
           <DialogTitle className="text-lg font-semibold">

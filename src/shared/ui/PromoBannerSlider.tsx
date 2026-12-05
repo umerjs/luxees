@@ -207,7 +207,7 @@ export const PromoBannerSlider = () => {
 
   return (
     <div
-      className="group/banner relative overflow-hidden font-sans border-b border-stone-800/80"
+      className="group/banner relative overflow-hidden font-sans border-b border-border/80"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

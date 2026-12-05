@@ -237,7 +237,7 @@ export function TwoFactorSetup() {
       <CardContent className="space-y-4">
         {is2FAEnabled ? (
           <>
-            <Alert className="border-green-500 bg-green-50">
+            <Alert className="border-green-500 bg-green-500/10">
               <Shield className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800">
                 Two-factor authentication is enabled and protecting your

@@ -70,17 +70,17 @@ const STATUS_CONFIG: Record<
   pending: {
     label: "Pending",
     icon: Clock,
-    color: "bg-amber-100 text-amber-700",
+    color: "bg-amber-500/10 text-amber-500",
   },
   approved: {
     label: "Approved",
     icon: CheckCircle2,
-    color: "bg-emerald-100 text-emerald-700",
+    color: "bg-emerald-500/10 text-emerald-500",
   },
   rejected: {
     label: "Rejected",
     icon: XCircle,
-    color: "bg-rose-100 text-rose-700",
+    color: "bg-rose-500/10 text-rose-500",
   },
 };
 
@@ -289,7 +289,7 @@ const SupportDashboard = () => {
           onClick={() => setActiveTab("pending")}
         >
           <CardContent className="p-5 flex items-center gap-3">
-            <div className="p-2 bg-amber-100 rounded-lg">
+            <div className="p-2 bg-amber-500/10 rounded-lg">
               <Clock className="h-5 w-5 text-amber-600" />
             </div>
             <div>
@@ -305,7 +305,7 @@ const SupportDashboard = () => {
           onClick={() => setActiveTab("approved")}
         >
           <CardContent className="p-5 flex items-center gap-3">
-            <div className="p-2 bg-emerald-100 rounded-lg">
+            <div className="p-2 bg-emerald-500/10 rounded-lg">
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
             </div>
             <div>
@@ -321,7 +321,7 @@ const SupportDashboard = () => {
           onClick={() => setActiveTab("rejected")}
         >
           <CardContent className="p-5 flex items-center gap-3">
-            <div className="p-2 bg-rose-100 rounded-lg">
+            <div className="p-2 bg-rose-500/10 rounded-lg">
               <XCircle className="h-5 w-5 text-rose-600" />
             </div>
             <div>
@@ -413,7 +413,7 @@ const SupportDashboard = () => {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-8 px-3 text-rose-600 border-rose-200 hover:bg-rose-50"
+                                className="h-8 px-3 text-rose-500 border-rose-500/20 hover:bg-rose-500/10"
                                 onClick={() =>
                                   openResolveDialog(ticket.id, "rejected")
                                 }
@@ -485,7 +485,7 @@ const SupportDashboard = () => {
                   <Separator />
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                      <div className="h-9 w-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-sm">
+                      <div className="h-9 w-9 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 font-bold text-sm">
                         {(
                           foundCustomer.full_name?.[0] ||
                           foundCustomer.email?.[0] ||

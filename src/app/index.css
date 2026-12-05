@@ -3,7 +3,9 @@
 @plugin "tailwindcss-animate";
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark is the default theme (:root); light mode adds .light to <html>.
+   So `dark:` utilities apply whenever <html> is NOT .light. */
+@custom-variant dark (&:where(html:not(.light), html:not(.light) *));
 
 @theme inline {
   --font-display:
@@ -639,6 +641,40 @@
   .animate-shimmer {
     animation: shimmer 1.6s ease-in-out infinite;
   }
+  /* ── Previously referenced but undefined ── */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .animate-caret-blink {
+    animation: caretBlink 1.2s ease-out infinite;
+  }
+  .animate-blob {
+    animation: blob 12s ease-in-out infinite;
+  }
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+  .animation-delay-4000 {
+    animation-delay: 4s;
+  }
+  .glass-button {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+  }
+
   .animate-bounce-delay-0 {
     animation: bounce 1s ease-in-out infinite;
   }
@@ -650,6 +686,29 @@
   }
 
   /* ── Keyframes ── */
+  @keyframes caretBlink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes blob {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    33% {
+      transform: translate(24px, -32px) scale(1.08);
+    }
+    66% {
+      transform: translate(-16px, 16px) scale(0.94);
+    }
+  }
   @keyframes spin {
     from {
       transform: rotate(0deg);

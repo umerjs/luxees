@@ -271,14 +271,14 @@ const ContentCreatorDashboard = () => {
             value: publishedCount,
             icon: Globe,
             color: "text-emerald-700",
-            bg: "bg-emerald-50",
+            bg: "bg-emerald-500/10",
           },
           {
             label: "Drafts",
             value: draftCount,
             icon: Clock,
             color: "text-amber-700",
-            bg: "bg-amber-50",
+            bg: "bg-amber-500/10",
           },
           {
             label: "FAQs",
@@ -292,7 +292,7 @@ const ContentCreatorDashboard = () => {
             value: activeJobsCount,
             icon: Briefcase,
             color: "text-amber-700",
-            bg: "bg-amber-50",
+            bg: "bg-amber-500/10",
           },
         ].map((stat) => (
           <Card key={stat.label}>
@@ -358,7 +358,7 @@ const ContentCreatorDashboard = () => {
                       <div className="flex items-start gap-3 min-w-0">
                         <div
                           className={`p-2 rounded-lg shrink-0 ${
-                            post.published ? "bg-emerald-100" : "bg-secondary"
+                            post.published ? "bg-emerald-500/10" : "bg-secondary"
                           }`}
                         >
                           {post.published ? (
@@ -388,7 +388,7 @@ const ContentCreatorDashboard = () => {
                           variant={post.published ? "default" : "secondary"}
                           className={
                             post.published
-                              ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-0"
+                              ? "bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10 border-0"
                               : ""
                           }
                         >
@@ -514,7 +514,7 @@ const ContentCreatorDashboard = () => {
                               variant={job.active ? "default" : "secondary"}
                               className={
                                 job.active
-                                  ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-0"
+                                  ? "bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10 border-0"
                                   : ""
                               }
                             >

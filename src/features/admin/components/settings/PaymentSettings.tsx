@@ -146,7 +146,7 @@ export function PaymentSettings() {
               <Badge
                 className={
                   settings.stripe_enabled
-                    ? "bg-green-100 text-green-700"
+                    ? "bg-green-500/10 text-green-500"
                     : "bg-secondary text-muted-foreground"
                 }
               >

@@ -269,10 +269,10 @@ const WarehouseDashboard = () => {
 
       {/* Stats */}
       <div className="grid md:grid-cols-3 gap-6">
-        <Card className="bg-amber-50 border-amber-100">
+        <Card className="bg-amber-500/10 border-amber-500/20">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-amber-100 text-amber-600 rounded-lg">
+              <div className="p-3 bg-amber-500/10 text-amber-500 rounded-lg">
                 <ClipboardList className="h-6 w-6" />
               </div>
               <div>
@@ -287,10 +287,10 @@ const WarehouseDashboard = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-rose-50 border-rose-100">
+        <Card className="bg-rose-500/10 border-rose-500/20">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-rose-100 text-rose-600 rounded-lg">
+              <div className="p-3 bg-rose-500/10 text-rose-500 rounded-lg">
                 <AlertTriangle className="h-6 w-6" />
               </div>
               <div>
@@ -305,10 +305,10 @@ const WarehouseDashboard = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-emerald-50 border-emerald-100">
+        <Card className="bg-emerald-500/10 border-emerald-500/20">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-emerald-100 text-emerald-600 rounded-lg">
+              <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-lg">
                 <Package className="h-6 w-6" />
               </div>
               <div>
@@ -348,7 +348,7 @@ const WarehouseDashboard = () => {
                     className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-10 w-10 bg-amber-100 rounded-xl flex items-center justify-center font-bold text-amber-700 text-sm shrink-0">
+                      <div className="h-10 w-10 bg-amber-500/10 rounded-xl flex items-center justify-center font-bold text-amber-500 text-sm shrink-0">
                         <Package className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -455,11 +455,11 @@ const WarehouseDashboard = () => {
                           Out of Stock
                         </Badge>
                       ) : product.stock < 10 ? (
-                        <Badge className="text-[10px] px-1.5 bg-amber-100 text-amber-700 hover:bg-amber-100 border-0">
+                        <Badge className="text-[10px] px-1.5 bg-amber-500/10 text-amber-500 hover:bg-amber-500/10 border-0">
                           {product.stock} left
                         </Badge>
                       ) : (
-                        <Badge className="text-[10px] px-1.5 bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-0">
+                        <Badge className="text-[10px] px-1.5 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10 border-0">
                           {product.stock} in stock
                         </Badge>
                       )}

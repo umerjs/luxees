@@ -108,21 +108,21 @@ const Contact = () => {
       title: "Email",
       content: settings.support_email || "support@luxee.com",
       description: "We'll reply within 24 hours",
-      gradient: "from-amber-500 to-orange-500",
+      gradient: "from-primary to-primary/70",
     },
     {
       icon: Phone,
       title: "Phone",
       content: settings.store_phone || "+92 300 1234567",
       description: "Mon-Fri, 9am-6pm PKT",
-      gradient: "from-orange-500 to-amber-500",
+      gradient: "from-primary/80 to-primary",
     },
     {
       icon: MapPin,
       title: "Address",
       content: settings.store_address || "Gulberg III, Lahore, Pakistan",
       description: "Visit our flagship store",
-      gradient: "from-amber-600 to-yellow-600",
+      gradient: "from-primary to-primary/60",
     },
     {
       icon: Clock,
@@ -158,7 +158,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-linear-to-br from-amber-50 via-orange-50 to-amber-100">
+    <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="Contact Us"
         description={`Get in touch with ${settings.store_name} customer support. Email: ${settings.support_email} | Phone: ${settings.store_phone}`}
@@ -175,7 +175,7 @@ const Contact = () => {
         className="py-20"
       >
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold bg-linear-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-6">
+          <h1 className="text-5xl md:text-6xl font-display font-bold text-foreground mb-6">
             Get in Touch
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -207,12 +207,12 @@ const Contact = () => {
                   transition={{ delay: idx * 0.1 }}
                   whileHover={{ y: -4 }}
                 >
-                  <Card className="bg-white/80 backdrop-blur-xl border border-amber-100 shadow-xl p-6">
+                  <Card className="bg-card border border-border shadow-sm p-6">
                     <div className="flex items-start gap-5">
                       <div
                         className={`p-3 rounded-xl bg-linear-to-r ${info.gradient} shadow-lg`}
                       >
-                        <info.icon className="h-6 w-6 text-white" />
+                        <info.icon className="h-6 w-6 text-primary-foreground" />
                       </div>
                       <div className="flex-1">
                         <h3 className="font-bold text-lg text-muted-foreground">
@@ -234,10 +234,10 @@ const Contact = () => {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white/70 backdrop-blur-md border border-amber-200 rounded-2xl p-6 shadow-lg"
+              className="bg-card border border-border rounded-2xl p-6 shadow-sm"
             >
               <h3 className="font-bold text-lg text-muted-foreground mb-3 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-amber-600" />
+                <Clock className="h-5 w-5 text-primary" />
                 Customer Service Hours
               </h3>
               <div className="space-y-1 text-sm text-muted-foreground">
@@ -254,7 +254,7 @@ const Contact = () => {
             animate={{ opacity: 1, x: 0 }}
             className="lg:sticky lg:top-8"
           >
-            <Card className="bg-white/80 backdrop-blur-xl border border-amber-100 shadow-2xl p-8">
+            <Card className="bg-card border border-border shadow-lg p-8">
               <h2 className="text-3xl font-bold text-muted-foreground mb-6">
                 Send us a Message
               </h2>
@@ -275,7 +275,7 @@ const Contact = () => {
                           <FormControl>
                             <Input
                               placeholder="Umer"
-                              className="input-cozy"
+                              className="input-luxury"
                               {...field}
                             />
                           </FormControl>
@@ -292,7 +292,7 @@ const Contact = () => {
                           <FormControl>
                             <Input
                               placeholder="Khan"
-                              className="input-cozy"
+                              className="input-luxury"
                               {...field}
                             />
                           </FormControl>
@@ -312,7 +312,7 @@ const Contact = () => {
                           <Input
                             type="email"
                             placeholder="umer@cozy.pk"
-                            className="input-cozy"
+                            className="input-luxury"
                             {...field}
                           />
                         </FormControl>
@@ -331,7 +331,7 @@ const Contact = () => {
                           <Input
                             type="tel"
                             placeholder="+923001234567"
-                            className="input-cozy"
+                            className="input-luxury"
                             {...field}
                           />
                         </FormControl>
@@ -352,7 +352,7 @@ const Contact = () => {
                               onValueChange={field.onChange}
                               defaultValue={field.value}
                             >
-                              <SelectTrigger className="select-cozy">
+                              <SelectTrigger className="select-luxury">
                                 <SelectValue placeholder="Select a subject" />
                               </SelectTrigger>
                               <SelectContent>
@@ -390,7 +390,7 @@ const Contact = () => {
                         <FormControl>
                           <Textarea
                             placeholder="Tell us how we can help..."
-                            className="input-cozy min-h-40 resize-none"
+                            className="input-luxury min-h-40 resize-none"
                             {...field}
                           />
                         </FormControl>
@@ -406,12 +406,12 @@ const Contact = () => {
                     <Button
                       type="submit"
                       size="lg"
-                      className="w-full bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold h-14 rounded-xl shadow-lg flex items-center justify-center gap-3"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-14 rounded-xl shadow-lg flex items-center justify-center gap-3"
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? (
                         <>
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
                           Sending...
                         </>
                       ) : (
@@ -433,7 +433,7 @@ const Contact = () => {
       <motion.section
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        className="bg-linear-to-t from-amber-50 to-transparent py-20"
+        className="bg-muted/30 py-20"
       >
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
@@ -447,7 +447,7 @@ const Contact = () => {
             <motion.a
               href="/faq"
               whileHover={{ scale: 1.05 }}
-              className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white/80 backdrop-blur-md border border-amber-200 shadow-lg font-bold text-amber-700 hover:bg-amber-50 transition-all"
+              className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-card border border-border shadow-sm font-bold text-primary hover:bg-muted transition-all"
             >
               View FAQ
             </motion.a>

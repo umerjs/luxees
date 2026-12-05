@@ -121,10 +121,10 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
   }
 
   return (
-    <div className="flex flex-col h-125 bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div className="flex flex-col h-125 bg-card text-card-foreground rounded-xl shadow-sm border border-border overflow-hidden">
       <div className="p-4 border-b bg-muted/50 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+          <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500">
             {role === "customer" ? (
               <Truck className="h-4 w-4" />
             ) : (
@@ -165,8 +165,8 @@ export function OrderChat({ orderId, currentUserId, role }: OrderChatProps) {
                       <AvatarFallback
                         className={
                           isMe
-                            ? "bg-amber-100 text-amber-600"
-                            : "bg-blue-100 text-blue-600"
+                            ? "bg-amber-500/10 text-amber-500"
+                            : "bg-blue-500/10 text-blue-500"
                         }
                       >
                         {isMe ? "Me" : role === "customer" ? "DC" : "CU"}

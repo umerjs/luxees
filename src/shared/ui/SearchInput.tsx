@@ -41,11 +41,11 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 
     // Refined variants with softer borders and backgrounds
     const variantClasses = {
-      default: "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800",
+      default: "bg-white dark:bg-zinc-900 border-border dark:border-zinc-800",
       glass:
         "bg-white/60 dark:bg-zinc-900/60 backdrop-blur-xl border-white/40 dark:border-zinc-700/40",
       premium:
-        "bg-linear-to-br from-white to-zinc-50 dark:from-zinc-900 dark:to-zinc-950 border-zinc-200/50 dark:border-zinc-800/50",
+        "bg-linear-to-br from-white to-muted dark:from-zinc-900 dark:to-zinc-950 border-border/50 dark:border-zinc-800/50",
     };
 
     return (
@@ -76,21 +76,21 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             variantClasses[variant],
             isFocused
               ? "shadow-[0_0_0_1px_rgba(var(--primary),0.15)] shadow-xl"
-              : "shadow-sm border hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-md",
+              : "shadow-sm border hover:border-border dark:hover:border-zinc-700 hover:shadow-md",
             className,
           )}
         >
           {showIcon && (
             <div className="pl-4 flex items-center justify-center pointer-events-none">
               {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               ) : (
                 <Search
                   className={cn(
                     "h-4 w-4 transition-colors duration-300",
                     isFocused
                       ? "text-primary"
-                      : "text-zinc-400 dark:text-zinc-500",
+                      : "text-muted-foreground dark:text-zinc-500",
                   )}
                 />
               )}
@@ -110,7 +110,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
               props.onBlur?.(e);
             }}
             className={cn(
-              "flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-11 px-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400",
+              "flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-11 px-3 text-sm text-foreground dark:text-zinc-100 placeholder:text-muted-foreground",
               !showIcon && "pl-4",
             )}
             {...props}
@@ -127,7 +127,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
                   e.preventDefault();
                   onClear?.();
                 }}
-                className="p-1.5 mr-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                className="p-1.5 mr-1.5 hover:bg-muted dark:hover:bg-zinc-800 rounded-full transition-colors text-muted-foreground hover:text-muted-foreground dark:hover:text-zinc-300"
                 aria-label="Clear search"
               >
                 <X className="h-3.5 w-3.5" />

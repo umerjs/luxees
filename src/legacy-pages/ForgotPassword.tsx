@@ -280,7 +280,7 @@ export default function ForgotPassword() {
                   className="space-y-8"
                 >
                   <div className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-amber-600 to-slate-800 rounded-2xl mb-6 shadow-lg shadow-amber-500/20">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-amber-600 to-muted rounded-2xl mb-6 shadow-lg shadow-amber-500/20">
                       <KeyRound className="h-8 w-8 text-white" />
                     </div>
                     <h1 className="text-2xl font-display font-bold text-foreground">

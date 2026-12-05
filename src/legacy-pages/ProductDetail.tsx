@@ -578,7 +578,7 @@ const ProductDetail = () => {
                           selectedVariant?.id === v.id ? "default" : "outline"
                         }
                         size="lg"
-                        className={`min-w-4rem px-6 rounded-full h-12 font-bold border-2 transition-all ${
+                        className={`min-w-16 px-6 rounded-full h-12 font-bold border-2 transition-all ${
                           selectedVariant?.id === v.id
                             ? "bg-foreground text-background border-foreground shadow-md scale-[1.02]"
                             : "bg-card border-border hover:border-foreground/30 text-muted-foreground"

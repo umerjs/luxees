@@ -63,9 +63,9 @@ const EmployeeDashboard = () => {
         bgIcon: "bg-rose-500/10",
       },
       slate: {
-        bg: "bg-slate-500/5",
-        text: "text-slate-600 dark:text-slate-400",
-        bgIcon: "bg-slate-500/10",
+        bg: "bg-border/5",
+        text: "text-muted-foreground dark:text-slate-400",
+        bgIcon: "bg-border/10",
       },
     };
 
@@ -302,7 +302,7 @@ const EmployeeDashboard = () => {
                         variant={
                           product.stock === 0 ? "destructive" : "secondary"
                         }
-                        className={`font-bold px-3 py-1 rounded-full ${product.stock > 0 ? "bg-amber-100 text-amber-700 hover:bg-amber-100" : ""}`}
+                        className={`font-bold px-3 py-1 rounded-full ${product.stock > 0 ? "bg-amber-500/10 text-amber-500 hover:bg-amber-500/10" : ""}`}
                       >
                         {product.stock === 0
                           ? "Out of Stock"

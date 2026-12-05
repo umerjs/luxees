@@ -20,7 +20,7 @@ const SHARE_PLATFORMS = {
   },
   x: {
     name: "X",
-    color: "hover:text-stone-900 hover:bg-stone-100",
+    color: "hover:text-foreground hover:bg-muted",
     getUrl: (url: string, title: string) =>
       `https://twitter.com/intent/tweet?url=${url}&text=${title}`,
   },
@@ -121,7 +121,7 @@ export const SocialShare = ({
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <span className="text-sm font-semibold text-stone-700">Share:</span>
+      <span className="text-sm font-semibold text-foreground">Share:</span>
       <div className="flex gap-1.5">
         <Button
           variant="ghost"
@@ -156,7 +156,7 @@ export const SocialShare = ({
         <Button
           variant="ghost"
           size="icon"
-          className="h-10 w-10 rounded-xl transition-all hover:text-amber-600 hover:bg-amber-50"
+          className="h-10 w-10 rounded-xl transition-all hover:text-amber-600 hover:bg-amber-500/10"
           onClick={handleEmail}
           title="Share via Email"
           aria-label="Share via Email"
@@ -166,7 +166,7 @@ export const SocialShare = ({
         <Button
           variant="ghost"
           size="icon"
-          className="h-10 w-10 rounded-xl transition-all hover:text-amber-600 hover:bg-amber-50"
+          className="h-10 w-10 rounded-xl transition-all hover:text-amber-600 hover:bg-amber-500/10"
           onClick={copyToClipboard}
           title="Copy Link"
           aria-label="Copy Link"

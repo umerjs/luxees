@@ -522,9 +522,9 @@ const colorVariants: Record<
     darkIcon: "dark:text-emerald-400",
   },
   slate: {
-    bg: "bg-slate-500/5",
-    iconBg: "bg-slate-500/10",
-    icon: "text-slate-600",
+    bg: "bg-border/5",
+    iconBg: "bg-border/10",
+    icon: "text-muted-foreground",
     darkIcon: "dark:text-slate-400",
   },
 };
@@ -560,7 +560,7 @@ const StatCard = ({
             <Icon className={`h-8 w-8 ${v.icon} ${v.darkIcon}`} />
           </div>
           <div
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider ${trendUp ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider ${trendUp ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"}`}
           >
             {trendUp ? (
               <ArrowUpRight className="h-3 w-3" />

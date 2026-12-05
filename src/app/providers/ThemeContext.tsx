@@ -54,6 +54,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     } else {
       html.classList.remove("light");
     }
+    html.style.colorScheme = newTheme;
   };
 
   const setTheme = (newTheme: Theme) => {

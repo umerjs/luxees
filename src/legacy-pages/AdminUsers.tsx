@@ -789,7 +789,7 @@ const AdminUsers = () => {
                               {userWishlist.map((item) => (
                                 <div
                                   key={item.id}
-                                  className="flex items-center gap-4 p-4 bg-white hover:bg-muted/30 transition-colors"
+                                  className="flex items-center gap-4 p-4 bg-card hover:bg-muted/30 transition-colors"
                                 >
                                   <div className="h-14 w-14 rounded-xl bg-muted overflow-hidden shrink-0 border shadow-sm">
                                     {item.products?.image_url && (

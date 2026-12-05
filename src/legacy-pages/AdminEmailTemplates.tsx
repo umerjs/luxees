@@ -260,7 +260,7 @@ export default function AdminEmailTemplates() {
               <DialogTrigger asChild>
                 <Button
                   onClick={resetForm}
-                  className="shadow-premium hover:scale-105 transition-all"
+                  className="shadow-lg hover:scale-105 transition-all"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   New Template
