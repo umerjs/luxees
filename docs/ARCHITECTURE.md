@@ -64,4 +64,4 @@ bun run test
 bun run build
 ```
 
-The dev server listens on port 5000. `bun run build` generates the Prisma client before building Next.js. The `vercel-build` script also deploys Prisma migrations and should only be used in the configured deployment environment.
+The dev server listens on port 5000. `bun run build` generates the Prisma client before building Next.js. The `build:vercel` script (Vercel build command) also deploys Prisma migrations and should only be used in the configured deployment environment.
