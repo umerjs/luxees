@@ -5,9 +5,12 @@ import { logger } from "@/shared/lib/logger";
 
 const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
+// Prefer the legacy anon key: it is a JWT, so supabase-js sends it as the
+// Authorization header that Edge Functions (verify_jwt) require. A
+// publishable key (sb_publishable_...) is not a JWT and gets rejected there.
 const SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   "placeholder-anon-key";
 
 if (
