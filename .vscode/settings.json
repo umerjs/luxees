@@ -7,5 +7,6 @@
     "https://deno.land": true,
     "https://esm.sh": true
   },
-  "git.ignoreLimitWarning": true
+  "git.ignoreLimitWarning": true,
+  "liveServer.settings.multiRootWorkspaceName": "luxees"
 }
