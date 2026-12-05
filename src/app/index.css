@@ -1,11 +1,5 @@
-/* Hallmark · shape: kept per page · genre: editorial · theme: brand · redesign: full
- * paper: oklch(14.5% 0.006 85) · accent: oklch(80% 0.135 84) · display: Cormorant Garamond · body: Inter · hero: Poster (/) · nav: edge-aligned · footer: mast · signature: the collection itself, photographs first, price beside the name
- * axes: dark/high-contrast-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V2 · weakest: imagery, the catalog is empty so photo slots carry the hero until products exist */
-/* Hallmark · waive 48 · shadcn's own var() mapping layer keeps literal shadows in a few legacy utilities until each page is redesigned */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&display=swap");
 @import "tailwindcss";
-@import "./tokens.css";
-@import "./base.css" layer(base);
 @plugin "tailwindcss-animate";
 @plugin "@tailwindcss/typography";
 
@@ -14,40 +8,43 @@
 @custom-variant dark (&:where(html:not(.light), html:not(.light) *));
 
 @theme inline {
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Cormorant Garamond", "Cormorant", "Georgia", "Times New Roman", serif;
+  --font-sans:
+    "Inter var", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
 
   --breakpoint-xs: 475px;
   --breakpoint-2xl: 1400px;
 
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-tertiary: var(--tertiary);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-sidebar: var(--sidebar-background);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-tertiary: hsl(var(--tertiary));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -117,107 +114,169 @@
 
 @layer base {
   :root {
-    --background: var(--color-paper);
-    --foreground: var(--color-ink);
-    --card: var(--color-paper-2);
-    --card-foreground: var(--color-ink);
-    --popover: var(--color-paper-2);
-    --popover-foreground: var(--color-ink);
-    --primary: var(--color-signal);
-    --primary-foreground: var(--color-signal-ink);
-    --secondary: var(--color-paper-3);
-    --secondary-foreground: var(--color-ink-2);
-    --muted: var(--color-paper-3);
-    --muted-foreground: var(--color-ink-3);
-    --accent: var(--color-signal-wash);
-    --accent-foreground: var(--color-ink);
-    --destructive: var(--color-error);
-    --destructive-foreground: var(--color-paper-2);
-    --border: var(--color-rule);
-    --input: var(--color-rule-2);
-    --ring: var(--color-focus);
-    --radius: 0.5rem;
-    --sidebar-background: var(--color-paper-2);
-    --sidebar-foreground: var(--color-ink);
-    --sidebar-primary: var(--color-signal);
-    --sidebar-primary-foreground: var(--color-signal-ink);
-    --sidebar-accent: var(--color-signal-wash);
-    --sidebar-accent-foreground: var(--color-ink);
-    --sidebar-border: var(--color-rule);
-    --sidebar-ring: var(--color-focus);
-    --tertiary: var(--color-rule-2);
-    --luxury-silver: var(--color-ink-3);
-    --luxury-charcoal: var(--color-paper-3);
+    /* ── Premium Dark Luxury Palette (Black & Gold) ── */
+    --background: 0 0% 5%;
+    --foreground: 0 0% 96%;
+
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 96%;
+
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 45 80% 55%;
+    --primary-foreground: 0 0% 5%;
+
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 86%;
+
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 58%;
+
+    --accent: 45 20% 14%;
+    --accent-foreground: 0 0% 96%;
+
+    --destructive: 0 65% 52%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 45 80% 55%;
+
+    --radius: 0.75rem;
+
+    /* ── Sidebar ── */
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 45 80% 55%;
+    --sidebar-primary-foreground: 0 0% 5%;
+    --sidebar-accent: 45 20% 14%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 45 80% 55%;
+
+    /* ── Extended Tokens ── */
+    --tertiary: 0 0% 18%;
+    --luxury-silver: 0 0% 66%;
+    --luxury-charcoal: 0 0% 12%;
 
     /* ── Shadows ── */
-    --shadow-xs: 0 1px 2px oklch(8% 0.01 85 / 0.4);
-    --shadow-sm: 0 1px 3px oklch(8% 0.01 85 / 0.5), 0 1px 2px oklch(8% 0.01 85 / 0.4);
+    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.4);
+    --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.5), 0 1px 2px hsl(0 0% 0% / 0.4);
     --shadow-md:
-      0 4px 6px -1px oklch(8% 0.01 85 / 0.5), 0 2px 4px -2px oklch(8% 0.01 85 / 0.3);
+      0 4px 6px -1px hsl(0 0% 0% / 0.5), 0 2px 4px -2px hsl(0 0% 0% / 0.3);
     --shadow-lg:
-      0 10px 15px -3px oklch(8% 0.01 85 / 0.5), 0 4px 6px -4px oklch(8% 0.01 85 / 0.3);
+      0 10px 15px -3px hsl(0 0% 0% / 0.5), 0 4px 6px -4px hsl(0 0% 0% / 0.3);
     --shadow-xl:
-      0 20px 25px -5px oklch(8% 0.01 85 / 0.5), 0 8px 10px -6px oklch(8% 0.01 85 / 0.3);
-    --shadow-soft: 0 4px 20px oklch(8% 0.01 85 / 0.5);
-    --shadow-card: 0 1px 3px oklch(8% 0.01 85 / 0.4), 0 1px 2px oklch(8% 0.01 85 / 0.3);
+      0 20px 25px -5px hsl(0 0% 0% / 0.5), 0 8px 10px -6px hsl(0 0% 0% / 0.3);
+    --shadow-soft: 0 4px 20px hsl(0 0% 0% / 0.5);
+    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.4), 0 1px 2px hsl(0 0% 0% / 0.3);
     --shadow-dropdown:
-      0 4px 6px -1px oklch(8% 0.01 85 / 0.6), 0 2px 4px -2px oklch(8% 0.01 85 / 0.4);
+      0 4px 6px -1px hsl(0 0% 0% / 0.6), 0 2px 4px -2px hsl(0 0% 0% / 0.4);
     --shadow-modal:
-      0 20px 25px -5px oklch(8% 0.01 85 / 0.6), 0 8px 10px -6px oklch(8% 0.01 85 / 0.5);
+      0 20px 25px -5px hsl(0 0% 0% / 0.6), 0 8px 10px -6px hsl(0 0% 0% / 0.5);
 
     /* ── Transitions ── */
-    --transition-fast: color 0.12s var(--ease-out), background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
-    --transition-smooth: color 0.22s var(--ease-out), background-color 0.22s var(--ease-out), border-color 0.22s var(--ease-out), opacity 0.22s var(--ease-out);
-    --transition-slow: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+    --transition-fast: all 0.15s ease-out;
+    --transition-smooth: all 0.2s ease-out;
+    --transition-slow: all 0.3s ease-out;
 
     /* ── Glass ── */
-    --glass-bg: color-mix(in oklab, var(--color-paper-2) 92%, transparent);
-    --glass-border: var(--color-rule);
+    --glass-bg: hsl(0 0% 8% / 0.9);
+    --glass-border: hsl(0 0% 16% / 0.5);
 
     /* ── Admin Panel Tokens ── */
-    --admin-card: var(--color-paper-2);
-    --admin-shadow: 0 4px 20px oklch(8% 0.01 85 / 0.5);
-    --admin-shadow-lg: 0 12px 40px oklch(8% 0.01 85 / 0.6);
+    --admin-card: hsl(0 0% 8%);
+    --admin-shadow: 0 4px 20px hsl(0 0% 0% / 0.5);
+    --admin-shadow-lg: 0 12px 40px hsl(0 0% 0% / 0.6);
   }
 
   /* ─── Light Mode — Warm Ivory & Rich Gold ───────────────── */
   .light {
-    /* Colours come from tokens.css (.light); only shadows differ here. */
+    /* Page canvas: warm parchment — not stark white */
+    --background: 38 28% 95%;
+    --foreground: 22 18% 10%;
+
+    /* Cards sit on top of the canvas — pure warm white for clear contrast */
+    --card: 36 22% 99%;
+    --card-foreground: 22 18% 10%;
+
+    --popover: 36 22% 99%;
+    --popover-foreground: 22 18% 10%;
+
+    /* Primary: deeper amber-gold so it pops on the light ivory base */
+    --primary: 38 88% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary: warm sandstone — clearly distinct from both bg and card */
+    --secondary: 36 18% 89%;
+    --secondary-foreground: 22 18% 12%;
+
+    /* Muted: warm stone, clearly darker than card */
+    --muted: 36 14% 87%;
+    --muted-foreground: 22 10% 38%;
+
+    /* Accent: a soft warm gold tint for highlighted areas */
+    --accent: 40 45% 87%;
+    --accent-foreground: 22 20% 8%;
+
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* Borders: visible warm taupe, not washed out */
+    --border: 36 16% 78%;
+    --input: 36 16% 78%;
+    --ring: 38 88% 40%;
+
+    /* ── Sidebar light ── */
+    --sidebar-background: 36 22% 99%;
+    --sidebar-foreground: 22 18% 10%;
+    --sidebar-primary: 38 88% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 45% 87%;
+    --sidebar-accent-foreground: 22 20% 8%;
+    --sidebar-border: 36 16% 78%;
+    --sidebar-ring: 38 88% 40%;
+
+    /* ── Light Extended Tokens ── */
+    --tertiary: 36 16% 82%;
+    --luxury-silver: 22 8% 42%;
+    --luxury-charcoal: 22 15% 16%;
 
     /* ── Light Shadows — warm-toned for the ivory palette ── */
-    --shadow-xs: 0 1px 2px oklch(20% 0.012 60 / 0.07);
+    --shadow-xs: 0 1px 2px hsl(30 20% 0% / 0.07);
     --shadow-sm:
-      0 1px 3px oklch(20% 0.012 60 / 0.1), 0 1px 2px oklch(20% 0.012 60 / 0.07);
+      0 1px 3px hsl(30 20% 0% / 0.1), 0 1px 2px hsl(30 20% 0% / 0.07);
     --shadow-md:
-      0 4px 6px -1px oklch(20% 0.012 60 / 0.1), 0 2px 4px -2px oklch(20% 0.012 60 / 0.08);
+      0 4px 6px -1px hsl(30 20% 0% / 0.1), 0 2px 4px -2px hsl(30 20% 0% / 0.08);
     --shadow-lg:
-      0 10px 15px -3px oklch(20% 0.012 60 / 0.1),
-      0 4px 6px -4px oklch(20% 0.012 60 / 0.08);
+      0 10px 15px -3px hsl(30 20% 0% / 0.1),
+      0 4px 6px -4px hsl(30 20% 0% / 0.08);
     --shadow-xl:
-      0 20px 25px -5px oklch(20% 0.012 60 / 0.12),
-      0 8px 10px -6px oklch(20% 0.012 60 / 0.1);
-    --shadow-soft: 0 4px 20px oklch(20% 0.012 60 / 0.1);
+      0 20px 25px -5px hsl(30 20% 0% / 0.12),
+      0 8px 10px -6px hsl(30 20% 0% / 0.1);
+    --shadow-soft: 0 4px 20px hsl(30 20% 0% / 0.1);
     --shadow-card:
-      0 1px 4px oklch(20% 0.012 60 / 0.09), 0 1px 2px oklch(20% 0.012 60 / 0.06);
+      0 1px 4px hsl(30 20% 0% / 0.09), 0 1px 2px hsl(30 20% 0% / 0.06);
     --shadow-dropdown:
-      0 4px 8px -1px oklch(20% 0.012 60 / 0.12), 0 2px 4px -2px oklch(20% 0.012 60 / 0.08);
+      0 4px 8px -1px hsl(30 20% 0% / 0.12), 0 2px 4px -2px hsl(30 20% 0% / 0.08);
     --shadow-modal:
-      0 20px 30px -5px oklch(20% 0.012 60 / 0.14),
-      0 8px 12px -6px oklch(20% 0.012 60 / 0.1);
+      0 20px 30px -5px hsl(30 20% 0% / 0.14),
+      0 8px 12px -6px hsl(30 20% 0% / 0.1);
 
     /* ── Transitions ── */
-    --transition-fast: color 0.12s var(--ease-out), background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
-    --transition-smooth: color 0.22s var(--ease-out), background-color 0.22s var(--ease-out), border-color 0.22s var(--ease-out), opacity 0.22s var(--ease-out);
-    --transition-slow: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+    --transition-fast: all 0.15s ease-out;
+    --transition-smooth: all 0.2s ease-out;
+    --transition-slow: all 0.3s ease-out;
 
     /* ── Light Glass ── */
-    --glass-bg: color-mix(in oklab, var(--color-paper-2) 92%, transparent);
-    --glass-border: var(--color-rule);
+    --glass-bg: hsl(36 22% 99% / 0.88);
+    --glass-border: hsl(36 16% 78% / 0.5);
 
     /* ── Admin Panel (Light) ── */
-    --admin-card: var(--color-paper-2);
-    --admin-shadow: 0 4px 20px oklch(20% 0.012 60 / 0.1);
-    --admin-shadow-lg: 0 12px 40px oklch(20% 0.012 60 / 0.14);
+    --admin-card: hsl(36 22% 99%);
+    --admin-shadow: 0 4px 20px hsl(30 20% 0% / 0.1);
+    --admin-shadow-lg: 0 12px 40px hsl(30 20% 0% / 0.14);
   }
 }
 
@@ -236,7 +295,13 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-body);
+    font-family:
+      "Inter var",
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
     font-feature-settings: "cv11", "ss01";
     font-optical-sizing: auto;
     -webkit-overflow-scrolling: touch;
@@ -247,8 +312,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
   }
 
   /* ── Typography Scale ── */
@@ -258,8 +322,8 @@
   h4,
   h5,
   h6 {
-    font-weight: 600;
-    letter-spacing: var(--tracking-display);
+    @apply font-bold tracking-tight;
+    font-feature-settings: "cv11", "ss01";
   }
 
   h1 {
@@ -361,46 +425,46 @@
   .hero-gradient {
     background: linear-gradient(
       135deg,
-      color-mix(in oklab, var(--primary) 6%, transparent) 0%,
-      color-mix(in oklab, var(--background) 10%, transparent) 100%
+      hsl(var(--primary) / 0.06) 0%,
+      hsl(var(--background) / 0.1) 100%
     );
   }
   .gradient-primary {
-    background: var(--primary);
+    background: hsl(var(--primary));
   }
   .gradient-secondary {
-    background: var(--secondary);
+    background: hsl(var(--secondary));
   }
   .gradient-card {
-    background: var(--card);
+    background: hsl(var(--card));
   }
   .gradient-luxury {
-    background: var(--card);
+    background: hsl(var(--card));
   }
   .gradient-surface {
-    background: var(--background);
+    background: hsl(var(--background));
   }
   .gradient-sale {
     background: linear-gradient(
       135deg,
-      oklch(60% 0.21 27) 0%,
-      oklch(66% 0.19 40) 100%
+      hsl(0 85% 55%) 0%,
+      hsl(15 90% 55%) 100%
     );
   }
   .gradient-promo {
-    background: var(--primary);
+    background: hsl(var(--primary));
   }
 
   /* ── Text Gradient ── */
   .text-gradient {
-    color: var(--primary);
+    color: hsl(var(--primary));
   }
 
   .text-gradient-sale {
     background: linear-gradient(
       135deg,
-      oklch(60% 0.21 27) 0%,
-      oklch(66% 0.19 40) 100%
+      hsl(0 85% 55%) 0%,
+      hsl(15 90% 55%) 100%
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -416,7 +480,7 @@
   }
 
   .glass-nav {
-    background: color-mix(in oklab, var(--background) 80%, transparent);
+    background: hsl(var(--background) / 0.8);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid var(--glass-border);
@@ -424,8 +488,8 @@
 
   /* ── Premium Cards ── */
   .luxury-card {
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
     border-radius: var(--radius);
     box-shadow: var(--shadow-card);
     transition: var(--transition-smooth);
@@ -452,7 +516,7 @@
   /* ── Premium Buttons ── */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-primary-foreground transition-all;
-    background: var(--primary);
+    background: hsl(var(--primary));
     box-shadow: var(--shadow-sm);
   }
 
@@ -495,7 +559,7 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      color-mix(in oklab, var(--background) 60%, transparent) 50%,
+      hsl(var(--background) / 0.6) 50%,
       transparent 100%
     );
     animation: shimmer 1.6s ease-in-out infinite;
@@ -506,8 +570,8 @@
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-rose-100;
     background: linear-gradient(
       135deg,
-      oklch(60% 0.21 27) 0%,
-      oklch(66% 0.19 40) 100%
+      hsl(0 85% 55%) 0%,
+      hsl(15 90% 55%) 100%
     );
   }
 
@@ -517,7 +581,7 @@
 
   .badge-promo {
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-primary-foreground;
-    background: var(--primary);
+    background: hsl(var(--primary));
   }
 
   /* ── Layout Utilities ── */
@@ -580,14 +644,14 @@
   /* ── Previously referenced but undefined ── */
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    scrollbar-color: hsl(var(--border)) transparent;
   }
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: hsl(var(--border));
     border-radius: 9999px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {

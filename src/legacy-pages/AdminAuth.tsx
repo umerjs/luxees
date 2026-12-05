@@ -342,7 +342,7 @@ export default function AdminAuth() {
     <div className="min-h-screen flex items-center justify-center bg-muted relative overflow-hidden px-4">
       {/* Grid Pattern Background */}
       <div className="absolute inset-0 z-0 opacity-20 mask-[radial-gradient(ellipse_at_center,black_70%,transparent_100%)]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-position-[40px_40px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] bg-position-[40px_40px]" />
       </div>
 
       {/* Decorative Orbs */}
