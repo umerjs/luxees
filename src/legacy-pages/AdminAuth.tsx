@@ -531,7 +531,7 @@ export default function AdminAuth() {
                 )}
                 <p className="text-[10px] text-muted-foreground ml-1">
                   8+ characters with upper and lower case, a number and a symbol
-                  (@$!%*?&).
+                  (e.g. @ # ! _).
                 </p>
               </div>
             )}

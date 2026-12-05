@@ -3,8 +3,10 @@ import { z } from "zod";
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PASSWORD_MIN_LENGTH = 8;
+// Any symbol counts as the special character (matches the strength
+// checklist shown on the sign-up and reset forms).
 const PASSWORD_REGEX =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
 
 // Primitive validators
 export const uuidSchema = z
@@ -21,9 +23,15 @@ export const phoneSchema = z.string().min(10).max(20).optional();
 export const pkPhoneSchema = z
   .string()
   .min(1, "Phone number is required")
-  .regex(
-    /^(\+92|0092|0)?[3][0-9]{9}$/,
-    "Enter a valid Pakistani mobile number (e.g. 0312 3456789)",
+  // People type "0312 3456789", "0312-3456789" or "+92 (312) 3456789".
+  .transform((val) => val.replace(/[\s\-()]/g, ""))
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^(\+92|0092|0)?[3][0-9]{9}$/,
+        "Enter a valid Pakistani mobile number (e.g. 0312 3456789)",
+      ),
   )
   .transform((val) => {
     const digits = val.replace(/\D/g, "");
@@ -42,7 +50,7 @@ export const passwordSchema = z
   .max(128, { error: "Password too long" })
   .regex(PASSWORD_REGEX, {
     error:
-      "Password must include uppercase, lowercase, number, and special character (@$!%*?&)",
+      "Password must include uppercase, lowercase, number, and a special character",
   });
 
 // Simple password for login (no strength check)

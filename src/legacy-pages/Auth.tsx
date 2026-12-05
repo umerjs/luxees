@@ -505,11 +505,18 @@ export default function Auth() {
         if (!/[A-Z]/.test(fieldValue))
           return "Include at least one uppercase letter";
         if (!/\d/.test(fieldValue)) return "Include at least one number";
-        if (!/[@$!%*?&]/.test(fieldValue))
-          return "Include at least one special character (@$!%*?&)";
+        if (!/[^A-Za-z0-9\s]/.test(fieldValue))
+          return "Include at least one special character (e.g. @ # ! _)";
         return "";
       }
 
+      // Name, email and phone: show the same message the submit check uses,
+      // so a disabled "Create account" button always has a visible reason.
+      const result = signUpSchema.safeParse({ ...values, [field]: fieldValue });
+      if (!result.success) {
+        const issue = result.error.issues.find((i) => i.path[0] === field);
+        if (issue) return issue.message;
+      }
       return "";
     },
     [email, password, confirmPassword, fullName, phone],
@@ -540,8 +547,8 @@ export default function Auth() {
           password: field === "password" ? value : password,
           confirmPassword:
             field === "confirmPassword" ? value : confirmPassword,
-          fullName,
-          phone,
+          fullName: field === "fullName" ? value : fullName,
+          phone: field === "phone" ? value : phone,
         };
         const error = validateSignUpField(field, value, currentValues);
         setFieldErrors((prev) => ({ ...prev, [field]: error }));
@@ -1006,14 +1013,23 @@ export default function Auth() {
                                   type="text"
                                   placeholder="John Doe"
                                   value={fullName}
-                                  onChange={(e) => setFullName(e.target.value)}
-                                  className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.fullName ? "border-destructive ring-2 ring-destructive/10" : ""}`}
+                                  onChange={(e) =>
+                                    handleFieldChange(
+                                      "fullName",
+                                      e.target.value,
+                                      setFullName,
+                                    )
+                                  }
+                                  onBlur={() =>
+                                    isSignUp && handleBlur("fullName")
+                                  }
+                                  className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${fieldErrors.fullName || errors.fullName ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                   required
                                 />
                               </div>
-                              {errors.fullName && (
+                              {(fieldErrors.fullName || errors.fullName) && (
                                 <p className="text-xs font-medium text-red-500 pl-1">
-                                  {errors.fullName}
+                                  {fieldErrors.fullName || errors.fullName}
                                 </p>
                               )}
                             </div>
@@ -1037,16 +1053,23 @@ export default function Auth() {
                                 <Input
                                   id="phone"
                                   type="tel"
-                                  placeholder="+92 300 0000000"
+                                  placeholder="0312 3456789"
                                   value={phone}
-                                  onChange={(e) => setPhone(e.target.value)}
-                                  className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.phone ? "border-destructive ring-2 ring-destructive/10" : ""}`}
+                                  onChange={(e) =>
+                                    handleFieldChange(
+                                      "phone",
+                                      e.target.value,
+                                      setPhone,
+                                    )
+                                  }
+                                  onBlur={() => isSignUp && handleBlur("phone")}
+                                  className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${fieldErrors.phone || errors.phone ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                   required
                                 />
                               </div>
-                              {errors.phone && (
+                              {(fieldErrors.phone || errors.phone) && (
                                 <p className="text-xs font-medium text-red-500 pl-1">
-                                  {errors.phone}
+                                  {fieldErrors.phone || errors.phone}
                                 </p>
                               )}
                             </div>
@@ -1066,14 +1089,21 @@ export default function Auth() {
                                 type="email"
                                 placeholder="you@example.com"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.email ? "border-destructive ring-2 ring-destructive/10" : ""}`}
+                                onChange={(e) =>
+                                  handleFieldChange(
+                                    "email",
+                                    e.target.value,
+                                    setEmail,
+                                  )
+                                }
+                                onBlur={() => isSignUp && handleBlur("email")}
+                                className={`pl-11 h-12 bg-background/50 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${fieldErrors.email || errors.email ? "border-destructive ring-2 ring-destructive/10" : ""}`}
                                 required
                               />
                             </div>
-                            {errors.email && (
+                            {(fieldErrors.email || errors.email) && (
                               <p className="text-xs font-medium text-red-500 pl-1">
-                                {errors.email}
+                                {fieldErrors.email || errors.email}
                               </p>
                             )}
                           </div>
