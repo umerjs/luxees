@@ -51,6 +51,10 @@
   --color-rule: oklch(27% 0.008 85); --color-rule-2: oklch(34% 0.01 85);
   --color-signal: oklch(80% 0.135 84); --color-signal-ink: oklch(17% 0.02 85); --color-focus: oklch(80% 0.17 84);
   --color-signal-wash: oklch(24% 0.03 85); --color-overlay: oklch(10% 0.006 85 / 0.6);
+  --color-sale: oklch(66% 0.17 32); --color-shadow: oklch(8% 0.01 85);
+  /* Type set on photographs stays light in both themes. */
+  --color-on-image: oklch(97% 0.006 85); --color-on-image-2: oklch(89% 0.008 85);
+  --color-scrim: oklch(10% 0.006 85 / 0.78); --color-scrim-soft: oklch(10% 0.006 85 / 0.15);
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif; --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   --radius-card: 6px;
   --radius-pill: 999px;
@@ -65,6 +69,7 @@
   --color-rule: oklch(86% 0.014 80); --color-rule-2: oklch(78% 0.016 80);
   --color-signal: oklch(52% 0.11 72); --color-signal-ink: oklch(99% 0.005 85); --color-focus: oklch(55% 0.16 72);
   --color-signal-wash: oklch(91% 0.04 85); --color-overlay: oklch(20% 0.012 60 / 0.45);
+  --color-sale: oklch(54% 0.19 30); --color-shadow: oklch(20% 0.012 60);
   --color-error: oklch(52% 0.19 27); --color-success: oklch(48% 0.12 150);
   --shadow-card: 0 1px 2px oklch(20% 0.012 60 / 0.08);
 }

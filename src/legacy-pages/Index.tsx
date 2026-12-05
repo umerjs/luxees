@@ -2,18 +2,14 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Button } from "@/shared/ui/button";
-import { ArrowRight, Sparkles, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Navigation } from "@/app/components/Navigation";
 import { Footer } from "@/app/components/Footer";
-import { HomeTrustBadges } from "@/shared/ui/HomeTrustBadges";
 import { NewsletterPopup } from "@/shared/ui/NewsletterPopup";
 import { AdvertisementPopup } from "@/shared/ui/AdvertisementPopup";
 import { OrganizationSchema } from "@/shared/ui/OrganizationSchema";
 import { AccessibilityNav } from "@/app/components/AccessibilityNav";
 import { supabase } from "@/shared/lib/supabase/client";
-import { motion } from "framer-motion";
 import { ProductRecommendations } from "@/features/products/components/ProductRecommendations";
 import { BestDeals } from "@/entities/product/ui/BestDeals";
 import { ProductGridSkeleton } from "@/entities/product/ui/ProductSkeleton";
@@ -24,6 +20,28 @@ import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 import { SEOHead, generateLocalBusinessSchema } from "@/shared/ui/SEOHead";
 import { useImagePreload } from "@/shared/hooks/useImagePreload";
 import { ProductCard } from "@/entities/product/ui/ProductCard";
+import { cn } from "@/shared/lib/utils";
+
+const CATEGORIES = [
+  {
+    img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/smg4e6td7nex7ibpwf0h.jpg",
+    title: "Women",
+    desc: "Graceful and flowing",
+    link: "/products?category=women",
+  },
+  {
+    img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/d9j7hbucdjsz8v63tvvn.jpg",
+    title: "Men",
+    desc: "Bold and refined",
+    link: "/products?category=men",
+  },
+  {
+    img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/itsgsljsxlkeg3mfpnxe.jpg",
+    title: "Accessories",
+    desc: "Little luxuries",
+    link: "/products?category=accessories",
+  },
+];
 
 type DBProduct = {
   id: string;
@@ -36,40 +54,6 @@ type DBProduct = {
 };
 
 const Index = () => {
-  const handleNewsletterSubmit = async (
-    e: React.FormEvent<HTMLFormElement>,
-  ) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
-    const email = emailInput?.value;
-    if (!email) return;
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      toast.error("Please enter a valid email address.");
-      return;
-    }
-
-    try {
-      const { error } = await supabase
-        .from("newsletter_subscribers")
-        .insert({ email });
-      if (error) {
-        if (error.code === "23505") {
-          toast.success("You're already subscribed!");
-        } else {
-          throw error;
-        }
-      } else {
-        toast.success("Welcome to the club!");
-      }
-      emailInput.value = "";
-    } catch {
-      toast.error("Failed to subscribe. Please try again.");
-    }
-  };
-
   const { data: featuredProducts = [], isLoading } = useQuery({
     queryKey: ["featured-products"],
     queryFn: async () => {
@@ -99,11 +83,6 @@ const Index = () => {
 
   useImagePreload(featuredImages, { priority: "high" });
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: 16 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  };
-
   // Read the query string in an effect (not useSearchParams) so the home
   // page can be statically rendered on the server.
   useEffect(() => {
@@ -118,7 +97,7 @@ const Index = () => {
   const { settings } = useStoreSettings();
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <SEOHead
         title="Premium Fashion Store"
         description={
@@ -136,208 +115,161 @@ const Index = () => {
       <NewsletterPopup />
       <AdvertisementPopup />
       <main id="main-content" className="grow" role="main">
-        {/* HERO — clean, impactful, mobile-optimized */}
-        <section className="relative min-h-[70vh] sm:min-h-[80vh] md:min-h-[90vh] overflow-hidden">
-          <div className="absolute inset-0">
-            <img
-              src={
-                "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785614598/k5cvr3eooteikf2wy2gr.jpg"
-              }
-              alt="Premium fashion collection"
-              className="w-full h-full object-cover"
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
-            <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/40 to-black/20" />
-            <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
-          </div>
+        {/* Poster: the photograph is the hero; type sits bottom-left. */}
+        <section className="relative isolate h-[calc(100svh-4rem)] max-h-[960px] min-h-[560px] overflow-hidden lg:h-[calc(100svh-4.5rem)]">
+          <img
+            src="https://res.cloudinary.com/dkhzfox3u/image/upload/v1785614598/k5cvr3eooteikf2wy2gr.jpg"
+            alt="Draped fabric from the new season collection"
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-scrim),var(--color-scrim-soft)_55%,transparent)]" />
 
-          <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 min-h-[70vh] sm:min-h-[80vh] md:min-h-[90vh] flex items-end sm:items-center pb-16 sm:pb-0">
-            <motion.div
-              className="max-w-2xl"
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-            >
-              <motion.div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/20 mb-6"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-xs font-semibold text-white/90 tracking-wide">
-                  New Season • 2025
-                </span>
-              </motion.div>
-
-              <h1 className="mb-4 sm:mb-6 text-[2.5rem] leading-[1.1] sm:text-6xl md:text-7xl font-bold tracking-tight">
-                <span className="block text-white/90">Redefine</span>
-                <span className="block text-white">Your Warmth</span>
+          <div className="mx-auto flex h-full max-w-[1440px] items-end px-4 pb-14 sm:px-6 lg:px-16 lg:pb-20">
+            <div className="grid w-full gap-8 lg:grid-cols-12 lg:items-end">
+              <h1 className="font-display text-[clamp(3rem,7.2vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.025em] text-[var(--color-on-image)] lg:col-span-8">
+                Redefine your warmth
               </h1>
-
-              <p className="text-base sm:text-lg text-white/80 mb-8 max-w-md font-light leading-relaxed">
-                Wrap yourself in handcrafted elegance. Where comfort meets
-                timeless style.
-              </p>
-
-              <div className="flex gap-3 w-full sm:w-auto">
-                <Link href="/products" className="flex-1 sm:flex-initial">
-                  <Button
-                    size="lg"
-                    className="w-full sm:w-auto gradient-primary text-primary-foreground border-0 shadow-xl hover:shadow-2xl transition-all text-sm sm:text-base px-6 sm:px-8 h-12 sm:h-14 rounded-xl font-bold group"
-                  >
-                    Shop Now
-                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
-                  </Button>
-                </Link>
-                <Link href="/new-arrivals" className="flex-1 sm:flex-initial">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="w-full sm:w-auto bg-white/10 backdrop-blur-md border border-white/30 text-white hover:bg-white/20 transition-all text-sm sm:text-base px-6 sm:px-8 h-12 sm:h-14 rounded-xl font-semibold"
-                  >
-                    New Arrivals
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        <HomeTrustBadges />
-
-        {/* CATEGORIES */}
-        <section className="py-12 sm:py-20 md:py-24">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-10 sm:mb-14">
-              <motion.h2
-                className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-tight"
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-              >
-                Shop by <span className="text-primary">Category</span>
-              </motion.h2>
-              <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-md mx-auto">
-                Curated with love — because every piece tells a story.
-              </p>
-            </div>
-
-            <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
-              {[
-                {
-                  img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/d9j7hbucdjsz8v63tvvn.jpg",
-                  title: "Men",
-                  desc: "Bold & Refined",
-                  link: "/products?category=men",
-                },
-                {
-                  img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/smg4e6td7nex7ibpwf0h.jpg",
-                  title: "Women",
-                  desc: "Graceful & Flowing",
-                  link: "/products?category=women",
-                },
-                {
-                  img: "https://res.cloudinary.com/dkhzfox3u/image/upload/v1785612930/itsgsljsxlkeg3mfpnxe.jpg",
-                  title: "Accessories",
-                  desc: "Little Luxuries",
-                  link: "/products?category=accessories",
-                },
-              ].map((cat, i) => (
-                <motion.div
-                  key={cat.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  viewport={{ once: true }}
-                  className="shrink-0 w-[72vw] sm:w-[60vw] md:w-auto snap-center"
-                >
-                  <Link
-                    href={cat.link}
-                    className="block relative h-[55vh] sm:h-80 md:h-112 rounded-2xl overflow-hidden group"
-                  >
-                    <img
-                      src={cat.img}
-                      alt={`${cat.title} Collection`}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <h3 className="text-2xl sm:text-3xl font-bold text-white mb-1 tracking-tight">
-                        {cat.title}
-                      </h3>
-                      <p className="text-sm text-white/70 mb-3">{cat.desc}</p>
-                      <span className="inline-flex items-center gap-2 text-xs font-bold text-white/90 uppercase tracking-wider group-hover:gap-3 transition-all">
-                        Explore <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FEATURED PRODUCTS */}
-        <section className="py-12 sm:py-20 md:py-24 bg-muted/20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-10 sm:mb-14">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold mb-4 tracking-wide uppercase">
-                <Star className="w-3.5 h-3.5" fill="currentColor" />
-                Curated for You
-              </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground tracking-tight">
-                Featured Collection
-              </h2>
-              <p className="mt-3 text-muted-foreground text-sm sm:text-base max-w-lg mx-auto">
-                Hand-picked pieces that define modern elegance.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
-              {isLoading ? (
-                <ProductGridSkeleton count={6} />
-              ) : featuredProducts.length > 0 ? (
-                featuredProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    id={product.id}
-                    name={product.name}
-                    price={Number(product.sale_price ?? product.price)}
-                    originalPrice={
-                      product.sale_price ? Number(product.price) : undefined
-                    }
-                    imageUrl={product.image_url}
-                    category={product.category}
-                    stock={product.stock}
-                  />
-                ))
-              ) : (
-                <p className="col-span-full text-center text-muted-foreground py-16 text-sm">
-                  No featured items yet. Check back soon!
+              <div className="lg:col-span-4 lg:pb-3">
+                <p className="max-w-[36ch] text-[1.125rem] leading-relaxed text-[var(--color-on-image-2)]">
+                  Handcrafted pieces where comfort meets timeless style.
                 </p>
-              )}
-            </div>
-
-            <div className="text-center mt-10 sm:mt-14">
-              <Link href="/products">
-                <Button
-                  size="lg"
-                  className="gradient-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all h-13 px-10 rounded-xl font-bold group text-sm"
-                >
-                  View All Products
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </Link>
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+                  <Link
+                    href="/products"
+                    className="inline-flex h-12 items-center rounded-md bg-primary px-7 text-[0.9375rem] font-semibold text-primary-foreground transition-colors duration-[var(--dur-short)] hover:bg-primary/90"
+                  >
+                    Shop the collection
+                  </Link>
+                  <Link
+                    href="/new-arrivals"
+                    className="text-[0.9375rem] text-[var(--color-on-image)] underline decoration-[var(--color-on-image-2)] underline-offset-[6px] transition-colors duration-[var(--dur-short)] hover:decoration-current"
+                  >
+                    New arrivals
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Discovery loop — deferred until near viewport */}
+        {/* Categories: one tall image, two stacked, never three equal cards. */}
+        <section
+          aria-labelledby="home-categories"
+          className="mx-auto max-w-[1440px] px-4 pt-24 sm:px-6 lg:px-16 lg:pt-36"
+        >
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <h2
+              id="home-categories"
+              className="font-display text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.02] text-foreground lg:col-span-6"
+            >
+              Shop by category
+            </h2>
+            <p className="max-w-[42ch] text-[1.0625rem] text-muted-foreground lg:col-span-5 lg:col-start-8">
+              Every piece is chosen for its cloth and its cut. Start with the
+              wardrobe you dress from most.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-4 sm:gap-6 lg:mt-16 lg:grid-cols-12 lg:grid-rows-2">
+            {CATEGORIES.map((cat, i) => (
+              <Link
+                key={cat.title}
+                href={cat.link}
+                className={cn(
+                  "group relative block overflow-hidden rounded-[var(--radius-card)] bg-muted",
+                  i === 0
+                    ? "aspect-[4/5] lg:col-span-7 lg:row-span-2 lg:aspect-auto lg:min-h-[44rem]"
+                    : "aspect-[16/10] lg:col-span-5 lg:aspect-auto",
+                )}
+              >
+                <img
+                  src={cat.img}
+                  alt={`${cat.title} collection`}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-scrim),transparent_55%)]" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 sm:p-8">
+                  <div>
+                    <h3 className="font-display text-[2rem] leading-none text-[var(--color-on-image)] sm:text-[2.5rem]">
+                      {cat.title}
+                    </h3>
+                    <p className="mt-2 text-[0.9375rem] text-[var(--color-on-image-2)]">
+                      {cat.desc}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-[0.9375rem] text-[var(--color-on-image)] underline decoration-[var(--color-on-image-2)] underline-offset-[6px] group-hover:decoration-current">
+                    Shop {cat.title.toLowerCase()}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Featured: the range with prices, left-aligned head, one way out. */}
+        <section
+          aria-labelledby="home-featured"
+          className="mx-auto max-w-[1440px] px-4 pt-24 sm:px-6 lg:px-16 lg:pt-36"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
+            <h2
+              id="home-featured"
+              className="font-display text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.02] text-foreground"
+            >
+              The featured edit
+            </h2>
+            <Link
+              href="/products"
+              className="text-[0.9375rem] text-foreground underline decoration-primary underline-offset-[6px] transition-colors duration-[var(--dur-short)] hover:text-primary"
+            >
+              View all products
+            </Link>
+          </div>
+
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
+            {isLoading ? (
+              <ProductGridSkeleton count={6} />
+            ) : featuredProducts.length > 0 ? (
+              featuredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  id={product.id}
+                  name={product.name}
+                  price={Number(product.sale_price ?? product.price)}
+                  originalPrice={
+                    product.sale_price ? Number(product.price) : undefined
+                  }
+                  imageUrl={product.image_url}
+                  category={product.category}
+                  stock={product.stock}
+                />
+              ))
+            ) : (
+              <div className="col-span-full py-16">
+                <p className="text-[1.0625rem] text-foreground">
+                  The featured edit is being chosen.
+                </p>
+                <p className="mt-2 text-muted-foreground">
+                  Browse{" "}
+                  <Link
+                    href="/products"
+                    className="text-foreground underline decoration-primary underline-offset-4"
+                  >
+                    the full collection
+                  </Link>{" "}
+                  in the meantime.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Discovery loop, deferred until near viewport */}
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
           <ProductRecommendations type="trending" limit={6} />
         </ViewportLazy>
@@ -350,68 +282,13 @@ const Index = () => {
         <ViewportLazy fallback={<SectionLoader />} rootMargin="300px">
           <ProductRecommendations
             type="trending"
-            title="Recommended for You"
+            title="Recommended for you"
             limit={6}
           />
         </ViewportLazy>
         <ViewportLazy fallback={<SectionLoader />} rootMargin="200px">
           <ProductRecommendations type="recently-viewed" />
         </ViewportLazy>
-
-        {/* NEWSLETTER */}
-        <section className="py-12 sm:py-20 md:py-24">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              className="max-w-2xl mx-auto bg-card p-8 sm:p-12 rounded-3xl shadow-xl border border-border/30 text-center relative overflow-hidden"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              {/* Decorative gradient blobs */}
-              <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/5 blur-3xl" />
-              <div className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full bg-accent/5 blur-3xl" />
-
-              <div className="relative">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold mb-5 tracking-wide uppercase">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Newsletter
-                </div>
-
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-3 tracking-tight">
-                  Stay in the <span className="text-primary">Loop</span>
-                </h2>
-
-                <p className="text-muted-foreground mb-8 text-sm sm:text-base max-w-md mx-auto">
-                  First looks, exclusive drops, and special offers — delivered
-                  to your inbox.
-                </p>
-
-                <form
-                  onSubmit={handleNewsletterSubmit}
-                  className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
-                >
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="you@email.com"
-                    className="flex-1 px-5 py-3.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm"
-                    required
-                  />
-                  <Button
-                    type="submit"
-                    className="gradient-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all h-12 px-7 rounded-xl font-bold text-sm border-0"
-                  >
-                    Subscribe
-                  </Button>
-                </form>
-
-                <p className="text-xs text-muted-foreground mt-4">
-                  No spam, ever. Unsubscribe anytime.
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
       </main>
       <Footer />
     </div>
