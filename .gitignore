@@ -61,7 +61,7 @@ service-account.json
 .turbo/
 .next/
 .vercel/
-/generated/prisma
+/generated/prism    a
 tsconfig.tsbuildinfo
 tsconfig.app.tsbuildinfo
 tsconfig.node.tsbuildinfo

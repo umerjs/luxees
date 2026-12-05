@@ -1,9 +1,7 @@
 {
   "framework": "nextjs",
   "buildCommand": "npm run build:vercel",
-  "regions": [
-    "hnd1"
-  ],
+  "regions": ["hnd1"],
   "headers": [
     {
       "source": "/assets/(.*)",

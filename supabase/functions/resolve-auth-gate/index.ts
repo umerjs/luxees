@@ -9,11 +9,7 @@ const logger = createLogger("resolve-auth-gate");
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 type AuthGateValue =
-  | "none"
-  | "email_verify"
-  | "two_factor"
-  | "complete"
-  | "admin_verify";
+  "none" | "email_verify" | "two_factor" | "complete" | "admin_verify";
 
 interface SupabaseEnv {
   supabaseUrl: string;
