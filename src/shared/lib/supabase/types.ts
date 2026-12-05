@@ -2101,6 +2101,7 @@ export type Database = {
         Returns: boolean;
       };
       is_employee: { Args: { _user_id: string }; Returns: boolean };
+      store_has_admin: { Args: never; Returns: boolean };
       is_owner:
         | {
             Args: { check_user_id: string };

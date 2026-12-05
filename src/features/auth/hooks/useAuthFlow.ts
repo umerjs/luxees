@@ -182,7 +182,21 @@ export const useAuthFlow = (redirectTo?: string) => {
 
       toast.success("Welcome back!");
       trackLogin("email");
-      navigate(safeRedirectPath, { replace: true });
+
+      // Admins land in the console (which forwards to store onboarding on a
+      // fresh store) unless they were sent here from a specific page.
+      let destination = safeRedirectPath;
+      if (destination === "/") {
+        const { data: adminRole } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", signInData.user.id)
+          .eq("role", "admin")
+          .eq("active", true)
+          .maybeSingle();
+        if (adminRole) destination = "/admin";
+      }
+      navigate(destination, { replace: true });
     } catch {
       toast.error("Connection error. Check your internet and retry.");
     } finally {

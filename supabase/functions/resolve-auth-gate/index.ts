@@ -9,7 +9,11 @@ const logger = createLogger("resolve-auth-gate");
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 type AuthGateValue =
-  "none" | "email_verify" | "two_factor" | "complete" | "admin_verify";
+  | "none"
+  | "email_verify"
+  | "two_factor"
+  | "complete"
+  | "admin_verify";
 
 interface SupabaseEnv {
   supabaseUrl: string;
@@ -131,6 +135,15 @@ serve(async (req: Request) => {
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id);
 
+    // Staff and the store owner never go through the shopper address step.
+    const { count: staffRoleCount } = await serviceClient
+      .from("user_roles")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("active", true)
+      .neq("role", "user");
+    const isStaff = (staffRoleCount ?? 0) > 0;
+
     const googleUser = isGoogleAuthUser(user);
     let gate: AuthGateValue = "none";
 
@@ -159,6 +172,7 @@ serve(async (req: Request) => {
 
     if (
       gate === "none" &&
+      !isStaff &&
       profile.skip_onboarding !== true &&
       (addressCount ?? 0) === 0
     ) {

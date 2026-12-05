@@ -12,7 +12,7 @@ export default function EmployeeSectionLayout({
   children: ReactNode;
 }) {
   return (
-    <RouteGuard>
+    <RouteGuard requiredRole="employee">
       <EmployeeLayout>{children}</EmployeeLayout>
     </RouteGuard>
   );

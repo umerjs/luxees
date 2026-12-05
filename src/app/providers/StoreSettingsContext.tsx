@@ -20,6 +20,11 @@ export interface StoreSettings {
   currency: string;
   announcement_text?: string;
   announcement_enabled?: boolean;
+  /**
+   * false only on a fresh store whose owner has not finished
+   * /admin/onboarding yet. Missing (older databases) counts as done.
+   */
+  store_onboarding_completed?: boolean;
 }
 
 interface StoreSettingRow {

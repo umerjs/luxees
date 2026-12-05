@@ -21,9 +21,14 @@ import {
   KeyRound,
   ArrowRight,
   ShieldCheck,
+  User,
+  Store,
 } from "lucide-react";
 import { logger } from "@/shared/lib/logger";
-import { adminSignInSchema } from "@/shared/lib/validation/schemas";
+import {
+  adminSignInSchema,
+  ownerSignUpSchema,
+} from "@/shared/lib/validation/schemas";
 
 const ROUTES = {
   ADMIN: "/admin",
@@ -85,6 +90,10 @@ export default function AdminAuth() {
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [fullName, setFullName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  // null = still checking; false = fresh store, first account becomes owner.
+  const [storeHasAdmin, setStoreHasAdmin] = useState<boolean | null>(null);
   const isMountedRef = useRef(true);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
@@ -102,8 +111,27 @@ export default function AdminAuth() {
   }, []);
 
   useEffect(() => {
-    emailInputRef.current?.focus();
+    let cancelled = false;
+    supabase.rpc("store_has_admin").then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        // Older database without the RPC: assume the store is set up.
+        logger.warn("store_has_admin unavailable", error);
+        setStoreHasAdmin(true);
+        return;
+      }
+      setStoreHasAdmin(data !== false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const isOwnerSetup = storeHasAdmin === false;
+
+  useEffect(() => {
+    if (storeHasAdmin !== null) emailInputRef.current?.focus();
+  }, [storeHasAdmin]);
 
   useEffect(() => {
     sessionStorage.setItem("admin_login_attempts", loginAttempts.toString());
@@ -229,7 +257,71 @@ export default function AdminAuth() {
     ],
   );
 
-  if (checkingSession) {
+  const handleOwnerSignUp = useCallback(
+    async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
+      e.preventDefault();
+      setErrors({});
+
+      const validation = ownerSignUpSchema.safeParse({
+        fullName,
+        email,
+        password,
+        confirmPassword,
+      });
+      if (!validation.success) {
+        const fieldErrors: Record<string, string> = {};
+        validation.error.issues.forEach((issue) => {
+          const field = issue.path[0] as string;
+          if (!fieldErrors[field]) fieldErrors[field] = issue.message;
+        });
+        setErrors(fieldErrors);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: validation.data.email,
+          password: validation.data.password,
+          options: { data: { full_name: validation.data.fullName } },
+        });
+
+        if (!isMountedRef.current) return;
+
+        if (error) {
+          toast.error(
+            error.message.includes("already registered")
+              ? "This email already has an account. Sign in instead."
+              : error.message,
+          );
+          return;
+        }
+
+        if (!data.session) {
+          // Supabase project requires email confirmation before sign-in.
+          toast.success(
+            "Owner account created. Confirm your email, then sign in here.",
+          );
+          setStoreHasAdmin(true);
+          setPassword("");
+          setConfirmPassword("");
+          return;
+        }
+
+        toast.success("Owner account created. Let's set up your store.");
+        if (typeof refreshSession === "function") await refreshSession();
+        // The auth listener resolves the admin role; the effect above then
+        // sends the owner to /admin, which forwards to store onboarding.
+      } catch {
+        toast.error(ERROR_MESSAGES.UNEXPECTED);
+      } finally {
+        if (isMountedRef.current) setLoading(false);
+      }
+    },
+    [fullName, email, password, confirmPassword, refreshSession],
+  );
+
+  if (checkingSession || storeHasAdmin === null) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted">
         <motion.div
@@ -249,7 +341,7 @@ export default function AdminAuth() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted relative overflow-hidden px-4">
       {/* Grid Pattern Background */}
-      <div className="absolute inset-0 z-0 opacity-20 mask-[radial-gradientellipse_at_center,black_70%,transparent_100%)]">
+      <div className="absolute inset-0 z-0 opacity-20 mask-[radial-gradient(ellipse_at_center,black_70%,transparent_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-position-[40px_40px]" />
       </div>
 
@@ -280,10 +372,12 @@ export default function AdminAuth() {
             </div>
 
             <h1 className="text-3xl font-display font-bold text-white mb-2">
-              Restricted Area
+              {isOwnerSetup ? "Create your store" : "Restricted Area"}
             </h1>
             <p className="text-muted-foreground text-sm">
-              Provide credentials for administrative sync
+              {isOwnerSetup
+                ? "No owner yet. The first account you create here becomes the store admin."
+                : "Provide credentials for administrative sync"}
             </p>
           </div>
 
@@ -316,7 +410,40 @@ export default function AdminAuth() {
             </motion.div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-6">
+          <form
+            onSubmit={isOwnerSetup ? handleOwnerSignUp : handleLogin}
+            className="space-y-6"
+          >
+            {isOwnerSetup && (
+              <div className="space-y-2">
+                <Label
+                  htmlFor="owner-name"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1"
+                >
+                  Your Name
+                </Label>
+                <div className="relative group/input">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
+                  <Input
+                    id="owner-name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Full name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className={`h-14 bg-muted border-border text-white placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.fullName ? "border-red-900/50 ring-1 ring-red-900/20" : ""}`}
+                    disabled={loading}
+                    required
+                  />
+                </div>
+                {errors.fullName && (
+                  <p className="text-[10px] font-bold text-red-500 ml-1">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
                 Admin Identity
@@ -375,6 +502,40 @@ export default function AdminAuth() {
               )}
             </div>
 
+            {isOwnerSetup && (
+              <div className="space-y-2">
+                <Label
+                  htmlFor="owner-confirm"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1"
+                >
+                  Confirm Password
+                </Label>
+                <div className="relative group/input">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within/input:text-amber-500 transition-colors" />
+                  <Input
+                    id="owner-confirm"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="••••••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`h-14 bg-muted border-border text-white placeholder:text-muted-foreground rounded-2xl pl-12 focus:ring-2 focus:ring-amber-500/20 ${errors.confirmPassword ? "border-red-900/50 ring-1 ring-red-900/20" : ""}`}
+                    disabled={loading}
+                    required
+                  />
+                </div>
+                {errors.confirmPassword && (
+                  <p className="text-[10px] font-bold text-red-500 ml-1">
+                    {errors.confirmPassword}
+                  </p>
+                )}
+                <p className="text-[10px] text-muted-foreground ml-1">
+                  8+ characters with upper and lower case, a number and a symbol
+                  (@$!%*?&).
+                </p>
+              </div>
+            )}
+
             <Button
               type="submit"
               className="w-full h-14 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98] disabled:opacity-50"
@@ -388,7 +549,15 @@ export default function AdminAuth() {
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  Authorize Access <ArrowRight className="h-4 w-4" />
+                  {isOwnerSetup ? (
+                    <>
+                      <Store className="h-4 w-4" /> Create owner account
+                    </>
+                  ) : (
+                    <>
+                      Authorize Access <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
                 </span>
               )}
             </Button>

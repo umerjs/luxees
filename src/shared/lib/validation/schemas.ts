@@ -96,6 +96,23 @@ export const adminSignInSchema = z.object({
   password: loginPasswordSchema,
 });
 
+// First account on a fresh store (becomes the admin/owner)
+export const ownerSignUpSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, { error: "Name must be at least 2 characters" })
+      .max(100, { error: "Name too long" }),
+    email: emailSchema.trim().toLowerCase(),
+    password: passwordSchema,
+    confirmPassword: z.string().trim(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    error: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
 // Entity-specific schemas
 export const cartItemSchema = z.object({
   productId: uuidSchema,

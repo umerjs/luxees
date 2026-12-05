@@ -423,6 +423,7 @@ export default function Auth() {
     isLoading: authLoading,
     session,
     signOut,
+    isAdmin,
   } = useAuth();
   const { gateStatus, isGateLoading, refreshGate } = useAuth();
   const hasHandledOAuthCallback = useRef(false);
@@ -694,12 +695,16 @@ export default function Auth() {
     if (isGateLoading || authLoading || isOAuthReturn) return;
     if (!isAuthenticated || gateStatus !== "none") return;
     if (showVerify || show2FA) return;
-    navigate(safeRedirectPath, { replace: true });
+    navigate(
+      isAdmin && safeRedirectPath === "/" ? "/admin" : safeRedirectPath,
+      { replace: true },
+    );
   }, [
     isGateLoading,
     authLoading,
     isOAuthReturn,
     isAuthenticated,
+    isAdmin,
     gateStatus,
     showVerify,
     show2FA,

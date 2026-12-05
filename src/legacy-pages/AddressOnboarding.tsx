@@ -41,7 +41,7 @@ export default function AddressOnboarding() {
       opts?.replace ? router.replace(path) : router.push(path),
     [router],
   );
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, isAdmin } = useAuth();
   const { refreshGate } = useAuth();
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -93,6 +93,13 @@ export default function AddressOnboarding() {
       }
     }
   }, [user, isAuthenticated, navigate]);
+
+  // The store owner sets up the store, not a delivery address.
+  useEffect(() => {
+    if (!isLoading && isAdmin) {
+      navigate("/admin", { replace: true });
+    }
+  }, [isAdmin, isLoading, navigate]);
 
   // Redirect if not authenticated
   useEffect(() => {

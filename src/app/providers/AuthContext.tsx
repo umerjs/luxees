@@ -32,6 +32,15 @@ const VALID_ROLES: ReadonlySet<string> = new Set([
   "customer",
 ]);
 
+const STAFF_ROLES: ReadonlySet<string> = new Set([
+  "employee",
+  "delivery",
+  "warehouse",
+  "support",
+  "product_manager",
+  "content_creator",
+]);
+
 const VISIBILITY_THROTTLE_MS = 5 * 60 * 1000;
 
 interface AuthState {
@@ -82,9 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ): Promise<{ role: UserRole; rawRole: string | null }> => {
     const { data, error } = await supabase
       .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .maybeSingle();
+      .select("role, active")
+      .eq("user_id", userId);
 
     if (error) {
       logger.error("fetchRole: query failed", error);
@@ -92,12 +100,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error(`Failed to fetch user role: ${error.message}`);
     }
 
-    const rawRole = data?.role ?? null;
+    // A user can hold more than one row; ignore deactivated ones and pick the
+    // most privileged role that is left.
+    const activeRoles = (data ?? [])
+      .filter((r) => r.active !== false)
+      .map((r) => r.role as string);
+    const rawRole =
+      activeRoles.find((r) => r === "admin") ??
+      activeRoles.find((r) => STAFF_ROLES.has(r)) ??
+      activeRoles[0] ??
+      null;
+
     if (rawRole && VALID_ROLES.has(rawRole)) {
       return { role: rawRole as UserRole, rawRole };
     }
 
-    if (rawRole) {
+    // Department roles (delivery, warehouse, …) are employees; the precise
+    // role stays available as rawRole for permission checks.
+    if (rawRole && STAFF_ROLES.has(rawRole)) {
+      return { role: "employee", rawRole };
+    }
+
+    if (rawRole && rawRole !== "user") {
       logger.warn(
         `fetchRole: unrecognized role "${rawRole}" — falling back to "customer"`,
       );
@@ -213,20 +237,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }),
       ]);
 
-      if (
-        !mountedRef.current ||
-        resolutionId !== authResolutionId.current
-      ) {
+      if (!mountedRef.current || resolutionId !== authResolutionId.current) {
         return;
       }
       role = results[0].role;
       rawRole = results[0].rawRole;
       gateStatus = results[1];
     } catch (error) {
-      if (
-        !mountedRef.current ||
-        resolutionId !== authResolutionId.current
-      ) {
+      if (!mountedRef.current || resolutionId !== authResolutionId.current) {
         return;
       }
       logger.error("Authentication state resolution failed", error);
@@ -237,10 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (timeoutId) clearTimeout(timeoutId);
     }
 
-    if (
-      !mountedRef.current ||
-      resolutionId !== authResolutionId.current
-    ) {
+    if (!mountedRef.current || resolutionId !== authResolutionId.current) {
       return;
     }
 
@@ -262,10 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         logger.error("signOut during email_verify failed", err);
       } finally {
-        if (
-          mountedRef.current &&
-          resolutionId === authResolutionId.current
-        ) {
+        if (mountedRef.current && resolutionId === authResolutionId.current) {
           setState((prev) => ({
             ...prev,
             isLoading: false,

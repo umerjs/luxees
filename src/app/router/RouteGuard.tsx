@@ -3,6 +3,7 @@
 import React, { ReactNode, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, UserRole } from "@/app/providers/AuthContext";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 import { InlineLoader } from "@/shared/ui/loading";
 import {
   gateBlocks,
@@ -24,14 +25,28 @@ const gateLoadingMessages: Record<string, string> = {
   none: "Loading...",
 };
 
+export const ADMIN_ONBOARDING_PATH = "/admin/onboarding";
+
 export function RouteGuard({
   children,
   requiredRole,
   redirectTo,
   fallback,
 }: RouteGuardProps) {
-  const { isLoading, isAuthenticated, role, gateStatus, loadingMessage } =
-    useAuth();
+  const {
+    isLoading,
+    isAuthenticated,
+    role,
+    gateStatus: rawGateStatus,
+    loadingMessage,
+  } = useAuth();
+  // The delivery-address step ("complete") is for shoppers only; staff and
+  // the store owner skip it (otherwise /admin ↔ /complete-profile loops).
+  const gateStatus =
+    rawGateStatus === "complete" && (role === "admin" || role === "employee")
+      ? "none"
+      : rawGateStatus;
+  const { settings, loading: settingsLoading } = useStoreSettings();
   const pathname = usePathname() || "/";
   const router = useRouter();
   const redirectingRef = useRef<string | null>(null);
@@ -85,6 +100,23 @@ export function RouteGuard({
     }
   }
 
+  // A fresh store's owner must finish store onboarding before using the
+  // rest of the admin console.
+  const needsStoreOnboarding =
+    !redirectTarget &&
+    role === "admin" &&
+    pathname.startsWith("/admin") &&
+    pathname !== ADMIN_ONBOARDING_PATH &&
+    !pathname.startsWith("/admin/auth");
+  const waitingForSettings = needsStoreOnboarding && settingsLoading;
+  if (
+    needsStoreOnboarding &&
+    !settingsLoading &&
+    settings.store_onboarding_completed === false
+  ) {
+    redirectTarget = ADMIN_ONBOARDING_PATH;
+  }
+
   useEffect(() => {
     if (redirectTarget && redirectingRef.current !== redirectTarget) {
       redirectingRef.current = redirectTarget;
@@ -92,7 +124,12 @@ export function RouteGuard({
     }
   }, [redirectTarget, router]);
 
-  if (isLoading || gateStatus === "loading" || redirectTarget) {
+  if (
+    isLoading ||
+    gateStatus === "loading" ||
+    waitingForSettings ||
+    redirectTarget
+  ) {
     return (
       <>
         {fallback ?? (

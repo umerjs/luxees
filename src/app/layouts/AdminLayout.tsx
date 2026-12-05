@@ -46,6 +46,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { logger } from "@/shared/lib/logger";
 import { AdminCommandPalette } from "@/features/admin/components/AdminCommandPalette";
 import ErrorBoundary from "@/app/providers/ErrorBoundary";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -69,6 +70,7 @@ interface SidebarContentProps {
   collapsed: boolean;
   isMobile?: boolean;
   adminEmail: string;
+  storeName: string;
   navGroups: NavGroup[];
   isActive: (path: string) => boolean;
   toggleGroup: (label: string) => void;
@@ -85,6 +87,7 @@ const SidebarBody = memo(function SidebarBody({
   collapsed,
   isMobile = false,
   adminEmail,
+  storeName,
   navGroups,
   isActive,
   toggleGroup,
@@ -116,7 +119,7 @@ const SidebarBody = memo(function SidebarBody({
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
               <div className="font-bold text-lg bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent truncate">
-                Luxee Admin
+                {storeName} Admin
               </div>
               <div className="text-[10px] text-muted-foreground/80 -mt-0.5 font-medium tracking-wide">
                 Control Panel
@@ -378,6 +381,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname() || "/admin";
   const router = useRouter();
   const navigate = useCallback((path: string) => router.push(path), [router]);
+  const { settings } = useStoreSettings();
   const [collapsed, setCollapsed] = useState(false);
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
@@ -597,6 +601,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const sidebarProps: SidebarContentProps = {
     collapsed,
     adminEmail,
+    storeName: settings.store_name,
     navGroups,
     isActive,
     toggleGroup,
@@ -662,7 +667,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             <Shield className="h-4 w-4 text-primary-foreground" />
           </div>
           <span className="font-bold text-lg bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-            Luxee Admin
+            {settings.store_name} Admin
           </span>
         </Link>
 
