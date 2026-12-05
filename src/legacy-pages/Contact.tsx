@@ -193,7 +193,7 @@ const Contact = () => {
             <motion.h2
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-4xl font-bold text-muted-foreground"
+              className="text-4xl font-display font-bold text-foreground"
             >
               Contact Information
             </motion.h2>
@@ -215,7 +215,7 @@ const Contact = () => {
                         <info.icon className="h-6 w-6 text-primary-foreground" />
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-bold text-lg text-muted-foreground">
+                        <h3 className="font-bold text-lg text-foreground">
                           {info.title}
                         </h3>
                         <p className="font-semibold text-muted-foreground mt-1">
@@ -236,7 +236,7 @@ const Contact = () => {
               animate={{ opacity: 1, scale: 1 }}
               className="bg-card border border-border rounded-2xl p-6 shadow-sm"
             >
-              <h3 className="font-bold text-lg text-muted-foreground mb-3 flex items-center gap-2">
+              <h3 className="font-bold text-lg text-foreground mb-3 flex items-center gap-2">
                 <Clock className="h-5 w-5 text-primary" />
                 Customer Service Hours
               </h3>
@@ -255,7 +255,7 @@ const Contact = () => {
             className="lg:sticky lg:top-8"
           >
             <Card className="bg-card border border-border shadow-lg p-8">
-              <h2 className="text-3xl font-bold text-muted-foreground mb-6">
+              <h2 className="text-3xl font-display font-bold text-foreground mb-6">
                 Send us a Message
               </h2>
 
@@ -437,7 +437,7 @@ const Contact = () => {
       >
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl font-bold text-muted-foreground mb-4">
+            <h2 className="text-4xl font-display font-bold text-foreground mb-4">
               Frequently Asked Questions
             </h2>
             <p className="text-lg text-muted-foreground mb-8">

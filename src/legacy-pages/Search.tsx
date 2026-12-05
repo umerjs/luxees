@@ -156,7 +156,7 @@ const Search = () => {
       <main className="grow container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-muted-foreground mb-4 tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4 tracking-tight">
               Search Products
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto font-light">
@@ -281,7 +281,7 @@ const Search = () => {
                   <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <SearchIcon className="h-8 w-8 text-amber-500/70" />
                   </div>
-                  <h3 className="text-xl font-bold text-muted-foreground mb-2">
+                  <h3 className="text-xl font-bold text-foreground mb-2">
                     No results found
                   </h3>
                   <p className="text-muted-foreground">
