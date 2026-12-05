@@ -1,90 +1,122 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import AdminLayout from "@/app/layouts/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import {
-  Users,
-  Package,
-  ShoppingCart,
-  DollarSign,
-  TrendingUp,
-  ArrowUpRight,
-  ArrowDownRight,
-  Clock,
   AlertCircle,
-  ChevronRight,
+  ArrowRight,
+  Banknote,
+  Boxes,
+  Circle,
+  FolderTree,
+  Package,
+  Plus,
+  Settings,
+  ShoppingBag,
+  Users,
 } from "lucide-react";
 import {
-  AreaChart,
   Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
 } from "recharts";
 import { formatCurrency } from "@/shared/lib/utils";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { useAdminDashboardStats } from "@/features/admin/hooks/useAdminDashboardStats";
-import { motion } from "framer-motion";
+import { useStoreSettings } from "@/app/providers/StoreSettingsContext";
+import { useTheme } from "@/app/providers/ThemeContext";
 
-const BASE_COLORS = [
-  "#F59E0B",
-  "#F97316",
-  "#FB923C",
-  "#FCD34D",
-  "#10B981",
-  "#3B82F6",
-  "#8B5CF6",
-  "#EC4899",
-  "#14B8A6",
-  "#EF4444",
+/* Reads the live theme tokens so charts follow light/dark mode. */
+function useChartColors() {
+  const { theme } = useTheme();
+  const [colors, setColors] = useState({
+    primary: "hsl(45 80% 55%)",
+    grid: "hsl(0 0% 20%)",
+    muted: "hsl(0 0% 60%)",
+    card: "hsl(0 0% 9%)",
+    foreground: "hsl(0 0% 98%)",
+  });
+  useEffect(() => {
+    const css = getComputedStyle(document.documentElement);
+    const v = (name: string) => `hsl(${css.getPropertyValue(name).trim()})`;
+    setColors({
+      primary: v("--primary"),
+      grid: v("--border"),
+      muted: v("--muted-foreground"),
+      card: v("--card"),
+      foreground: v("--foreground"),
+    });
+  }, [theme]);
+  return colors;
+}
+
+/* Gold-led categorical palette that reads on both themes. */
+const CATEGORY_COLORS = [
+  "#D4A82A",
+  "#2F9E8F",
+  "#C2603D",
+  "#6B7FD7",
+  "#A3A847",
+  "#B35C8F",
+  "#7C8B99",
+  "#E0B75C",
 ];
 
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 const AdminDashboard = () => {
-  const router = useRouter();
-  const navigate = (path: string) => router.push(path);
   const { data, isLoading, error } = useAdminDashboardStats();
+  const { settings } = useStoreSettings();
+  const chart = useChartColors();
   const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => setMounted(true), []);
 
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-      },
-    },
-  };
+  const stats = data?.stats;
+  const hasRevenue = useMemo(
+    () => (data?.revenueData ?? []).some((d) => d.revenue > 0),
+    [data?.revenueData],
+  );
+  const weekRevenue = useMemo(
+    () => (data?.revenueData ?? []).reduce((s, d) => s + d.revenue, 0),
+    [data?.revenueData],
+  );
+  const needsSetup = !isLoading && !!stats && stats.totalProducts === 0;
 
-  const item = {
-    hidden: { opacity: 0, y: 10 },
-    show: { opacity: 1, y: 0 },
-  };
+  // Time-dependent text is computed after mount so server and client agree.
+  const today = mounted
+    ? new Date().toLocaleDateString("en-PK", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+    : " ";
 
   if (error) {
     return (
       <AdminLayout>
-        <div className="container mx-auto px-4 py-8">
-          <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 p-8 rounded-3xl text-center">
-            <AlertCircle className="h-12 w-12 text-rose-500 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-rose-700 dark:text-rose-400">
-              Failed to load dashboard
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-8 text-center">
+            <AlertCircle className="mx-auto mb-4 h-10 w-10 text-destructive" />
+            <h2 className="text-lg font-semibold text-foreground">
+              The dashboard couldn&apos;t load
             </h2>
-            <p className="text-rose-600 dark:text-rose-300 mt-2">
-              There was an error fetching the latest statistics. Please try
-              refreshing the page.
+            <p className="mt-2 text-sm text-muted-foreground">
+              {error instanceof Error ? error.message : "Unknown error."} Reload
+              the page to try again.
             </p>
           </div>
         </div>
@@ -94,493 +126,595 @@ const AdminDashboard = () => {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-          >
-            <h1 className="text-3xl lg:text-4xl font-display font-black tracking-tight text-foreground">
-              Enterprise{" "}
-              <span className="text-amber-600 dark:text-amber-400">
-                Insights
-              </span>
+        <header className="flex flex-col gap-5 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">{today}</p>
+            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              {mounted ? greeting() : "Welcome back"}
             </h1>
-            <p className="text-muted-foreground mt-2 font-medium">
-              Monitoring your store&apos;s performance in real-time
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Here&apos;s how {settings.store_name || "your store"} is doing.
             </p>
-          </motion.div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/orders"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              Orders
+              {!!stats?.pendingOrders && (
+                <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+                  {stats.pendingOrders}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/admin/products"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Plus className="h-4 w-4" />
+              Add product
+            </Link>
+          </div>
+        </header>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex gap-3"
-          >
-            <div className="px-4 py-2 bg-background border border-border rounded-2xl flex items-center gap-3 shadow-sm dark:shadow-none">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-sm font-bold text-foreground dark:text-muted-foreground">
-                Live Analytics
-              </span>
-            </div>
-          </motion.div>
-        </div>
+        {needsSetup && <SetupChecklist />}
 
-        {/* Stats Grid */}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        {/* KPIs */}
+        <section
+          aria-label="Key figures"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
-          {isLoading ? (
-            Array(4)
-              .fill(0)
-              .map((_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)
+          {isLoading || !stats ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-36 rounded-2xl" />
+            ))
           ) : (
             <>
               <StatCard
-                title="Total Revenue"
-                value={formatCurrency(data?.stats.revenue || 0)}
-                icon={DollarSign}
-                trend="+12.5%"
-                trendUp={true}
-                color="amber"
+                label="Revenue"
+                value={formatCurrency(stats.revenue)}
+                icon={Banknote}
+                note={`${formatCurrency(stats.todayRevenue)} today`}
+                highlight
               />
               <StatCard
-                title="Active Orders"
-                value={data?.stats.totalOrders.toString() || "0"}
-                icon={ShoppingCart}
-                trend="+3.2%"
-                trendUp={true}
-                color="orange"
-              />
-              <StatCard
-                title="Total Customers"
-                value={data?.stats.totalUsers.toString() || "0"}
-                icon={Users}
-                trend="+5.4%"
-                trendUp={true}
-                color="emerald"
-              />
-              <StatCard
-                title="Inventory Status"
-                value={data?.stats.totalProducts.toString() || "0"}
-                icon={Package}
-                trend={
-                  data?.stats.lowStockProducts
-                    ? `${data.stats.lowStockProducts} Low`
-                    : "Healthy"
+                label="Orders"
+                value={stats.totalOrders.toLocaleString()}
+                icon={ShoppingBag}
+                note={
+                  stats.pendingOrders
+                    ? `${stats.pendingOrders} waiting to be processed`
+                    : "Nothing waiting"
                 }
-                trendUp={false}
-                color="slate"
+                tone={stats.pendingOrders ? "attention" : "neutral"}
+                href="/admin/orders"
+              />
+              <StatCard
+                label="Customers"
+                value={stats.totalUsers.toLocaleString()}
+                icon={Users}
+                note={
+                  stats.newCustomers
+                    ? `${stats.newCustomers} joined today`
+                    : "No sign-ups today"
+                }
+                href="/admin/customers"
+              />
+              <StatCard
+                label="Products"
+                value={stats.totalProducts.toLocaleString()}
+                icon={Boxes}
+                note={
+                  stats.totalProducts === 0
+                    ? "Catalog is empty"
+                    : stats.lowStockProducts
+                      ? `${stats.lowStockProducts} low on stock`
+                      : "Stock levels healthy"
+                }
+                tone={stats.lowStockProducts ? "attention" : "neutral"}
+                href="/admin/inventory"
               />
             </>
           )}
-        </motion.div>
+        </section>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Revenue Chart */}
-          <motion.div variants={item} className="lg:col-span-2">
-            <Card className="border-none shadow-xl shadow-amber-500/5 bg-background overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="p-8 pb-0">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-2xl">
-                      <TrendingUp className="h-6 w-6 text-amber-600 dark:text-amber-400" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-xl font-display font-bold">
-                        Revenue Dynamics
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground font-medium">
-                        Last 7 days performance
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-display font-black text-foreground">
-                      {formatCurrency(data?.stats.todayRevenue || 0)}
-                    </p>
-                    <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mt-1">
-                      Today&apos;s Intake
-                    </p>
-                  </div>
+        {/* Charts */}
+        <section className="grid gap-4 lg:grid-cols-3">
+          <Panel
+            className="lg:col-span-2"
+            title="Revenue, last 7 days"
+            aside={
+              stats && (
+                <div className="text-right">
+                  <p className="font-display text-2xl font-semibold text-foreground">
+                    {formatCurrency(weekRevenue)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {stats.todayOrders} order
+                    {stats.todayOrders === 1 ? "" : "s"} today · avg{" "}
+                    {formatCurrency(stats.avgOrderValue || 0)}
+                  </p>
                 </div>
-              </CardHeader>
-              <CardContent className="p-8">
-                <div className="h-100 w-full mt-4 min-w-75">
-                  {isLoading ? (
-                    <Skeleton className="h-full w-full rounded-2xl" />
-                  ) : mounted ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={data?.revenueData}>
-                        <defs>
-                          <linearGradient
-                            id="colorRev"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="5%"
-                              stopColor="#F59E0B"
-                              stopOpacity={0.1}
-                            />
-                            <stop
-                              offset="95%"
-                              stopColor="#F59E0B"
-                              stopOpacity={0}
-                            />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          vertical={false}
-                          stroke="#E2E8F0"
-                          opacity={0.5}
+              )
+            }
+          >
+            <div className="h-72 w-full">
+              {isLoading || !mounted ? (
+                <Skeleton className="h-full w-full rounded-xl" />
+              ) : !hasRevenue ? (
+                <EmptyState
+                  icon={Banknote}
+                  title="No sales in the last 7 days"
+                  body="Revenue appears here as soon as orders come in."
+                />
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={data?.revenueData}
+                    margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop
+                          offset="0%"
+                          stopColor={chart.primary}
+                          stopOpacity={0.25}
                         />
-                        <XAxis
-                          dataKey="date"
-                          axisLine={false}
-                          tickLine={false}
-                          tick={{
-                            fill: "#94A3B8",
-                            fontSize: 12,
-                            fontWeight: 600,
-                          }}
-                          dy={10}
+                        <stop
+                          offset="100%"
+                          stopColor={chart.primary}
+                          stopOpacity={0}
                         />
-                        <YAxis
-                          axisLine={false}
-                          tickLine={false}
-                          tick={{
-                            fill: "#94A3B8",
-                            fontSize: 12,
-                            fontWeight: 600,
-                          }}
-                          tickFormatter={(value) =>
-                            `₨${value >= 1000 ? (value / 1000).toFixed(0) + "k" : value}`
-                          }
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#fff",
-                            borderRadius: "16px",
-                            border: "none",
-                            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
-                          }}
-                          itemStyle={{ color: "#F59E0B", fontWeight: 700 }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="revenue"
-                          stroke="#F59E0B"
-                          strokeWidth={4}
-                          fillOpacity={1}
-                          fill="url(#colorRev)"
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <Skeleton className="h-full w-full rounded-2xl opacity-0" />
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      vertical={false}
+                      stroke={chart.grid}
+                      strokeDasharray="3 3"
+                    />
+                    <XAxis
+                      dataKey="date"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: chart.muted, fontSize: 12 }}
+                      dy={8}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      width={56}
+                      tick={{ fill: chart.muted, fontSize: 12 }}
+                      tickFormatter={(v: number) =>
+                        `Rs ${v >= 1000 ? `${Math.round(v / 1000)}k` : v}`
+                      }
+                    />
+                    <Tooltip
+                      cursor={{ stroke: chart.grid }}
+                      contentStyle={{
+                        background: chart.card,
+                        border: `1px solid ${chart.grid}`,
+                        borderRadius: 12,
+                        color: chart.foreground,
+                        fontSize: 13,
+                      }}
+                      labelStyle={{ color: chart.muted }}
+                      formatter={(v) => [formatCurrency(Number(v)), "Revenue"]}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="revenue"
+                      stroke={chart.primary}
+                      strokeWidth={2.5}
+                      fill="url(#revFill)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </Panel>
 
-          {/* Category Pie Chart */}
-          <motion.div variants={item}>
-            <Card className="border-none shadow-xl shadow-orange-500/5 bg-background overflow-hidden h-full rounded-[2.5rem]">
-              <CardHeader className="p-8 pb-0">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-orange-50 dark:bg-orange-500/10 rounded-2xl">
-                    <Package className="h-6 w-6 text-orange-600 dark:text-orange-400" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-xl font-display font-bold">
-                      Category Distribution
-                    </CardTitle>
-                    <p className="text-sm text-muted-foreground font-medium">
-                      Inventory share by type
-                    </p>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="p-8 flex flex-col items-center justify-center">
-                <div className="h-75 w-full min-w-50">
-                  {isLoading ? (
-                    <Skeleton className="h-full w-full rounded-full" />
-                  ) : mounted ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={data?.categoryData}
-                          innerRadius={80}
-                          outerRadius={110}
-                          paddingAngle={8}
-                          dataKey="value"
-                        >
-                          {data?.categoryData.map((_, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={BASE_COLORS[index % BASE_COLORS.length]}
-                            />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="h-full w-full" />
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-4 w-full mt-6">
-                  {data?.categoryData.map((cat, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{
-                          backgroundColor: BASE_COLORS[i % BASE_COLORS.length],
+          <Panel title="Products by category">
+            {isLoading || !mounted ? (
+              <Skeleton className="h-72 w-full rounded-xl" />
+            ) : !data?.categoryData.length ? (
+              <div className="h-72">
+                <EmptyState
+                  icon={FolderTree}
+                  title="No products yet"
+                  body="Category split shows once you add products."
+                  action={{
+                    href: "/admin/categories",
+                    label: "Set up categories",
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                <div className="h-48 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={data.categoryData}
+                        innerRadius={56}
+                        outerRadius={84}
+                        paddingAngle={2}
+                        stroke={chart.card}
+                        strokeWidth={2}
+                        dataKey="value"
+                      >
+                        {data.categoryData.map((_, i) => (
+                          <Cell
+                            key={i}
+                            fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          background: chart.card,
+                          border: `1px solid ${chart.grid}`,
+                          borderRadius: 12,
+                          fontSize: 13,
                         }}
+                        itemStyle={{ color: chart.foreground }}
                       />
-                      <span className="text-xs font-bold text-muted-foreground dark:text-muted-foreground capitalize">
-                        {cat.name}
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <ul className="space-y-2">
+                  {data.categoryData.slice(0, 6).map((cat, i) => (
+                    <li
+                      key={cat.name}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor:
+                              CATEGORY_COLORS[i % CATEGORY_COLORS.length],
+                          }}
+                        />
+                        <span className="truncate capitalize text-foreground">
+                          {cat.name}
+                        </span>
                       </span>
-                    </div>
+                      <span className="tabular-nums text-muted-foreground">
+                        {cat.value}
+                      </span>
+                    </li>
                   ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
+                </ul>
+              </div>
+            )}
+          </Panel>
+        </section>
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Recent Orders List */}
-          <motion.div variants={item}>
-            <Card className="border-none shadow-xl bg-background overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="p-8 border-b border-border dark:border-border">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-2xl">
-                      <Clock className="h-6 w-6 text-amber-600 dark:text-amber-400" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-xl font-display font-bold">
-                        Recent Pipeline
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground font-medium">
-                        Latest customer activity
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => navigate("/admin/orders")}
-                    className="p-2 hover:bg-secondary dark:hover:bg-card rounded-xl transition-colors group"
-                  >
-                    <ChevronRight className="h-6 w-6 text-muted-foreground group-hover:text-amber-600" />
-                  </button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                {isLoading ? (
-                  Array(5)
-                    .fill(0)
-                    .map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
-                ) : (
-                  <div className="divide-y divide-border dark:divide-border">
-                    {data?.recentOrders.map((order) => (
-                      <div
-                        key={order.id}
-                        className="p-6 flex items-center justify-between hover:bg-muted dark:hover:bg-card/50 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center font-black text-amber-600 dark:text-amber-400">
-                            {order.customer_name?.[0].toUpperCase()}
-                          </div>
-                          <div>
-                            <p className="font-bold text-foreground capitalize">
-                              {order.customer_name}
-                            </p>
-                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                              {order.order_number}
-                            </p>
-                          </div>
+        {/* Lists */}
+        <section className="grid gap-4 lg:grid-cols-2">
+          <Panel
+            title="Recent orders"
+            flush
+            aside={<PanelLink href="/admin/orders">All orders</PanelLink>}
+          >
+            {isLoading ? (
+              <ListSkeleton />
+            ) : !data?.recentOrders.length ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={ShoppingBag}
+                  title="No orders yet"
+                  body="New orders will show up here."
+                />
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {data.recentOrders.map((order) => (
+                  <li key={order.id}>
+                    <Link
+                      href="/admin/orders"
+                      className="flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-muted/50"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                          {(order.customer_name?.[0] || "?").toUpperCase()}
                         </div>
-                        <div className="text-right flex flex-col items-end gap-2">
-                          <p className="font-display font-black text-foreground">
-                            {formatCurrency(order.total_amount)}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium capitalize text-foreground">
+                            {order.customer_name || "Guest"}
                           </p>
-                          <StatusBadge status={order.status} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Top Selling / Stock Alert List */}
-          <motion.div variants={item}>
-            <Card className="border-none shadow-xl shadow-rose-500/5 bg-background overflow-hidden rounded-[2.5rem]">
-              <CardHeader className="p-8 border-b border-border dark:border-border">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 bg-rose-50 dark:bg-rose-500/10 rounded-2xl">
-                      <AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-xl font-display font-bold">
-                        Priority Stock
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground font-medium">
-                        Items requiring attention
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => navigate("/admin/products")}
-                    className="p-2 hover:bg-secondary dark:hover:bg-card rounded-xl transition-colors group"
-                  >
-                    <ChevronRight className="h-6 w-6 text-muted-foreground group-hover:text-rose-600" />
-                  </button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                {isLoading ? (
-                  Array(5)
-                    .fill(0)
-                    .map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
-                ) : (
-                  <div className="divide-y divide-border dark:divide-border">
-                    {data?.lowStockProducts.map((product) => (
-                      <div
-                        key={product.id}
-                        className="p-6 flex items-center justify-between hover:bg-muted dark:hover:bg-card/50 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div
-                            className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black ${product.stock <= 5 ? "bg-rose-500/10 text-rose-600" : "bg-amber-500/10 text-amber-600"}`}
-                          >
-                            <Package className="h-6 w-6" />
-                          </div>
-                          <div>
-                            <p className="font-bold text-foreground line-clamp-1">
-                              {product.name}
-                            </p>
-                            <p className="text-xs font-bold text-muted-foreground capitalize">
-                              {product.category}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-display font-black text-foreground">
-                            {formatCurrency(product.price)}
-                          </p>
-                          <p
-                            className={`text-xs font-black uppercase mt-1 ${product.stock <= 5 ? "text-rose-600" : "text-amber-600"}`}
-                          >
-                            {product.stock} in stock
+                          <p className="text-xs text-muted-foreground">
+                            #{order.order_number} ·{" "}
+                            {new Date(order.created_at).toLocaleDateString(
+                              "en-PK",
+                              { day: "numeric", month: "short" },
+                            )}
                           </p>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        <p className="text-sm font-semibold tabular-nums text-foreground">
+                          {formatCurrency(order.total_amount)}
+                        </p>
+                        <StatusBadge status={order.status} />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel
+            title="Lowest stock"
+            flush
+            aside={<PanelLink href="/admin/inventory">Inventory</PanelLink>}
+          >
+            {isLoading ? (
+              <ListSkeleton />
+            ) : !data?.lowStockProducts.length ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={Package}
+                  title="No products to track"
+                  body="Stock levels appear once you add products."
+                  action={{ href: "/admin/products", label: "Add a product" }}
+                />
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {data.lowStockProducts.map((product) => {
+                  const level =
+                    product.stock <= 0
+                      ? "out"
+                      : product.stock <= 5
+                        ? "critical"
+                        : product.stock <= 10
+                          ? "low"
+                          : "ok";
+                  return (
+                    <li
+                      key={product.id}
+                      className="flex items-center justify-between gap-4 px-6 py-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {product.name}
+                        </p>
+                        <p className="text-xs capitalize text-muted-foreground">
+                          {product.category || "Uncategorised"} ·{" "}
+                          {formatCurrency(product.price)}
+                        </p>
+                      </div>
+                      <span
+                        className={
+                          "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums " +
+                          (level === "out" || level === "critical"
+                            ? "bg-destructive/10 text-destructive"
+                            : level === "low"
+                              ? "bg-primary/10 text-primary"
+                              : "bg-muted text-muted-foreground")
+                        }
+                      >
+                        {level === "out"
+                          ? "Out of stock"
+                          : `${product.stock} left`}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+        </section>
       </div>
     </AdminLayout>
   );
 };
 
-const colorVariants: Record<
-  string,
-  { bg: string; iconBg: string; icon: string; darkIcon: string }
-> = {
-  amber: {
-    bg: "bg-amber-500/5",
-    iconBg: "bg-amber-500/10",
-    icon: "text-amber-600",
-    darkIcon: "dark:text-amber-400",
-  },
-  orange: {
-    bg: "bg-orange-500/5",
-    iconBg: "bg-orange-500/10",
-    icon: "text-orange-600",
-    darkIcon: "dark:text-orange-400",
-  },
-  emerald: {
-    bg: "bg-emerald-500/5",
-    iconBg: "bg-emerald-500/10",
-    icon: "text-emerald-600",
-    darkIcon: "dark:text-emerald-400",
-  },
-  slate: {
-    bg: "bg-border/5",
-    iconBg: "bg-border/10",
-    icon: "text-muted-foreground",
-    darkIcon: "dark:text-slate-400",
-  },
-};
+/* ── Building blocks ── */
 
-interface StatCardProps {
+function Panel({
+  title,
+  aside,
+  children,
+  className = "",
+  flush = false,
+}: {
   title: string;
-  value: string;
-  icon: React.ElementType;
-  trend: string;
-  trendUp: boolean;
-  color: keyof typeof colorVariants;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  flush?: boolean;
+}) {
+  return (
+    <section
+      className={`overflow-hidden rounded-2xl border border-border bg-card ${className}`}
+    >
+      <div
+        className={`flex items-start justify-between gap-4 px-6 pt-5 ${flush ? "border-b border-border pb-4" : "pb-2"}`}
+      >
+        <h2 className="pt-1 text-base font-semibold text-foreground">
+          {title}
+        </h2>
+        {aside}
+      </div>
+      <div className={flush ? "" : "px-6 pb-6"}>{children}</div>
+    </section>
+  );
 }
 
-const StatCard = ({
-  title,
+function PanelLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1 pt-1 text-sm font-medium text-primary hover:underline"
+    >
+      {children}
+      <ArrowRight className="h-3.5 w-3.5" />
+    </Link>
+  );
+}
+
+function StatCard({
+  label,
   value,
   icon: Icon,
-  trend,
-  trendUp,
-  color,
-}: StatCardProps) => {
-  const v = colorVariants[color] || colorVariants.amber;
-  return (
-    <Card className="border-none bg-background shadow-sm dark:shadow-none overflow-hidden rounded-[2.5rem] group hover:scale-[1.02] transition-all duration-300">
-      <CardContent className="p-8 relative">
-        <div
-          className={`absolute -right-4 -top-4 w-24 h-24 ${v.bg} rounded-full group-hover:scale-150 transition-transform duration-700`}
+  note,
+  tone = "neutral",
+  highlight = false,
+  href,
+}: {
+  label: string;
+  value: string;
+  icon: React.ElementType;
+  note: string;
+  tone?: "neutral" | "attention";
+  highlight?: boolean;
+  href?: string;
+}) {
+  const body = (
+    <div
+      className={`h-full rounded-2xl border p-5 transition-colors ${
+        highlight ? "border-primary/30 bg-primary/5" : "border-border bg-card"
+      } ${href ? "hover:border-primary/40" : ""}`}
+    >
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+        <Icon
+          className={`h-5 w-5 ${highlight ? "text-primary" : "text-muted-foreground"}`}
         />
-        <div className="flex justify-between items-start relative z-10">
-          <div
-            className={`p-4 ${v.iconBg} rounded-3xl group-hover:rotate-12 transition-transform duration-500`}
-          >
-            <Icon className={`h-8 w-8 ${v.icon} ${v.darkIcon}`} />
-          </div>
-          <div
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider ${trendUp ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"}`}
-          >
-            {trendUp ? (
-              <ArrowUpRight className="h-3 w-3" />
-            ) : (
-              <ArrowDownRight className="h-3 w-3" />
-            )}
-            {trend}
-          </div>
-        </div>
-        <div className="mt-8 relative z-10">
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-            {title}
-          </p>
-          <p className="text-4xl font-display font-black text-foreground mt-1.5 leading-none">
-            {value}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+      <p className="mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+        {value}
+      </p>
+      <p
+        className={`mt-2 text-xs ${tone === "attention" ? "font-medium text-primary" : "text-muted-foreground"}`}
+      >
+        {note}
+      </p>
+    </div>
   );
-};
+  return href ? (
+    <Link
+      href={href}
+      className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {body}
+    </Link>
+  ) : (
+    body
+  );
+}
+
+function EmptyState({
+  icon: Icon,
+  title,
+  body,
+  action,
+}: {
+  icon: React.ElementType;
+  title: string;
+  body: string;
+  action?: { href: string; label: string };
+}) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center">
+      <Icon className="h-6 w-6 text-muted-foreground" />
+      <p className="mt-3 text-sm font-medium text-foreground">{title}</p>
+      <p className="mt-1 max-w-xs text-sm text-muted-foreground">{body}</p>
+      {action && (
+        <Link
+          href={action.href}
+          className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+        >
+          {action.label}
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div className="space-y-3 p-6">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Skeleton key={i} className="h-12 w-full rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
+function SetupChecklist() {
+  const steps = [
+    {
+      title: "Create your categories",
+      body: "Group products so customers can browse, e.g. Men, Women, Accessories.",
+      href: "/admin/categories",
+      cta: "Categories",
+      icon: FolderTree,
+    },
+    {
+      title: "Add your first product",
+      body: "Upload photos, set a price, sizes and stock.",
+      href: "/admin/products",
+      cta: "Add product",
+      icon: Package,
+    },
+    {
+      title: "Check store settings",
+      body: "Confirm shipping rates, payment methods and contact details.",
+      href: "/admin/settings",
+      cta: "Settings",
+      icon: Settings,
+    },
+  ];
+  return (
+    <section className="rounded-2xl border border-primary/30 bg-primary/5 p-6">
+      <h2 className="font-display text-xl font-semibold text-foreground">
+        Get your store ready to sell
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Your catalog is empty. These steps get the shop front live.
+      </p>
+      <ol className="mt-5 grid gap-3 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <li key={s.href}>
+            <Link
+              href={s.href}
+              className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
+            >
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Circle className="h-4 w-4" />
+                Step {i + 1}
+              </div>
+              <p className="mt-2 text-sm font-semibold text-foreground">
+                {s.title}
+              </p>
+              <p className="mt-1 flex-1 text-sm text-muted-foreground">
+                {s.body}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                {s.cta}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export default AdminDashboard;
