@@ -26,7 +26,6 @@ import {
   Edit,
   Trash2,
   Tag,
-  Percent,
   Ticket,
   TrendingUp,
   Clock,
@@ -285,13 +284,11 @@ const AdminDiscountCodes = () => {
     title,
     value,
     icon: Icon,
-    gradient,
     delay,
   }: {
     title: string;
     value: number;
     icon: React.ElementType;
-    gradient: string;
     delay: number;
   }) => (
     <motion.div
@@ -299,24 +296,19 @@ const AdminDiscountCodes = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
     >
-      <Card
-        className={`relative overflow-hidden border-0 shadow-lg ${gradient} text-white`}
-      >
-        <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -translate-y-12 translate-x-12" />
-        <CardContent className="pt-6">
+      <Card className="rounded-2xl border border-border bg-card shadow-none">
+        <CardContent className="p-5">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-white/80">{title}</p>
-              {loading ? (
-                <Skeleton className="h-8 w-16 bg-white/20 mt-1" />
-              ) : (
-                <p className="text-3xl font-bold">{value}</p>
-              )}
-            </div>
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-              <Icon className="h-6 w-6 text-white" />
-            </div>
+            <p className="text-sm font-medium text-muted-foreground">{title}</p>
+            <Icon className="h-5 w-5 text-muted-foreground" />
           </div>
+          {loading ? (
+            <Skeleton className="mt-3 h-8 w-16" />
+          ) : (
+            <p className="mt-3 font-display text-3xl font-semibold tabular-nums text-foreground">
+              {value}
+            </p>
+          )}
         </CardContent>
       </Card>
     </motion.div>
@@ -340,7 +332,7 @@ const AdminDiscountCodes = () => {
 
   return (
     <AdminLayout>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -348,19 +340,16 @@ const AdminDiscountCodes = () => {
           className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground dark:text-white flex items-center gap-4">
-              <div className="p-3 bg-linear-to-br from-amber-500 via-orange-500 to-rose-500 rounded-2xl shadow-lg shadow-amber-500/30">
-                <Percent className="h-7 w-7 text-white" />
-              </div>
-              Promo Codes
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+              Discount codes
             </h1>
-            <p className="text-muted-foreground mt-2 text-lg">
+            <p className="mt-1 text-sm text-muted-foreground">
               Create and manage discount codes & vouchers
             </p>
           </div>
           <Button
             onClick={handleCreate}
-            className="bg-linear-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/25 border-0"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             <Plus className="mr-2 h-4 w-4" />
             Create New Code
@@ -373,28 +362,24 @@ const AdminDiscountCodes = () => {
             title="Total Codes"
             value={stats.totalCodes}
             icon={Tag}
-            gradient="bg-linear-to-br from-amber-500 to-orange-600"
             delay={0.1}
           />
           <StatCard
             title="Active Codes"
             value={stats.activeCodes}
             icon={CheckCircle2}
-            gradient="bg-linear-to-br from-emerald-500 to-green-600"
             delay={0.2}
           />
           <StatCard
             title="Expired/Used"
             value={stats.expiredCodes}
             icon={Clock}
-            gradient="bg-linear-to-br from-amber-500 to-orange-600"
             delay={0.3}
           />
           <StatCard
             title="Total Redemptions"
             value={stats.totalUsage}
             icon={TrendingUp}
-            gradient="bg-linear-to-br from-rose-500 to-pink-600"
             delay={0.4}
           />
         </div>
@@ -427,7 +412,7 @@ const AdminDiscountCodes = () => {
                         onClick={() => setStatusFilter(status)}
                         className={
                           statusFilter === status
-                            ? "bg-linear-to-r from-amber-500 to-orange-600 text-white border-0"
+                            ? "bg-primary text-primary-foreground border-0"
                             : "border-border dark:border-border"
                         }
                       >
@@ -459,7 +444,7 @@ const AdminDiscountCodes = () => {
             <Card className="bg-card border-border dark:border-border">
               <CardContent className="text-center py-16">
                 <div className="mx-auto w-16 h-16 bg-linear-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30 rounded-2xl flex items-center justify-center mb-4">
-                  <Ticket className="h-8 w-8 text-amber-500" />
+                  <Ticket className="h-8 w-8 text-primary" />
                 </div>
                 <h3 className="text-xl font-semibold text-foreground dark:text-white mb-2">
                   No promo codes found
@@ -472,7 +457,7 @@ const AdminDiscountCodes = () => {
                 {!searchTerm && statusFilter === "all" && (
                   <Button
                     onClick={handleCreate}
-                    className="bg-linear-to-r from-amber-500 to-orange-600 text-white"
+                    className="bg-primary text-primary-foreground"
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Create Your First Code
@@ -521,7 +506,7 @@ const AdminDiscountCodes = () => {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <div className="p-2 rounded-lg bg-linear-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30">
-                              <Ticket className="h-4 w-4 text-amber-500" />
+                              <Ticket className="h-4 w-4 text-primary" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">

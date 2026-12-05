@@ -229,7 +229,7 @@ export default function AdminEmailTemplates() {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -247,11 +247,10 @@ export default function AdminEmailTemplates() {
           <div className="mb-8 flex items-center justify-between">
             <div>
               bg-linear
-              <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
-                <FileText className="h-8 w-8 text-primary" />
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
                 Email Templates
               </h1>
-              <p className="text-muted-foreground mt-2">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Create and manage reusable email templates
               </p>
             </div>

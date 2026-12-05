@@ -294,7 +294,7 @@ const AdminReturns = () => {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -310,8 +310,10 @@ const AdminReturns = () => {
         </Breadcrumb>
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Returns Management</h1>
-          <p className="text-muted-foreground">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+            Returns Management
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Review and process customer return requests
           </p>
         </div>

@@ -14,14 +14,14 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-[var(--shadow-sm)]",
         outline:
-          "border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-all",
+          "border border-border bg-card text-foreground hover:bg-muted hover:border-primary/40",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-12 px-6 py-3 min-h-[44px]",
+        default: "h-11 px-5 py-2.5 min-h-[44px]",
         sm: "h-10 rounded-lg px-4 text-xs min-h-[40px]",
         lg: "h-14 rounded-xl px-10 text-base min-h-[48px]",
         icon: "h-12 w-12 min-h-[44px] min-w-[44px]",

@@ -514,7 +514,7 @@ const AdminBlog = () => {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -532,10 +532,10 @@ const AdminBlog = () => {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
           <div>
             bg-linear
-            <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Blog Management
             </h1>
-            <p className="text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {isLoading
                 ? "Loading posts..."
                 : `${filteredPosts.length} posts found`}

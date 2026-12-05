@@ -174,7 +174,7 @@ const AdminInventory = () => {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -191,8 +191,12 @@ const AdminInventory = () => {
 
         <div className="flex flex-col md:flex-row justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Inventory Management</h1>
-            <p className="text-muted-foreground">{items.length} products</p>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+              Inventory Management
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {items.length} products
+            </p>
           </div>
         </div>
 
@@ -204,8 +208,8 @@ const AdminInventory = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
-              <Alert className="mb-6 border-amber-500 bg-amber-500/10">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <Alert className="mb-6 border-amber-500 bg-primary/10">
+                <AlertTriangle className="h-4 w-4 text-primary" />
                 <AlertDescription className="text-amber-800">
                   {lowStockCount} product{lowStockCount > 1 ? "s" : ""} running
                   low on stock (≤{LOW_STOCK_THRESHOLD})

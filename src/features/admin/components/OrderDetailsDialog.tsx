@@ -263,14 +263,14 @@ export const OrderDetailsDialog = ({
             {/* Order Overview */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-muted/50 p-6 rounded-3xl border border-border dark:border-border">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-amber-600 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+                <div className="w-12 h-12 bg-amber-600 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
                   <Package className="h-6 w-6 text-white" />
                 </div>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                     Order Reference
                   </p>
-                  <p className="text-xl font-display font-black text-foreground leading-tight">
+                  <p className="text-xl font-display font-semibold text-foreground leading-tight">
                     {orderDetails.order.order_number}
                   </p>
                   <p className="text-xs font-medium text-muted-foreground mt-0.5">
@@ -291,7 +291,7 @@ export const OrderDetailsDialog = ({
             {/* Order Items */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 px-1">
-                <Package className="h-5 w-5 text-amber-500" />
+                <Package className="h-5 w-5 text-primary" />
                 <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
                   Order Inventory
                 </h3>
@@ -351,7 +351,7 @@ export const OrderDetailsDialog = ({
                 </div>
                 <div className="p-6 bg-muted/50 dark:bg-card/30 border border-border dark:border-border rounded-3xl space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-card shadow-sm border border-border dark:border-border flex items-center justify-center font-bold text-xs text-amber-600">
+                    <div className="w-8 h-8 rounded-full bg-card shadow-sm border border-border dark:border-border flex items-center justify-center font-bold text-xs text-primary">
                       {orderDetails.profile?.full_name?.[0] || "C"}
                     </div>
                     <p className="font-bold text-foreground">
@@ -368,7 +368,7 @@ export const OrderDetailsDialog = ({
                       {orderDetails.order.shipping_state}{" "}
                       {orderDetails.order.shipping_postal_code}
                     </p>
-                    <p className="flex items-center gap-1.5 mt-2 text-amber-600 dark:text-amber-400 font-bold uppercase text-[10px] tracking-widest">
+                    <p className="flex items-center gap-1.5 mt-2 text-primary font-bold uppercase text-[10px] tracking-widest">
                       <Truck className="h-3 w-3" />
                       {orderDetails.order.shipping_country}
                     </p>
@@ -426,7 +426,7 @@ export const OrderDetailsDialog = ({
                     <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
                       Total Payable
                     </span>
-                    <span className="text-3xl font-display font-black leading-none">
+                    <span className="text-3xl font-display font-semibold leading-none">
                       {formatCurrency(
                         Number(orderDetails.order.total_amount || 0),
                       )}
@@ -443,7 +443,7 @@ export const OrderDetailsDialog = ({
                   <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">
                     Tracking Information
                   </h3>
-                  <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl">
+                  <div className="p-4 bg-primary/10 border border-amber-100 dark:border-amber-500/10 rounded-2xl">
                     <p className="text-sm font-mono font-bold text-amber-700 dark:text-amber-300">
                       {orderDetails.order.tracking_number}
                     </p>
@@ -462,7 +462,7 @@ export const OrderDetailsDialog = ({
                   <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">
                     Internal Review
                   </h3>
-                  <div className="p-4 bg-amber-50/50 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-500/10 rounded-2xl italic text-sm text-amber-700 dark:text-amber-300">
+                  <div className="p-4 bg-primary/10 border border-amber-100 dark:border-amber-500/10 rounded-2xl italic text-sm text-amber-700 dark:text-amber-300">
                     &ldquo;{orderDetails.order.notes}&rdquo;
                   </div>
                 </div>
@@ -471,10 +471,10 @@ export const OrderDetailsDialog = ({
 
             {/* Admin Actions */}
             <div className="p-8 bg-primary text-primary-foreground dark:bg-card border border-amber-500/20 rounded-4xl shadow-2xl shadow-amber-500/10 mt-4 overflow-hidden relative group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
+              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
 
               <div className="flex items-center gap-4 mb-8 relative z-10">
-                <div className="p-3 bg-amber-500/20 rounded-2xl">
+                <div className="p-3 bg-primary/20 rounded-2xl">
                   <Send className="h-6 w-6 text-amber-400" />
                 </div>
                 <div>

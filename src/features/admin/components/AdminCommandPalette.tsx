@@ -115,8 +115,8 @@ export function AdminCommandPalette() {
   // Reusable styled icon wrapper with a softer, premium feel
   const IconBox = ({
     icon: Icon,
-    colorClass = "text-amber-600 dark:text-amber-400",
-    bgClass = "bg-amber-500/10 dark:bg-amber-500/10",
+    colorClass = "text-primary",
+    bgClass = "bg-primary/10 dark:bg-amber-500/10",
   }: {
     icon: any;
     colorClass?: string;
@@ -169,7 +169,7 @@ export function AdminCommandPalette() {
           />
 
           {isLoading && (
-            <Loader2 className="h-4 w-4 animate-spin text-amber-500 mr-2" />
+            <Loader2 className="h-4 w-4 animate-spin text-primary mr-2" />
           )}
 
           {search && !isLoading && (
@@ -380,7 +380,7 @@ export function AdminCommandPalette() {
                     item.color === "zinc" &&
                       "bg-muted dark:bg-zinc-800 text-muted-foreground dark:text-zinc-400",
                     item.color === "amber" &&
-                      "bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400",
+                      "bg-amber-50 dark:bg-amber-950/30 text-primary",
                     item.color === "blue" &&
                       "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400",
                     item.color === "emerald" &&

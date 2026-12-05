@@ -166,13 +166,13 @@ const AdminJobPostings = () => {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
                 Job Postings
               </h1>
-              <p className="text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Manage career opportunities on the Careers page
               </p>
             </div>

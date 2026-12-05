@@ -361,7 +361,7 @@ export default function AdminFAQ() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -378,8 +378,10 @@ export default function AdminFAQ() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold">FAQ Management</h1>
-            <p className="text-muted-foreground">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+              FAQ Management
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Manage FAQ categories and questions
             </p>
           </div>

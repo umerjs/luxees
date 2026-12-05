@@ -504,7 +504,7 @@ const AdminProducts = () => {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -521,8 +521,10 @@ const AdminProducts = () => {
 
         <div className="flex flex-col md:flex-row justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Products</h1>
-            <p className="text-muted-foreground">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+              Products
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               {queryData ? `${queryData.total} products` : "Loading..."}
             </p>
           </div>
@@ -569,10 +571,7 @@ const AdminProducts = () => {
             >
               <Download className="mr-2 h-4 w-4" /> Export CSV
             </Button>
-            <Button
-              onClick={handleAdd}
-              className="bg-linear-to-r from-amber-500 to-orange-600"
-            >
+            <Button onClick={handleAdd}>
               <Plus className="mr-2 h-4 w-4" /> Add Product
             </Button>
           </div>

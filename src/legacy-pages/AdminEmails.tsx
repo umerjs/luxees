@@ -249,14 +249,13 @@ export default function AdminEmails() {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
-              <Mail className="h-8 w-8 text-primary" />
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Email Marketing Hub
             </h1>
-            <p className="text-muted-foreground mt-2">
+            <p className="mt-1 text-sm text-muted-foreground">
               Send newsletters, manage subscribers, and track campaigns
             </p>
           </div>
@@ -441,7 +440,7 @@ export default function AdminEmails() {
                       <p>Test your emails before sending to the full list</p>
                     </div>
                     <div className="flex gap-3">
-                      <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                      <AlertCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                       <p>
                         Emails are sent in batches of 50 to ensure
                         deliverability

@@ -358,7 +358,9 @@ const ContentCreatorDashboard = () => {
                       <div className="flex items-start gap-3 min-w-0">
                         <div
                           className={`p-2 rounded-lg shrink-0 ${
-                            post.published ? "bg-emerald-500/10" : "bg-secondary"
+                            post.published
+                              ? "bg-emerald-500/10"
+                              : "bg-secondary"
                           }`}
                         >
                           {post.published ? (

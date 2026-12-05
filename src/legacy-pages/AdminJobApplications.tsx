@@ -188,9 +188,9 @@ const AdminJobApplications = () => {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Job Applications
             </h1>
             {isLoading ? (

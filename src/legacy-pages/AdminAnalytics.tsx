@@ -307,9 +307,9 @@ const AdminAnalytics = () => {
 
   return (
     <AdminLayout>
-      <main className="container mx-auto px-4 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-          <h1 className="text-3xl font-bold text-foreground dark:text-white">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
             Analytics Overview
           </h1>
 
@@ -380,7 +380,7 @@ const AdminAnalytics = () => {
                   <CardTitle className="text-sm font-medium">
                     Total Revenue
                   </CardTitle>
-                  <DollarSign className="h-4 w-4 text-amber-600" />
+                  <DollarSign className="h-4 w-4 text-primary" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
@@ -527,7 +527,7 @@ const AdminAnalytics = () => {
                           <YAxis
                             className="text-xs"
                             tickFormatter={(value) =>
-                              `${(value / 1000).toFixed(0)}k`
+                              value >= 1000 ? `${(value / 1000).toFixed(0)}k` : `${value}`
                             }
                           />
                           <ChartTooltip
@@ -685,7 +685,7 @@ const AdminAnalytics = () => {
                             type="number"
                             className="text-xs"
                             tickFormatter={(value) =>
-                              `${(value / 1000).toFixed(0)}k`
+                              value >= 1000 ? `${(value / 1000).toFixed(0)}k` : `${value}`
                             }
                           />
                           <YAxis

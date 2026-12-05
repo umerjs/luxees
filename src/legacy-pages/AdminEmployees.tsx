@@ -355,15 +355,14 @@ export default function AdminEmployees() {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
           {/* Header */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-                <Users className="h-8 w-8 text-primary" />
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
                 Employee Management
               </h1>
-              <p className="text-muted-foreground mt-1">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Manage your team, assign roles, and track performance
               </p>
             </div>

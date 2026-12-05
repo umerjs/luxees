@@ -176,7 +176,7 @@ export function DeliveryAssignmentDialog({
       <DialogContent className="sm:max-w-md rounded-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-display font-bold">
-            <Truck className="h-5 w-5 text-amber-600" />
+            <Truck className="h-5 w-5 text-primary" />
             Assign Delivery
           </DialogTitle>
           <DialogDescription>
@@ -188,7 +188,7 @@ export function DeliveryAssignmentDialog({
 
         {fetching ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-amber-600" />
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : deliveryUsers.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
@@ -243,7 +243,7 @@ export function DeliveryAssignmentDialog({
             <Button
               onClick={handleAssign}
               disabled={!selectedUserId || loading}
-              className="w-full h-12 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold"
+              className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />

@@ -286,7 +286,7 @@ const AdminUsers = () => {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -302,11 +302,10 @@ const AdminUsers = () => {
           </Breadcrumb>
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
-              <UserCheck className="h-8 w-8 text-primary" />
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               User Management
             </h1>
-            <p className="text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Manage users, view their history, and monitor cart/wishlist
               activity
             </p>
@@ -587,7 +586,7 @@ const AdminUsers = () => {
                                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">
                                       Total Orders
                                     </p>
-                                    <p className="text-3xl font-black text-primary">
+                                    <p className="text-3xl font-semibold text-primary">
                                       {stats.totalOrders}
                                     </p>
                                   </div>
@@ -595,7 +594,7 @@ const AdminUsers = () => {
                                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">
                                       Total Lifetime Spent
                                     </p>
-                                    <p className="text-3xl font-black text-primary">
+                                    <p className="text-3xl font-semibold text-primary">
                                       {formatCurrency(stats.totalSpent)}
                                     </p>
                                   </div>
@@ -603,7 +602,7 @@ const AdminUsers = () => {
                                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">
                                       Average Order
                                     </p>
-                                    <p className="text-3xl font-black text-primary">
+                                    <p className="text-3xl font-semibold text-primary">
                                       {formatCurrency(stats.avgOrderValue)}
                                     </p>
                                   </div>
@@ -625,7 +624,7 @@ const AdminUsers = () => {
                               <div className="flex justify-between items-start mb-6">
                                 <div>
                                   <div className="flex items-center gap-2 mb-1">
-                                    <span className="font-black text-lg">
+                                    <span className="font-semibold text-lg">
                                       Order #{order.order_number}
                                     </span>
                                     <Badge
@@ -644,7 +643,7 @@ const AdminUsers = () => {
                                   <p className="text-xs text-muted-foreground uppercase font-bold">
                                     Total Amount
                                   </p>
-                                  <p className="text-xl font-black text-primary">
+                                  <p className="text-xl font-semibold text-primary">
                                     {formatCurrency(order.total_amount || 0)}
                                   </p>
                                 </div>
@@ -732,7 +731,7 @@ const AdminUsers = () => {
                                     </p>
                                   </div>
                                   <div className="text-right">
-                                    <p className="font-black text-primary">
+                                    <p className="font-semibold text-primary">
                                       {formatCurrency(
                                         (item.products?.price ?? 0) *
                                           item.quantity,
@@ -751,7 +750,7 @@ const AdminUsers = () => {
                                 <span className="text-sm font-bold text-muted-foreground uppercase">
                                   Estimated Total
                                 </span>
-                                <span className="text-xl font-black text-primary">
+                                <span className="text-xl font-semibold text-primary">
                                   {formatCurrency(
                                     userCart.reduce(
                                       (sum: number, item) =>
@@ -804,7 +803,7 @@ const AdminUsers = () => {
                                     <p className="font-bold text-sm text-foreground line-clamp-1">
                                       {item.products?.name || "Unknown Product"}
                                     </p>
-                                    <p className="font-black text-primary">
+                                    <p className="font-semibold text-primary">
                                       {formatCurrency(
                                         item.products?.price || 0,
                                       )}

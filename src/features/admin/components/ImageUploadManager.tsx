@@ -450,7 +450,7 @@ export function ImageUploadManager({
                     onClick={() => retryUpload(index)}
                     title="Retry upload"
                   >
-                    <Loader2 className="h-4 w-4 text-amber-500" />
+                    <Loader2 className="h-4 w-4 text-primary" />
                   </Button>
                 )}
                 {!disabled && (

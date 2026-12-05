@@ -350,12 +350,12 @@ const AdminSale = () => {
   return (
     <RouteGuard requiredRole="admin">
       <AdminLayout>
-        <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Sale Management
             </h1>
-            <p className="text-muted-foreground mt-2">
+            <p className="mt-1 text-sm text-muted-foreground">
               Manage sales, promotional banners, and Stripe settings
             </p>
           </div>

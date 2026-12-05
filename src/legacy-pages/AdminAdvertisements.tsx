@@ -255,13 +255,13 @@ const AdminAdvertisements = () => {
 
   return (
     <AdminLayout>
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Advertisements
             </h1>
-            <p className="text-muted-foreground mt-1">
+            <p className="mt-1 text-sm text-muted-foreground">
               Manage popup flyers and promotional advertisements
             </p>
           </div>

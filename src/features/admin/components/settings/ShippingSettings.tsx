@@ -161,7 +161,7 @@ export function ShippingSettings() {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Truck className="h-5 w-5 text-amber-500" />
+            <Truck className="h-5 w-5 text-primary" />
             Shipping Methods
           </CardTitle>
           <CardDescription>
@@ -295,7 +295,7 @@ export function ShippingSettings() {
             >
               <div className="flex items-center gap-4">
                 <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                  <Package className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                  <Package className="h-5 w-5 text-primary" />
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">

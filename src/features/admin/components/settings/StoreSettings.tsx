@@ -195,7 +195,7 @@ export function StoreSettings() {
       <Card className="border-border dark:border-border shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-amber-500" />
+            <Store className="h-5 w-5 text-primary" />
             Store Information
           </CardTitle>
           <CardDescription>

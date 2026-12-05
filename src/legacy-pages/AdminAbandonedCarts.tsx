@@ -95,7 +95,7 @@ const AdminAbandonedCarts = () => {
 
   return (
     <AdminLayout>
-      <main className="container mx-auto px-4 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -112,14 +112,16 @@ const AdminAbandonedCarts = () => {
 
         <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Abandoned Cart Recovery</h1>
-            <p className="text-muted-foreground">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+              Abandoned Cart Recovery
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Track abandoned cart reminder emails
             </p>
           </div>
           <Button
             onClick={() => navigate("/admin/email-templates?search=abandoned")}
-            className="bg-linear-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/20"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20"
           >
             <Mail className="mr-2 h-4 w-4" />
             Edit Recovery Email

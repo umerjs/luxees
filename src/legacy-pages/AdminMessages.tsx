@@ -199,7 +199,7 @@ export default function AdminMessages() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -216,7 +216,7 @@ export default function AdminMessages() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Messages
               {unreadCount > 0 && (
                 <Badge variant="destructive" className="text-sm">
@@ -224,7 +224,7 @@ export default function AdminMessages() {
                 </Badge>
               )}
             </h1>
-            <p className="text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Contact form submissions from customers
             </p>
           </div>
