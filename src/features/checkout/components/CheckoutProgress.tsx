@@ -46,8 +46,8 @@ export const CheckoutProgress = ({
                   animate={{
                     scale: isActive ? 1.1 : 1,
                     boxShadow: isActive
-                      ? "0 0 0 4px hsl(var(--primary) / 0.1)"
-                      : "0 0 0 0px hsl(var(--primary) / 0)",
+                      ? "0 0 0 4px color-mix(in oklab, var(--primary) 10%, transparent)"
+                      : "0 0 0 0px color-mix(in oklab, var(--primary) 0%, transparent)",
                   }}
                   transition={{ duration: 0.3 }}
                   className={cn(

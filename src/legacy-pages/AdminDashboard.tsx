@@ -39,21 +39,21 @@ import { useTheme } from "@/app/providers/ThemeContext";
 function useChartColors() {
   const { theme } = useTheme();
   const [colors, setColors] = useState({
-    primary: "hsl(45 80% 55%)",
-    grid: "hsl(0 0% 20%)",
-    muted: "hsl(0 0% 60%)",
-    card: "hsl(0 0% 9%)",
-    foreground: "hsl(0 0% 98%)",
+    primary: "oklch(80% 0.135 84)",
+    grid: "oklch(27% 0.008 85)",
+    muted: "oklch(71% 0.012 85)",
+    card: "oklch(18% 0.007 85)",
+    foreground: "oklch(95% 0.008 85)",
   });
   useEffect(() => {
     const css = getComputedStyle(document.documentElement);
-    const v = (name: string) => `hsl(${css.getPropertyValue(name).trim()})`;
+    const v = (name: string) => css.getPropertyValue(name).trim();
     setColors({
-      primary: v("--primary"),
-      grid: v("--border"),
-      muted: v("--muted-foreground"),
-      card: v("--card"),
-      foreground: v("--foreground"),
+      primary: v("--color-signal"),
+      grid: v("--color-rule"),
+      muted: v("--color-ink-3"),
+      card: v("--color-paper-2"),
+      foreground: v("--color-ink"),
     });
   }, [theme]);
   return colors;

@@ -9,8 +9,26 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
 } from "../../lib/seo/metadata";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./index.css";
 import { Providers } from "./providers";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  display: "swap",
+  variable: "--font-cormorant",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+/* Applies the saved theme before first paint so light-mode visitors never
+   see a flash of the dark default. Mirrors ThemeContext's logic. */
+const themeScript = `(function(){try{var t=localStorage.getItem("luxee-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}if(t==="light"){document.documentElement.classList.add("light")}document.documentElement.style.colorScheme=t}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -74,7 +92,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const organizationJsonLd = buildOrganizationJsonLd();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${cormorant.variable} ${inter.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <script
           type="application/ld+json"
