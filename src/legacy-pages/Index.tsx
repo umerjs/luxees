@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@/shared/ui/button";
 import { ArrowRight, Sparkles, Heart, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -105,16 +104,16 @@ const Index = () => {
     visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
   };
 
-  const searchParams = useSearchParams();
-
+  // Read the query string in an effect (not useSearchParams) so the home
+  // page can be statically rendered on the server.
   useEffect(() => {
-    if (searchParams?.get("unauthorized") === "true") {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("unauthorized") === "true") {
       toast.error("You don't have permission to access that page");
-      const url = new URL(window.location.href);
       url.searchParams.delete("unauthorized");
       window.history.replaceState({}, "", url.pathname + url.search);
     }
-  }, [searchParams]);
+  }, []);
 
   const { settings } = useStoreSettings();
 

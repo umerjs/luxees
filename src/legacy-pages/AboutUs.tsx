@@ -48,7 +48,7 @@ const AboutUs = () => {
         structuredData={generateWebPageSchema({
           name: `About ${siteName}`,
           description: `Redefining modern fashion with timeless elegance and uncompromising quality since 2020.`,
-          url: `${window.location.origin}/about`,
+          url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/about`,
         })}
       />
       <Navigation />

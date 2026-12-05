@@ -63,7 +63,7 @@ const Careers = () => {
           name: `Careers at ${settings.store_name}`,
           description:
             "Join our team and be part of redefining modern fashion.",
-          url: `${window.location.origin}/careers`,
+          url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/careers`,
         })}
       />
       <Navigation />

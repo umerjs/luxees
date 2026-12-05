@@ -19,7 +19,6 @@ import { TooltipProvider } from "@/shared/ui/tooltip";
 import { Toaster } from "@/shared/ui/sonner";
 import { MobileBottomNav } from "@/app/components/MobileBottomNav";
 import { ScrollToTop } from "@/app/components/ScrollToTop";
-import { PageLoader } from "@/app/components/PageLoader";
 import { useRoutePreload } from "@/shared/hooks/useRoutePreload";
 import { usePageTracking } from "@/shared/hooks/usePageTracking";
 
@@ -43,10 +42,12 @@ export function Providers({ children }: { children: ReactNode }) {
                       <TooltipProvider>
                         <NotificationPermissionBanner />
                         <ScrollToTop />
-                        <Suspense fallback={<PageLoader />}>
+                        {/* Route observers read search params; isolate them so they
+                            never force the page itself into client-only rendering. */}
+                        <Suspense fallback={null}>
                           <RouteObservers />
-                          <div className="pb-16 md:pb-0">{children}</div>
                         </Suspense>
+                        <div className="pb-16 md:pb-0">{children}</div>
                         <MobileBottomNav />
                         <Toaster />
                       </TooltipProvider>
