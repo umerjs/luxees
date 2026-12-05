@@ -591,6 +591,21 @@ export default function Auth() {
     return result.success;
   }, [isSignUp, email, password, confirmPassword, fullName, phone]);
 
+  // SMS not configured on the server: sign up with an unverified phone;
+  // the email code still verifies the account.
+  const handlePhoneUnavailable = useCallback(
+    (normalizedPhone: string) => {
+      handleSignUp({
+        email,
+        password,
+        confirmPassword,
+        fullName,
+        phone: normalizedPhone,
+      });
+    },
+    [email, password, confirmPassword, fullName, handleSignUp],
+  );
+
   const handlePhoneVerified = useCallback(
     (verifiedPhone: string) => {
       handleSignUp(
@@ -613,6 +628,7 @@ export default function Auth() {
   } = usePhoneOtp({
     context: "signup",
     onVerified: handlePhoneVerified,
+    onUnavailable: handlePhoneUnavailable,
   });
 
   const { settings } = useStoreSettings();

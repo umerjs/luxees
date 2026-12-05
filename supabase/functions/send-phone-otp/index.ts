@@ -62,6 +62,18 @@ serve(async (req) => {
       return rateLimitExceededResponse(rateResult, corsHeaders);
     }
 
+    // Check SMS config before storing a code nobody can receive. The client
+    // treats SERVICE_UNAVAILABLE as "phone verification is switched off".
+    const twilioSid = Deno.env.get("TWILIO_ACCOUNT_SID");
+    const twilioAuth = Deno.env.get("TWILIO_AUTH_TOKEN");
+    const twilioFrom = Deno.env.get("TWILIO_FROM_NUMBER");
+
+    if (!twilioSid || !twilioAuth || !twilioFrom) {
+      throw new AppError("SERVICE_UNAVAILABLE", {
+        message: "SMS service not configured",
+      });
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
@@ -87,17 +99,6 @@ serve(async (req) => {
 
     if (insertError) {
       throw new AppError("INTERNAL_ERROR", { cause: insertError });
-    }
-
-    const twilioSid = Deno.env.get("TWILIO_ACCOUNT_SID");
-    const twilioAuth = Deno.env.get("TWILIO_AUTH_TOKEN");
-    const twilioFrom = Deno.env.get("TWILIO_FROM_NUMBER");
-
-    if (!twilioSid || !twilioAuth || !twilioFrom) {
-      throw new AppError("INTERNAL_ERROR", {
-        message: "SMS service not configured",
-        isPublic: false,
-      });
     }
 
     const smsBody = `Your Luxee verification code is: ${code}. Valid for 10 minutes. Do not share this code.`;

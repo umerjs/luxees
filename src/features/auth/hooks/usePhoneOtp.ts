@@ -6,6 +6,11 @@ import { toast } from "sonner";
 interface UsePhoneOtpOptions {
   context: "signup" | "checkout";
   onVerified: (phone: string) => void;
+  /**
+   * Called instead of showing an error when SMS is not configured on the
+   * server, so the caller can continue without phone verification.
+   */
+  onUnavailable?: (phone: string) => void;
 }
 
 interface UsePhoneOtpReturn {
@@ -24,6 +29,7 @@ interface UsePhoneOtpReturn {
 export const usePhoneOtp = ({
   context,
   onVerified,
+  onUnavailable,
 }: UsePhoneOtpOptions): UsePhoneOtpReturn => {
   const [phone, setPhone] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,9 +71,23 @@ export const usePhoneOtp = ({
         );
 
         if (invokeError || !data?.success) {
+          // Non-2xx responses arrive as FunctionsHttpError with the body on
+          // error.context; read it so we get the server's code and message.
+          let body: { error?: unknown; code?: unknown } | null =
+            data && typeof data === "object" ? data : null;
+          const ctx = (invokeError as { context?: unknown } | null)?.context;
+          if (!body && ctx instanceof Response) {
+            body = await ctx.json().catch(() => null);
+          }
+
+          if (body?.code === "SERVICE_UNAVAILABLE" && onUnavailable) {
+            onUnavailable(normalized);
+            return;
+          }
+
           const msg =
-            data && typeof data === "object" && "error" in data
-              ? String((data as { error?: unknown }).error)
+            body?.error !== undefined
+              ? String(body.error)
               : (invokeError?.message ?? "Failed to send OTP");
 
           if (msg.toLowerCase().includes("rate")) {
@@ -96,7 +116,7 @@ export const usePhoneOtp = ({
         setIsSending(false);
       }
     },
-    [context],
+    [context, onUnavailable],
   );
 
   const verifyOtp = useCallback(
