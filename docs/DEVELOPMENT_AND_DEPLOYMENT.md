@@ -1,8 +1,6 @@
-# Development & Deployment Guide — LUXE
+# Development & Deployment Guide
 
-> **Last Updated:** May 30, 2026
 > **When to read:** when setting up locally, building, or deploying
-> **Read time:** 10-15 minutes
 
 Everything you need to run, build, and deploy the Luxee store.
 
@@ -12,17 +10,17 @@ Everything you need to run, build, and deploy the Luxee store.
 
 ### Requirements
 
-- Node.js 18 or higher
-- npm (or pnpm)
+- Node.js 20.9 or newer (required by the installed Next.js version)
+- Bun 1.4 or newer (required by the test script); npm is also supported
 
 ### Setup
 
 ```bash
 # Install dependencies
-npm install
+bun install
 
 # Start the dev server (port 5000)
-npm run dev
+bun run dev
 ```
 
 The app runs at `http://localhost:5000`. On Replit it is accessible via the preview pane automatically.
@@ -101,15 +99,18 @@ Supabase-managed reserved vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_S
 
 ## Available Scripts
 
-| Command               | Purpose                                    |
-| --------------------- | ------------------------------------------ |
-| `npm run dev`         | Start the Next.js dev server on port 5000  |
-| `npm run build`       | Production build (Prisma generate + Next)  |
-| `npm run start`       | Start the production server on port 5000   |
-| `npm run lint`        | Run ESLint                                 |
-| `npm run env:sync`    | Sync env from Vercel (one-step)            |
-| `npm run env:pull`    | Pull dev env vars to `.env.local`          |
-| `npm run vercel:link` | Link project to Vercel                     |
+| Command                   | Purpose                                   |
+| ------------------------- | ----------------------------------------- |
+| `npm run dev`             | Start the Next.js dev server on port 5000 |
+| `npm run build`           | Production build (Prisma generate + Next) |
+| `npm run start`           | Start the production server on port 5000  |
+| `npm run lint`            | Run ESLint                                |
+| `npm run typecheck`       | Run the TypeScript compiler               |
+| `npm test`                | Run Bun's test suite                      |
+| `npm run prisma:validate` | Validate the Prisma schema                |
+| `npm run env:sync`        | Sync env from Vercel (one-step)           |
+| `npm run env:pull`        | Pull dev env vars to `.env.local`         |
+| `npm run vercel:link`     | Link project to Vercel                    |
 
 ---
 
@@ -266,57 +267,13 @@ When making schema changes:
 
 ## Deployment (Vercel)
 
-The app is deployed on **Vercel** as a static SPA.
+The app is deployed on Vercel as a Next.js application.
 
 ### vercel.json
 
-The full `vercel.json` includes SPA rewrites, OG image social sharing, security headers (CSP, HSTS), and cache headers for assets. Key structure:
+`vercel.json` selects the Next.js framework, runs `npm run build`, and sets `.next` as the output directory. It also configures response security headers and caching for static assets.
 
-```json
-{
-  "rewrites": [
-    { "source": "/admin/(.*)", "destination": "/index.html" },
-    {
-      "source": "/products/:id",
-      "destination": "/api/og/product?id=:id",
-      "condition": "social bots"
-    },
-    { "source": "/(.*)", "destination": "/index.html" }
-  ],
-  "headers": [
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; ..."
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "accelerometer=(), camera=(), ..."
-        }
-      ]
-    }
-  ]
-}
-```
-
-The SPA rewrite ensures all routes resolve to `index.html`, allowing React Router to handle client-side navigation.
+Next.js App Router routes are served by the framework. Do not add a catch-all rewrite to `/index.html`; this project is not a static SPA.
 
 ### Deploying
 
@@ -406,6 +363,4 @@ When you make a significant change, update:
 
 1. `docs/README.md` — if features are added or removed
 2. `docs/ARCHITECTURE.md` — if the tech stack or structure changes
-3. `docs/DEVELOPMENTxDEPLOMENT.md` — if the dev/deploy process changes
-4. `docs/MASTER_FEATURE_INVENTORY.md` — if features are added/removed
-5. `docs/FEATURES.md` — if complex features are added or modified
+3. `docs/DEVELOPMENT_AND_DEPLOYMENT.md` — if setup or deployment changes

@@ -97,18 +97,7 @@ npm run env:sync
 
 ### Frontend Trigger
 
-```typescript
-// src/pages/Auth.tsx
-const handleGoogleSignIn = async () => {
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${window.location.origin}/auth`,
-    },
-  });
-  if (error) toast.error(error.message);
-};
-```
+The login screen is `src/legacy-pages/Auth.tsx`. It calls `handleGoogleSignIn` from `src/features/auth/hooks/useAuthFlow.ts`, which applies the login rate limit, saves the sanitized internal redirect, and starts Supabase Google OAuth with `/auth` as the callback URL. The Supabase client completes the PKCE exchange; `handleOAuthCallback` verifies the resulting session and completes navigation.
 
 ### OAuth Flow (PKCE)
 
@@ -201,12 +190,12 @@ This is used by:
 
 ## Related Files
 
-| File                                                  | Purpose                                 |
-| ----------------------------------------------------- | --------------------------------------- |
-| `src/pages/Auth.tsx`                                  | Login page with Google button           |
-| `src/contexts/AuthContext.tsx`                        | Auth session management                 |
-| `src/lib/authProviders.ts`                            | OAuth provider configurations           |
-| `supabase/functions/resolve-auth-gate/index.ts`       | Auth gate resolution                    |
-| `supabase/functions/_shared/authProviders.ts`         | Google user detection                   |
-| `supabase/functions/send-email-verification/index.ts` | Blocks verification for Google users    |
-| `supabase/config.toml`                                | Edge function JWT verification settings |
+| File                                                  | Purpose                                    |
+| ----------------------------------------------------- | ------------------------------------------ |
+| `src/legacy-pages/Auth.tsx`                           | Login screen and Google sign-in UI         |
+| `src/features/auth/hooks/useAuthFlow.ts`              | OAuth initialization and callback handling |
+| `src/app/providers/AuthContext.tsx`                   | Auth session, role, and gate state         |
+| `supabase/functions/resolve-auth-gate/index.ts`       | Auth gate resolution                       |
+| `supabase/functions/_shared/authProviders.ts`         | Google user detection                      |
+| `supabase/functions/send-email-verification/index.ts` | Email verification flow                    |
+| `supabase/config.toml`                                | Edge function JWT verification settings    |

@@ -1,8 +1,8 @@
-# 📚 LUXEES Documentation
+# LUXEES Documentation
 
 ## Overview
 
-LUXEES is a full-stack premium fashion e-commerce platform built using React, TypeScript, Supabase, Stripe, and Tailwind CSS. The platform provides a complete ecosystem for customers, administrators, and employees with advanced authentication, real-time features, inventory management, analytics, and secure payment processing.
+LUXEES is a Next.js App Router storefront built with React, TypeScript, Tailwind CSS, Supabase, and Prisma. It provides customer, administrator, and employee experiences, with authentication, real-time features, inventory management, analytics, and payment processing.
 
 ---
 
