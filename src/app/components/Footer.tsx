@@ -107,11 +107,11 @@ export const Footer = ({ className = "" }: FooterProps) => {
         { body: { email: trimmed } },
       );
       if (error) throw error;
-      toast("Subscribed", { description: `We’ll write to ${trimmed}.` });
+      toast("Subscribed", { description: `We'll write to ${trimmed}.` });
       setSubmitted(true);
       setEmail("");
     } catch {
-      toast.error("We couldn’t subscribe that address. Try again.");
+      toast.error("We couldn't subscribe that address. Try again.");
     } finally {
       setSubscribing(false);
     }
@@ -174,7 +174,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
                 role="status"
                 className="mt-8 border-l-2 border-primary pl-4 text-[1.0625rem] text-foreground"
               >
-                You’re on the list. The next letter goes out at the start of the
+                You're on the list. The next letter goes out at the start of the
                 month.
               </p>
             ) : (
@@ -285,7 +285,7 @@ export const Footer = ({ className = "" }: FooterProps) => {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {settings.store_name}
+            © {year} {settings.store_name}. All rights reserved.
           </p>
           <p>We accept Visa, Mastercard, American Express and PayPal.</p>
         </div>

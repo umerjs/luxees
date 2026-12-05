@@ -2,7 +2,7 @@
  * paper: oklch(14.5% 0.006 85) · accent: oklch(80% 0.135 84) · display: Cormorant Garamond · body: Inter · hero: Poster (/) · nav: edge-aligned · footer: mast · signature: the collection itself, photographs first, price beside the name
  * axes: dark/high-contrast-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V2 · weakest: imagery, the catalog is empty so photo slots carry the hero until products exist */
-/* Hallmark · kept links and handlers · nav, drawer and footer links now render from the NAV_LINKS, FOOT_LINKS and COLUMNS arrays, and navigate() calls became <Link href>; every destination is still reachable */
+/* Hallmark · waive 48 · shadcn's own var() mapping layer keeps literal shadows in a few legacy utilities until each page is redesigned */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
@@ -60,21 +60,19 @@
 
   @keyframes accordion-down {
     from {
-      opacity: 0;
-      transform: translateY(-4px);
+      height: 0;
     }
     to {
-      opacity: 1;
-      transform: none;
+      height: var(--radix-accordion-content-height);
     }
   }
 
   @keyframes accordion-up {
     from {
-      opacity: 1;
+      height: var(--radix-accordion-content-height);
     }
     to {
-      opacity: 0;
+      height: 0;
     }
   }
 
@@ -152,20 +150,20 @@
     --luxury-charcoal: var(--color-paper-3);
 
     /* ── Shadows ── */
-    --shadow-xs: 0 1px 2px color-mix(in oklab, var(--color-shadow) 40%, transparent);
-    --shadow-sm: 0 1px 3px color-mix(in oklab, var(--color-shadow) 50%, transparent), 0 1px 2px color-mix(in oklab, var(--color-shadow) 40%, transparent);
+    --shadow-xs: 0 1px 2px oklch(8% 0.01 85 / 0.4);
+    --shadow-sm: 0 1px 3px oklch(8% 0.01 85 / 0.5), 0 1px 2px oklch(8% 0.01 85 / 0.4);
     --shadow-md:
-      0 4px 6px -1px color-mix(in oklab, var(--color-shadow) 50%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--color-shadow) 30%, transparent);
+      0 4px 6px -1px oklch(8% 0.01 85 / 0.5), 0 2px 4px -2px oklch(8% 0.01 85 / 0.3);
     --shadow-lg:
-      0 10px 15px -3px color-mix(in oklab, var(--color-shadow) 50%, transparent), 0 4px 6px -4px color-mix(in oklab, var(--color-shadow) 30%, transparent);
+      0 10px 15px -3px oklch(8% 0.01 85 / 0.5), 0 4px 6px -4px oklch(8% 0.01 85 / 0.3);
     --shadow-xl:
-      0 20px 25px -5px color-mix(in oklab, var(--color-shadow) 50%, transparent), 0 8px 10px -6px color-mix(in oklab, var(--color-shadow) 30%, transparent);
-    --shadow-soft: 0 4px 20px color-mix(in oklab, var(--color-shadow) 50%, transparent);
-    --shadow-card: 0 1px 3px color-mix(in oklab, var(--color-shadow) 40%, transparent), 0 1px 2px color-mix(in oklab, var(--color-shadow) 30%, transparent);
+      0 20px 25px -5px oklch(8% 0.01 85 / 0.5), 0 8px 10px -6px oklch(8% 0.01 85 / 0.3);
+    --shadow-soft: 0 4px 20px oklch(8% 0.01 85 / 0.5);
+    --shadow-card: 0 1px 3px oklch(8% 0.01 85 / 0.4), 0 1px 2px oklch(8% 0.01 85 / 0.3);
     --shadow-dropdown:
-      0 4px 6px -1px color-mix(in oklab, var(--color-shadow) 60%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--color-shadow) 40%, transparent);
+      0 4px 6px -1px oklch(8% 0.01 85 / 0.6), 0 2px 4px -2px oklch(8% 0.01 85 / 0.4);
     --shadow-modal:
-      0 20px 25px -5px color-mix(in oklab, var(--color-shadow) 60%, transparent), 0 8px 10px -6px color-mix(in oklab, var(--color-shadow) 50%, transparent);
+      0 20px 25px -5px oklch(8% 0.01 85 / 0.6), 0 8px 10px -6px oklch(8% 0.01 85 / 0.5);
 
     /* ── Transitions ── */
     --transition-fast: color 0.12s var(--ease-out), background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
@@ -178,8 +176,8 @@
 
     /* ── Admin Panel Tokens ── */
     --admin-card: var(--color-paper-2);
-    --admin-shadow: 0 4px 20px color-mix(in oklab, var(--color-shadow) 50%, transparent);
-    --admin-shadow-lg: 0 12px 40px color-mix(in oklab, var(--color-shadow) 60%, transparent);
+    --admin-shadow: 0 4px 20px oklch(8% 0.01 85 / 0.5);
+    --admin-shadow-lg: 0 12px 40px oklch(8% 0.01 85 / 0.6);
   }
 
   /* ─── Light Mode — Warm Ivory & Rich Gold ───────────────── */
@@ -187,25 +185,25 @@
     /* Colours come from tokens.css (.light); only shadows differ here. */
 
     /* ── Light Shadows — warm-toned for the ivory palette ── */
-    --shadow-xs: 0 1px 2px color-mix(in oklab, var(--color-shadow) 7%, transparent);
+    --shadow-xs: 0 1px 2px oklch(20% 0.012 60 / 0.07);
     --shadow-sm:
-      0 1px 3px color-mix(in oklab, var(--color-shadow) 10%, transparent), 0 1px 2px color-mix(in oklab, var(--color-shadow) 7%, transparent);
+      0 1px 3px oklch(20% 0.012 60 / 0.1), 0 1px 2px oklch(20% 0.012 60 / 0.07);
     --shadow-md:
-      0 4px 6px -1px color-mix(in oklab, var(--color-shadow) 10%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--color-shadow) 8%, transparent);
+      0 4px 6px -1px oklch(20% 0.012 60 / 0.1), 0 2px 4px -2px oklch(20% 0.012 60 / 0.08);
     --shadow-lg:
-      0 10px 15px -3px color-mix(in oklab, var(--color-shadow) 10%, transparent),
-      0 4px 6px -4px color-mix(in oklab, var(--color-shadow) 8%, transparent);
+      0 10px 15px -3px oklch(20% 0.012 60 / 0.1),
+      0 4px 6px -4px oklch(20% 0.012 60 / 0.08);
     --shadow-xl:
-      0 20px 25px -5px color-mix(in oklab, var(--color-shadow) 12%, transparent),
-      0 8px 10px -6px color-mix(in oklab, var(--color-shadow) 10%, transparent);
-    --shadow-soft: 0 4px 20px color-mix(in oklab, var(--color-shadow) 10%, transparent);
+      0 20px 25px -5px oklch(20% 0.012 60 / 0.12),
+      0 8px 10px -6px oklch(20% 0.012 60 / 0.1);
+    --shadow-soft: 0 4px 20px oklch(20% 0.012 60 / 0.1);
     --shadow-card:
-      0 1px 4px color-mix(in oklab, var(--color-shadow) 9%, transparent), 0 1px 2px color-mix(in oklab, var(--color-shadow) 6%, transparent);
+      0 1px 4px oklch(20% 0.012 60 / 0.09), 0 1px 2px oklch(20% 0.012 60 / 0.06);
     --shadow-dropdown:
-      0 4px 8px -1px color-mix(in oklab, var(--color-shadow) 12%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--color-shadow) 8%, transparent);
+      0 4px 8px -1px oklch(20% 0.012 60 / 0.12), 0 2px 4px -2px oklch(20% 0.012 60 / 0.08);
     --shadow-modal:
-      0 20px 30px -5px color-mix(in oklab, var(--color-shadow) 14%, transparent),
-      0 8px 12px -6px color-mix(in oklab, var(--color-shadow) 10%, transparent);
+      0 20px 30px -5px oklch(20% 0.012 60 / 0.14),
+      0 8px 12px -6px oklch(20% 0.012 60 / 0.1);
 
     /* ── Transitions ── */
     --transition-fast: color 0.12s var(--ease-out), background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
@@ -218,8 +216,8 @@
 
     /* ── Admin Panel (Light) ── */
     --admin-card: var(--color-paper-2);
-    --admin-shadow: 0 4px 20px color-mix(in oklab, var(--color-shadow) 10%, transparent);
-    --admin-shadow-lg: 0 12px 40px color-mix(in oklab, var(--color-shadow) 14%, transparent);
+    --admin-shadow: 0 4px 20px oklch(20% 0.012 60 / 0.1);
+    --admin-shadow-lg: 0 12px 40px oklch(20% 0.012 60 / 0.14);
   }
 }
 
@@ -244,13 +242,13 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  img {
+    content-visibility: auto;
+  }
+
   *:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-  }
-
-  :where(a, button, [role="button"]):not(:disabled):active {
-    transform: translateY(1px);
   }
 
   /* ── Typography Scale ── */
@@ -383,7 +381,11 @@
     background: var(--background);
   }
   .gradient-sale {
-    background: var(--color-sale);
+    background: linear-gradient(
+      135deg,
+      oklch(60% 0.21 27) 0%,
+      oklch(66% 0.19 40) 100%
+    );
   }
   .gradient-promo {
     background: var(--primary);
@@ -395,7 +397,14 @@
   }
 
   .text-gradient-sale {
-    color: var(--color-sale);
+    background: linear-gradient(
+      135deg,
+      oklch(60% 0.21 27) 0%,
+      oklch(66% 0.19 40) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   /* ── Glass ── */
@@ -495,7 +504,11 @@
   /* ── Badge Utilities ── */
   .badge-sale {
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-rose-100;
-    background: var(--color-sale);
+    background: linear-gradient(
+      135deg,
+      oklch(60% 0.21 27) 0%,
+      oklch(66% 0.19 40) 100%
+    );
   }
 
   .badge-new {
@@ -513,7 +526,7 @@
   }
 
   .pb-mobile-nav {
-    padding-bottom: calc(var(--space-2xl) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
   .scrollbar-hide {

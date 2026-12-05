@@ -4,10 +4,11 @@
 import { memo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, ShoppingBag, User, Heart } from "lucide-react";
+import { Home, LayoutGrid, ShoppingCart, User, Heart } from "lucide-react";
 import { useCart } from "@/app/providers/CartContext";
 import { useFavorites } from "@/features/cart/hooks/useFavorites";
 import { useAuth } from "@/app/providers/AuthContext";
+import { AnimatePresence, motion } from "framer-motion";
 
 interface NavItem {
   to: string;
@@ -30,8 +31,8 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
     { to: "/products", icon: LayoutGrid, label: "Shop" },
     {
       to: "/cart",
-      icon: ShoppingBag,
-      label: "Bag",
+      icon: ShoppingCart,
+      label: "Cart",
       showBadge: true,
       badgeCount: cartCount,
       isCenter: true,
@@ -50,12 +51,17 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
   if (hiddenPrefixes.some((p) => pathname.startsWith(p))) return null;
 
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-[300] border-t border-border bg-background md:hidden"
+    <div
+      className="fixed inset-x-3 bottom-3 z-50 md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      aria-label="Mobile navigation"
     >
-      <ul className="flex">
+      <nav
+        className="relative flex items-center justify-around bg-card/95 backdrop-blur-2xl rounded-4xl border border-border/30 shadow-[0_8px_40px_rgba(0,0,0,0.18),0_2px_0_rgba(255,255,255,0.06)_inset]"
+        aria-label="Mobile navigation"
+      >
+        {/* Top shimmer line */}
+        <div className="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-primary/60 to-transparent rounded-full" />
+
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.to === "/"
@@ -63,43 +69,146 @@ export const MobileBottomNav = memo(function MobileBottomNav() {
               : pathname.startsWith(item.to + "/") || pathname === item.to;
           const href =
             item.requiresAuth && !isAuthenticated ? "/auth" : item.to;
-          const count = item.showBadge ? (item.badgeCount ?? 0) : 0;
-          return (
-            <li key={item.to} className="flex-1">
-              <Link
-                href={href}
-                aria-label={count > 0 ? `${item.label}, ${count}` : item.label}
-                aria-current={isActive ? "page" : undefined}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--dur-short)] ${
-                  isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+
+          /* ── Center Cart FAB ── */
+          if (item.isCenter) {
+            return (
+              <div
+                key={item.to}
+                className="relative flex flex-col items-center flex-1 -mt-7"
               >
+                <Link
+                  href={href}
+                  className="flex flex-col items-center"
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <motion.div
+                    whileTap={{ scale: 0.86 }}
+                    animate={
+                      isActive ? { y: -2, scale: 1.05 } : { y: 0, scale: 1 }
+                    }
+                    transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                    className="relative w-14.5 h-14.5 rounded-2xl flex items-center justify-center bg-linear-to-br from-primary via-amber-500 to-orange-500 shadow-[0_6px_24px_rgba(249,115,22,0.5)]"
+                  >
+                    {/* Inner gloss */}
+                    <div className="absolute inset-0 rounded-2xl bg-linear-to-b from-white/20 to-transparent" />
+                    <ShoppingCart
+                      className="relative z-10 h-6.5 w-6.5 text-white"
+                      strokeWidth={2}
+                    />
+
+                    {/* Pulse ring when active */}
+                    {isActive && (
+                      <motion.div
+                        initial={{ scale: 1, opacity: 0.6 }}
+                        animate={{ scale: 1.5, opacity: 0 }}
+                        transition={{
+                          duration: 1.2,
+                          repeat: Infinity,
+                          ease: "easeOut",
+                        }}
+                        className="absolute inset-0 rounded-2xl border-2 border-primary"
+                      />
+                    )}
+
+                    {/* Badge */}
+                    <AnimatePresence>
+                      {item.showBadge &&
+                        item.badgeCount &&
+                        item.badgeCount > 0 && (
+                          <motion.span
+                            initial={{ scale: 0, rotate: -180 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            exit={{ scale: 0 }}
+                            className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white text-[9px] font-black text-primary shadow-md px-1"
+                          >
+                            {item.badgeCount > 99 ? "99+" : item.badgeCount}
+                          </motion.span>
+                        )}
+                    </AnimatePresence>
+                  </motion.div>
+
+                  <motion.span
+                    animate={{ opacity: isActive ? 1 : 0.75 }}
+                    className="mt-1 mb-2.5 text-[9px] font-black tracking-widest uppercase text-primary"
+                  >
+                    {item.label}
+                  </motion.span>
+                </Link>
+              </div>
+            );
+          }
+
+          /* ── Standard Tab ── */
+          return (
+            <Link
+              key={item.to}
+              href={href}
+              className="relative flex flex-col items-center justify-center flex-1 py-3 group"
+              aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
+            >
+              {/* Active pill background */}
+              <AnimatePresence>
                 {isActive && (
-                  <span
-                    className="absolute inset-x-5 top-0 h-0.5 bg-primary"
-                    aria-hidden
+                  <motion.div
+                    layoutId="mobileNavActive"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    className="absolute inset-x-1 inset-y-1 rounded-2xl bg-primary/12"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-                <span className="relative">
+              </AnimatePresence>
+
+              {/* Icon */}
+              <div className="relative">
+                <motion.div
+                  animate={
+                    isActive ? { scale: 1.2, y: -1 } : { scale: 1, y: 0 }
+                  }
+                  whileTap={{ scale: 0.82 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                >
                   <item.icon
-                    className="h-5 w-5"
-                    strokeWidth={isActive ? 2 : 1.6}
-                    aria-hidden
+                    className={`h-5.5 w-5.5 transition-colors ${
+                      isActive ? "text-primary" : "text-muted-foreground/60"
+                    }`}
+                    strokeWidth={isActive ? 2.5 : 1.75}
                   />
-                  {count > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold tabular-nums leading-none text-primary-foreground">
-                      {count > 99 ? "99+" : count}
-                    </span>
+                </motion.div>
+
+                {/* Badge */}
+                <AnimatePresence>
+                  {item.showBadge && item.badgeCount && item.badgeCount > 0 && (
+                    <motion.span
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      exit={{ scale: 0 }}
+                      className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary text-[9px] font-black text-primary-foreground shadow px-0.5"
+                    >
+                      {item.badgeCount > 99 ? "99+" : item.badgeCount}
+                    </motion.span>
                   )}
-                </span>
+                </AnimatePresence>
+              </div>
+
+              {/* Label */}
+              <motion.span
+                animate={{ opacity: isActive ? 1 : 0.45 }}
+                transition={{ duration: 0.2 }}
+                className={`mt-1 text-[9px] font-bold tracking-widest uppercase ${
+                  isActive ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
                 {item.label}
-              </Link>
-            </li>
+              </motion.span>
+            </Link>
           );
         })}
-      </ul>
-    </nav>
+      </nav>
+    </div>
   );
 });
