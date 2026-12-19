@@ -2,7 +2,7 @@
 
 declare global {
     interface Window {
-        gtag?: (...args: any[]) => void;
+        gtag?: (...args: unknown[]) => void;
     }
 }
 
@@ -20,14 +20,26 @@ export interface AnalyticsProduct {
 }
 
 // Helper to safely call gtag
-const gtag = (...args: any[]) => {
+const gtag = (...args: unknown[]) => {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
         window.gtag(...args);
     }
 };
 
 // Format product for GA4
-export const formatProduct = (product: any, quantity: number = 1, index?: number): AnalyticsProduct => ({
+type ProductLike = Record<string, unknown> & {
+    id?: string;
+    product_id?: string;
+    name?: string;
+    title?: string;
+    price?: number | string;
+    sale_price?: number | string;
+    category?: string;
+    category_name?: string;
+    variant?: string;
+};
+
+export const formatProduct = (product: ProductLike, quantity: number = 1, index?: number): AnalyticsProduct => ({
     item_id: product.id || product.product_id || '',
     item_name: product.name || product.title || '',
     price: parseFloat(product.price || product.sale_price || 0),

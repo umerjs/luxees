@@ -1,10 +1,3 @@
-/**
- * Structured Logger with Field Redaction
- * 
- * Provides structured logging with automatic redaction of sensitive fields
- * to prevent data leakage in production logs.
- */
-
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 interface LogContext {
@@ -73,7 +66,7 @@ function redactValue(key: string, value: any, depth: number = 0): any {
 
   // Handle arrays
   if (Array.isArray(value)) {
-    return value.map((item, index) => 
+    return value.map((item, index) =>
       redactValue(`${key}[${index}]`, item, depth + 1)
     );
   }

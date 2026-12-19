@@ -1,6 +1,6 @@
 # Development & Deployment Guide — LUXE
 
-> **Last Updated:** March 30, 2026
+> **Last Updated:** April 30, 2026
 > **When to read:** when setting up locally, building, or deploying
 > **Read time:** 10-15 minutes
 
@@ -29,15 +29,73 @@ The app runs at `http://localhost:5000`. On Replit it is accessible via the prev
 
 ### Environment Variables
 
-The following variables must be set (via `.env` locally, or Replit Secrets in the cloud):
+The following frontend variables must be set in Vercel (and pulled to local `.env.local`):
 
 | Variable                        | Description                                      |
 | ------------------------------- | ------------------------------------------------ |
 | `VITE_SUPABASE_URL`             | Supabase project URL                             |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/public key                         |
 | `VITE_SUPABASE_PROJECT_ID`      | Supabase project ID (used in edge function URLs) |
+| `VITE_SENTRY_DSN`               | Frontend Sentry DSN (optional)                   |
 
 These are prefixed with `VITE_` so they are injected into the browser bundle by Vite at build time.
+
+### Sync Environment from Vercel
+
+If your project is deployed on Vercel, you can pull environment variables directly into `.env.local`.
+
+```bash
+# Link project once (interactive)
+npm run vercel:link
+
+# Pull Vercel project settings locally
+npm run vercel:pull
+
+# Pull development env vars to .env.local
+npm run env:pull
+```
+
+One-step sync:
+
+```bash
+npm run env:sync
+```
+
+Other environments:
+
+```bash
+npm run env:pull:preview
+npm run env:pull:production
+```
+
+Notes:
+
+- `VITE_*` variables are exposed to the frontend bundle.
+- Keep server-only secrets (for example service role keys) non-`VITE_` and use them only in backend/edge runtimes.
+
+### Supabase Edge Function Secrets
+
+Set server-only secrets in Supabase (not Vercel):
+
+- `RESEND_API_KEY`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- `INTERNAL_FUNCTION_SECRET`
+- `ALLOWED_ORIGINS`
+- `SITE_URL`
+- `SENTRY_DSN`
+- `ENVIRONMENT`
+- `DENO_ENV`
+
+You can push local values to Supabase with:
+
+```bash
+npx supabase secrets set --project-ref ystppjnzvfewdbydsayu --env-file .env.local
+```
+
+Supabase-managed reserved vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are provided automatically.
 
 ---
 
@@ -236,6 +294,7 @@ Set in the Vercel project dashboard under Settings → Environment Variables:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 - `VITE_SUPABASE_PROJECT_ID`
+- `VITE_SENTRY_DSN` (optional)
 
 ---
 

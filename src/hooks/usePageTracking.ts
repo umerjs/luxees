@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-type GtagFunction = (...args: any[]) => void; // must match analytics.ts global Window declaration
+type GtagFunction = (...args: unknown[]) => void; // must match analytics.ts global Window declaration
 
 declare global {
   interface Window {

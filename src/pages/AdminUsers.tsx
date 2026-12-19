@@ -58,7 +58,6 @@ const AdminUsers = () => {
   const [searchQuery, setSearchQuery] = useState("");
   // Selected user is a profile row enriched at view time with orders/cart/wishlist —
   // keep loose to avoid duplicating the join shape across this 800-line file.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [userDialogOpen, setUserDialogOpen] = useState(false);
   const [date, setDate] = useState<DateRange | undefined>(undefined);

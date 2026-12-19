@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { RealtimeChannel } from "@supabase/supabase-js";
+import { RealtimeChannel, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 interface OrderUpdate {
   id: string;
@@ -138,9 +138,9 @@ export function useOrderNotifications() {
     sessionStorage.getItem("notification-permission-requested") === "true",
   );
 
-  const handleOrderUpdate = useCallback((payload: any) => {
-    const newOrder = payload.new as OrderUpdate;
-    const oldOrder = payload.old as OrderUpdate;
+  const handleOrderUpdate = useCallback((payload: RealtimePostgresChangesPayload<OrderUpdate>) => {
+    const newOrder = payload.new;
+    const oldOrder = payload.old;
 
     // Only notify if status changed
     if (newOrder.status !== oldOrder?.status) {
@@ -165,12 +165,12 @@ export function useOrderNotifications() {
     }
   }, []);
 
-  const handleNotification = useCallback((payload: any) => {
-    const notification = payload.new as {
+  const handleNotification = useCallback((payload: RealtimePostgresChangesPayload<{
       title: string;
       message: string;
       type: string;
-    };
+    }>) => {
+    const notification = payload.new;
 
     // Show toast for new notifications
     switch (notification.type) {

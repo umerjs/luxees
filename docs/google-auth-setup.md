@@ -108,9 +108,17 @@ Set these in local `.env` and in Vercel Project Environment Variables:
 ```env
 VITE_SUPABASE_URL=https://ystppjnzvfewdbydsayu.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
+VITE_SUPABASE_PROJECT_ID=ystppjnzvfewdbydsayu
 ```
 
 Do not place Google Client Secret in frontend env files.
+Do not place server secrets (Stripe/Resend/Service keys) in `VITE_*` envs.
+
+Pull frontend envs from Vercel into local `.env.local`:
+
+```bash
+npm run env:sync
+```
 
 ---
 

@@ -40,6 +40,13 @@ Set:
 ```env
 VITE_SUPABASE_URL=https://ystppjnzvfewdbydsayu.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
+VITE_SUPABASE_PROJECT_ID=ystppjnzvfewdbydsayu
+```
+
+Recommended local sync from Vercel:
+
+```bash
+npm run env:sync
 ```
 
 ## 5) Smoke Test
@@ -58,4 +65,5 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_or_anon_key
 ## Security
 
 - Never put Google Client Secret in frontend env files
+- Never put server secrets in `VITE_*` variables
 - If secret was ever exposed, rotate it in Google Cloud and update Supabase

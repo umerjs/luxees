@@ -7,6 +7,14 @@
 
 The CSV import/export feature allows bulk management of products in the LUXE admin dashboard.
 
+## Operational Prerequisites
+
+Before using import/export in non-local environments, confirm:
+
+- Frontend `VITE_*` env variables are set in Vercel.
+- Required Edge Function secrets are set in Supabase.
+- You can sync local frontend envs with `npm run env:sync`.
+
 ---
 
 ## Export Products

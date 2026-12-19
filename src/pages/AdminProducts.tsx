@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Plus, Edit, Trash2, X, ChevronDown, Loader2, Upload, Download, Eye, EyeOff, Package2, Star, Sparkles } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, getErrorMessage } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/layouts/AdminLayout";
@@ -364,8 +364,12 @@ const AdminProducts = () => {
         } else {
           toast({ title: "Import successful", description: `${success} products imported` });
         }
-      } catch (err: any) {
-        toast({ title: "Import failed", description: err.message, variant: "destructive" });
+      } catch (err) {
+        toast({
+          title: "Import failed",
+          description: getErrorMessage(err, "Failed to import CSV"),
+          variant: "destructive",
+        });
       }
     };
     reader.readAsText(file);

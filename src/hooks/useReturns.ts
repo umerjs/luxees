@@ -15,11 +15,26 @@ export interface ReturnRequestData {
     }[];
 }
 
+export interface ReturnLookupOrderItem {
+    id: string;
+    product_name: string;
+    size: string | null;
+    color: string | null;
+    quantity: number;
+}
+
+export interface ReturnLookupOrder {
+    id: string;
+    order_number: string;
+    created_at: string;
+    order_items: ReturnLookupOrderItem[];
+}
+
 export const useReturns = () => {
     const [loading, setLoading] = useState(false);
     const { user } = useAuth();
 
-    const findOrderByCredentials = useCallback(async (orderNumber: string, email: string) => {
+    const findOrderByCredentials = useCallback(async (orderNumber: string, email: string): Promise<ReturnLookupOrder | null> => {
         try {
             setLoading(true);
             const { data, error } = await supabase.rpc('track_order_by_credentials', {
@@ -33,7 +48,7 @@ export const useReturns = () => {
                 return null;
             }
 
-            const order = data[0];
+            const order = data[0] as ReturnLookupOrder;
 
             // Eligibility check: 30 days
             const createdAt = new Date(order.created_at);

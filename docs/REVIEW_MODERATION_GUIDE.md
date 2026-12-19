@@ -6,6 +6,14 @@
 ## Overview
 Moderate customer reviews to maintain quality and community standards. All actions are logged and customers are notified via email.
 
+## Operational Prerequisites
+
+Before running moderation in staging/production, confirm:
+
+- Frontend `VITE_*` env variables are configured in Vercel.
+- Email/notification secrets used by Edge Functions are configured in Supabase secrets.
+- Site URL and allowed origins are correctly set for notification links.
+
 ---
 
 ## Dashboard Layout

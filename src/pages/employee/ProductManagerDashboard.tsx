@@ -32,7 +32,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 
@@ -83,8 +83,8 @@ const ProductManagerDashboard = () => {
           .map(([category, count]) => ({ category, count }))
           .sort((a, b) => b.count - a.count)
       );
-    } catch (error: any) {
-      toast.error("Failed to load products: " + error.message);
+    } catch (error) {
+      toast.error("Failed to load products: " + getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -128,8 +128,8 @@ const ProductManagerDashboard = () => {
       toast.success(`"${editingProduct.name}" updated`);
       setEditingProduct(null);
       fetchProducts();
-    } catch (error: any) {
-      toast.error("Save failed: " + error.message);
+    } catch (error) {
+      toast.error("Save failed: " + getErrorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -147,8 +147,8 @@ const ProductManagerDashboard = () => {
         product.is_featured ? "Removed from featured" : "Added to featured"
       );
       fetchProducts();
-    } catch (error: any) {
-      toast.error("Failed: " + error.message);
+    } catch (error) {
+      toast.error("Failed: " + getErrorMessage(error));
     }
   };
 

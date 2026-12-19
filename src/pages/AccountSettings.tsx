@@ -19,11 +19,11 @@ import {
 import { PageLoader, Spinner } from "@/components/ui/loading";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { getErrorMessage } from "@/lib/utils";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 const AccountSettings = () => {
   const navigate = useNavigate();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase User; null-guarded by route effect, but typing as User|null requires deep callback refactor.
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Form states

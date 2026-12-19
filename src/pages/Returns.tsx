@@ -46,6 +46,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useReturns } from "@/hooks/useReturns";
+import type { ReturnLookupOrder } from "@/hooks/useReturns";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const Returns = () => {
@@ -64,8 +65,7 @@ const Returns = () => {
   });
 
   // Found order shape comes from findOrderByCredentials — typed loosely here, see useReturns.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [foundOrder, setFoundOrder] = useState<any>(null);
+  const [foundOrder, setFoundOrder] = useState<ReturnLookupOrder | null>(null);
   const [selectedItems, setSelectedItems] = useState<Record<string, number>>(
     {},
   );
@@ -351,7 +351,7 @@ const Returns = () => {
                         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                           Eligible Items
                         </p>
-                        {foundOrder?.order_items?.map((item: any) => (
+                        {foundOrder?.order_items?.map((item) => (
                           <div
                             key={item.id}
                             className="flex gap-4 p-3 rounded-xl border bg-muted/30 hover:bg-muted/50 transition-colors"
